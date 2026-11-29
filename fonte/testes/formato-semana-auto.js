@@ -56,7 +56,7 @@ async function usaFormato(p, n) {
   t('6x1: cada dia tem pelo menos 3 exercícios e os treinos são diferentes entre si', a.ex.slice(0, 6).every(e => e.split('|').length >= 3) && new Set(a.nomes.slice(0, 6)).size >= 3, JSON.stringify(a.nomes));
   t('6x1: o treino antigo dos dias escolhidos foi substituído pelo plano montado', !a.ex.slice(0, 6).some(e => e === 'Supino|Remada'), JSON.stringify(a.ex[0]));
   // Desfazer
-  await p.evaluate(() => { const bt = [...document.querySelectorAll('button')].find(x => /Desfazer/.test(x.textContent)); if (bt) bt.click(); });
+  await p.evaluate(() => { const bt = [...document.querySelectorAll('button')].find(x => /Desfazer/.test(x.textContent) && x.offsetParent !== null); if (bt) bt.click(); });
   await p.waitForTimeout(900);
   a = await estado(p);
   t('Desfazer: volta aos 3 dias e aos treinos de antes', a.dias.length === 3 && a.ex[0] === 'Supino|Remada' && a.ex[2] === 'Supino|Remada', JSON.stringify(a.ex));
