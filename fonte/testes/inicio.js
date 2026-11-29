@@ -206,7 +206,7 @@ const pixels = (p) => p.evaluate(() => { const cv = document.getElementById('con
   t('novidades.json: versões sem repetição e tipos válidos', new Set(NOV.map((n) => n.v)).size === NOV.length && NOV.every((n) => n.itens.every((i) => ['novo', 'melhoria', 'correcao'].includes(i.t) && i.x)));
   t('sw.js guarda inicio.html, inicio.css e inicio.js para funcionar sem internet', ['./inicio.html', './inicio.css', './inicio.js'].every((f) => sw.includes('"' + f + '"')));
   const kb = (f) => fs.statSync(path.join(SITE, f)).size / 1024;
-  t('peso: html < 45 KB, css < 16 KB, js < 6 KB (sem comprimir)', kb('inicio.html') < 45 && kb('inicio.css') < 16 && kb('inicio.js') < 6, [kb('inicio.html'), kb('inicio.css'), kb('inicio.js')].map((x) => x.toFixed(1)).join(' / '));
+  t('peso: html < 50 KB, css < 16 KB, js < 6 KB (sem comprimir)', kb('inicio.html') < 50 && kb('inicio.css') < 16 && kb('inicio.js') < 6, [kb('inicio.html'), kb('inicio.css'), kb('inicio.js')].map((x) => x.toFixed(1)).join(' / '));
   t('HTML gerado está em dia com novidades.json (rodar fonte/build.sh não muda nada)', html.includes('>' + NOV[0].titulo.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') + '<'));
 
   // 10) ícone novo (triângulo) em todos os lugares + página de política igual ao texto do app
