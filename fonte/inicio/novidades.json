@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-76", "data": "29/11/2026",
+    "titulo": "Treino em andamento sempre à mão",
+    "itens": [
+      { "t": "novo", "x": "Se você fechar o treino ao vivo no meio, uma faixa fica acima do menu de baixo mostrando há quanto tempo o treino começou. Toque em Retomar para voltar exatamente no exercício em que parou." },
+      { "t": "melhoria", "x": "A faixa acompanha você pelas outras telas e sai sozinha quando você conclui todos os exercícios, toca no X ou o dia vira. Nenhuma série registrada é apagada." },
+      { "t": "melhoria", "x": "Ao reabrir o treino no mesmo dia, ele continua do exercício em que você estava, em vez de voltar ao primeiro." }
+    ]
+  },
+  {
     "v": "ng-modular-75", "data": "29/11/2026",
     "titulo": "XP NG+: bônus de sequência e níveis depois do Titã",
     "itens": [
