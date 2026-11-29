@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-86", "data": "29/11/2026",
+    "titulo": "App Android com o ícone novo",
+    "itens": [
+      { "t": "novo", "x": "O app Android (APK) foi refeito com o ícone novo do NG+, o triângulo verde sobre fundo escuro, tanto na gaveta de apps quanto na tela inicial e na tela de abertura." },
+      { "t": "melhoria", "x": "O app continua abrindo o NG+ ao vivo: as novidades do site chegam sem baixar o APK de novo. Só um ícone, nome ou cor novos pedem um APK novo." },
+      { "t": "melhoria", "x": "Para trocar o app antigo pelo novo, desinstale o NG+ antigo uma vez e instale o novo (Configurações → Instalar no celular). Seus dados ficam na nuvem." }
+    ]
+  },
+  {
     "v": "ng-modular-85", "data": "29/11/2026",
     "titulo": "Ranking: veja se você subiu ou caiu de posição",
     "itens": [
