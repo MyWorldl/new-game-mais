@@ -11,7 +11,7 @@ function hojeAtualizaAnelSemana(cur, total){
   if(box) box.setAttribute("aria-label", "Anel de fora, hoje: "+(total > 0 ? cur+" de "+total+" exercícios" : "dia sem treino")+". Anel de dentro, semana: "+(alvo ? s.feitos+" de "+alvo+" treinos da meta" : "sem treinos agendados")+".");
 }
 function hojeIrHabitos(){
-  Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=>{ const i = document.getElementById("h-sono"); if(i){ i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }, 60));
+  Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=>{ const i = document.getElementById("h-sono"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }, 60));
 }
 function hojeDiasDesde(iso){
   const a = new Date(iso+"T12:00:00"), b = new Date(todayISO()+"T12:00:00");
@@ -70,11 +70,24 @@ function hojeMissoes(){
 }
 const HOJE_IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const HOJE_IC_LUA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+/* Polimento das telas: contador em pílula (.cnt) e barra fina (.pgb) no cartão de Missões; a barra segue a aba escolhida (Hoje, semana ou mês) */
+function pgbMissoes(){
+  const bar = document.getElementById("chal-pgb"); if(!bar) return;
+  let feitas, total;
+  if(challengeScope === "hoje"){ const ms = hojeMissoes(); total = ms.length; feitas = ms.filter(m=> m.feita).length; }
+  else { const w = computeWeeklyChallenges(), m = computeMonthlyChallenges(); total = w.length + m.length; feitas = w.filter(i=> i.done).length + m.filter(i=> i.done).length; }
+  const pct = total ? Math.round(feitas / total * 100) : 0;
+  bar.hidden = !total;
+  bar.querySelector("i").style.width = pct+"%";
+  bar.setAttribute("aria-label", feitas+" de "+total+" missões feitas");
+  ["hmi-count","challenges-count"].forEach(id=>{ const e = document.getElementById(id); if(e) e.classList.toggle("done", total > 0 && feitas === total); });
+}
 function renderHojeMissoes(){
   const ul = document.getElementById("hmi-lista"), cnt = document.getElementById("hmi-count");
   if(!ul) return;
   const ms = hojeMissoes(), feitas = ms.filter(m=> m.feita).length;
   if(cnt) cnt.textContent = feitas+" de "+ms.length+" feitas";
+  pgbMissoes();
   ul.innerHTML = ms.map(m=>
     '<li class="hmi-item'+(m.feita ? ' feita' : '')+'" data-hmi="'+m.id+'">'+
       '<span class="hmi-st" aria-hidden="true">'+(m.descanso ? HOJE_IC_LUA : m.feita ? HOJE_IC_OK : '')+'</span>'+

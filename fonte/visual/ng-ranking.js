@@ -255,10 +255,10 @@ function renderRankingTreino(semBusca){
   const meu = l.find(r=> r.user_id === eu), max = rkMax(l, rkMetrica);
   box.innerHTML =
     rkResumoHtml(l, meu, meu ? rkVariacao(meu.pos) : null)+rkFixaHtml(l, meu, rkMetrica)+
-    '<div class="seg rk-seg rk-per" id="rk-per" role="group" aria-label="Período">'+
+    '<div class="seg seg-slide rk-seg rk-per" id="rk-per" role="group" aria-label="Período">'+
       RK_PERIODOS.map(m=> '<button type="button" data-rkp="'+m.k+'" aria-pressed="'+(m.k === rkPeriodo)+'" class="'+(m.k === rkPeriodo ? "active" : "")+'">'+m.rot+'</button>').join("")+
     '</div>'+
-    '<div class="seg rk-seg" id="rk-seg" role="group" aria-label="Ordenar por">'+
+    '<div class="seg seg-slide rk-seg" id="rk-seg" role="group" aria-label="Ordenar por">'+
       RK_METRICAS.map(m=> '<button type="button" data-rk="'+m.k+'" aria-pressed="'+(m.k === rkMetrica)+'" class="'+(m.k === rkMetrica ? "active" : "")+'">'+m.rot+'</button>').join("")+
     '</div>'+
     rkPodioHtml(l, rkMetrica, eu)+

@@ -2570,9 +2570,9 @@ input[type="date"], input[type="month"], input[type="time"]{min-width:0; max-wid
 .field-ic-wrap input[type="date"]::-webkit-date-and-time-value{text-align:left; min-width:0;}
 .field-ic-wrap input[type="date"]::-webkit-datetime-edit{padding:0;}
 .field-ic-wrap input[type="date"]::-webkit-calendar-picker-indicator{margin-inline-start:6px; opacity:.8;}
-#habitos-card .field-row.hab-dia{grid-template-columns:minmax(0,1fr);}
-#habitos-card .field-row.hab-num{grid-template-columns:repeat(2,minmax(0,1fr));}
-#habitos-card .field-row.hab-um{grid-template-columns:minmax(0,1fr);}
+#habitos-card .field-row.hab-dia, #reg-habitos .field-row.hab-dia{grid-template-columns:minmax(0,1fr);}
+#habitos-card .field-row.hab-num, #reg-habitos .field-row.hab-num{grid-template-columns:repeat(2,minmax(0,1fr));}
+#habitos-card .field-row.hab-um, #reg-habitos .field-row.hab-um{grid-template-columns:minmax(0,1fr);}
 button, a, summary, [role="button"], label, select{touch-action:manipulation;}
 .hint, .foot-note, .chal-desc, .hab-intro, .recup-msg, .recup-plan span, .foco-box, .cm-body{overflow-wrap:anywhere;}
 
@@ -2809,8 +2809,7 @@ details.cc-group > section.cc-fixo-card, details.cc-group > details.cc, details.
   #view-dieta > *{grid-column:1 / -1; min-width:0;}
   #view-dieta > .dieta-meio{grid-column:auto;}
   /* Hábitos: formulário à esquerda, resumo dos 7 dias à direita */
-  #habitos-card{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); column-gap:var(--sp-6); align-items:start;}
-  #habitos-card > .card-head, #habitos-card > .hab-intro{grid-column:1 / -1;}
+  /* o formulário de hábitos agora mora em "Registrar"; este cartão guarda só o resumo */
   #habitos-card > #hab-resumo > :first-child{margin-top:0;}
   #habitos-card > #hab-resumo .hab-list:first-child li:first-child{border-top:none; padding-top:0;}
   /* Perfil: dados em duas colunas */
@@ -2986,6 +2985,7 @@ html.kb-open .sessao-faixa{ display:none; }
           </div>
         </div>
         <span class="perfect-badge" id="streak-perfect-badge" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trophy"/></svg> Sequência perfeita — nenhum congelamento usado</span>
+        <span class="streak-bonus" id="streak-bonus"><b>×1</b><span>bônus de XP a partir de 7 dias seguidos</span></span>
         <div class="foot-note" style="color:inherit; opacity:.85; text-align:left; margin-top:var(--sp-2);" id="streak-msg">Registre seu primeiro treino para começar a sequência.</div>
         <div class="streak-milestone">
           <div class="streak-milestone-top"><span id="streak-milestone-label">Próxima meta: 7 dias</span><span id="streak-milestone-frac">0/7</span></div>
@@ -3050,7 +3050,7 @@ html.kb-open .sessao-faixa{ display:none; }
 
     <section class="card cc-fixo-card" id="cc-peso" aria-labelledby="weight-title">
       <div class="card-head"><h2 id="weight-title">Peso — últimos 90 dias</h2><span class="hint" id="weight-trend-hint">—</span></div>
-      <div class="seg period-seg" id="weight-period" role="group" aria-label="Período do gráfico de peso">
+      <div class="seg seg-slide period-seg" id="weight-period" role="group" aria-label="Período do gráfico de peso">
         <button type="button" data-p="30" aria-pressed="false">30 dias</button>
         <button type="button" data-p="90" class="active" aria-pressed="true">90 dias</button>
         <button type="button" data-p="all" aria-pressed="false">Tudo</button>
@@ -3102,7 +3102,7 @@ html.kb-open .sessao-faixa{ display:none; }
         <h2 id="constancia-title">Constância — últimas 8 semanas</h2>
         <span class="hint">Cada barra é uma semana</span>
       </div>
-      <div class="seg u-mb12" id="constancia-period">
+      <div class="seg seg-slide u-mb12" id="constancia-period">
         <button type="button" data-weeks="8" class="active">8 sem.</button>
         <button type="button" data-weeks="16">16 sem.</button>
         <button type="button" data-weeks="26">26 sem.</button>
@@ -3142,7 +3142,7 @@ html.kb-open .sessao-faixa{ display:none; }
           <select id="carga-chart-select" class="carga-chart-select" data-ngselect aria-label="Exercício do gráfico de cargas"></select>
           <div class="carga-chart-stats" id="carga-chart-stats"></div>
         </div>
-        <div class="seg period-seg" id="carga-period" role="group" aria-label="Período do gráfico de cargas">
+        <div class="seg seg-slide period-seg" id="carga-period" role="group" aria-label="Período do gráfico de cargas">
           <button type="button" data-p="90" aria-pressed="false">3 meses</button>
           <button type="button" data-p="180" aria-pressed="false">6 meses</button>
           <button type="button" data-p="all" class="active" aria-pressed="true">Tudo</button>
@@ -3264,8 +3264,13 @@ html.kb-open .sessao-faixa{ display:none; }
   <!-- ================= CORPO ================= -->
   <section class="view" id="view-corpo" role="tabpanel" aria-labelledby="subtab-corpo" tabindex="-1" hidden>
     <div class="two-col">
-      <div class="card">
-        <div class="card-head"><h2>Nova medição</h2></div>
+      <div class="card" id="registrar-card">
+        <div class="card-head"><h2>Registrar</h2></div>
+        <div class="seg seg-slide reg-seg" id="reg-seg" role="group" aria-label="O que registrar">
+          <button type="button" data-reg="medicao" class="active" aria-pressed="true">Medição</button>
+          <button type="button" data-reg="habitos" aria-pressed="false">Hábitos <span class="hab-opt">opcional</span></button>
+        </div>
+        <div class="reg-pane" id="reg-medicao" data-reg-pane="medicao">
         <div class="callout atalho-medidas" id="medidas-atalho" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div><strong>Falta pouco para liberar RCQ e % de gordura.</strong> Cintura, quadril e pescoço são opcionais e você pode medir quando quiser. <button type="button" class="link-btn" id="btn-medidas-agora">Medir agora</button></div></div>
         <details class="como-medir" id="como-medir"><summary>Como medir, passo a passo</summary><div id="como-medir-body"></div></details>
         <form id="form-medicao" class="grid u-gap10" novalidate>
@@ -3285,16 +3290,9 @@ html.kb-open .sessao-faixa{ display:none; }
           <button class="btn primary block" type="submit">Salvar medição de hoje</button>
           <div class="foot-note" id="medicao-status"></div>
         </form>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Composição corporal</h2></div>
-        <div id="comp-body"></div>
-      </div>
-    </div>
-
-    <div class="card" id="habitos-card">
-      <div class="card-head"><h2>Hábitos <span class="hab-opt">opcional</span></h2><button type="button" class="info-tip" popovertarget="tip-pop" data-tip="hab" aria-label="O que são hábitos?" aria-expanded="false">?</button></div>
+        </div>
+        <div class="reg-pane" id="reg-habitos" data-reg-pane="habitos" hidden>
+          <div class="reg-pane-head"><button type="button" class="info-tip" popovertarget="tip-pop" data-tip="hab" aria-label="O que são hábitos?" aria-expanded="false">?</button></div>
       <p class="hab-intro">Sono, passos e cárdio leve ajudam na recuperação. Registre só se quiser: não vale XP e não entra na sequência.</p>
       <form id="form-habitos" class="grid u-gap10" novalidate>
         <div class="field-row hab-dia">
@@ -3315,6 +3313,17 @@ html.kb-open .sessao-faixa{ display:none; }
         <div class="med-aviso" id="hab-aviso" role="alert" hidden></div>
         <button class="btn primary block" type="submit">Salvar hábitos do dia</button>
       </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Composição corporal</h2></div>
+        <div id="comp-body"></div>
+      </div>
+    </div>
+
+    <div class="card" id="habitos-card">
+      <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>
       <div id="hab-resumo"></div>
     </div>
 
@@ -3327,7 +3336,7 @@ html.kb-open .sessao-faixa{ display:none; }
         <button class="metric-tab" type="button" data-metric="rcq">RCQ</button>
         <button class="metric-tab" type="button" data-metric="comparar" title="Peso, cintura e quadril na mesma escala: variação percentual desde o início do período">Comparar %</button>
       </div>
-      <div class="seg u-m10-0-12" id="evolucao-period">
+      <div class="seg seg-slide u-m10-0-12" id="evolucao-period">
         <button type="button" data-period="3">3 meses</button>
         <button type="button" data-period="6">6 meses</button>
         <button type="button" data-period="12">12 meses</button>
@@ -3339,24 +3348,16 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="empty-state" id="evolucao-chart-empty" hidden><div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-line-chart"/></svg></div><div class="empty-title">Sem dados suficientes ainda</div><div class="empty-text">São necessárias pelo menos duas medições no período escolhido.</div><button type="button" class="btn small primary" data-empty-go="medir">Registrar medição</button></div>
     </div>
 
-    <div class="card">
-      <div class="card-head">
-        <h2>Fotos de progresso</h2>
-        <button class="btn small" id="btn-add-foto" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="m3 16 4.5-4.5a2 2 0 0 1 2.8 0L15 16M14 13l1.5-1.5a2 2 0 0 1 2.8 0L21 14"/></svg>
-          Adicionar foto
-        </button>
+    <div class="card" id="historico-card">
+      <div class="card-head"><h2>Histórico</h2></div>
+      <div class="seg seg-slide reg-seg" id="hist-seg" role="group" aria-label="Ver no histórico">
+        <button type="button" data-hist="medicoes" class="active" aria-pressed="true">Medições</button>
+        <button type="button" data-hist="fotos" aria-pressed="false">Fotos</button>
       </div>
-      <input type="file" id="foto-input" accept="image/*" hidden>
-      <div class="hint u-mb10">Mesmo ângulo, mesma luz, intervalos regulares — é o complemento visual das suas medições.</div>
-      <div class="foto-cmp" id="foto-cmp" hidden></div>
-      <div class="fotos-grid" id="fotos-grid"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h2>Histórico de medições</h2><span class="hint" id="tabela-sort-hint" aria-live="polite">Toque numa coluna para ordenar</span></div>
+      <div class="reg-pane" id="hist-medicoes" data-hist-pane="medicoes">
+      <div class="card-head"><h3 class="dc-sub">Medições</h3><span class="hint" id="tabela-sort-hint" aria-live="polite">Toque numa coluna para ordenar</span></div>
       <div class="med-tools" id="med-tools">
-        <div class="seg" id="med-periodo" role="group" aria-label="Período do histórico">
+        <div class="seg seg-slide" id="med-periodo" role="group" aria-label="Período do histórico">
           <button type="button" data-p="30" aria-pressed="false">30 dias</button>
           <button type="button" data-p="90" aria-pressed="false">90 dias</button>
           <button type="button" data-p="365" aria-pressed="false">1 ano</button>
@@ -3382,6 +3383,21 @@ html.kb-open .sessao-faixa{ display:none; }
       </div>
       <div class="empty-state" id="tabela-empty" hidden><div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-ruler"/></svg></div><div class="empty-title">Nenhuma medição registrada ainda</div><div class="empty-text">Peso, cintura, quadril e pescoço de hoje já formam o seu ponto de partida.</div><button type="button" class="btn small primary" data-empty-go="medir">Registrar medição</button></div>
       <div class="empty-note" id="tabela-filtro-vazio" hidden>Nenhuma medição neste período. <button type="button" class="btn small ghost" data-medperiodo="all">Ver tudo</button></div>
+        <button type="button" class="btn small ghost med-mais" id="med-mais" hidden aria-expanded="false">Mostrar mais</button>
+      </div>
+      <div class="reg-pane" id="hist-fotos" data-hist-pane="fotos" hidden>
+      <div class="card-head">
+        <h3 class="dc-sub">Fotos de progresso</h3>
+        <button class="btn small" id="btn-add-foto" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="m3 16 4.5-4.5a2 2 0 0 1 2.8 0L15 16M14 13l1.5-1.5a2 2 0 0 1 2.8 0L21 14"/></svg>
+          Adicionar foto
+        </button>
+      </div>
+      <input type="file" id="foto-input" accept="image/*" hidden>
+      <div class="hint u-mb10">Mesmo ângulo, mesma luz, intervalos regulares — é o complemento visual das suas medições.</div>
+      <div class="foto-cmp" id="foto-cmp" hidden></div>
+      <div class="fotos-grid" id="fotos-grid"></div>
+      </div>
     </div>
 
   </section>
@@ -3393,9 +3409,10 @@ html.kb-open .sessao-faixa{ display:none; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v5M12 18h.01"/></svg>
       <div><strong>Você tem menos de 18 anos</strong>O corpo ainda está em crescimento, por isso o app não sugere déficit calórico nem metas de perda de peso. Os números abaixo são uma estimativa geral: para um plano alimentar de verdade, procure um(a) nutricionista ou médico(a), junto com os responsáveis.</div>
     </div>
-    <div class="card" data-dieta-dados data-sub="metas">
+    <section class="card dieta-calc" id="dieta-calc" data-dieta-dados data-sub="metas" aria-labelledby="dieta-calc-h">
       <div class="card-head">
-        <h2>Objetivo calórico</h2>
+        <h2 id="dieta-calc-h">Calorias e macros</h2>
+        <span class="hint" id="macro-hint">—</span>
       </div>
       <div class="dieta-tabs" id="seg-objetivo">
         <button data-v="deficit">Emagrecimento</button>
@@ -3403,25 +3420,25 @@ html.kb-open .sessao-faixa{ display:none; }
         <button data-v="superavit">Hipertrofia</button>
       </div>
       <div class="dieta-obj-hint" id="objetivo-explicacao"></div>
-    </div>
-
-    <div class="card dieta-meio" data-dieta-dados data-sub="metas">
-      <div class="card-head"><h2>Indicadores</h2></div>
-      <div class="indic-grid" id="dieta-stats"></div>
-    </div>
-
-    <div class="card dieta-meio" data-dieta-dados data-sub="metas">
-      <div class="card-head">
-        <h2>Distribuição de macronutrientes</h2>
-        <span class="hint" id="macro-hint">—</span>
+      <div class="dc-corpo">
+        <div class="dieta-anel is-vazio" id="dieta-anel" role="group" aria-label="Resumo da meta diária"></div>
+        <div class="dc-tabela">
+          <h3 class="dc-sub">Distribuição por macro</h3>
+          <table class="mxt" aria-label="Distribuição de macronutrientes na meta diária">
+            <colgroup><col class="c1"><col><col><col></colgroup>
+            <thead><tr><th scope="col">Macro</th><th scope="col" class="num">g por dia</th><th scope="col" class="num">g por kg</th><th scope="col" class="num">kcal</th></tr></thead>
+            <tbody id="macro-table"></tbody>
+            <tfoot><tr><td colspan="3">Meta do dia</td><td class="num" id="macro-total">—</td></tr></tfoot>
+          </table>
+        </div>
       </div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de macronutrientes (role para o lado)">
-        <table>
-          <thead><tr><th>Macro</th><th class="num">g/kg</th><th class="num">kcal</th></tr></thead>
-          <tbody id="macro-table"></tbody>
-        </table>
-      </div>
-    </div>
+      <details class="dtl" id="dieta-como">
+        <summary><span>Como calculamos</span><span class="hint" id="dieta-calc-sum">—</span></summary>
+        <div class="indic-grid" id="dieta-stats"></div>
+        <p class="hint">TMB é o gasto em repouso (fórmula de Mifflin-St Jeor) e TDEE é o gasto total com a sua rotina. A meta de calorias parte do TDEE e muda com o objetivo escolhido acima.</p>
+        <button type="button" class="link-btn" data-goto-medidas>O peso vem da última medição, em Corpo</button>
+      </details>
+    </section>
 
     <div class="card" id="cardapio-card" data-dieta-dados data-sub="cardapio">
       <div class="card-head">
@@ -3431,23 +3448,21 @@ html.kb-open .sessao-faixa{ display:none; }
       <div id="cardapio-body"></div>
     </div>
 
-    <div class="card" data-dieta-dados data-sub="metas">
-      <div class="card-head">
-        <h2>Ajuste pelo resultado</h2>
+    <section class="card dieta-meta" id="dieta-meta" data-dieta-dados data-sub="metas" aria-labelledby="dieta-meta-h">
+      <div class="card-head"><h2 id="dieta-meta-h">Meta de peso</h2></div>
+      <div id="meta-peso-body"></div>
+      <div class="dc-sep" aria-hidden="true"></div>
+      <div class="card-head dc-subhead">
+        <h3 class="dc-sub">Ritmo real do peso</h3>
         <span class="hint" id="ajuste-hint">tendência do seu peso nas últimas semanas</span>
       </div>
       <div id="ajuste-body"></div>
-    </div>
+    </section>
 
-    <div class="card" data-dieta-dados data-sub="metas">
-      <div class="card-head"><h2>Meta de peso</h2></div>
-      <div id="meta-peso-body"></div>
-    </div>
-
-    <div class="callout" data-sub="metas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-      <div>Distribua a proteína a cada 3–4 horas, em torno de 0,25 g/kg por refeição (20–40 g), priorizando fontes de rápida digestão e ricas em leucina, conforme o posicionamento da ISSN.<br><span class="prot-note">Em déficit calórico, algumas referências citam até ~2,4 g/kg; já a meta-análise de Morton et al. (2018) viu os ganhos de massa magra estabilizarem perto de 1,6 g/kg. É uma estimativa: a faixa do app continua a mesma.</span></div>
-    </div>
+    <details class="dtl dtl-info" id="dieta-proteina" data-sub="metas">
+      <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Como distribuir a proteína no dia</span></summary>
+      <p class="dtl-txt" role="note">Distribua a proteína a cada 3–4 horas, em torno de 0,25 g/kg por refeição (20–40 g), priorizando fontes de rápida digestão e ricas em leucina, conforme o posicionamento da ISSN.<br><span class="prot-note">Em déficit calórico, algumas referências citam até ~2,4 g/kg; já a meta-análise de Morton et al. (2018) viu os ganhos de massa magra estabilizarem perto de 1,6 g/kg. É uma estimativa: a faixa do app continua a mesma.</span></p>
+    </details>
 
   </section>
 
@@ -3493,20 +3508,22 @@ html.kb-open .sessao-faixa{ display:none; }
         <div class="nivel-src" id="nivel-src"></div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head">
+    <details class="card sec-card" id="ficha-card" open>
+      <summary class="card-head">
         <h2>Ficha de personagem</h2>
         <span class="hint">seus dados reais, com metáfora de RPG</span>
-      </div>
+        <svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
       <div class="attrs-grid" id="attrs-grid"></div>
-    </div>
-    <div class="card">
-      <div class="card-head">
+    </details>
+    <details class="card sec-card" id="conquistas-card" open>
+      <summary class="card-head">
         <h2>Conquistas</h2>
         <span class="hint" id="achievements-count">0 de 10 desbloqueadas</span>
-      </div>
+        <svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
       <div class="badge-grid" id="achievements-grid"></div>
-    </div>
+    </details>
     <div class="callout">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
       <div>Peso, cintura, quadril e pescoço ficam na aba <strong>Corpo</strong>, onde você registra novas medições ao longo do tempo e acompanha sua evolução.</div>
@@ -3593,7 +3610,7 @@ html.kb-open .sessao-faixa{ display:none; }
         <div class="theme-row" id="theme-row" role="radiogroup" aria-label="Tema do app"></div>
         <div id="theme-modo-wrap" hidden>
           <div class="skins-label">Modo do tema pastel</div>
-          <div class="seg" id="theme-modo-seg" role="group" aria-label="Claro ou escuro">
+          <div class="seg seg-slide" id="theme-modo-seg" role="group" aria-label="Claro ou escuro">
             <button type="button" data-v="claro" aria-pressed="false">Claro</button>
             <button type="button" data-v="escuro" aria-pressed="false">Escuro</button>
           </div>
@@ -3612,7 +3629,7 @@ html.kb-open .sessao-faixa{ display:none; }
         <span class="hint">adapta a semana inteira</span>
       </div>
       <div class="hint u-mb10">Escolha onde vai treinar e o app troca, de uma vez, os exercícios de <b>toda a sua rotina</b> pelos equivalentes sem academia (ex.: supino reto → supino com halteres). Exercícios sem versão equivalente, como prancha, continuam iguais. Voltar para <b>Academia</b> restaura os seus exercícios originais.</div>
-      <div class="seg seg-full" id="cfg-local-seg" role="group" aria-label="Onde você treina">
+      <div class="seg seg-slide seg-full" id="cfg-local-seg" role="group" aria-label="Onde você treina">
         <button type="button" data-v="academia" aria-pressed="false">Academia</button>
         <button type="button" data-v="casa" aria-pressed="false">Em casa</button>
         <button type="button" data-v="pouco" aria-pressed="false">Pouco equipamento</button>
@@ -3626,7 +3643,7 @@ html.kb-open .sessao-faixa{ display:none; }
         <span class="hint">alternar blocos de volume e força — não substitui sua rotina</span>
       </div>
       <div class="hint u-mb10">Pra quem já tem base e quer ciclar a intensidade: defina uma sequência de blocos (ex.: Volume → Força → Deload) e o app te diz em qual fase você está, com orientação de RPE/séries — sem alterar a rotina que você já montou.</div>
-      <div class="seg" id="cfg-periodizacao-seg">
+      <div class="seg seg-slide" id="cfg-periodizacao-seg">
         <button type="button" data-v="off">Desativado</button>
         <button type="button" data-v="on">Ativado</button>
       </div>
@@ -5174,7 +5191,7 @@ function renderVolumeAdjust(){
     if(volAdjOpen){
       const plan = planVolumeAdjust(volAdjMode);
       corpo =
-        '<div class="vadj-mode"><span class="vadj-note">Até onde reduzir?</span><div class="seg" role="group" aria-label="Meta do ajuste">'+
+        '<div class="vadj-mode"><span class="vadj-note">Até onde reduzir?</span><div class="seg seg-slide" role="group" aria-label="Meta do ajuste">'+
           '<button type="button" data-vadj="mode-teto" class="'+(volAdjMode==="teto"?'active':'')+'" aria-pressed="'+(volAdjMode==="teto")+'">Até o teto (MRV)</button>'+
           '<button type="button" data-vadj="mode-folga" class="'+(volAdjMode==="folga"?'active':'')+'" aria-pressed="'+(volAdjMode==="folga")+'">Com folga (meio MAV–MRV)</button>'+
         '</div></div>'+
@@ -6196,7 +6213,7 @@ function irParaMedidas(){
   setTimeout(()=>{
     const m = latestMedicao() || {};
     const alvo = document.getElementById(!(m.cinturaCm > 0) ? "m-cintura" : !(m.quadrilCm > 0) ? "m-quadril" : "m-pescoco");
-    if(alvo){ alvo.scrollIntoView({block:"center"}); alvo.focus({preventScroll:true}); }
+    if(alvo){ revelaPainelDe(alvo); alvo.scrollIntoView({block:"center"}); alvo.focus({preventScroll:true}); }
   }, 60);
 }
 document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("[data-goto-medidas], #btn-medidas-agora")) irParaMedidas(); });
@@ -8079,6 +8096,7 @@ function renderChallenges(){
     const done = weekly.filter(i=>i.done).length + monthly.filter(i=>i.done).length;
     countEl.textContent = done+" de "+total+" concluídos";
   }
+  pgbMissoes();
 }
 
 /* resumo da semana passada — reforça o padrão de constância (não só o dia de hoje),
@@ -8118,6 +8136,10 @@ function renderStreak(){
   if(flame) flame.classList.toggle("hot", streak >= 3);
   const isPerfect = engine.perfect && streak >= 7;
   if(flame) flame.classList.toggle("perfect", isPerfect);
+  { const bn = document.getElementById("streak-bonus");   // Polimento: o bônus de XP da sequência (×1,5 a partir de 7 dias, ×2 a partir de 14) aparece como selo
+    if(bn){ const mult = multiplicadorSequencia(streak, todayISO()); bn.classList.toggle("on", mult > 1);
+      bn.querySelector("b").textContent = "×"+num(mult, mult % 1 ? 1 : 0);
+      bn.querySelector("span").textContent = mult > 1 ? "de XP em cada treino" : (todayISO() < XP_NGPLUS_DESDE ? "bônus de XP começa em "+fmtDateBR(XP_NGPLUS_DESDE).slice(0,5) : "bônus de XP a partir de 7 dias seguidos"); } }
   const perfectBadge = document.getElementById("streak-perfect-badge");
   if(perfectBadge) perfectBadge.hidden = !isPerfect;
   const msg = document.getElementById("streak-msg");
@@ -8456,10 +8478,10 @@ document.addEventListener("click", e=>{
   const go = b.dataset.emptyGo;
   if(go === "perfil") openPerfilEditor();
   else if(go === "cadastro") openOnboarding();
-  else if(go === "foto"){ const f = document.getElementById("btn-add-foto"); if(f) f.click(); }
+  else if(go === "foto"){ const f = document.getElementById("btn-add-foto"); if(f){ revelaPainelDe(f); f.click(); } }
   else if(go === "treino") showTabAnimated("treino");
   else if(go === "medir"){
-    const foco = ()=>{ const i = document.getElementById("m-peso"); if(i){ i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); } };
+    const foco = ()=>{ const i = document.getElementById("m-peso"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); } };
     const corpoVisivel = !document.getElementById("view-corpo").hidden;
     if(corpoVisivel) foco(); else Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(foco, 60));
   }
@@ -9073,7 +9095,7 @@ document.getElementById("btn-quick-checkin").addEventListener("click", (e)=>{
   }
 });
 function irParaPeso(){
-  const foco = ()=>{ const i = document.getElementById("m-peso"); if(i){ i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); } };
+  const foco = ()=>{ const i = document.getElementById("m-peso"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); } };
   Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(foco, 60));
 }
 document.getElementById("btn-treino-ao-vivo").addEventListener("click", ()=>{
@@ -10494,7 +10516,7 @@ function renderLiveWorkout(body){
     '<div class="quest-carga-row"><label>Carga</label><input type="number" step="0.5" min="0" class="quest-carga-input" id="lw-carga-input" value="'+cargaAtual+'" placeholder="kg"><span class="quest-carga-hint">'+cargaHint+'</span></div>'+
     cargaQuickHtml(i, ex.nome, cargaAtual, histAntes.length ? histAntes[histAntes.length-1].peso : null)+
     (sug ? '<div class="quest-sugestao">'+ic('bulb')+' Sugestão: '+fmtKg(sug.sugerido)+' kg — '+escapeHtml(sug.texto)+'</div>' : '')+
-    '<div class="quest-rpe-row"><label>RPE</label>'+tipBtn("rpe")+'<div class="seg quest-rpe-seg" id="lw-rpe-seg">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div><span class="quest-rpe-hint">'+(rpeAtual?RPE_HINTS[rpeAtual]:"")+'</span></div>'+
+    '<div class="quest-rpe-row"><label>RPE</label>'+tipBtn("rpe")+'<div class="seg seg-slide quest-rpe-seg" id="lw-rpe-seg">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div><span class="quest-rpe-hint">'+(rpeAtual?RPE_HINTS[rpeAtual]:"")+'</span></div>'+
     '<div class="lw-progress">'+serieLogHtml(i, ex, checkin, 'lw')+'</div>'+
     restTimerCellHtml(i, ex.nome)+
     '<div class="lw-nav">'+
@@ -10774,7 +10796,7 @@ function renderWeekTrailDetail(){
           '</div>'+
           (sug ? '<div class="qc-sug">'+ICON_TIP+'<span>Sugestão: '+fmtKg(sug.sugerido)+' kg — '+escapeHtml(sug.texto)+'</span></div>' : '')+
           '<div class="qc-field"><span class="qc-label">RPE'+tipBtn("rpe")+'</span>'+
-            '<div class="seg quest-rpe-seg" data-rpeidx="'+i+'">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div>'+
+            '<div class="seg seg-slide quest-rpe-seg" data-rpeidx="'+i+'">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div>'+
             '<span class="qc-hint">'+(rpeAtual?RPE_HINTS[rpeAtual]:"Esforço da última série (opcional)")+'</span>'+
           '</div>'+
           '<div class="qc-field"><span class="qc-label">Descanso</span>'+restTimerCellHtml(i, ex.nome)+'</div>'+
@@ -11743,6 +11765,29 @@ function renderPerfilSummary(){
 }
 document.getElementById("btn-edit-perfil").addEventListener("click", openPerfilEditor);
 
+/* Polimento das telas: campo numérico com botões − e + (alvo de 44 px). O campo continua sendo um <input type=number>: teclado, leitor de tela e validação seguem iguais. */
+function stepperiza(raiz, lista){
+  lista.forEach(([id, passo, nome])=>{
+    const inp = raiz.querySelector("#"+id);
+    if(!inp || inp.closest(".stp")) return;
+    const casas = String(passo).includes(".") ? String(passo).split(".")[1].length : 0;
+    const wrap = document.createElement("span"); wrap.className = "stp";
+    const mk = (sinal, texto)=>{
+      const b = document.createElement("button"); b.type = "button"; b.className = "stp-b"; b.textContent = sinal;
+      b.setAttribute("aria-label", texto+" "+nome);
+      b.addEventListener("click", ()=>{
+        const min = inp.min !== "" ? Number(inp.min) : -Infinity, max = inp.max !== "" ? Number(inp.max) : Infinity;
+        const atual = inp.value === "" ? (sinal === "+" ? (isFinite(min) ? min - passo : 0) : (isFinite(max) ? max + passo : 0)) : Number(String(inp.value).replace(",", "."));
+        const prox = Math.min(max, Math.max(min, atual + (sinal === "+" ? passo : -passo)));
+        inp.value = prox.toFixed(casas); playSound("tick");
+        inp.dispatchEvent(new Event("input", {bubbles:true})); inp.dispatchEvent(new Event("change", {bubbles:true}));
+      });
+      return b;
+    };
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(mk("−","Diminuir")); wrap.appendChild(inp); wrap.appendChild(mk("+","Aumentar"));
+  });
+}
 function openPerfilEditor(){
   const p = state.perfil || {nomeCompleto:"", nomeUsuario:"", sexo:null, idade:"", alturaCm:175, ativo:true, nivelAtividade:"moderado", objetivo:"manutencao", pesoMetaKg:null};
   const body = document.createElement("div");
@@ -11782,6 +11827,7 @@ function openPerfilEditor(){
     '<div class="foot-note u-err" id="p-erro" role="alert"></div>'+
     '<div class="modal-actions"><button class="btn" id="p-cancel">Cancelar</button><button class="btn primary" id="p-save">Salvar perfil</button></div>';
   openModal(body);
+  stepperiza(body, [["p-idade",1,"idade"],["p-altura",1,"altura (cm)"],["p-meta",0.1,"peso meta (kg)"]]);
   body.querySelector("#p-nome").value = p.nomeCompleto || "";
   body.querySelector("#p-usuario").value = p.nomeUsuario || "";
   body.querySelector("#p-sexo").value = sexoValido(p.sexo) ? p.sexo : "N";
@@ -12053,6 +12099,8 @@ function rceHtml(med, p){
    linha de cima, então continua correta em qualquer ordenação. Vazios vão pro fim. */
 let medSort = {col:"data", dir:"desc"};
 let medPeriodo = "all";   // v88 C1: "30" | "90" | "365" | "all"
+let medMostrarTudo = false;   // Polimento (Corpo): o histórico mostra 5 medições por vez; "Mostrar mais" abre todas
+const MED_LIMITE = 5;
 let medLinhasVisiveis = [];   // v88 C1: o que está na tela agora (base do CSV)
 let medVtNames = false;   // v85: true só durante a transição de ordenação (nomes de view-transition nas linhas)
 const MED_SORT_LABEL = {data:"Data", peso:"Peso", cintura:"Cintura", quadril:"Quadril", imc:"IMC", rcq:"RCQ", bf:"% Gordura"};
@@ -12085,7 +12133,7 @@ function renderTabelaMedicoes(){
   const scrollBox = document.getElementById("med-scroll");
   const toolsBox = document.getElementById("med-tools");
   const countEl = document.getElementById("med-count");
-  if(!crono.length){ tbody.innerHTML=""; empty.hidden=false; if(vazioFiltro) vazioFiltro.hidden=true; if(toolsBox) toolsBox.hidden=true; if(countEl) countEl.textContent=""; if(scrollBox) scrollBox.hidden=true; medLinhasVisiveis=[]; return; }
+  if(!crono.length){ const mb0 = document.getElementById("med-mais"); if(mb0) mb0.hidden = true; tbody.innerHTML=""; empty.hidden=false; if(vazioFiltro) vazioFiltro.hidden=true; if(toolsBox) toolsBox.hidden=true; if(countEl) countEl.textContent=""; if(scrollBox) scrollBox.hidden=true; medLinhasVisiveis=[]; return; }
   empty.hidden = true;
   if(toolsBox) toolsBox.hidden = false;
   if(scrollBox) scrollBox.hidden = false;
@@ -12129,10 +12177,18 @@ function renderTabelaMedicoes(){
     if(va === vb) return b.iso < a.iso ? -1 : 1;           // empate: mais recente primeiro
     return (va < vb ? -1 : 1) * mult;
   });
-  medLinhasVisiveis = linhas;
-  if(scrollBox) scrollBox.classList.toggle("is-tall", linhas.length > 8);
+  medLinhasVisiveis = linhas;   // o CSV leva todas as linhas do filtro, não só as 5 da tela
+  const maisBtn = document.getElementById("med-mais");
+  const limitado = !medMostrarTudo && linhas.length > MED_LIMITE;
+  const naTela = limitado ? linhas.slice(0, MED_LIMITE) : linhas;
+  if(maisBtn){
+    maisBtn.hidden = linhas.length <= MED_LIMITE;
+    maisBtn.setAttribute("aria-expanded", String(!limitado));
+    maisBtn.textContent = limitado ? "Mostrar mais ("+(linhas.length-MED_LIMITE)+")" : "Mostrar menos";
+  }
+  if(scrollBox) scrollBox.classList.toggle("is-tall", naTela.length > 8);
   const anoAtual = todayISO().slice(0,4);
-  tbody.innerHTML = linhas.map(l=>{
+  tbody.innerHTML = naTela.map(l=>{
     let delta = "";
     if(l.diff != null && Math.abs(l.diff) >= 0.05){
       const cls = l.diff<0 ? "down" : "up";
@@ -12190,6 +12246,23 @@ async function exportarMedicoesCsv(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 1500);
 }
+/* Corpo (polimento das telas): Registrar (Medição | Hábitos) e Histórico (Medições | Fotos) mostram um painel por vez. O painel escondido continua no HTML (os campos e a lista seguem existindo). */
+function selecionaPainel(seg, k, v){
+  if(!seg) return;
+  seg.querySelectorAll("button").forEach(b=>{ const on = b.dataset[k] === v; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+  seg.parentElement.querySelectorAll(":scope > [data-"+k+"-pane]").forEach(p=>{ p.hidden = p.dataset[k+"Pane"] !== v; });
+}
+function revelaPainelDe(el){   // atalhos (Hoje → hábitos, "Preencher medidas", "Adicionar foto") abrem o painel em que o campo mora
+  const pane = el && el.closest && el.closest("[data-reg-pane][hidden], [data-hist-pane][hidden]");
+  if(!pane) return;
+  if(pane.dataset.regPane) selecionaPainel(document.getElementById("reg-seg"), "reg", pane.dataset.regPane);
+  else selecionaPainel(document.getElementById("hist-seg"), "hist", pane.dataset.histPane);
+}
+[["reg-seg","reg"],["hist-seg","hist"]].forEach(([id,k])=>{
+  const seg = document.getElementById(id);
+  if(seg) seg.addEventListener("click", e=>{ const b = e.target.closest("button[data-"+k+"]"); if(b){ playSound("tick"); selecionaPainel(seg, k, b.dataset[k]); } });
+});
+document.getElementById("med-mais").addEventListener("click", ()=>{ medMostrarTudo = !medMostrarTudo; playSound("tick"); renderTabelaMedicoes(); });
 (function setupMedFiltro(){
   const card = document.getElementById("med-tools");
   if(!card) return;
@@ -12308,6 +12381,8 @@ function renderDieta(){
   if(!p || !med){
     stats.innerHTML = indicField("TMB","—","kcal")+indicField("TDEE","—","kcal")+indicField("Meta calórica","—","kcal")+indicField("Peso considerado","—","kg");
     document.getElementById("macro-table").innerHTML = "";
+    const mt0 = document.getElementById("macro-total"); if(mt0) mt0.textContent = "—";
+    const cs0 = document.getElementById("dieta-calc-sum"); if(cs0) cs0.textContent = "—";
     const ajEl = document.getElementById("ajuste-body"); if(ajEl) ajEl.innerHTML = "";
     document.getElementById("meta-peso-body").innerHTML = "";
     renderCardapio(null, null);
@@ -12327,15 +12402,22 @@ function renderDieta(){
     indicField("Peso considerado", num(med.pesoKg,1),"kg");
 
   document.getElementById("macro-hint").textContent = num(kcalAlvo,0)+" kcal/dia";
+  const cs = document.getElementById("dieta-calc-sum"); if(cs) cs.textContent = "TMB "+num(tmb,0)+" → TDEE "+num(tdee,0)+" → meta "+num(kcalAlvo,0);
   const rows = [
-    {nome:"proteína", color:"var(--s-aqua)", d:macros.proteina},
-    {nome:"carboidrato", color:"var(--s-yellow)", d:macros.carbo},
-    {nome:"gordura", color:"var(--s-magenta)", d:macros.gordura},
+    {nome:"Proteína", cls:"p", color:"var(--s-aqua)", d:macros.proteina},
+    {nome:"Carboidrato", cls:"c", color:"var(--s-yellow)", d:macros.carbo},
+    {nome:"Gordura", cls:"g", color:"var(--s-magenta)", d:macros.gordura},
   ];
-  /* PR C (P3.1): as barras de % repetiam o cartão da meta diária (mesmos g e %); ficam só os g/kg e kcal por macro */
+  /* Polimento das telas: a tabela ganhou "g por dia" (antes só aparecia no anel), a participação de cada macro e o total "Meta do dia".
+     As barras de % de antes (PR C, P3.1) continuam fora: aqui a barra é fina e mostra a fatia das calorias, a mesma do anel. */
+  const totKcal = rows.reduce((t,r)=> t + r.d.kcal, 0) || 1;
   document.getElementById("macro-table").innerHTML = rows.map(r=>{
-    return '<tr><td class="u-lower">'+r.nome+'</td><td class="num">'+num(r.d.gkg,2)+'</td><td class="num">'+num(r.d.kcal,0)+'</td></tr>';
+    const pc = Math.round(r.d.kcal/totKcal*100);
+    return '<tr><td><span class="nm"><i class="da-sw da-'+r.cls+'" aria-hidden="true"></i>'+r.nome+'</span>'+
+      '<span class="pr" aria-hidden="true"><span class="pb"><i style="width:'+pc+'%; background:'+r.color+';"></i></span><small>'+pc+'%</small></span></td>'+
+      '<td class="num">'+num(r.d.g,0)+'</td><td class="num">'+num(r.d.gkg,2)+'</td><td class="num">'+num(r.d.kcal,0)+'</td></tr>';
   }).join("");
+  const mt = document.getElementById("macro-total"); if(mt) mt.textContent = num(kcalAlvo,0);
 
   renderAjusteResultado(med, p, kcalAlvo, tdee);
   renderMetaPeso(med, p, kcalAlvo, tdee);
@@ -12496,9 +12578,10 @@ function renderMetaPeso(med, p, kcalAlvo, tdee){
       '<div class="metaring-info">'+
         '<div><b>'+num(atual,1)+'<small> kg</small></b> <span style="font-size:var(--fs-14); color:var(--muted); font-weight:600;">atual</span></div>'+
         '<div class="metaring-sub">De '+num(inicial,1)+' kg → meta '+num(meta,1)+' kg · faltam '+num(restante,1)+' kg</div>'+
-        '<div class="metaring-eta">'+etaTxt+'</div>'+
       '</div>'+
-    '</div>';
+    '</div>'+
+    '<p class="metaring-eta" role="note">'+etaTxt+'</p>'+
+    '<button type="button" class="link-btn" data-goto="perfil">Meta definida no Perfil · editar</button>';
 }
 
 /* ============================================================
@@ -12517,9 +12600,9 @@ const TOUR_PASSOS = [
   {aba:"treino:plano", alvo:{h2:"Rotina semanal"}, t:"Sua rotina", x:"Os treinos de cada dia da semana. Dá para editar exercícios, séries e repetições, ou trocar um exercício de vez."},
   {aba:"treino:progresso", alvo:{h2:"Cargas"}, t:"Carga, repetições e RPE", x:"Registre o peso e as repetições de cada série. RPE é o quanto a série foi difícil, de 1 a 10: perto de 8 (sobram umas 2 repetições) é o ponto certo. Suba a carga aos poucos, só quando completar as repetições com boa técnica."},
   {aba:"treino:progresso", alvo:"#analise-treino-card", t:"Análise do treino", x:"Mostra se o volume de cada músculo está na faixa recomendada e como suas cargas evoluem com o tempo."},
-  {aba:"dieta:metas", alvo:{h2:"Objetivo calórico"}, t:"Dieta", x:"Calorias e macronutrientes calculados pelo seu perfil e objetivo. É uma estimativa: o app ajusta pelo seu resultado. Para menores de 18 anos não há sugestão de déficit calórico."},
+  {aba:"dieta:metas", alvo:{h2:"Calorias e macros"}, t:"Dieta", x:"Calorias e macronutrientes calculados pelo seu perfil e objetivo. É uma estimativa: o app ajusta pelo seu resultado. Para menores de 18 anos não há sugestão de déficit calórico."},
   {aba:"dieta:cardapio", alvo:"#cardapio-card", t:"Cardápio da semana", x:"Ideias de refeições que batem com a sua meta, com lista de compras. Use Meus alimentos para marcar só o que você come (o cardápio e a lista de compras seguem a sua escolha) e Trocar alimentos para escolher outro alimento da mesma categoria; a porção se ajusta sozinha."},
-  {aba:"corpo", alvo:{h2:"Nova medição"}, t:"Medidas e fotos", x:"Registre peso e medidas, de preferência sempre no mesmo horário, para ver a evolução nos gráficos. As fotos de progresso ficam só na sua conta."},
+  {aba:"corpo", alvo:{h2:"Registrar"}, t:"Medidas e fotos", x:"Registre peso e medidas, de preferência sempre no mesmo horário, para ver a evolução nos gráficos. As fotos de progresso ficam só na sua conta."},
   {aba:"perfil", alvo:{h2:"Ficha de personagem"}, t:"Seu personagem", x:"Nível, XP e atributos sobem com a constância. As conquistas desbloqueiam quando você bate marcos."},
   {aba:"perfil", alvo:"#perfil-subnav", t:"Mais do app", x:"As abas no topo do Perfil levam às Configurações e ao Sobre, que reúne o Glossário (termos explicados) e as fontes dos cálculos."},
   {aba:"config", alvo:"#cfg-conta", t:"Seus dados", x:"Tudo é salvo primeiro no aparelho, por isso o app funciona sem internet, e vai para a nuvem quando houver conexão. Aqui você sincroniza, sai da conta e pode pedir o código de novo depois de um tempo fora do app."},

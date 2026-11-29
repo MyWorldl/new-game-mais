@@ -29,15 +29,15 @@ habjs=open(base+'/ng-habitos.js',encoding='utf8').read()
 
 # (1) conquistas: renderAchievements novo (o antigo é renomeado e fica sem uso) + card "Próximos marcos"
 rep('function renderAchievements(){\n', conq+'function renderAchievementsLegado(){\n')
-rep('<div class="card">\n      <div class="card-head">\n        <h2>Conquistas</h2>',
-    '<div class="card" id="marcos-card">\n      <div class="card-head">\n        <h2>Próximos marcos</h2>\n        <span class="hint">o que falta para o próximo passo</span>\n      </div>\n      <ul class="marcos-list" id="marcos-list"></ul>\n    </div>\n    <div class="card">\n      <div class="card-head">\n        <h2>Conquistas</h2>')
+rep('<details class="card sec-card" id="conquistas-card" open>',
+    '<details class="card sec-card" id="marcos-card" open>\n      <summary class="card-head">\n        <h2>Próximos marcos</h2>\n        <span class="hint">o que falta para o próximo passo</span>\n        <svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>\n      </summary>\n      <ul class="marcos-list" id="marcos-list"></ul>\n    </details>\n    <details class="card sec-card" id="conquistas-card" open>')
 rep('perfil: [renderRadar, renderAttrs, renderPerfilSummary, renderAchievements]','perfil: [renderRadar, renderAttrs, renderPerfilSummary, renderMarcos, renderAchievements]')
 
 # (2) calendário mensal na Constância (Treino)
 rep('function renderHeatmap(){\n', cal.replace('function renderHeatmap(){\n  if(constanciaModo','function renderHeatmap(){\n  if(constanciaModo')+'function renderHeatmapSemanas(){\n')
 rep('<span class="hint">Cada barra é uma semana</span>','<span class="hint" id="constancia-hint">Cada barra é uma semana</span>')
-rep('      <div class="seg u-mb12" id="constancia-period">',
-    '      <div class="seg u-mb12" id="constancia-modo" role="group" aria-label="Modo de visualização"><button type="button" data-modo="semanas" class="active" aria-pressed="true">Semanas</button><button type="button" data-modo="mes" aria-pressed="false">Mês</button></div>\n      <div id="constancia-semanas">\n      <div class="seg u-mb12" id="constancia-period">')
+rep('      <div class="seg seg-slide u-mb12" id="constancia-period">',
+    '      <div class="seg seg-slide u-mb12" id="constancia-modo" role="group" aria-label="Modo de visualização"><button type="button" data-modo="semanas" class="active" aria-pressed="true">Semanas</button><button type="button" data-modo="mes" aria-pressed="false">Mês</button></div>\n      <div id="constancia-semanas">\n      <div class="seg seg-slide u-mb12" id="constancia-period">')
 rep('Sem dado (antes do seu cadastro ou semana ainda não chegou)</div>\n      </div>\n    </div>\n',
     'Sem dado (antes do seu cadastro ou semana ainda não chegou)</div>\n      </div>\n      </div>\n      <div id="constancia-mes" hidden></div>\n    </div>\n')
 
@@ -91,8 +91,9 @@ rep('<section class="card plano-porque" id="plano-porque-hoje" aria-labelledby="
     '    <section class="hoje-metricas" id="hoje-metricas" aria-labelledby="hm-t">\n      <h2 class="sr-only" id="hm-t">Resumo de hoje</h2>\n      <div class="hm-trilho" id="hm-trilho" role="group" aria-roledescription="carrossel" aria-label="Métricas de hoje"></div>\n      <div class="hm-dots" id="hm-dots" aria-hidden="true"></div>\n    </section>\n')
 # Missões unificadas: o seletor que já existia ganha "Hoje" (missões do dia) antes de "Esta semana" e "Este mês"
 rep('<div class="card-head"><h2 id="missoes-t">Missões</h2><span class="hint" id="challenges-count">0 de 6 concluídos</span></div>\n      <div class="seg chal-tabs" id="chal-tabs">\n        <button type="button" data-scope="semana" class="active">Esta semana</button>\n        <button type="button" data-scope="mes">Este mês</button>\n      </div>\n      <div class="chal-card-grid" id="chal-grid"></div>',
-    '<div class="card-head"><h2 id="missoes-t">Missões</h2><span class="hint" id="hmi-count"></span><span class="hint" id="challenges-count" hidden>0 de 6 concluídos</span></div>\n'
-    '      <div class="seg chal-tabs" id="chal-tabs" role="group" aria-label="Período das missões">\n        <button type="button" data-scope="hoje" class="active" aria-pressed="true">Hoje</button>\n        <button type="button" data-scope="semana" aria-pressed="false">Esta semana</button>\n        <button type="button" data-scope="mes" aria-pressed="false">Este mês</button>\n      </div>\n'
+    '<div class="card-head"><h2 id="missoes-t">Missões</h2><span class="cnt" id="hmi-count"></span><span class="cnt" id="challenges-count" hidden>0 de 6 concluídos</span></div>\n'
+    '      <div class="pgb" id="chal-pgb" role="img" aria-label="Progresso das missões" hidden><i></i></div>\n'
+    '      <div class="seg seg-slide chal-tabs" id="chal-tabs" role="group" aria-label="Período das missões">\n        <button type="button" data-scope="hoje" class="active" aria-pressed="true">Hoje</button>\n        <button type="button" data-scope="semana" aria-pressed="false">Esta semana</button>\n        <button type="button" data-scope="mes" aria-pressed="false">Este mês</button>\n      </div>\n'
     '      <div class="hoje-missoes" id="hoje-missoes"><ul class="hmi-lista" id="hmi-lista"></ul></div>\n      <div class="chal-card-grid" id="chal-grid" hidden></div>')
 rep('function renderNivel(){\n', hoje+'function renderNivel(){\n')
 # ===== Ranking entre cadastrados (tabela ranking no Supabase; card em Hoje, sub-aba Treino › Ranking, chave em Configurações) =====
@@ -122,9 +123,7 @@ rep('renderNivel(); renderNavExtras();            // aparece','renderNivel(); re
 
 # ===== Fase 6 (v3) — Dieta: anel de calorias e macros (só visual) =====
 dieta=open(base+'/ng-dieta.js',encoding='utf8').read()
-rep('    <div class="card" data-dieta-dados data-sub="metas">\n      <div class="card-head">\n        <h2>Objetivo calórico</h2>',
-    '    <section class="card dieta-anel is-vazio" id="dieta-anel" data-dieta-dados data-sub="metas" aria-label="Resumo da meta diária"></section>\n'
-    '    <div class="card" data-dieta-dados data-sub="metas">\n      <div class="card-head">\n        <h2>Objetivo calórico</h2>')
+# (o contêiner #dieta-anel agora já vem em app.html, dentro do cartão "Calorias e macros")
 rep('function renderNivel(){\n', dieta+'function renderNivel(){\n')
 rep('  renderMetaPeso(med, p, kcalAlvo, tdee);\n  renderCardapio(kcalAlvo, macros);\n}','  renderMetaPeso(med, p, kcalAlvo, tdee);\n  renderDietaAnel(kcalAlvo, macros);\n  renderCardapio(kcalAlvo, macros);\n}')
 rep('    renderCardapio(null, null);\n    return;\n  }\n\n  const tmb','    renderDietaAnel(null, null);\n    renderCardapio(null, null);\n    return;\n  }\n\n  const tmb')

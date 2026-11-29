@@ -1,4 +1,4 @@
-// Tabelas que rolam para o lado (Corpo: histórico de medições; Dieta: macronutrientes): sombra nas bordas indica que há mais conteúdo.
+// Tabelas que rolam para o lado (Corpo: histórico de medições; a tabela de macros da Dieta agora cabe sem rolar): sombra nas bordas indica que há mais conteúdo.
 // Uso: SP=... node tabelas-sombra-rolagem.js http://localhost:8791
 const { chromium } = require('playwright'); const fs = require('fs');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
@@ -32,12 +32,11 @@ const iso = k => { const d = new Date(Date.now() - k * 6 * 864e5); return d.getF
   if (axeSrc) { await p.evaluate(axeSrc); const v = await p.evaluate(async () => (await axe.run('#med-scroll', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); t('Corpo: axe sem violações na tabela de medições', v.length === 0, v.join(',')); }
   t('Corpo: sem erros de JavaScript', p.errs.length === 0, p.errs.join(' | ')); await c.close();
 
-  // 2) Dieta: a tabela de macros usa o mesmo tratamento
+  // 2) Dieta: depois do polimento a tabela de macros (4 colunas, layout fixo) cabe sem rolar, então não precisa de região rolável nem de sombras
   ({ c, p } = await abre(360));
   await p.evaluate(() => document.getElementById('tab-dieta').click()); await p.waitForTimeout(2200);
-  const d = await info(p, '#view-dieta .table-scroll');
-  t('Dieta 360: a tabela de macros tem as mesmas sombras de rolagem', d && d.img === 4 && d.att === 'local, local, scroll, scroll', JSON.stringify(d));
-  t('Dieta 360: região rolável rotulada e focável', d && d.role === 'region' && /role para o lado/.test(d.lab || '') && d.tab === 0, JSON.stringify(d));
+  const d = await p.evaluate(() => { const tb = document.querySelector('#dieta-calc .mxt'); const w = tb.closest('.table-scroll'); return { cabe: tb.scrollWidth <= tb.parentElement.clientWidth + 1, scroll: !!w, esc: document.documentElement.scrollWidth <= innerWidth }; });
+  t('Dieta 360: a tabela de macros cabe sem rolar para o lado e a página não estoura', d.cabe && !d.scroll && d.esc, JSON.stringify(d));
   t('Dieta: sem erros de JavaScript', p.errs.length === 0, p.errs.join(' | ')); await c.close();
 
   // 3) claro e tablet/desktop: nada quebra

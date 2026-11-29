@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.114ad3296c.css">
+<link rel="stylesheet" href="app.6d010bff35.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -106,8 +106,9 @@
     </button>
 
     <section class="card" id="cc-missoes" aria-labelledby="missoes-t">
-      <div class="card-head"><h2 id="missoes-t">Missões</h2><span class="hint" id="hmi-count"></span><span class="hint" id="challenges-count" hidden>0 de 6 concluídos</span></div>
-      <div class="seg chal-tabs" id="chal-tabs" role="group" aria-label="Período das missões">
+      <div class="card-head"><h2 id="missoes-t">Missões</h2><span class="cnt" id="hmi-count"></span><span class="cnt" id="challenges-count" hidden>0 de 6 concluídos</span></div>
+      <div class="pgb" id="chal-pgb" role="img" aria-label="Progresso das missões" hidden><i></i></div>
+      <div class="seg seg-slide chal-tabs" id="chal-tabs" role="group" aria-label="Período das missões">
         <button type="button" data-scope="hoje" class="active" aria-pressed="true">Hoje</button>
         <button type="button" data-scope="semana" aria-pressed="false">Esta semana</button>
         <button type="button" data-scope="mes" aria-pressed="false">Este mês</button>
@@ -151,6 +152,7 @@
           </div>
         </div>
         <span class="perfect-badge" id="streak-perfect-badge" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trophy"/></svg> Sequência perfeita — nenhum congelamento usado</span>
+        <span class="streak-bonus" id="streak-bonus"><b>×1</b><span>bônus de XP a partir de 7 dias seguidos</span></span>
         <div class="foot-note" style="color:inherit; opacity:.85; text-align:left; margin-top:var(--sp-2);" id="streak-msg">Registre seu primeiro treino para começar a sequência.</div>
         <div class="streak-milestone">
           <div class="streak-milestone-top"><span id="streak-milestone-label">Próxima meta: 7 dias</span><span id="streak-milestone-frac">0/7</span></div>
@@ -215,7 +217,7 @@
 
     <section class="card cc-fixo-card" id="cc-peso" aria-labelledby="weight-title">
       <div class="card-head"><h2 id="weight-title">Peso — últimos 90 dias</h2><span class="hint" id="weight-trend-hint">—</span></div>
-      <div class="seg period-seg" id="weight-period" role="group" aria-label="Período do gráfico de peso">
+      <div class="seg seg-slide period-seg" id="weight-period" role="group" aria-label="Período do gráfico de peso">
         <button type="button" data-p="30" aria-pressed="false">30 dias</button>
         <button type="button" data-p="90" class="active" aria-pressed="true">90 dias</button>
         <button type="button" data-p="all" aria-pressed="false">Tudo</button>
@@ -267,9 +269,9 @@
         <h2 id="constancia-title">Constância — últimas 8 semanas</h2>
         <span class="hint" id="constancia-hint">Cada barra é uma semana</span>
       </div>
-      <div class="seg u-mb12" id="constancia-modo" role="group" aria-label="Modo de visualização"><button type="button" data-modo="semanas" class="active" aria-pressed="true">Semanas</button><button type="button" data-modo="mes" aria-pressed="false">Mês</button></div>
+      <div class="seg seg-slide u-mb12" id="constancia-modo" role="group" aria-label="Modo de visualização"><button type="button" data-modo="semanas" class="active" aria-pressed="true">Semanas</button><button type="button" data-modo="mes" aria-pressed="false">Mês</button></div>
       <div id="constancia-semanas">
-      <div class="seg u-mb12" id="constancia-period">
+      <div class="seg seg-slide u-mb12" id="constancia-period">
         <button type="button" data-weeks="8" class="active">8 sem.</button>
         <button type="button" data-weeks="16">16 sem.</button>
         <button type="button" data-weeks="26">26 sem.</button>
@@ -311,7 +313,7 @@
           <select id="carga-chart-select" class="carga-chart-select" data-ngselect aria-label="Exercício do gráfico de cargas"></select>
           <div class="carga-chart-stats" id="carga-chart-stats"></div>
         </div>
-        <div class="seg period-seg" id="carga-period" role="group" aria-label="Período do gráfico de cargas">
+        <div class="seg seg-slide period-seg" id="carga-period" role="group" aria-label="Período do gráfico de cargas">
           <button type="button" data-p="90" aria-pressed="false">3 meses</button>
           <button type="button" data-p="180" aria-pressed="false">6 meses</button>
           <button type="button" data-p="all" class="active" aria-pressed="true">Tudo</button>
@@ -445,8 +447,13 @@
     <section class="corpo-kpis" id="corpo-kpis" aria-label="Resumo do corpo"></section>
 
     <div class="two-col">
-      <div class="card">
-        <div class="card-head"><h2>Nova medição</h2></div>
+      <div class="card" id="registrar-card">
+        <div class="card-head"><h2>Registrar</h2></div>
+        <div class="seg seg-slide reg-seg" id="reg-seg" role="group" aria-label="O que registrar">
+          <button type="button" data-reg="medicao" class="active" aria-pressed="true">Medição</button>
+          <button type="button" data-reg="habitos" aria-pressed="false">Hábitos <span class="hab-opt">opcional</span></button>
+        </div>
+        <div class="reg-pane" id="reg-medicao" data-reg-pane="medicao">
         <div class="callout atalho-medidas" id="medidas-atalho" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div><strong>Falta pouco para liberar RCQ e % de gordura.</strong> Cintura, quadril e pescoço são opcionais e você pode medir quando quiser. <button type="button" class="link-btn" id="btn-medidas-agora">Medir agora</button></div></div>
         <details class="como-medir" id="como-medir"><summary>Como medir, passo a passo</summary><div id="como-medir-body"></div></details>
         <form id="form-medicao" class="grid u-gap10" novalidate>
@@ -466,16 +473,9 @@
           <button class="btn primary block" type="submit">Salvar medição de hoje</button>
           <div class="foot-note" id="medicao-status"></div>
         </form>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Composição corporal</h2></div>
-        <div id="comp-body"></div>
-      </div>
-    </div>
-
-    <div class="card" id="habitos-card">
-      <div class="card-head"><h2>Hábitos <span class="hab-opt">opcional</span></h2><button type="button" class="info-tip" popovertarget="tip-pop" data-tip="hab" aria-label="O que são hábitos?" aria-expanded="false">?</button></div>
+        </div>
+        <div class="reg-pane" id="reg-habitos" data-reg-pane="habitos" hidden>
+          <div class="reg-pane-head"><button type="button" class="info-tip" popovertarget="tip-pop" data-tip="hab" aria-label="O que são hábitos?" aria-expanded="false">?</button></div>
       <p class="hab-intro">Sono, passos e cárdio leve ajudam na recuperação; a água entra só como registro. Registre só se quiser: não vale XP e não entra na sequência.</p>
       <form id="form-habitos" class="grid u-gap10" novalidate>
         <div class="field-row hab-dia">
@@ -498,6 +498,17 @@
         <div class="med-aviso" id="hab-aviso" role="alert" hidden></div>
         <button class="btn primary block" type="submit">Salvar hábitos do dia</button>
       </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Composição corporal</h2></div>
+        <div id="comp-body"></div>
+      </div>
+    </div>
+
+    <div class="card" id="habitos-card">
+      <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>
       <div id="hab-resumo"></div>
       <div id="hab-grade"></div>
     </div>
@@ -516,7 +527,7 @@
         <button class="metric-tab" type="button" data-metric="rcq">RCQ</button>
         <button class="metric-tab" type="button" data-metric="comparar" title="Peso, cintura e quadril na mesma escala: variação percentual desde o início do período">Comparar %</button>
       </div>
-      <div class="seg u-m10-0-12" id="evolucao-period">
+      <div class="seg seg-slide u-m10-0-12" id="evolucao-period">
         <button type="button" data-period="3">3 meses</button>
         <button type="button" data-period="6">6 meses</button>
         <button type="button" data-period="12">12 meses</button>
@@ -528,24 +539,16 @@
       <div class="empty-state" id="evolucao-chart-empty" hidden><div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-line-chart"/></svg></div><div class="empty-title">Sem dados suficientes ainda</div><div class="empty-text">São necessárias pelo menos duas medições no período escolhido.</div><button type="button" class="btn small primary" data-empty-go="medir">Registrar medição</button></div>
     </div>
 
-    <div class="card">
-      <div class="card-head">
-        <h2>Fotos de progresso</h2>
-        <button class="btn small" id="btn-add-foto" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="m3 16 4.5-4.5a2 2 0 0 1 2.8 0L15 16M14 13l1.5-1.5a2 2 0 0 1 2.8 0L21 14"/></svg>
-          Adicionar foto
-        </button>
+    <div class="card" id="historico-card">
+      <div class="card-head"><h2>Histórico</h2></div>
+      <div class="seg seg-slide reg-seg" id="hist-seg" role="group" aria-label="Ver no histórico">
+        <button type="button" data-hist="medicoes" class="active" aria-pressed="true">Medições</button>
+        <button type="button" data-hist="fotos" aria-pressed="false">Fotos</button>
       </div>
-      <input type="file" id="foto-input" accept="image/*" hidden>
-      <div class="hint u-mb10">Mesmo ângulo, mesma luz, intervalos regulares — é o complemento visual das suas medições.</div>
-      <div class="foto-cmp" id="foto-cmp" hidden></div>
-      <div class="fotos-grid" id="fotos-grid"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-head"><h2>Histórico de medições</h2><span class="hint" id="tabela-sort-hint" aria-live="polite">Toque numa coluna para ordenar</span></div>
+      <div class="reg-pane" id="hist-medicoes" data-hist-pane="medicoes">
+      <div class="card-head"><h3 class="dc-sub">Medições</h3><span class="hint" id="tabela-sort-hint" aria-live="polite">Toque numa coluna para ordenar</span></div>
       <div class="med-tools" id="med-tools">
-        <div class="seg" id="med-periodo" role="group" aria-label="Período do histórico">
+        <div class="seg seg-slide" id="med-periodo" role="group" aria-label="Período do histórico">
           <button type="button" data-p="30" aria-pressed="false">30 dias</button>
           <button type="button" data-p="90" aria-pressed="false">90 dias</button>
           <button type="button" data-p="365" aria-pressed="false">1 ano</button>
@@ -571,6 +574,21 @@
       </div>
       <div class="empty-state" id="tabela-empty" hidden><div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-ruler"/></svg></div><div class="empty-title">Nenhuma medição registrada ainda</div><div class="empty-text">Peso, cintura, quadril e pescoço de hoje já formam o seu ponto de partida.</div><button type="button" class="btn small primary" data-empty-go="medir">Registrar medição</button></div>
       <div class="empty-note" id="tabela-filtro-vazio" hidden>Nenhuma medição neste período. <button type="button" class="btn small ghost" data-medperiodo="all">Ver tudo</button></div>
+        <button type="button" class="btn small ghost med-mais" id="med-mais" hidden aria-expanded="false">Mostrar mais</button>
+      </div>
+      <div class="reg-pane" id="hist-fotos" data-hist-pane="fotos" hidden>
+      <div class="card-head">
+        <h3 class="dc-sub">Fotos de progresso</h3>
+        <button class="btn small" id="btn-add-foto" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="m3 16 4.5-4.5a2 2 0 0 1 2.8 0L15 16M14 13l1.5-1.5a2 2 0 0 1 2.8 0L21 14"/></svg>
+          Adicionar foto
+        </button>
+      </div>
+      <input type="file" id="foto-input" accept="image/*" hidden>
+      <div class="hint u-mb10">Mesmo ângulo, mesma luz, intervalos regulares — é o complemento visual das suas medições.</div>
+      <div class="foto-cmp" id="foto-cmp" hidden></div>
+      <div class="fotos-grid" id="fotos-grid"></div>
+      </div>
     </div>
 
   </section>
@@ -582,10 +600,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v5M12 18h.01"/></svg>
       <div><strong>Você tem menos de 18 anos</strong>O corpo ainda está em crescimento, por isso o app não sugere déficit calórico nem metas de perda de peso. Os números abaixo são uma estimativa geral: para um plano alimentar de verdade, procure um(a) nutricionista ou médico(a), junto com os responsáveis.</div>
     </div>
-    <section class="card dieta-anel is-vazio" id="dieta-anel" data-dieta-dados data-sub="metas" aria-label="Resumo da meta diária"></section>
-    <div class="card" data-dieta-dados data-sub="metas">
+    <section class="card dieta-calc" id="dieta-calc" data-dieta-dados data-sub="metas" aria-labelledby="dieta-calc-h">
       <div class="card-head">
-        <h2>Objetivo calórico</h2>
+        <h2 id="dieta-calc-h">Calorias e macros</h2>
+        <span class="hint" id="macro-hint">—</span>
       </div>
       <div class="dieta-tabs" id="seg-objetivo">
         <button data-v="deficit">Emagrecimento</button>
@@ -593,25 +611,25 @@
         <button data-v="superavit">Hipertrofia</button>
       </div>
       <div class="dieta-obj-hint" id="objetivo-explicacao"></div>
-    </div>
-
-    <div class="card dieta-meio" data-dieta-dados data-sub="metas">
-      <div class="card-head"><h2>Indicadores</h2></div>
-      <div class="indic-grid" id="dieta-stats"></div>
-    </div>
-
-    <div class="card dieta-meio" data-dieta-dados data-sub="metas">
-      <div class="card-head">
-        <h2>Distribuição de macronutrientes</h2>
-        <span class="hint" id="macro-hint">—</span>
+      <div class="dc-corpo">
+        <div class="dieta-anel is-vazio" id="dieta-anel" role="group" aria-label="Resumo da meta diária"></div>
+        <div class="dc-tabela">
+          <h3 class="dc-sub">Distribuição por macro</h3>
+          <table class="mxt" aria-label="Distribuição de macronutrientes na meta diária">
+            <colgroup><col class="c1"><col><col><col></colgroup>
+            <thead><tr><th scope="col">Macro</th><th scope="col" class="num">g por dia</th><th scope="col" class="num">g por kg</th><th scope="col" class="num">kcal</th></tr></thead>
+            <tbody id="macro-table"></tbody>
+            <tfoot><tr><td colspan="3">Meta do dia</td><td class="num" id="macro-total">—</td></tr></tfoot>
+          </table>
+        </div>
       </div>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de macronutrientes (role para o lado)">
-        <table>
-          <thead><tr><th>Macro</th><th class="num">g/kg</th><th class="num">kcal</th></tr></thead>
-          <tbody id="macro-table"></tbody>
-        </table>
-      </div>
-    </div>
+      <details class="dtl" id="dieta-como">
+        <summary><span>Como calculamos</span><span class="hint" id="dieta-calc-sum">—</span></summary>
+        <div class="indic-grid" id="dieta-stats"></div>
+        <p class="hint">TMB é o gasto em repouso (fórmula de Mifflin-St Jeor) e TDEE é o gasto total com a sua rotina. A meta de calorias parte do TDEE e muda com o objetivo escolhido acima.</p>
+        <button type="button" class="link-btn" data-goto-medidas>O peso vem da última medição, em Corpo</button>
+      </details>
+    </section>
 
     <div class="card" id="cardapio-card" data-dieta-dados data-sub="cardapio">
       <div class="card-head">
@@ -621,23 +639,21 @@
       <div id="cardapio-body"></div>
     </div>
 
-    <div class="card" data-dieta-dados data-sub="metas">
-      <div class="card-head">
-        <h2>Ajuste pelo resultado</h2>
+    <section class="card dieta-meta" id="dieta-meta" data-dieta-dados data-sub="metas" aria-labelledby="dieta-meta-h">
+      <div class="card-head"><h2 id="dieta-meta-h">Meta de peso</h2></div>
+      <div id="meta-peso-body"></div>
+      <div class="dc-sep" aria-hidden="true"></div>
+      <div class="card-head dc-subhead">
+        <h3 class="dc-sub">Ritmo real do peso</h3>
         <span class="hint" id="ajuste-hint">tendência do seu peso nas últimas semanas</span>
       </div>
       <div id="ajuste-body"></div>
-    </div>
+    </section>
 
-    <div class="card" data-dieta-dados data-sub="metas">
-      <div class="card-head"><h2>Meta de peso</h2></div>
-      <div id="meta-peso-body"></div>
-    </div>
-
-    <div class="callout" data-sub="metas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-      <div>Distribua a proteína a cada 3–4 horas, em torno de 0,25 g/kg por refeição (20–40 g), priorizando fontes de rápida digestão e ricas em leucina, conforme o posicionamento da ISSN.<br><span class="prot-note">Em déficit calórico, algumas referências citam até ~2,4 g/kg; já a meta-análise de Morton et al. (2018) viu os ganhos de massa magra estabilizarem perto de 1,6 g/kg. É uma estimativa: a faixa do app continua a mesma.</span></div>
-    </div>
+    <details class="dtl dtl-info" id="dieta-proteina" data-sub="metas">
+      <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Como distribuir a proteína no dia</span></summary>
+      <p class="dtl-txt" role="note">Distribua a proteína a cada 3–4 horas, em torno de 0,25 g/kg por refeição (20–40 g), priorizando fontes de rápida digestão e ricas em leucina, conforme o posicionamento da ISSN.<br><span class="prot-note">Em déficit calórico, algumas referências citam até ~2,4 g/kg; já a meta-análise de Morton et al. (2018) viu os ganhos de massa magra estabilizarem perto de 1,6 g/kg. É uma estimativa: a faixa do app continua a mesma.</span></p>
+    </details>
 
   </section>
 
@@ -683,27 +699,30 @@
         <div class="nivel-src" id="nivel-src"></div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head">
+    <details class="card sec-card" id="ficha-card" open>
+      <summary class="card-head">
         <h2>Ficha de personagem</h2>
-      </div>
+        <svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
       <div class="attrs-radar" id="attrs-radar"></div>
       <div class="attrs-grid" id="attrs-grid"></div>
-    </div>
-    <div class="card" id="marcos-card">
-      <div class="card-head">
+    </details>
+    <details class="card sec-card" id="marcos-card" open>
+      <summary class="card-head">
         <h2>Próximos marcos</h2>
         <span class="hint">o que falta para o próximo passo</span>
-      </div>
+        <svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
       <ul class="marcos-list" id="marcos-list"></ul>
-    </div>
-    <div class="card">
-      <div class="card-head">
+    </details>
+    <details class="card sec-card" id="conquistas-card" open>
+      <summary class="card-head">
         <h2>Conquistas</h2>
         <span class="hint" id="achievements-count">0 de 10 desbloqueadas</span>
-      </div>
+        <svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
       <div class="badge-grid" id="achievements-grid"></div>
-    </div>
+    </details>
     <div class="callout">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
       <div>Peso, cintura, quadril e pescoço ficam na aba <strong>Corpo</strong>, onde você registra novas medições ao longo do tempo e acompanha sua evolução.</div>
@@ -790,7 +809,7 @@
         <div class="theme-row" id="theme-row" role="radiogroup" aria-label="Tema do app"></div>
         <div id="theme-modo-wrap" hidden>
           <div class="skins-label">Modo do tema pastel</div>
-          <div class="seg" id="theme-modo-seg" role="group" aria-label="Claro ou escuro">
+          <div class="seg seg-slide" id="theme-modo-seg" role="group" aria-label="Claro ou escuro">
             <button type="button" data-v="claro" aria-pressed="false">Claro</button>
             <button type="button" data-v="escuro" aria-pressed="false">Escuro</button>
           </div>
@@ -809,7 +828,7 @@
         <span class="hint">adapta a semana inteira</span>
       </div>
       <div class="hint u-mb10">Escolha onde vai treinar e o app troca, de uma vez, os exercícios de <b>toda a sua rotina</b> pelos equivalentes sem academia (ex.: supino reto → supino com halteres). Exercícios sem versão equivalente, como prancha, continuam iguais. Voltar para <b>Academia</b> restaura os seus exercícios originais.</div>
-      <div class="seg seg-full" id="cfg-local-seg" role="group" aria-label="Onde você treina">
+      <div class="seg seg-slide seg-full" id="cfg-local-seg" role="group" aria-label="Onde você treina">
         <button type="button" data-v="academia" aria-pressed="false">Academia</button>
         <button type="button" data-v="casa" aria-pressed="false">Em casa</button>
         <button type="button" data-v="pouco" aria-pressed="false">Pouco equipamento</button>
@@ -823,7 +842,7 @@
         <span class="hint">alternar blocos de volume e força — não substitui sua rotina</span>
       </div>
       <div class="hint u-mb10">Pra quem já tem base e quer ciclar a intensidade: defina uma sequência de blocos (ex.: Volume → Força → Deload) e o app te diz em qual fase você está, com orientação de RPE/séries — sem alterar a rotina que você já montou.</div>
-      <div class="seg" id="cfg-periodizacao-seg">
+      <div class="seg seg-slide" id="cfg-periodizacao-seg">
         <button type="button" data-v="off">Desativado</button>
         <button type="button" data-v="on">Ativado</button>
       </div>
@@ -1061,6 +1080,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.fdd7e6b354.js"></script>
+<script defer src="app.6f27dbec8a.js"></script>
 
 </body></html>
