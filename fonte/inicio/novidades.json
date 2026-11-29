@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-87", "data": "29/11/2026",
+    "titulo": "App Android: corrige o fechamento ao abrir",
+    "itens": [
+      { "t": "correcao", "x": "O app Android 1.1.0 abria e fechava na hora. A causa era uma peça que o Android exige e faltava no pacote; o app 1.1.1 já vem com ela e abre normalmente." },
+      { "t": "melhoria", "x": "O APK 1.1.1 mantém o ícone novo (triângulo verde) e a mesma assinatura do 1.1.0, então ele instala por cima do 1.1.0 sem desinstalar." },
+      { "t": "melhoria", "x": "Quem ainda tem o app antigo (raio) precisa desinstalá-lo uma vez antes de instalar este; os dados ficam na nuvem." }
+    ]
+  },
+  {
     "v": "ng-modular-86", "data": "29/11/2026",
     "titulo": "App Android com o ícone novo",
     "itens": [
