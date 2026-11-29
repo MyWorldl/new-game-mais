@@ -172,11 +172,34 @@ function rkPodioHtml(l, mk, eu){
       '<span class="rk-pd-deg" aria-hidden="true">'+r.pos+'</span></li>';
   }).join("")+'</ol>';
 }
-function rkResumoHtml(l, meu){
+/* Variação de posição (▲/▼): sem servidor nem rotina agendada. O próprio aparelho guarda a sua posição vista em cada dia (ng_rk_pos) e compara com a
+   última vez que você viu o ranking em outro dia. A chave inclui a semana ou o mês, então ao virar o período a comparação recomeça. Só você vê isso. */
+function rkVarChave(){ const r = rkRefs(); return rkPeriodo + (rkPeriodo === "semana" ? ":"+r.semana : rkPeriodo === "mes" ? ":"+r.mes : "") + "|" + rkMetrica; }
+function rkVariacao(pos){
+  let h = {};
+  try{ h = JSON.parse(localStorage.getItem("ng_rk_pos") || "{}") || {}; }catch(e){ h = {}; }
+  if(!h || typeof h !== "object" || Array.isArray(h)) h = {};
+  const k = rkVarChave(), hoje = todayISO();
+  let lista = Array.isArray(h[k]) ? h[k].filter(x=> x && typeof x.d === "string" && isFinite(x.p)) : [];
+  const ant = lista.filter(x=> x.d < hoje).sort((a, b)=> a.d < b.d ? 1 : -1)[0] || null;
+  h[k] = lista.filter(x=> x.d !== hoje).concat([{d:hoje, p:pos}]).sort((a, b)=> a.d < b.d ? -1 : 1).slice(-3);
+  const chaves = Object.keys(h);
+  if(chaves.length > 30){ chaves.sort((a, b)=> String((h[a][h[a].length-1] || {}).d) < String((h[b][h[b].length-1] || {}).d) ? -1 : 1).slice(0, chaves.length - 30).forEach(c=> { delete h[c]; }); }
+  try{ localStorage.setItem("ng_rk_pos", JSON.stringify(h)); }catch(e){}
+  return ant ? {delta: ant.p - pos, d: ant.d} : null;
+}
+function rkVarHtml(v){
+  if(!v) return "";
+  const dd = v.d.slice(8, 10)+"/"+v.d.slice(5, 7);
+  if(v.delta === 0) return '<span class="rk-var rk-var-ig">= igual a '+dd+'</span>';
+  const n = Math.abs(v.delta), sobe = v.delta > 0;
+  return '<span class="rk-var '+(sobe ? "rk-var-up" : "rk-var-dn")+'"><span aria-hidden="true">'+(sobe ? "▲" : "▼")+' '+n+'</span><span class="sr-only">'+(sobe ? "subiu " : "caiu ")+n+(n === 1 ? " posição" : " posições")+'</span> desde '+dd+'</span>';
+}
+function rkResumoHtml(l, meu, v){
   const cel = (rot, val, extra)=> '<div class="rk-res-c"><span class="rk-res-r">'+rot+'</span><b class="rk-res-v">'+val+'</b>'+(extra ? '<small>'+extra+'</small>' : '')+'</div>';
   return '<div class="rk-resumo">'+
     cel("Participantes", String(l.length), l.length === 1 ? "pessoa no quadro" : "pessoas no quadro")+
-    cel("Sua posição", meu ? meu.pos+"º" : "—", meu ? "de "+l.length : "ainda sem números")+
+    cel("Sua posição", meu ? meu.pos+"º" : "—", meu ? "de "+l.length+rkVarHtml(v) : "ainda sem números")+
     cel("Sua patente", meu ? escapeHtml(rkPatente(meu)) : "—", meu ? "nível "+meu.nivel+" de "+NIVEL_TIERS.length : "")+
   '</div>';
 }
@@ -231,7 +254,7 @@ function renderRankingTreino(semBusca){
   if(sub) sub.textContent = l.length + (l.length === 1 ? " pessoa" : " pessoas");
   const meu = l.find(r=> r.user_id === eu), max = rkMax(l, rkMetrica);
   box.innerHTML =
-    rkResumoHtml(l, meu)+rkFixaHtml(l, meu, rkMetrica)+
+    rkResumoHtml(l, meu, meu ? rkVariacao(meu.pos) : null)+rkFixaHtml(l, meu, rkMetrica)+
     '<div class="seg rk-seg rk-per" id="rk-per" role="group" aria-label="Período">'+
       RK_PERIODOS.map(m=> '<button type="button" data-rkp="'+m.k+'" aria-pressed="'+(m.k === rkPeriodo)+'" class="'+(m.k === rkPeriodo ? "active" : "")+'">'+m.rot+'</button>').join("")+
     '</div>'+

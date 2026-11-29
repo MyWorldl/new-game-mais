@@ -1994,3 +1994,8 @@ button.mark{ appearance:none; border:0; padding:0; cursor:pointer; font:inherit;
 .live-workout .lw-tela b{ flex:none; font-size:var(--fs-xs); text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
 .live-workout .lw-tela[aria-pressed="true"] b{ color:var(--good); }
 .live-workout .lw-tela:focus-visible{ outline:2px solid var(--focus, var(--accent)); outline-offset:2px; }
+
+/* 63 — Ranking: variação de posição (▲ subiu, ▼ caiu, = igual) desde a última vez que você viu o quadro em outro dia. Seta e texto, nunca só cor. */
+.rk-res-c small .rk-var{ display:block; margin-block-start:2px; font-weight:700; font-size:var(--fs-xs,12px); color:var(--muted); }
+.rk-res-c small .rk-var-up{ color:var(--good); }
+.rk-res-c small .rk-var-dn{ color:var(--crit); }

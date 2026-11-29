@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-85", "data": "29/11/2026",
+    "titulo": "Ranking: veja se você subiu ou caiu de posição",
+    "itens": [
+      { "t": "novo", "x": "No resumo do ranking, a sua posição agora mostra \"▲ 3 desde 28/11\" quando você subiu, \"▼ 2\" quando caiu, ou \"= igual\" quando ficou no mesmo lugar, comparando com a última vez que você viu o quadro em outro dia." },
+      { "t": "melhoria", "x": "A comparação é separada por período (semana, mês, geral) e por tipo de ranking, e recomeça quando a semana ou o mês vira." },
+      { "t": "melhoria", "x": "Esse histórico fica só neste aparelho; ninguém mais vê. Leitores de tela anunciam \"subiu 3 posições\" ou \"caiu 2 posições\"." }
+    ]
+  },
+  {
     "v": "ng-modular-84", "data": "29/11/2026",
     "titulo": "Treino ao vivo: a tela não apaga entre as séries",
     "itens": [
