@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-79", "data": "29/11/2026",
+    "titulo": "Histórico de atualizações em página própria",
+    "itens": [
+      { "t": "novo", "x": "A página de apresentação agora mostra a versão mais recente e as 5 anteriores, e um link leva ao histórico completo, numa página só dele." },
+      { "t": "melhoria", "x": "A apresentação abre mais rápido, porque deixou de carregar o texto de todas as versões antigas a cada visita." },
+      { "t": "melhoria", "x": "A página de histórico também abre sem internet, depois que o app já foi aberto uma vez." }
+    ]
+  },
+  {
     "v": "ng-modular-78", "data": "29/11/2026",
     "titulo": "Ranking por semana, mês e geral, com Treinos e Combinado",
     "itens": [
