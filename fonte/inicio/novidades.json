@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-73", "data": "29/11/2026",
+    "titulo": "Meta semanal com no máximo 6 dias",
+    "itens": [
+      { "t": "melhoria", "x": "A meta semanal nunca passa de 6 dias: um dia da semana é de descanso. O botão \"+\" para em 6, mesmo com 7 dias de treino na rotina." },
+      { "t": "correcao", "x": "Quem já tinha meta 7 salva passa a ver 6 sem perder nada: o valor antigo continua guardado e só a leitura é limitada." },
+      { "t": "melhoria", "x": "O contador \"feitos/meta\" da Hoje, a missão da semana e o resumo da semana passada usam a mesma meta, já limitada a 6." }
+    ]
+  },
+  {
     "v": "ng-modular-72", "data": "27/11/2026",
     "titulo": "Hoje mais limpa e avisos de salvamento perto da pílula",
     "itens": [

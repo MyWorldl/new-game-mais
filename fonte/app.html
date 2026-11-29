@@ -6402,12 +6402,16 @@ function countTotalTreinos(){
    leve:true (mantém a sequência e vale NIVEL_XP_POR_LEVE); a "sessão
    rápida" é um check-in concluído com rapido:true (vale como treino).
    ============================================================ */
+// ng-modular-73: a meta semanal nunca passa de 6 dias (um dia da semana é de descanso). Rotina salva com meta 7
+// continua guardada como está; só a leitura limita (Math.min), sem apagar o dado.
+const META_SEMANAL_MAX = 6;
+function metaSemanalMax(){ return Math.min(META_SEMANAL_MAX, diasAtivos().length); }
 function metaSemanalMin(){
-  const n = diasAtivos().length;
+  const ativos = diasAtivos().length, n = metaSemanalMax();
   if(!n) return 0;
   const v = Number(state.settings && state.settings.metaSemanal);
   if(Number.isInteger(v) && v >= 1) return Math.min(v, n);
-  return Math.min(n, Math.max(2, n-1));      // padrão: um dia a menos que o agendado (mínimo 2)
+  return Math.min(n, Math.max(2, ativos-1));      // padrão: um dia a menos que o agendado (mínimo 2)
 }
 function setMetaSemanal(v){
   state.settings = Object.assign({}, state.settings, {metaSemanal: v});
@@ -6452,7 +6456,7 @@ function renderMetaSemana(){
   document.getElementById("wg-val").textContent = sm.meta;
   const wc = document.getElementById("wg-count"); if(wc) wc.textContent = sm.feitos+"/"+sm.meta;
   document.getElementById("wg-minus").disabled = sm.meta <= 1;
-  document.getElementById("wg-plus").disabled = sm.meta >= diasAtivos().length;
+  document.getElementById("wg-plus").disabled = sm.meta >= metaSemanalMax();
   let pips = "";
   for(let i=0; i<sm.cap; i++){
     pips += '<span class="wg-pip '+(i < sm.meta ? "meta" : "bonus")+(i < sm.feitos ? " on" : "")+'"></span>';
@@ -6467,7 +6471,7 @@ function renderMetaSemana(){
   else seqEl.textContent = "Bata a meta desta semana para começar a contar semanas seguidas.";
 }
 function ajustarMeta(d){
-  const n = diasAtivos().length;
+  const n = metaSemanalMax();
   if(!n) return;
   setMetaSemanal(Math.max(1, Math.min(n, metaSemanalMin() + d)));
   renderWeekDots(); renderChallenges(); renderLastWeekRecap();
@@ -14091,7 +14095,7 @@ function resumoParaTreinador(){
   };
 }
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
-try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries}; }catch(e){}
+try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries}; }catch(e){}
 })();
 </script>
 
