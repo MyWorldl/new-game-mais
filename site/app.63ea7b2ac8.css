@@ -4832,3 +4832,19 @@ button.mark{ appearance:none; border:0; padding:0; cursor:pointer; font:inherit;
 .lw-m-s{ flex:none; font-size:var(--fs-xs); font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
 .lw-m-s.st-recorde{ color:var(--good); }
 .lw-m-s.st-mais-volume{ color:var(--accent-fg, var(--accent)); }
+
+/* 61 — Tabelas que rolam para o lado (Corpo: histórico de medições; Dieta: macronutrientes). Sombra nas bordas avisa que há mais conteúdo do lado:
+   some sozinha quando a rolagem chega ao fim (truque de background local x scroll, só CSS). A informação também continua no rótulo da região. */
+.table-scroll{
+  background-color:var(--surface);
+  background-image:
+    linear-gradient(to right, var(--surface) 30%, transparent),
+    linear-gradient(to left, var(--surface) 30%, transparent),
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--ink) 24%, transparent), transparent),
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--ink) 24%, transparent), transparent);
+  background-repeat:no-repeat;
+  background-position:left center, right center, left center, right center;
+  background-size:28px 100%, 28px 100%, 12px 100%, 12px 100%;
+  background-attachment:local, local, scroll, scroll;
+}
+.table-scroll table{ background:transparent; }
