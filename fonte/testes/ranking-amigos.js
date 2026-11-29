@@ -1,4 +1,4 @@
-// Ranking dos amigos: volume em kg, card em Hoje (top 3 + minha posição), sub-aba Treino › Ranking (3 métricas, empate), sair do ranking, menor de 18 e sem nuvem.
+// Ranking: treinos e XP por período calculados no aparelho, card em Hoje (top 3 + minha posição), sub-aba Treino › Ranking (4 métricas, 3 períodos, empate), sair do ranking, menor de 18 e sem nuvem.
 // A nuvem é simulada (cliente falso com auth/rpc/from); o servidor de verdade (RPC publicar_ranking) foi conferido à parte no Supabase.
 // Uso: node ranking-amigos.js http://localhost:8791
 const fs = require('fs');
@@ -6,12 +6,16 @@ const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };
 const axeSrc = process.env.SP && fs.existsSync(process.env.SP + '/axe/node_modules/axe-core/axe.min.js') ? fs.readFileSync(process.env.SP + '/axe/node_modules/axe-core/axe.min.js', 'utf8') : null;
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const hojeD = new Date(), segRef = iso(new Date(hojeD.getFullYear(), hojeD.getMonth(), hojeD.getDate() - ((hojeD.getDay() + 6) % 7))), mesRef = iso(hojeD).slice(0, 7);
+// valores da semana e do mês; com `velho`, as referências são de períodos passados (a pessoa não abriu o app nesta semana nem neste mês) e valem zero
+const PER = (xs, ts, xm, tm, velho) => ({ xp_semana: xs, treinos_semana: ts, xp_mes: xm, treinos_mes: tm, semana_ref: velho ? '2020-01-06' : segRef, mes_ref: velho ? '2020-01' : mesRef });
 const LINHAS = (eu, xpEu) => [
-  { user_id: eu, apelido: 'teste.v4', xp: xpEu, nivel: 2, sequencia: 4, volume_kg: 5000, atualizado_em: new Date().toISOString() },
-  { user_id: 'u-a', apelido: 'Ana', xp: 900, nivel: 3, sequencia: 12, volume_kg: 20000, atualizado_em: new Date().toISOString() },
-  { user_id: 'u-b', apelido: 'Beto', xp: 300, nivel: 1, sequencia: 2, volume_kg: 90000, atualizado_em: new Date().toISOString() },
-  { user_id: 'u-c', apelido: 'Caio', xp: 1200, nivel: 4, sequencia: 1, volume_kg: 1000, atualizado_em: new Date().toISOString() },
-  { user_id: 'u-d', apelido: 'Duda', xp: 300, nivel: 1, sequencia: 7, volume_kg: 100, atualizado_em: new Date().toISOString() }
+  { user_id: eu, apelido: 'teste.v4', xp: xpEu, nivel: 2, sequencia: 4, treinos: 5, ...PER(0, 0, 0, 0), volume_kg: 0, atualizado_em: new Date().toISOString() },
+  { user_id: 'u-a', apelido: 'Ana', xp: 900, nivel: 3, sequencia: 12, treinos: 30, ...PER(300, 3, 900, 12), volume_kg: 0, atualizado_em: new Date().toISOString() },
+  { user_id: 'u-b', apelido: 'Beto', xp: 300, nivel: 1, sequencia: 2, treinos: 3, ...PER(60, 1, 300, 3), volume_kg: 0, atualizado_em: new Date().toISOString() },
+  { user_id: 'u-c', apelido: 'Caio', xp: 1200, nivel: 4, sequencia: 1, treinos: 10, ...PER(120, 2, 400, 5, true), volume_kg: 0, atualizado_em: new Date().toISOString() },
+  { user_id: 'u-d', apelido: 'Duda', xp: 300, nivel: 1, sequencia: 7, treinos: 8, ...PER(0, 0, 0, 0), volume_kg: 0, atualizado_em: new Date().toISOString() }
 ];
 async function instalaFalsa(p, xpEu) {
   await p.evaluate(([linhas]) => {
@@ -38,24 +42,23 @@ async function instalaFalsa(p, xpEu) {
     await go('#tab-treino'); await go('#subtab-treino-ranking');
     t(L + 'sem nuvem: aba Ranking explica', /conta conectada/.test(await p.textContent('#rk-t-corpo')));
 
-    // ---- volume em kg: carga × repetições, pulado e sem carga não contam
-    const v0 = await p.evaluate(() => ngRanking.volumeKg());
+    // ---- o aparelho calcula treinos e XP da semana e do mês (nada de volume em kg)
     await p.evaluate(async () => {
       const db = await window.claude.use('db');
       await db.doc('checkins/2020-01-06').set({ data: '2020-01-06', dia: 'seg', concluido: true, cargas: { 'Supino reto': 100 }, sets: { 0: [{ r: 10 }, { r: 8 }] }, progresso: { 0: 18 } });
-      await db.doc('checkins/2020-01-07').set({ data: '2020-01-07', dia: 'ter', concluido: true, cargas: { 'Leg press': 300 }, sets: {}, status: { 0: 'pulado' }, progresso: {} });
     });
     await p.reload(); await p.waitForTimeout(1500);
-    const v1 = await p.evaluate(() => ngRanking.volumeKg());
-    t(L + 'volume: soma carga × repetições (100 kg × 18) e ignora exercício pulado', v1 - v0 === 1800, v0 + ' → ' + v1);
+    const m0 = await p.evaluate(() => ngRanking.meus());
+    t(L + 'meus números: treinos, semana e mês coerentes (semana ≤ mês ≤ total) e sem volume', m0.treinos >= m0.treinos_mes && m0.treinos_mes >= m0.treinos_semana && m0.xp >= m0.xp_mes && m0.xp_mes >= m0.xp_semana && !('volume_kg' in m0), JSON.stringify(m0));
+    t(L + 'meus números: referências da semana (segunda-feira) e do mês', /^\d{4}-\d\d-\d\d$/.test(m0.semana_ref) && new Date(m0.semana_ref + 'T00:00:00').getDay() === 1 && /^\d{4}-\d\d$/.test(m0.mes_ref), m0.semana_ref + ' / ' + m0.mes_ref);
 
     // ---- adulto, na nuvem: publica as 3 métricas e mostra o quadro
     await instalaFalsa(p, 500);
     await p.evaluate(() => ngRanking.atualizar(true)); await p.waitForTimeout(400);
     const pub = await p.evaluate(() => ({ calls: window.__rk.calls, meus: ngRanking.meus() }));
     const pc = pub.calls.find(x => x.n === 'publicar_ranking');
-    t(L + 'publica XP, nível, sequência e volume do aparelho', !!pc && pc.a.p_xp === pub.meus.xp && pc.a.p_nivel === pub.meus.nivel && pc.a.p_sequencia === pub.meus.sequencia && pc.a.p_volume_kg === pub.meus.volume_kg, JSON.stringify(pc));
-    t(L + 'não envia nome, idade, peso, medidas nem fotos', pc && Object.keys(pc.a).sort().join() === 'p_nivel,p_sequencia,p_volume_kg,p_xp');
+    t(L + 'publica XP, nível, sequência, treinos e períodos do aparelho', !!pc && pc.a.p_xp === pub.meus.xp && pc.a.p_nivel === pub.meus.nivel && pc.a.p_sequencia === pub.meus.sequencia && pc.a.p_treinos === pub.meus.treinos && pc.a.p_treinos_semana === pub.meus.treinos_semana && pc.a.p_treinos_mes === pub.meus.treinos_mes && pc.a.p_xp_semana === pub.meus.xp_semana && pc.a.p_xp_mes === pub.meus.xp_mes && pc.a.p_semana_ref === pub.meus.semana_ref && pc.a.p_mes_ref === pub.meus.mes_ref, JSON.stringify(pc));
+    t(L + 'não envia nome, idade, peso, medidas nem fotos', pc && Object.keys(pc.a).sort().join() === 'p_mes_ref,p_nivel,p_semana_ref,p_sequencia,p_treinos,p_treinos_mes,p_treinos_semana,p_xp,p_xp_mes,p_xp_semana');
     await go('#tab-painel');
     t(L + 'Hoje: card do ranking aparece', await vis('#hoje-ranking'));
     const hoje = await p.evaluate(() => ({ nomes: [...document.querySelectorAll('#rk-h-lista .rk-nome')].map(x => x.textContent.replace(/^\d+º lugar: /, '').trim()), voce: document.getElementById('rk-h-voce').textContent, sw: document.documentElement.scrollWidth - innerWidth }));
@@ -81,8 +84,27 @@ async function instalaFalsa(p, xpEu) {
     t(L + 'XP: empate de 300 XP ocupa a mesma posição (3º e 3º; próximo 5º)', xp[2].pos.replace('º', '') === '3' && xp[3].pos.replace('º', '') === '3' && xp[4].pos.replace('º', '') === '5', JSON.stringify(xp.map(x => x.pos)));
     const seq = await lista('seq');
     t(L + 'Sequência: Ana (12) primeiro, Duda (7) depois', seq[0].nome === 'Ana' && seq[1].nome === 'Duda' && /12 dias/.test(seq[0].val), JSON.stringify(seq.map(x => x.nome + x.val)));
-    const vol = await lista('vol');
-    t(L + 'Volume: Beto (90.000 kg) primeiro', vol[0].nome === 'Beto' && /90\.000 kg/.test(vol[0].val), JSON.stringify(vol.map(x => x.nome + x.val)));
+    const tre = await lista('tre');
+    t(L + 'Treinos (geral): Ana (30) primeiro, depois Caio (10), Duda (8)', tre.slice(0, 3).map(x => x.nome).join() === 'Ana,Caio,Duda' && /^30 treinos$/.test(tre[0].val), JSON.stringify(tre.map(x => x.nome + x.val)));
+    // Combinado = 50% XP + 30% sequência + 20% treinos, cada um dividido pelo líder (geral: líderes Caio 1200 XP, Ana 12 dias, Ana 30 treinos)
+    const cb = await lista('comb');
+    const esperado = (xp, seq, tr) => Math.round(100 * (0.5 * xp / 1200 + 0.3 * seq / 12 + 0.2 * tr / 30) * 10) / 10;
+    const exp = { Ana: esperado(900, 12, 30), Caio: esperado(1200, 1, 10), Duda: esperado(300, 7, 8), Beto: esperado(300, 2, 3) };
+    t(L + 'Combinado (geral): ordem Ana, Caio, Duda, Beto e pontos pela fórmula 50/30/20', cb.slice(0, 2).map(x => x.nome).join() === 'Ana,Caio' && Math.abs(parseFloat(cb[0].val.replace(',', '.')) - exp.Ana) < 0.11 && Math.abs(parseFloat(cb[1].val.replace(',', '.')) - exp.Caio) < 0.11 && / pts$/.test(cb[0].val), JSON.stringify(cb.map(x => x.nome + x.val)) + ' esperado ' + JSON.stringify(exp));
+    // períodos
+    const per = k => p.evaluate(async (k) => { document.querySelector('[data-rkp="' + k + '"]').click(); await new Promise(r => setTimeout(r, 250)); document.querySelector('[data-rk="xp"]').click(); await new Promise(r => setTimeout(r, 200)); return [...document.querySelectorAll('#rk-t-lista .rk-item')].map(li => ({ nome: li.querySelector('.rk-nome').textContent.replace(/^\d+º lugar: /, '').replace(/\(você\)/, '').trim(), val: li.querySelector('.rk-val').textContent.trim() })); }, k);
+    const sem = await per('semana');
+    t(L + 'Semana: XP da semana (Ana 300, Beto 60, Caio 0 por período antigo) com o nível do total', sem[0].nome === 'Ana' && sem[0].val === 'Nível 3 · 300 XP' && sem[1].nome === 'Beto' && sem[1].val === 'Nível 1 · 60 XP' && sem.find(x => x.nome === 'Caio').val === 'Nível 4 · 0 XP', JSON.stringify(sem));
+    const mes = await per('mes');
+    t(L + 'Mês: XP do mês (Ana 900, você e Duda 0)', mes[0].nome === 'Ana' && mes[0].val === 'Nível 3 · 900 XP' && mes.find(x => x.nome === 'Duda').val === 'Nível 1 · 0 XP', JSON.stringify(mes));
+    const treSem = await p.evaluate(async () => { document.querySelector('[data-rkp="semana"]').click(); await new Promise(r => setTimeout(r, 250)); document.querySelector('[data-rk="tre"]').click(); await new Promise(r => setTimeout(r, 200)); return [...document.querySelectorAll('#rk-t-lista .rk-item')].map(li => li.querySelector('.rk-nome').textContent.replace(/^\d+º lugar: /, '').trim() + ':' + li.querySelector('.rk-val').textContent.trim()); });
+    t(L + 'Treinos da semana: Ana 3, Beto 1 (referência antiga vale zero)', /^Ana:3 treinos/.test(treSem[0]) && treSem.some(x => /^Beto:1 treino$/.test(x)) && treSem.some(x => /^Caio:0 treinos$/.test(x)), treSem.join(' | '));
+    const aria = await p.evaluate(() => [...document.querySelectorAll('#rk-per button')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')));
+    t(L + 'seletor de período com Semana, Mês e Geral e estado pressionado', aria.join() === 'Semana:true,Mês:false,Geral:false', aria.join());
+    const alvos = await p.evaluate(() => [...document.querySelectorAll('#rk-per button, #rk-seg button')].map(e => Math.round(e.getBoundingClientRect().height)));
+    t(L + 'botões de período e métrica com 44 px ou mais', alvos.every(h => h >= 44), alvos.join());
+    await p.evaluate(() => { document.querySelector('[data-rkp="geral"]').click(); }); await p.waitForTimeout(250);
+    await p.evaluate(() => document.querySelector('[data-rk="xp"]').click()); await p.waitForTimeout(250);
     const tg = await p.evaluate(() => [...document.querySelectorAll('#rk-seg button, #rk-atualizar')].map(e => Math.round(e.getBoundingClientRect().height)));
     t(L + 'Treino › Ranking: alvos de toque com 44 px ou mais', tg.every(h => h >= 44), tg.join());
     t(L + 'Treino › Ranking: sem rolagem lateral', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
@@ -101,7 +123,7 @@ async function instalaFalsa(p, xpEu) {
     t(L + 'resumo: participantes, sua posição e sua patente', rd.res.length === 3 && /^Participantes5/.test(rd.res[0]) && /^Sua posição5ºde 5/.test(rd.res[1]) && /^Sua patenteAprendiz/.test(rd.res[2]), JSON.stringify(rd.res));
     t(L + 'pódio: 2º, 1º, 3º com o 1º mais alto', rd.pod.length === 3 && rd.pod[1].nome === 'Caio' && rd.pod[0].nome === 'Ana' && rd.pod[1].h > rd.pod[0].h && rd.pod[0].h > rd.pod[2].h && rd.pod[0].x < rd.pod[1].x && rd.pod[1].x < rd.pod[2].x, JSON.stringify(rd.pod));
     t(L + 'barras: líder com 100% e as demais proporcionais', rd.barras[0] === 100 && rd.barras.every((v, i) => i === 0 || v < 100) && rd.barras.length === 5, JSON.stringify(rd.barras));
-    t(L + 'colunas extras (sequência e volume) só em tela larga', rd.extraVis === (w >= 720), String(rd.extraVis));
+    t(L + 'colunas extras (sequência e treinos) só em tela larga', rd.extraVis === (w >= 720), String(rd.extraVis));
     t(L + 'escada: 10 patentes e marca "você está aqui" na minha', rd.esN === 10 && /Aprendiz/.test(rd.esEu) && /você está aqui/.test(rd.esEu), rd.esEu);
     // empate: dois com 300 XP aparecem como 3º no pódio? (só 3 vagas: Caio, Ana e o primeiro dos empatados)
     const eh = await p.evaluate(() => [...document.querySelectorAll('#rk-t-corpo .rk-pd-deg')].map(e => e.textContent));

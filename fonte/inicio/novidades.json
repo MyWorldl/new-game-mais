@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-78", "data": "29/11/2026",
+    "titulo": "Ranking por semana, mês e geral, com Treinos e Combinado",
+    "itens": [
+      { "t": "novo", "x": "O Ranking agora tem Semana, Mês e Geral, e uma métrica nova: Treinos concluídos. O Volume em kg saiu do ranking." },
+      { "t": "novo", "x": "Combinado junta 50% de XP, 30% de sequência e 20% de treinos, cada um comparado com o líder do grupo, e mostra uma nota de 0 a 100 pontos." },
+      { "t": "melhoria", "x": "O texto de privacidade do Ranking foi atualizado: aparecem apelido, nível, XP, sequência e a contagem de treinos. Nunca aparecem peso, medidas, fotos, quais exercícios ou cargas." }
+    ]
+  },
+  {
     "v": "ng-modular-77", "data": "29/11/2026",
     "titulo": "Ranking: sua posição sempre à vista",
     "itens": [
