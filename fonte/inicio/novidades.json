@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-84", "data": "29/11/2026",
+    "titulo": "Treino ao vivo: a tela não apaga entre as séries",
+    "itens": [
+      { "t": "novo", "x": "Enquanto o treino ao vivo está aberto, a tela do celular fica ligada, sem apagar nos descansos. Ao fechar o treino, ou quando ele termina, o celular volta ao comportamento normal." },
+      { "t": "novo", "x": "Um botão \"Manter a tela ligada no treino\" no fim da tela de treino liga e desliga isso (Sim ou Não). A escolha fica guardada neste aparelho." },
+      { "t": "melhoria", "x": "Se o celular não oferecer esse recurso, o botão nem aparece e o treino funciona como antes. Se você sair do app e voltar, o app pede a tela ligada de novo sozinho." }
+    ]
+  },
+  {
     "v": "ng-modular-83", "data": "29/11/2026",
     "titulo": "Tabelas com sombra de rolagem no Corpo e na Dieta",
     "itens": [

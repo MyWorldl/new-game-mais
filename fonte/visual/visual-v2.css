@@ -1988,3 +1988,9 @@ button.mark{ appearance:none; border:0; padding:0; cursor:pointer; font:inherit;
   background-attachment:local, local, scroll, scroll;
 }
 .table-scroll table{ background:transparent; }
+
+/* 62 — Treino ao vivo: interruptor "Manter a tela ligada no treino" (Wake Lock). Alvo de 44 px; o estado é sempre texto (Sim/Não), nunca só cor. */
+.live-workout .lw-tela{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); inline-size:100%; min-block-size:44px; margin-block-start:var(--sp-2); font-size:var(--fs-sm); text-align:start; }
+.live-workout .lw-tela b{ flex:none; font-size:var(--fs-xs); text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.live-workout .lw-tela[aria-pressed="true"] b{ color:var(--good); }
+.live-workout .lw-tela:focus-visible{ outline:2px solid var(--focus, var(--accent)); outline-offset:2px; }
