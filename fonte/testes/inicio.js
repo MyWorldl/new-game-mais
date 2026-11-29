@@ -68,8 +68,8 @@ const pixels = (p) => p.evaluate(() => { const cv = document.getElementById('con
   t('versão e título mais recentes = NOVIDADES[0]', atu.versao.toLowerCase().includes(NOV[0].v.replace('ng-modular-', 'versão ')) && atu.versao.includes(NOV[0].data) && atu.titulo === NOV[0].titulo, JSON.stringify([atu.versao, atu.titulo, NOV[0].v, NOV[0].titulo]));
   t('o link "Novidade" do destaque mostra o título mais recente', atu.link === NOV[0].titulo, atu.link);
   t('itens da versão atual = itens de NOVIDADES[0]', atu.itensAtual === NOV[0].itens.length, atu.itensAtual + ' x ' + NOV[0].itens.length);
-  t('versões anteriores: um <details> por versão (NOVIDADES.length − 1) e contagem no cabeçalho', atu.ant === NOV.length - 1 && atu.cab.includes('(' + (NOV.length - 1) + ')'), atu.ant + ' / ' + NOV.length + ' / ' + atu.cab);
-  t('todo item tem rótulo (Novo/Melhoria/Correção) e texto; total de itens confere', atu.semTag === 0 && atu.total === NOV.reduce((s, n) => s + n.itens.length, 0), atu.semTag + ' sem tag; ' + atu.total);
+  t('versões anteriores: 5 <details> à vista (as 5 mais recentes depois da atual) e contagem no cabeçalho', atu.ant === Math.min(5, NOV.length - 1) && atu.cab.includes('(' + Math.min(5, NOV.length - 1) + ')'), atu.ant + ' / ' + NOV.length + ' / ' + atu.cab);
+  t('todo item tem rótulo (Novo/Melhoria/Correção) e texto; total de itens da apresentação confere (atual + 5 anteriores)', atu.semTag === 0 && atu.total === NOV.slice(0, 6).reduce((s, n) => s + n.itens.length, 0), atu.semTag + ' sem tag; ' + atu.total);
   t('textos de NOVIDADES entram escapados (nenhum "<" solto no HTML gerado)', !/<(?!\/?(?:a|article|button|canvas|details|div|footer|h[1-3]|head|header|html|body|li|link|main|meta|nav|ol|p|script|section|span|summary|svg|path|title|ul|!)\b)/i.test(html.replace(/<!doctype html>/i, '')));
   const aberto = await p.evaluate(() => document.querySelectorAll('details.nov-ant[open]').length);
   await p.click('details.nov-ant summary'); await p.waitForTimeout(100);
@@ -130,12 +130,35 @@ const pixels = (p) => p.evaluate(() => { const cv = document.getElementById('con
   t('os 4 cartões de recursos têm ícone (decorativo, aria-hidden) no lugar dos números 01–04', ic4.length === 4 && ic4.every(Boolean) && (await p.locator('.cartao-n').count()) === 0, JSON.stringify(ic4));
   const pedir = await p.evaluate(() => ({ btn: (document.querySelector('.passo-btn') || {}).getAttribute && document.querySelector('.passo-btn').getAttribute('href'), txt: (document.querySelector('.passo-btn') || {}).textContent, nota: (document.querySelector('.nota a') || {}).getAttribute && document.querySelector('.nota a').getAttribute('href'), h: Math.round((document.querySelector('.passo-btn') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect().height) }));
   t('"Pedir acesso": botão no passo 1 e link na nota do destaque levam a "./#pedir-acesso" (abre o formulário na tela de entrada)', pedir.btn === './#pedir-acesso' && pedir.nota === './#pedir-acesso' && /Pedir acesso/.test(pedir.txt) && pedir.h >= 44, JSON.stringify(pedir));
-  const vs = await p.evaluate(() => ({ fora: document.querySelectorAll('.nov-anteriores > details.nov-ant').length, todas: document.querySelectorAll('details.nov-todas').length, aberta: document.querySelector('details.nov-todas').open, rot: (document.querySelector('details.nov-todas > summary') || {}).textContent, dentro: document.querySelectorAll('details.nov-todas details.nov-ant').length, visiveis: [...document.querySelectorAll('details.nov-ant')].filter((e) => e.checkVisibility()).length }));
-  t('lista de atualizações: 5 versões anteriores à vista e o resto atrás de "Ver as outras N versões" (fechado)', vs.fora === 5 && vs.todas === 1 && !vs.aberta && vs.rot === 'Ver as outras ' + (NOV.length - 6) + ' versões' && vs.dentro === NOV.length - 6 && vs.visiveis === 5, JSON.stringify(vs));
-  await p.click('details.nov-todas > summary'); await p.waitForTimeout(100);
-  const vs2 = await p.evaluate(() => [...document.querySelectorAll('details.nov-ant')].filter((e) => e.checkVisibility()).length);
-  t('"Ver as outras" abre e mostra todas as versões anteriores', vs2 === NOV.length - 1, vs2 + ' x ' + (NOV.length - 1));
-  await p.click('details.nov-todas > summary');
+  const vs = await p.evaluate(() => ({ fora: document.querySelectorAll('.nov-anteriores > details.nov-ant').length, antigo: document.querySelectorAll('details.nov-todas').length, link: (document.querySelector('.nov-hist-link') || {}).textContent, href: (document.querySelector('.nov-hist-link') || { getAttribute: () => '' }).getAttribute('href'), alt: Math.round(((document.querySelector('.nov-hist-link') || { getBoundingClientRect: () => ({ height: 0 }) }).getBoundingClientRect()).height), visiveis: [...document.querySelectorAll('details.nov-ant')].filter((e) => e.checkVisibility()).length }));
+  t('lista de atualizações: 5 versões anteriores à vista e link "Ver o histórico completo (N versões)" para novidades.html, com 44 px ou mais', vs.fora === 5 && vs.antigo === 0 && vs.link === 'Ver o histórico completo (' + NOV.length + ' versões)' && vs.href === 'novidades.html' && vs.alt >= 44 && vs.visiveis === 5, JSON.stringify(vs));
+  t('a apresentação não carrega o texto das versões antigas (a 7ª versão mais recente não aparece em inicio.html)', !html.includes(NOV[6].titulo.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')), NOV[6].titulo);
+
+  // 3b) histórico completo: novidades.html
+  { const hc = await b.newContext({ viewport: { width: 390, height: 844 } }); const h = await hc.newPage(); const herr = []; h.on('pageerror', (e) => herr.push(e.message)); h.on('console', (m) => { if (['error', 'warning'].includes(m.type())) herr.push(m.text()); });
+    const r0 = await h.goto(BASE + '/novidades.html'); await h.waitForTimeout(500);
+    t('novidades.html responde 200 e tem título e descrição', r0.status() === 200 && /Histórico/.test(await h.title()) && (await h.getAttribute('meta[name=description]', 'content')).length > 40, await h.title());
+    t('novidades.html: um único h1, lang pt-BR, sem erros no console', (await h.locator('h1').count()) === 1 && (await h.getAttribute('html', 'lang')) === 'pt-BR' && herr.length === 0, herr.join(' | '));
+    const hh = fs.readFileSync(path.join(SITE, 'novidades.html'), 'utf8');
+    t('novidades.html: sem <style>, <script>, style="" nem onclick= (CSP)', !/<style[\s>]/i.test(hh) && !/<script/i.test(hh) && !/\sstyle=/i.test(hh) && !/\son[a-z]+=/i.test(hh));
+    const hv = await h.evaluate(() => ({ atual: (document.querySelector('.nov-atual h2') || {}).innerText || '', ant: document.querySelectorAll('details.nov-ant').length, aberto: document.querySelectorAll('details.nov-ant[open]').length, total: document.querySelectorAll('.nov-itens li').length, semTag: [...document.querySelectorAll('.nov-itens li')].filter((li) => !li.querySelector('.nov-tag') || !li.querySelector('.nov-x').textContent.trim()).length, cab: (document.querySelector('.nov-h-ant') || {}).innerText || '', hs: [...document.querySelectorAll('h1,h2,h3')].map((e) => e.tagName) }));
+    t('novidades.html: lista TODAS as versões (atual + NOVIDADES.length − 1 anteriores), todas fechadas, com contagem no cabeçalho', hv.atual === NOV[0].titulo && hv.ant === NOV.length - 1 && hv.aberto === 0 && /\(\s*/.test(hv.cab) && hv.cab.includes('(' + (NOV.length - 1) + ')'), JSON.stringify(hv));
+    t('novidades.html: total de itens confere com novidades.json e todo item tem rótulo e texto', hv.total === NOV.reduce((s, n) => s + n.itens.length, 0) && hv.semTag === 0, hv.total + ' / ' + hv.semTag);
+    t('novidades.html: ordem de títulos sem salto (h1, depois h2)', hv.hs[0] === 'H1' && hv.hs.slice(1).every((x) => x === 'H2'), hv.hs.join(','));
+    await h.click('details.nov-ant summary'); await h.waitForTimeout(100);
+    t('novidades.html: o resumo abre um <details> por toque', (await h.evaluate(() => document.querySelectorAll('details.nov-ant[open]').length)) === 1);
+    const hl = await h.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => [a.getAttribute('href'), a.textContent.trim().replace(/\s+/g, ' ')]));
+    t('novidades.html: "Entrar" leva a "./", "Voltar à apresentação" leva a inicio.html#atualizacoes e o rodapé tem a política', hl.some((x) => /^Entrar/.test(x[1]) && x[0] === './') && hl.some((x) => /^Voltar/.test(x[1]) && x[0] === 'inicio.html#atualizacoes') && hl.some((x) => x[0] === 'politica.html'), JSON.stringify(hl));
+    for (const w of [360, 390, 430, 1280]) {
+      await h.setViewportSize({ width: w, height: 844 }); await h.waitForTimeout(150);
+      const m = await h.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, alvos: [...document.querySelectorAll('a.btn, .nov-voltar, .rodape-links a, .marca, summary')].filter((e) => e.checkVisibility()).map((e) => Math.round(e.getBoundingClientRect().height)) }));
+      t('novidades.html a ' + w + ' px: sem rolagem horizontal e alvos de toque com 44 px ou mais', m.sw <= m.cw && m.alvos.length >= 8 && m.alvos.every((a) => a >= 44), JSON.stringify(m).slice(0, 160));
+    }
+    await hc.close(); }
+  { const c3 = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c3.newPage();
+    await q.goto(BASE + '/index.html'); await q.evaluate(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; }); await q.waitForTimeout(2500);
+    await c3.setOffline(true); let off = false; try { await q.goto(BASE + '/novidades.html', { timeout: 8000 }); off = /Histórico/.test(await q.innerText('h1')); } catch (e) { off = false; }
+    t('sem internet: novidades.html abre a partir do cache do service worker', off); await c3.close(); }
   const rod = await p.evaluate(() => [...document.querySelectorAll('.rodape-links a')].map((a) => [a.getAttribute('href'), a.textContent.trim()]));
   t('rodapé tem "Política de privacidade" levando a politica.html', rod.some((r) => r[0] === 'politica.html' && r[1] === 'Política de privacidade'), JSON.stringify(rod));
 
@@ -204,9 +227,9 @@ const pixels = (p) => p.evaluate(() => { const cv = document.getElementById('con
   const versaoSw = (fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8').match(/VERSAO = "([^"]+)"/) || [])[1];
   t('versão mais recente das novidades = VERSAO do sw.js (publicar versão sem novidade, ou o contrário, é erro)', NOV[0].v === versaoSw, NOV[0].v + ' x ' + versaoSw);
   t('novidades.json: versões sem repetição e tipos válidos', new Set(NOV.map((n) => n.v)).size === NOV.length && NOV.every((n) => n.itens.every((i) => ['novo', 'melhoria', 'correcao'].includes(i.t) && i.x)));
-  t('sw.js guarda inicio.html, inicio.css e inicio.js para funcionar sem internet', ['./inicio.html', './inicio.css', './inicio.js'].every((f) => sw.includes('"' + f + '"')));
+  t('sw.js guarda inicio.html, novidades.html, inicio.css e inicio.js para funcionar sem internet', ['./inicio.html', './novidades.html', './inicio.css', './inicio.js'].every((f) => sw.includes('"' + f + '"')));
   const kb = (f) => fs.statSync(path.join(SITE, f)).size / 1024;
-  t('peso: html < 60 KB, css < 16 KB, js < 6 KB (sem comprimir)', kb('inicio.html') < 60 && kb('inicio.css') < 16 && kb('inicio.js') < 6, [kb('inicio.html'), kb('inicio.css'), kb('inicio.js')].map((x) => x.toFixed(1)).join(' / '));
+  t('peso: inicio.html < 20 KB (não cresce a cada versão), novidades.html < 150 KB, css < 16 KB, js < 6 KB (sem comprimir)', kb('inicio.html') < 20 && kb('novidades.html') < 150 && kb('inicio.css') < 16 && kb('inicio.js') < 6, [kb('inicio.html'), kb('novidades.html'), kb('inicio.css'), kb('inicio.js')].map((x) => x.toFixed(1)).join(' / '));
   t('HTML gerado está em dia com novidades.json (rodar fonte/build.sh não muda nada)', html.includes('>' + NOV[0].titulo.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') + '<'));
 
   // 10) ícone novo (triângulo) em todos os lugares + página de política igual ao texto do app

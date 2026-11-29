@@ -1,4 +1,4 @@
-// Gera site/inicio.html (página de apresentação, antes do login) a partir de fonte/inicio/inicio.template.html.
+// Gera site/inicio.html (página de apresentação, antes do login) a partir de fonte/inicio/inicio.template.html e site/novidades.html (histórico completo) a partir de novidades.template.html.
 // As atualizações vêm de fonte/inicio/novidades.json, a fonte única: daqui saem a lista da página e a linha "Novidade" da tela de entrada do app (em ng-nuvem.js).
 // Saída estática (sem JavaScript para montar a lista), então o texto já está no HTML na primeira resposta. Uso: node gera-inicio.mjs <pasta site>
 import fs from 'node:fs';
@@ -29,21 +29,29 @@ const itens = (n) => '<ul class="nov-itens">' + n.itens.map((i) => {
 }).join('') + '</ul>';
 
 const n0 = NOV[0];
-const atual = '<article class="nov-atual" aria-labelledby="nov-t0">'
-  + '<p class="nov-meta"><span class="nov-selo">Mais recente</span> ' + versao(n0.v) + ' · ' + esc(n0.data) + '</p>'
-  + '<h3 id="nov-t0">' + esc(n0.titulo) + '</h3>' + itens(n0) + '</article>';
+const atualDe = (n, h) => '<article class="nov-atual" aria-labelledby="nov-t0">'
+  + '<p class="nov-meta"><span class="nov-selo">Mais recente</span> ' + versao(n.v) + ' · ' + esc(n.data) + '</p>'
+  + '<' + h + ' id="nov-t0">' + esc(n.titulo) + '</' + h + '>' + itens(n) + '</article>';
 const detalhe = (n) => '<details class="nov-ant"><summary><span class="nov-sv">' + versao(n.v) + '</span><span class="nov-st">' + esc(n.titulo) + '</span><span class="nov-sd">' + esc(n.data) + '</span></summary>' + itens(n) + '</details>';
-// as 5 mais recentes ficam à vista; o resto fica atrás de um "Ver as outras N versões" (um <details> nativo, sem JavaScript)
+// Na apresentação ficam só a mais recente e as 5 anteriores (o HTML não cresce a cada versão); o histórico completo vai para novidades.html.
 const VISIVEIS = 5, ant = NOV.slice(1);
 let anteriores = ant.slice(0, VISIVEIS).map(detalhe).join('\n');
-if (ant.length > VISIVEIS) anteriores += '\n<details class="nov-todas"><summary>Ver as outras ' + (ant.length - VISIVEIS) + ' versões</summary>\n' + ant.slice(VISIVEIS).map(detalhe).join('\n') + '\n</details>';
+if (ant.length > VISIVEIS) anteriores += '\n<p class="nov-hist"><a class="nov-hist-link" href="novidades.html">Ver o histórico completo (' + NOV.length + ' versões)</a></p>';
 const link = '<a class="novo-link" href="#atualizacoes"><span class="novo-t">Novidade</span><span class="novo-x">' + esc(n0.titulo) + '</span><span class="novo-seta" aria-hidden="true">›</span></a>';
 
 let html = fs.readFileSync(path.join(aqui, 'inicio.template.html'), 'utf8');
 const troca = (marca, valor) => { if (!html.includes(marca)) throw new Error('marca ausente no modelo: ' + marca); html = html.replace(marca, () => valor); };
 troca('<!--NOVIDADE_LINK-->', link);
-troca('<!--NOVIDADE_ATUAL-->', atual);
+troca('<!--NOVIDADE_ATUAL-->', atualDe(n0, 'h3'));
 troca('<!--NOVIDADES_ANTERIORES-->', anteriores);
-troca('<!--ANTERIORES_TOTAL-->', String(NOV.length - 1));
+troca('<!--ANTERIORES_TOTAL-->', String(Math.min(VISIVEIS, ant.length)));
 fs.writeFileSync(path.join(site, 'inicio.html'), html);
-console.log('ok inicio.html', Buffer.byteLength(html), 'bytes;', NOV.length, 'versões; mais recente', n0.v);
+
+// Histórico completo: a versão mais recente em destaque e todas as outras em <details> (HTML estático, sem JavaScript).
+let hist = fs.readFileSync(path.join(aqui, 'novidades.template.html'), 'utf8');
+const trocaH = (marca, valor) => { if (!hist.includes(marca)) throw new Error('marca ausente no modelo de novidades: ' + marca); hist = hist.replace(marca, () => valor); };
+trocaH('<!--NOVIDADE_ATUAL-->', atualDe(n0, 'h2'));
+trocaH('<!--NOVIDADES_ANTERIORES-->', ant.map(detalhe).join('\n'));
+trocaH('<!--ANTERIORES_TOTAL-->', String(ant.length));
+fs.writeFileSync(path.join(site, 'novidades.html'), hist);
+console.log('ok inicio.html', Buffer.byteLength(html), 'bytes; novidades.html', Buffer.byteLength(hist), 'bytes;', NOV.length, 'versões; mais recente', n0.v);

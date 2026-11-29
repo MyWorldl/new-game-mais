@@ -124,7 +124,7 @@ h1 { font-size: var(--t-display); line-height: 1.08; font-weight: 600; letter-sp
 
 /* atualizações */
 .atualizacoes { display: grid; gap: var(--sp-36) var(--sp-60); }
-.atu-cab h2 { font-size: var(--t-h2); line-height: 1.12; font-weight: 600; letter-spacing: -.03em; margin: var(--sp-12) 0 var(--sp-18); text-wrap: balance; }
+.atu-cab h1, .atu-cab h2 { font-size: var(--t-h2); line-height: 1.12; font-weight: 600; letter-spacing: -.03em; margin: var(--sp-12) 0 var(--sp-18); text-wrap: balance; }
 @media (min-width: 900px) { .atualizacoes { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } .atu-cab { position: sticky; top: var(--sp-30); align-self: start; } }
 .nov-meta { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; line-height: 1.4; color: var(--ash); }
 .nov-selo { color: var(--bone); margin-right: var(--sp-6); }
@@ -138,11 +138,12 @@ h1 { font-size: var(--t-display); line-height: 1.08; font-weight: 600; letter-sp
 .nov-anteriores { margin-top: var(--sp-48); }
 .nov-h-ant { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ash); margin-bottom: var(--sp-12); }
 .nov-ant { border-bottom: 1px solid var(--line); }
-.nov-todas > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: var(--sp-12) 0; cursor: pointer; list-style: none; font: 600 14px/1.2 var(--fonte); letter-spacing: .025em; text-transform: uppercase; color: var(--bone); border-bottom: 1px solid var(--line-strong); }
-.nov-todas > summary::-webkit-details-marker { display: none; }
-.nov-todas > summary::after { content: '+'; color: var(--ash); font-weight: 400; font-size: 18px; }
-.nov-todas[open] > summary::after { content: '–'; }
-.nov-todas > summary:hover { color: var(--lime); }
+.nov-hist { margin-top: var(--sp-6); }
+.nov-hist-link, .nov-voltar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: var(--sp-12) 0; font: 600 14px/1.2 var(--fonte); letter-spacing: .025em; text-transform: uppercase; color: var(--bone); text-decoration: none; }
+.nov-hist-link { border-bottom: 1px solid var(--line-strong); }
+.nov-hist-link::after { content: '\203A'; color: var(--ash); font-size: 18px; }
+.nov-voltar { display: inline-flex; color: var(--ash); }
+.nov-voltar:hover, .nov-hist-link:hover { color: var(--lime); }
 .nov-ant summary { display: grid; grid-template-columns: 6em minmax(0, 1fr) auto; gap: var(--sp-12); align-items: baseline; min-height: 48px; padding: var(--sp-12) 0; cursor: pointer; list-style: none; }
 .nov-ant summary::-webkit-details-marker { display: none; }
 .nov-ant summary::after { content: '+'; grid-column: 3; grid-row: 1; justify-self: end; color: var(--ash); font-weight: 400; }
