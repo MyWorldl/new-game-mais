@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-82", "data": "29/11/2026",
+    "titulo": "Treino: o que mudou desde a última vez e o que vem depois do descanso",
+    "itens": [
+      { "t": "novo", "x": "Ao terminar o treino ao vivo, aparece \"O que mudou desde a última vez\": o volume total (repetições vezes carga), quanto subiu ou caiu, quantos recordes você bateu e uma linha por exercício (Recorde, Mais volume, Igual ou Abaixo)." },
+      { "t": "novo", "x": "Durante o descanso, uma linha \"Próxima\" mostra o que vem a seguir: a série, a carga e as repetições-alvo, ou o próximo exercício." },
+      { "t": "melhoria", "x": "A comparação usa só a sua própria história, exercício por exercício. Quem ainda não tem uma vez anterior para comparar simplesmente não vê o resumo." }
+    ]
+  },
+  {
     "v": "ng-modular-81", "data": "29/11/2026",
     "titulo": "Treino ao vivo: pule direto para qualquer exercício",
     "itens": [
