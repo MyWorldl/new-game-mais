@@ -100,3 +100,4 @@
 2 backend-pedir-acesso
 2 backend-gerir-acesso
 2 backend-delete-account
+3 treino-foco-seletor

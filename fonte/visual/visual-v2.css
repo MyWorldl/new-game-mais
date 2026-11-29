@@ -1949,3 +1949,12 @@ button.mark{ appearance:none; border:0; padding:0; cursor:pointer; font:inherit;
 .today-hero #btn-desfazer-dia{ display:inline-flex; align-items:center; min-block-size:44px; }
 .today-hero #btn-desfazer-dia[hidden]{ display:none; }
 .today-hero #btn-ver-rotina{ display:inline-flex; align-items:center; min-block-size:44px; }
+
+/* 59 — Foco (treino ao vivo): seletor dos exercícios do dia. Alvos de 44 px; atual com borda de destaque, concluídos em verde, pulados riscados; cor nunca é o único sinal (o aria-label diz o estado). */
+.live-workout .lw-seletor{ display:flex; flex-wrap:wrap; gap:var(--sp-1); margin-block:var(--sp-1) var(--sp-2); }
+.live-workout .lw-sel{ inline-size:44px; block-size:44px; border-radius:10px; border:1px solid var(--line-strong); background:var(--surface-2); color:var(--muted); font:600 var(--fs-sm)/1 'IBM Plex Mono',ui-monospace,monospace; cursor:pointer; }
+.live-workout .lw-sel.atual{ border-color:var(--accent); color:var(--ink, inherit); box-shadow:0 0 0 1px var(--accent); }
+.live-workout .lw-sel.st-ok, .live-workout .lw-sel.st-parcial{ border-color:var(--good); color:var(--good); }
+.live-workout .lw-sel.st-pulado{ text-decoration:line-through; }
+.live-workout .lw-sel.st-andamento{ border-style:dashed; border-color:var(--accent); }
+.live-workout .lw-sel:focus-visible{ outline:2px solid var(--focus, var(--accent)); outline-offset:2px; }
