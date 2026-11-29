@@ -6698,7 +6698,7 @@ function registrarDiaLeve(){
   render();
   playSound("checkin");
   const anchor = document.getElementById("today-hero");
-  const celebrated = celebrateProgress(before, anchor, {xp:NIVEL_XP_POR_LEVE});
+  const celebrated = celebrateProgress(before, anchor, {xp:Math.max(0, computeNivelInfo().xp - before.xp)});
   if(!celebrated) toastCheckinDesfazer("Dia leve registrado — sequência mantida. Descansar também é treinar.", iso, prevSnap);
 }
 
@@ -6775,7 +6775,7 @@ function abrirSessaoRapida(){
       closeModal();
       render();
       playSound("checkin");
-      const celebrated = celebrateProgress(before, document.getElementById("today-hero"), {xp:NIVEL_XP_POR_TREINO});
+      const celebrated = celebrateProgress(before, document.getElementById("today-hero"), {xp:Math.max(0, computeNivelInfo().xp - before.xp)});
       if(!celebrated) toastCheckinDesfazer("Sessão rápida registrada — treino de hoje concluído.", iso, prevSnap);
     });
     atualiza();
@@ -6815,6 +6815,17 @@ const NIVEL_TIERS = [
 const NIVEL_XP_POR_TREINO = 60;
 const NIVEL_XP_POR_MARCO = 150;
 const NIVEL_XP_POR_LEVE = 30;   // v95: dia leve = metade de um treino completo
+/* ng-modular-75 · XP NG+. A partir de XP_NGPLUS_DESDE, treino concluído com sequência ativa rende bônus (1,5x aos 7 dias, 2x aos 14);
+   dias anteriores à data de corte seguem a regra antiga, então o histórico de ninguém muda. Depois do Titã a escala continua em
+   níveis NG+ de NG_NIVEL_XP cada (a patente segue "Titã", nivel 10; o ranking e as molduras continuam vendo 10 patentes). */
+const XP_NGPLUS_DESDE = "2026-11-30";
+const NG_NIVEL_XP = 600;
+const BONUS_SEQUENCIA = [[14, 2], [7, 1.5]];   // [dias seguidos, multiplicador]; do maior para o menor
+function multiplicadorSequencia(seqDias, iso){
+  if(iso < XP_NGPLUS_DESDE) return 1;
+  for(const [min, m] of BONUS_SEQUENCIA) if(seqDias >= min) return m;
+  return 1;
+}
 
 function computeNivelInfo(){
   const boundaries = [0];
@@ -6823,7 +6834,7 @@ function computeNivelInfo(){
 
   let iso = getTrackingStartISO();
   const end = todayISO();
-  let cur = 0, treinos = 0, leves = 0, xp = 0, tierIndex = 0, freezeBalance = 0, xpTreinos = 0;
+  let cur = 0, treinos = 0, leves = 0, xp = 0, tierIndex = 0, freezeBalance = 0, xpTreinos = 0, xpBonusSeq = 0;
   let tierStartDate = iso;
   const milestonesHit = new Set();
   let daysElapsed = 0;
@@ -6835,7 +6846,7 @@ function computeNivelInfo(){
     if(treinoAtivoKey(key)){
       if(state.checkins[iso]?.concluido){
         cur++;
-        if(state.checkins[iso].leve) leves++; else { treinos++; xpTreinos += xpDoTreino(state.checkins[iso], state.rotina[key]); }   // v95: dia leve mantém a sequência, mas vale metade do XP · NG+: exercícios parciais/pulados valem menos
+        if(state.checkins[iso].leve) leves++; else { treinos++; const base = xpDoTreino(state.checkins[iso], state.rotina[key]), ganho = Math.round(base * multiplicadorSequencia(cur, iso)); xpTreinos += ganho; xpBonusSeq += ganho - base; }   // v95: dia leve mantém a sequência, mas vale metade do XP · NG+: exercícios parciais/pulados valem menos
         STREAK_MILESTONES.forEach(m=>{ if(cur>=m) milestonesHit.add(m); });
       } else if(freezeBalance > 0){
         freezeBalance--; // sequência protegida: mantém cur, não gera XP de treino
@@ -6857,12 +6868,16 @@ function computeNivelInfo(){
   const isMax = tierIndex === NIVEL_TIERS.length-1 && xp >= boundaries[boundaries.length-1];
   const xpInTier = xp - boundaries[tierIndex];
   const tierNeed = NIVEL_TIERS[tierIndex].need;
+  const xpAteTita = boundaries[boundaries.length-1];
+  const ngNivel = isMax ? Math.floor((xp - xpAteTita) / NG_NIVEL_XP) : 0;   // NG+ n: níveis depois do Titã
+  const xpNoNg = isMax ? (xp - xpAteTita) % NG_NIVEL_XP : 0;
   const diasNaPatente = Math.max(0, Math.round((new Date(end+"T00:00:00")-new Date(tierStartDate+"T00:00:00"))/MS_DAY)) + 1;
 
   return {
     tierIndex, tierName: NIVEL_TIERS[tierIndex].name, xp, xpInTier, tierNeed, isMax, diasNaPatente,
     proximaTier: NIVEL_TIERS[tierIndex+1]?.name || null,
-    treinos, leves, marcos: milestonesHit.size, xpTreinos, xpLeves: leves*NIVEL_XP_POR_LEVE, xpMarcos: milestonesHit.size*NIVEL_XP_POR_MARCO,
+    ngNivel, xpNoNg, ngNeed: NG_NIVEL_XP, xpBonusSeq,
+    treinos, leves, marcos: milestonesHit.size, xpTreinos: xpTreinos - xpBonusSeq, xpLeves: leves*NIVEL_XP_POR_LEVE, xpMarcos: milestonesHit.size*NIVEL_XP_POR_MARCO,
     streakAtual: cur, proximoMarco: STREAK_MILESTONES.find(m=>!milestonesHit.has(m)) || null,
     treinosParaProxima: isMax ? 0 : Math.max(1, Math.ceil((tierNeed-xpInTier)/NIVEL_XP_POR_TREINO)),
   };
@@ -6874,10 +6889,10 @@ function renderNivel(){
   const tc = "var(--t"+n+")";
   const card = document.getElementById("nivel-card");
   const sub = info.isMax
-    ? "Nível "+n+" de "+NIVEL_TIERS.length+" · patente máxima"
+    ? "Nível "+n+" de "+NIVEL_TIERS.length+" · patente máxima"+(info.ngNivel ? " · NG+ "+info.ngNivel : "")
     : "Nível "+n+" de "+NIVEL_TIERS.length+(info.proximaTier ? " · rumo a "+info.proximaTier : " · última patente");   // v98: na última patente não existe "próxima" (antes aparecia "rumo a null")
-  const pct = info.isMax ? 100 : Math.min(100, Math.round((info.xpInTier/info.tierNeed)*100));
-  const remain = info.isMax ? "patente máxima atingida" : "faltam "+num(info.tierNeed-info.xpInTier)+" XP";
+  const pct = info.isMax ? Math.min(100, Math.round((info.xpNoNg/info.ngNeed)*100)) : Math.min(100, Math.round((info.xpInTier/info.tierNeed)*100));
+  const remain = info.isMax ? "faltam "+num(info.ngNeed-info.xpNoNg)+" XP para NG+ "+(info.ngNivel+1) : "faltam "+num(info.tierNeed-info.xpInTier)+" XP";
   const setTxt = (id,t)=>{ const el=document.getElementById(id); if(el) el.textContent=t; };
   // Perfil — card completo
   if(card){
@@ -6886,7 +6901,7 @@ function renderNivel(){
     setTxt("nivel-shield-num", n);
     setTxt("nivel-tier-sub", sub);
     document.getElementById("nivel-xp-fill").style.setProperty("--p", pct/100);
-    animateNumberEl(document.getElementById("nivel-xp-frac"), info.xpInTier, {suffix:" XP"});
+    animateNumberEl(document.getElementById("nivel-xp-frac"), info.isMax ? info.xpNoNg : info.xpInTier, {suffix:" XP"});
     setTxt("nivel-xp-remain", remain);
     animateNumberEl(document.getElementById("nivel-xp-total"), info.xp);
     setTxt("nivel-dias-patente", info.diasNaPatente);
@@ -6894,7 +6909,7 @@ function renderNivel(){
     const next = document.getElementById("nivel-next");
     if(next){
       next.innerHTML = info.isMax
-        ? "Você chegou ao topo. Continue treinando para manter a sequência."
+        ? "Você chegou ao topo. O jogo continua em <b>NG+</b>: a cada "+num(info.ngNeed)+" XP você sobe um nível NG+. Treinos com sequência de 7 dias ou mais rendem bônus."
         : "Ainda <b>"+info.treinosParaProxima+" treino"+(info.treinosParaProxima===1?"":"s")+"</b> para "+(info.proximaTier ? "<b>"+escapeHtml(info.proximaTier)+"</b> — e a cor de destaque dessa patente é liberada." : "concluir a patente <b>"+escapeHtml(info.tierName)+"</b>.")
           + (info.proximoMarco ? " Marco de sequência a "+info.proximoMarco+" dias vale <b>+"+NIVEL_XP_POR_MARCO+" XP</b>." : "");
     }
@@ -6908,6 +6923,7 @@ function renderNivel(){
     if(src){
       src.innerHTML =
         '<span>Treinos concluídos <b>'+info.treinos+(info.xpTreinos === info.treinos*NIVEL_XP_POR_TREINO ? ' × '+NIVEL_XP_POR_TREINO+' = ' : ' · ')+num(info.xpTreinos)+' XP</b>'+(info.xpTreinos < info.treinos*NIVEL_XP_POR_TREINO ? ' <small>(exercícios encerrados antes ou pulados valem menos)</small>' : '')+'</span>'+
+        (info.xpBonusSeq ? '<span>Bônus de sequência <b>+'+num(info.xpBonusSeq)+' XP</b> <small>(1,5x a partir de 7 dias seguidos, 2x a partir de 14; vale para treinos depois de 30/11/2026)</small></span>' : '')+
         '<span>Marcos de sequência <b>'+info.marcos+' × '+NIVEL_XP_POR_MARCO+' = '+num(info.xpMarcos)+' XP</b></span>'+
         (info.leves ? '<span>Dias leves <b>'+info.leves+' × '+NIVEL_XP_POR_LEVE+' = '+num(info.xpLeves)+' XP</b></span>' : '');
     }
@@ -6920,7 +6936,7 @@ function renderNivel(){
     setTxt("nivel-mini-name", info.tierName);
     setTxt("nivel-mini-xp", info.isMax ? num(info.xp)+" XP" : num(info.xpInTier)+" / "+num(info.tierNeed)+" XP");
     document.getElementById("nivel-mini-fill").style.setProperty("--p", pct/100);
-    setTxt("nivel-mini-sub", info.isMax ? "Patente máxima" : !info.proximaTier ? "Faltam "+num(Math.max(0, info.tierNeed - info.xpInTier))+" XP para concluir a patente "+info.tierName : info.treinosParaProxima+" treino"+(info.treinosParaProxima===1?"":"s")+" para "+info.proximaTier);
+    setTxt("nivel-mini-sub", info.isMax ? "Patente máxima"+(info.ngNivel ? " · NG+ "+info.ngNivel : "") : !info.proximaTier ? "Faltam "+num(Math.max(0, info.tierNeed - info.xpInTier))+" XP para concluir a patente "+info.tierName : info.treinosParaProxima+" treino"+(info.treinosParaProxima===1?"":"s")+" para "+info.proximaTier);
   }
 }
 
@@ -7562,6 +7578,7 @@ function captureCelebrationBaseline(){
   const nv = computeNivelInfo();
   return {
     tierIndex: nv.tierIndex,
+    ngNivel: nv.ngNivel,
     xp: nv.xp,
     achievementFlags: ACHIEVEMENTS.map(a=>a.check()),
     streak: computeStreakEngine().streak,
@@ -7796,6 +7813,11 @@ function celebrateProgress(before, anchorEl, opts){
   const afterTier = computeNivelInfo().tierIndex;
   if(afterTier > before.tierIndex){
     showCelebration({icon:"star", title:"Subiu de patente!", sub:"Você alcançou a patente "+NIVEL_TIERS[afterTier].name+" — e desbloqueou uma nova cor de destaque!", sound:"tierup", chest:true});
+    return true;
+  }
+  const afterNg = computeNivelInfo().ngNivel;
+  if(afterNg > (before.ngNivel || 0)){
+    showCelebration({icon:"star", title:"NG+ "+afterNg+"!", sub:"Você subiu para o nível NG+ "+afterNg+" — o jogo continua depois do Titã.", sound:"tierup", chest:true});
     return true;
   }
   const afterStreak = computeStreakEngine().streak;
@@ -14073,7 +14095,7 @@ function resumoParaTreinador(){
   };
 }
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
-try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries}; }catch(e){}
+try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries}; }catch(e){}
 })();
 </script>
 
