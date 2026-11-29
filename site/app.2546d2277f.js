@@ -3902,7 +3902,16 @@ function renderMolduras(){
     const lv = wrap.querySelector(".pa-lv");
     if(lv) lv.textContent = String(n);
   }
-  aplica(document.getElementById("top-avatar"));
+  const av = document.getElementById("top-avatar");
+  aplica(av);
+  // card único do topo: XP total no texto e nível no anel do avatar (derivados de computeNivelInfo; nada novo é salvo)
+  const xp = document.getElementById("top-xp"), lvTop = document.getElementById("top-lv");
+  if(xp) xp.textContent = num(info.xp)+" XP";
+  if(lvTop) lvTop.textContent = String(n);
+  if(av){
+    const nome = navPrimeiroNome();
+    av.setAttribute("aria-label", (nome ? "Abrir o perfil de "+nome : "Abrir o perfil")+". Nível "+n+" de "+NIVEL_TIERS.length+", "+num(info.xp)+" XP.");
+  }
 }
 /* ---- NG+ visual v3 · Fase 6 · Dieta: anel de calorias e macros (só visual; usa a meta e os macros que o app já calcula) ---- */
 let daJaAnimou = false;
@@ -12014,25 +12023,6 @@ window.addEventListener("resize", ()=>{
   };
 })();
 
-/* cabeçalho que some ao rolar pra baixo e reaparece ao rolar pra cima — só em
-   telas de toque; no topo da página (ou ao trocar de aba) fica sempre visível */
-(function setupAutoHideHeader(){
-  const bar = document.querySelector(".topbar"), subHost = document.getElementById("subnav-host");
-  if(!bar || !window.matchMedia) return;
-  const mq = window.matchMedia("(hover:none) and (pointer:coarse)");
-  let lastY = window.scrollY, ticking = false;
-  function update(){
-    ticking = false;
-    const y = Math.max(0, window.scrollY);
-    const dy = y - lastY;
-    if(!mq.matches || y < 60){ bar.classList.remove("hide"); if(subHost) subHost.classList.remove("hide"); lastY = y; return; }
-    if(dy > 10){ bar.classList.add("hide"); if(subHost) subHost.classList.add("hide"); lastY = y; }
-    else if(dy < -10){ bar.classList.remove("hide"); if(subHost) subHost.classList.remove("hide"); lastY = y; }
-  }
-  window.addEventListener("scroll", ()=>{ if(!ticking){ ticking = true; requestAnimationFrame(update); } }, {passive:true});
-  // foco num campo dentro do cabeçalho (ex.: navegação por teclado) → mostra de volta
-  bar.addEventListener("focusin", ()=> bar.classList.remove("hide"));
-})();
 /* ganchos só para os testes automatizados — ficam inertes a menos que o aparelho tenha ng_test_hooks=1 */
 /* NG+ — resumo compacto para o "treinador por IA" (só é usado no app instalado/online e só se a pessoa ativar). Não inclui nome, e-mail, idade, peso, medidas nem fotos. */
 function resumoParaTreinador(){

@@ -165,10 +165,7 @@ button{font-family:inherit;}
   display:flex; flex-direction:column; gap:var(--sp-3);
   transition:transform .25s ease;
 }
-/* em celular o cabeçalho some ao rolar pra baixo e volta ao rolar pra cima
-   (classe .hide controlada por JS só em telas de toque) — devolve até 37% da
-   altura da tela pro conteúdo */
-.topbar.hide{ transform:translateY(calc(-100% - 4px)); }
+/* ng-modular-74: o cabeçalho fica fixo e compacta ao rolar (CSS em visual-v2.css); não some mais */
 @media (prefers-reduced-motion: reduce){ .topbar{transition:none;} }
 .brand{display:flex; align-items:baseline; gap:10px;}
 .brand .mark{
@@ -3469,7 +3466,7 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
   }
   .topbar > .brand{ inline-size:100%; max-inline-size:none; padding-inline:18px 24px; }
   /* a marca passa para o topo (antes ficava no menu lateral) */
-  .topbar > .brand > div.mark{ display:grid; place-items:center; order:-1; position:static; inline-size:40px; block-size:40px; margin:0; padding:0; overflow:visible; clip-path:none; white-space:nowrap; flex:none; }
+  .topbar > .brand > .mark{ display:grid; place-items:center; order:-1; position:static; inline-size:40px; block-size:40px; margin:0; padding:0; overflow:visible; clip-path:none; white-space:nowrap; flex:none; }
   .brand > .nav-toggle{ order:-2; }
   .side-brand{ display:none !important; }
   .brand .cmdk-chip{ background:var(--surface-2); -webkit-backdrop-filter:none; backdrop-filter:none; }
@@ -3481,11 +3478,9 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 /* 31. Sub-abas (Treino, Dieta, Corpo, Perfil) numa faixa própria logo abaixo do topo.
    Antes ficavam dentro do .topbar; com o topo fixo do desktop elas não tinham onde caber. A faixa gruda sob o topo e,
    no celular, some e volta junto com ele (classe .hide, ver setupAutoHideHeader). Em Treino/Dieta os cartões fora da sub-aba ganham .sub-off. */
-.subnav-host{ position:sticky; top:var(--tb-h,0px); z-index:19; padding-block:6px; margin-block-start:-8px; background:var(--bg); transition:transform .25s ease; }
+.subnav-host{ position:sticky; top:var(--tb-h,0px); z-index:19; padding-block:6px; margin-block-start:-8px; background:var(--bg); }
 .subnav-host[hidden]{ display:none; }
 .subnav-host .subtabs-wrap{ max-inline-size:100%; }
-.subnav-host.hide{ transform:translateY(calc(-100% - var(--tb-h,0px) - 4px)); }
-@media (prefers-reduced-motion: reduce){ .subnav-host{ transition:none; } }
 @media (max-width:767px){
   .subnav-host .subtabs-wrap{ flex-wrap:nowrap; overflow-x:auto; inline-size:100%; scrollbar-width:none; }
   .subnav-host .subtabs-wrap::-webkit-scrollbar{ display:none; }
@@ -4730,3 +4725,34 @@ html:has(.modal-backdrop){ overflow:hidden; scrollbar-gutter:stable; }
 @media (pointer:coarse){ .cdp-star{ inline-size:44px; block-size:44px; } }
 @media (hover:hover){ .cdp-star:hover{ background:var(--accent-soft); color:var(--accent-fg,var(--accent)); } }
 @media (prefers-reduced-motion:reduce){ .cdp-star{ transition:none; } }
+
+/* ===== ng-modular-74 · Topo: logo = atalho para a Hoje, card único de XP + nível no anel, topo fixo que compacta ao rolar ===== */
+button.mark{ appearance:none; border:0; padding:0; cursor:pointer; font:inherit; color:inherit; }
+.brand > button.mark{ font:700 15px 'Barlow Condensed',sans-serif; color:var(--accent-ink); }
+.brand > button.mark:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
+.top-xu{ order:7; flex:none; display:inline-flex; align-items:center; gap:10px; margin-inline-start:2px; padding:5px 10px 5px 12px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line-strong); }
+.top-xt{ display:flex; flex-direction:column; align-items:flex-end; line-height:1.1; cursor:pointer; white-space:nowrap; }
+.top-xt b{ font:700 var(--fs-xs) 'IBM Plex Mono',monospace; letter-spacing:.14em; color:var(--accent-fg,var(--accent)); }
+.top-xt i{ font:700 var(--fs-sm) 'Barlow Condensed',sans-serif; font-style:normal; font-variant-numeric:tabular-nums; letter-spacing:.02em; color:var(--ink); }
+.top-xt i:empty{ display:none; }
+.top-xu .top-avatar{ order:0; }
+.top-lv{
+  position:absolute; inset-inline-end:-7px; inset-block-end:-7px; min-inline-size:18px; block-size:18px; padding-inline:4px; border-radius:9px; display:grid; place-items:center;
+  background:var(--mc,var(--accent)); color:var(--ink-on-light,#000); font:700 12px/1 'Barlow Condensed',system-ui,sans-serif; border:2px solid var(--surface-2); pointer-events:none;
+}
+.top-lv:empty{ display:none; }
+@media (max-width:479px){
+  .top-xt{ display:none; }
+  .top-xu{ padding:0; gap:0; background:none; border:0; margin-inline-start:0; }
+}
+/* topo fixo e compacto (celular): a saudação some e o título encolhe conforme a página rola; sem movimento reduzido e sem suporte, fica fixo em tamanho cheio */
+@supports (animation-timeline: scroll()){
+  @media (max-width:767px) and (prefers-reduced-motion:no-preference){
+    .topbar{ --ng-tl:scroll(root block); animation:ng-tb-sombra linear both; animation-timeline:var(--ng-tl); animation-range:0 90px; }
+    .topbar .top-greet{ animation:ng-tb-greet linear both; animation-timeline:var(--ng-tl); animation-range:0 90px; }
+    .topbar .top-sec{ transform-origin:left bottom; animation:ng-tb-sec linear both; animation-timeline:var(--ng-tl); animation-range:0 90px; }
+    @keyframes ng-tb-sombra{ from{ box-shadow:0 0 0 0 transparent; } to{ box-shadow:0 10px 24px -18px rgb(0 0 0 / .85); } }
+    @keyframes ng-tb-greet{ to{ opacity:0; transform:translateY(-6px); } }
+    @keyframes ng-tb-sec{ to{ transform:translateY(-9px) scale(.8); } }
+  }
+}

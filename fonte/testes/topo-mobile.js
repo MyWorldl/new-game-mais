@@ -22,7 +22,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'faixa de sub-abas gruda logo abaixo do topo', r.snY - r.tbH >= 0 && r.snY - r.tbH <= 12, JSON.stringify(r));
     await p.evaluate(() => window.scrollTo(0, 600)); await p.waitForTimeout(500);
     const y = await p.evaluate(() => Math.round(document.querySelector('.topbar').getBoundingClientRect().top));
-    t(L + 'ao rolar, o topo continua preso em 0 ou recolhido por completo (nunca no meio)', y === 0 || y < -20, y);
+    t(L + 'ao rolar, o topo continua fixo em 0 (compacta, não some mais)', y === 0, y);
     const sw = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     t(L + 'sem rolagem lateral', sw <= 0, sw);
     await c.close();

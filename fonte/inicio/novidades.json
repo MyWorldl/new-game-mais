@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-74", "data": "29/11/2026",
+    "titulo": "Topo fixo, card de XP único e logo que leva à Hoje",
+    "itens": [
+      { "t": "novo", "x": "O topo ganhou um card único de XP: o total de XP aparece ao lado do avatar e o seu nível fica no anel (a partir de 480 px de largura; em telas menores ficam o anel e o nível). Tocar nele abre o Perfil." },
+      { "t": "melhoria", "x": "O logo NG+ agora é um atalho: toque nele para voltar à Hoje de qualquer tela." },
+      { "t": "melhoria", "x": "No celular, o topo não some mais ao rolar: ele fica fixo e compacta (a saudação some e o título encolhe). Com movimento reduzido ligado, ele fica sempre em tamanho cheio." }
+    ]
+  },
+  {
     "v": "ng-modular-73", "data": "29/11/2026",
     "titulo": "Meta semanal com no máximo 6 dias",
     "itens": [
