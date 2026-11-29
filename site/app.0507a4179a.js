@@ -8070,6 +8070,59 @@ function cancelRestTimer(idx){
    pra foco total durante a série.
    ============================================================ */
 let liveWorkoutIdx = 0;
+
+/* ============================================================
+   SESSÃO DE TREINO EM ANDAMENTO — marca que a pessoa abriu o Treino ao vivo hoje.
+   Guarda só o dia e a hora de início (por aparelho, com try/catch porque o navegador pode bloquear).
+   Enquanto existir, uma faixa fixa acima da barra inferior deixa voltar ao treino de qualquer tela.
+   Acaba sozinha na virada do dia, ao concluir todos os exercícios ou no X da faixa; nenhuma série é apagada.
+   ============================================================ */
+const SESSAO_CHAVE = "bff_treino_sessao";
+function sessaoTreino(){
+  try{
+    const o = JSON.parse(localStorage.getItem(SESSAO_CHAVE) || "null");
+    if(o && o.iso === todayISO() && Number.isFinite(o.t0)) return o;
+    if(o) localStorage.removeItem(SESSAO_CHAVE);
+  }catch(e){}
+  return null;
+}
+function iniciaSessaoTreino(){
+  if(sessaoTreino()) return false;
+  try{ localStorage.setItem(SESSAO_CHAVE, JSON.stringify({iso: todayISO(), t0: Date.now()})); }catch(e){}
+  return true;
+}
+function encerraSessaoTreino(){
+  try{ localStorage.removeItem(SESSAO_CHAVE); }catch(e){}
+  atualizaFaixaSessao();
+}
+function textoTempoSessao(t0){
+  const m = Math.max(0, Math.floor((Date.now() - t0) / 60000));
+  if(m < 1) return "começou agora";
+  if(m < 60) return "há "+m+" min";
+  const h = Math.floor(m / 60), r = m % 60;
+  return "há "+h+" h"+(r ? " "+r+" min" : "");
+}
+function atualizaFaixaSessao(){
+  const el = document.getElementById("sessao-faixa");
+  if(!el) return;
+  const s = sessaoTreino();
+  const modalAberto = !!document.querySelector("#modal-root .modal");
+  el.hidden = !s || modalAberto;
+  document.documentElement.classList.toggle("tem-faixa-treino", !!s && !modalAberto);
+  if(s){ const t = document.getElementById("sf-tempo"); if(t) t.textContent = textoTempoSessao(s.t0); }
+}
+setInterval(atualizaFaixaSessao, 30000);
+setTimeout(atualizaFaixaSessao, 0);   // após recarregar a página, a faixa volta se o treino de hoje ficou em andamento
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) atualizaFaixaSessao(); });
+(function ligaFaixaSessao(){
+  const el = document.getElementById("sessao-faixa");
+  if(!el) return;
+  el.addEventListener("click", (e)=>{
+    if(e.target.closest("[data-sf-retomar]")) openTreinoAoVivo();
+    else if(e.target.closest("[data-sf-fim]")){ encerraSessaoTreino(); showToast("Treino em andamento encerrado. As séries que você registrou ficam salvas."); }
+  });
+})();
+
 function openTreinoAoVivo(){
   const iso = todayISO();
   const key = treinoKey(iso);
@@ -8078,7 +8131,7 @@ function openTreinoAoVivo(){
     showToast("Hoje é dia de descanso: sem treino para começar. Aproveite para recuperar.");
     return;
   }
-  liveWorkoutIdx = 0;
+  if(iniciaSessaoTreino()) liveWorkoutIdx = 0;   // retomando no mesmo dia, volta no exercício em que parou
   const body = document.createElement("div");
   body.className = "live-workout";
   openModal(body, {dismissible:true});
@@ -8094,6 +8147,7 @@ function renderLiveWorkout(body){
   const n = exercicios.length;
 
   if(liveWorkoutIdx >= n){
+    encerraSessaoTreino();
     body.innerHTML =
       '<div class="lw-head">'+escapeHtml(day.nome)+'</div>'+
       '<h2 class="lw-name">Treino concluído!</h2>'+
@@ -10441,6 +10495,7 @@ function openModal(contentEl, opts){
   if(!wasOpen) document.addEventListener("keydown", modalKeydown);
   // foco inicial no próprio diálogo (não num campo: evita abrir o teclado do celular sozinho)
   modal.focus({preventScroll:true});
+  atualizaFaixaSessao();
 }
 function closeModal(){
   const root = document.getElementById("modal-root");
@@ -10453,6 +10508,7 @@ function closeModal(){
     modalOpener.focus({preventScroll:true});
   }
   modalOpener = null;
+  atualizaFaixaSessao();
 }
 
 /* ============================================================
