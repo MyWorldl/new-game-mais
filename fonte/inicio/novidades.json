@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-83", "data": "29/11/2026",
+    "titulo": "Tabelas com sombra de rolagem no Corpo e na Dieta",
+    "itens": [
+      { "t": "melhoria", "x": "As tabelas que rolam para o lado (histórico de medições no Corpo e macronutrientes na Dieta) agora mostram uma sombra suave na borda quando há mais colunas escondidas." },
+      { "t": "melhoria", "x": "A sombra some sozinha quando você chega ao fim da tabela, então ela só aparece quando realmente há o que rolar." },
+      { "t": "melhoria", "x": "Nada muda no tamanho nem na ordem das colunas, e a região continua rotulada para leitores de tela e acessível pelo teclado." }
+    ]
+  },
+  {
     "v": "ng-modular-82", "data": "29/11/2026",
     "titulo": "Treino: o que mudou desde a última vez e o que vem depois do descanso",
     "itens": [
