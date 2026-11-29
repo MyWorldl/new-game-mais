@@ -4602,6 +4602,11 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 .rk-seg{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px; border-radius:16px; background:var(--surface-2); border:1px solid var(--line); margin-block-end:12px; }
 .rk-seg button{ min-block-size:44px; border:0; border-radius:12px; background:transparent; color:var(--ink-soft); font-weight:700; font-size:var(--fs-xs,13px); padding-inline:4px; }
 .rk-seg button.active{ background:var(--accent); color:var(--on-accent,#0b1220); }
+/* período (3 botões) e métricas (4): as 4 métricas ficam 2 x 2 em tela estreita para o texto caber sem corte */
+.rk-seg{ inline-size:100%; box-sizing:border-box; }
+#rk-seg{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (min-width:480px){ #rk-seg{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.rk-per{ margin-block-end:8px; }
 .rk-pe{ margin-block-start:12px; }
 .rk-aviso{ margin-block:0 12px; }
 .rk-rodape .btn{ min-block-size:44px; }

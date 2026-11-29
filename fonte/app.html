@@ -3224,7 +3224,7 @@ html.kb-open .sessao-faixa{ display:none; }
     </section>
     <div class="card" data-sub="ranking" id="treino-ranking-info">
       <div class="card-head"><h2>O que aparece no ranking</h2></div>
-      <p class="hint">Aparecem para os outros cadastrados: seu apelido (o mesmo de Configurações), XP e nível, sequência de dias e volume total (carga × repetições dos exercícios com carga registrada). <b>Nunca</b> aparecem peso, medidas, fotos, hábitos, treinos ou nome completo.</p>
+      <p class="hint">Aparecem para os outros cadastrados: seu apelido (o mesmo de Configurações), nível, XP, sequência de dias e quantos treinos você concluiu (na semana, no mês e no total). <b>Nunca</b> aparecem peso, medidas, fotos, hábitos, quais exercícios ou cargas, nem nome completo.</p>
       <p class="hint">Só maiores de 18 anos participam. Você pode sair a qualquer momento em Configurações → Ranking; sair apaga seus números do quadro.</p>
     </div>
     <div class="card" data-sub="calculadoras">
@@ -6865,6 +6865,9 @@ function computeNivelInfo(){
   let tierStartDate = iso;
   const milestonesHit = new Set();
   let daysElapsed = 0;
+  /* ng-modular-78 · ranking por período: XP e treinos da semana (segunda a domingo) e do mês, somados na mesma varredura */
+  const semanaRef = addDaysISO(end, -((new Date(end+"T00:00:00").getDay()+6)%7)), mesRef = end.slice(0,7);
+  let xpSemana = 0, xpMes = 0, treinosSemana = 0, treinosMes = 0;
 
   while(iso <= end){
     daysElapsed++;
@@ -6873,7 +6876,7 @@ function computeNivelInfo(){
     if(treinoAtivoKey(key)){
       if(state.checkins[iso]?.concluido){
         cur++;
-        if(state.checkins[iso].leve) leves++; else { treinos++; const base = xpDoTreino(state.checkins[iso], state.rotina[key]), ganho = Math.round(base * multiplicadorSequencia(cur, iso)); xpTreinos += ganho; xpBonusSeq += ganho - base; }   // v95: dia leve mantém a sequência, mas vale metade do XP · NG+: exercícios parciais/pulados valem menos
+        if(state.checkins[iso].leve) leves++; else { treinos++; if(iso >= semanaRef) treinosSemana++; if(iso.slice(0,7) === mesRef) treinosMes++; const base = xpDoTreino(state.checkins[iso], state.rotina[key]), ganho = Math.round(base * multiplicadorSequencia(cur, iso)); xpTreinos += ganho; xpBonusSeq += ganho - base; }   // v95: dia leve mantém a sequência, mas vale metade do XP · NG+: exercícios parciais/pulados valem menos
         STREAK_MILESTONES.forEach(m=>{ if(cur>=m) milestonesHit.add(m); });
       } else if(freezeBalance > 0){
         freezeBalance--; // sequência protegida: mantém cur, não gera XP de treino
@@ -6883,6 +6886,8 @@ function computeNivelInfo(){
     }
     const newXp = xpTreinos + leves*NIVEL_XP_POR_LEVE + milestonesHit.size*NIVEL_XP_POR_MARCO;
     if(newXp > xp){
+      if(iso >= semanaRef) xpSemana += newXp - xp;
+      if(iso.slice(0,7) === mesRef) xpMes += newXp - xp;
       xp = newXp;
       while(tierIndex < NIVEL_TIERS.length-1 && xp >= boundaries[tierIndex+1]){
         tierIndex++;
@@ -6904,6 +6909,7 @@ function computeNivelInfo(){
     tierIndex, tierName: NIVEL_TIERS[tierIndex].name, xp, xpInTier, tierNeed, isMax, diasNaPatente,
     proximaTier: NIVEL_TIERS[tierIndex+1]?.name || null,
     ngNivel, xpNoNg, ngNeed: NG_NIVEL_XP, xpBonusSeq,
+    xpSemana, xpMes, treinosSemana, treinosMes, semanaRef, mesRef,
     treinos, leves, marcos: milestonesHit.size, xpTreinos: xpTreinos - xpBonusSeq, xpLeves: leves*NIVEL_XP_POR_LEVE, xpMarcos: milestonesHit.size*NIVEL_XP_POR_MARCO,
     streakAtual: cur, proximoMarco: STREAK_MILESTONES.find(m=>!milestonesHit.has(m)) || null,
     treinosParaProxima: isMax ? 0 : Math.max(1, Math.ceil((tierNeed-xpInTier)/NIVEL_XP_POR_TREINO)),

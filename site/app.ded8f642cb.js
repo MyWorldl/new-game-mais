@@ -3179,6 +3179,9 @@ function computeNivelInfo(){
   let tierStartDate = iso;
   const milestonesHit = new Set();
   let daysElapsed = 0;
+  /* ng-modular-78 · ranking por período: XP e treinos da semana (segunda a domingo) e do mês, somados na mesma varredura */
+  const semanaRef = addDaysISO(end, -((new Date(end+"T00:00:00").getDay()+6)%7)), mesRef = end.slice(0,7);
+  let xpSemana = 0, xpMes = 0, treinosSemana = 0, treinosMes = 0;
 
   while(iso <= end){
     daysElapsed++;
@@ -3187,7 +3190,7 @@ function computeNivelInfo(){
     if(treinoAtivoKey(key)){
       if(state.checkins[iso]?.concluido){
         cur++;
-        if(state.checkins[iso].leve) leves++; else { treinos++; const base = xpDoTreino(state.checkins[iso], state.rotina[key]), ganho = Math.round(base * multiplicadorSequencia(cur, iso)); xpTreinos += ganho; xpBonusSeq += ganho - base; }   // v95: dia leve mantém a sequência, mas vale metade do XP · NG+: exercícios parciais/pulados valem menos
+        if(state.checkins[iso].leve) leves++; else { treinos++; if(iso >= semanaRef) treinosSemana++; if(iso.slice(0,7) === mesRef) treinosMes++; const base = xpDoTreino(state.checkins[iso], state.rotina[key]), ganho = Math.round(base * multiplicadorSequencia(cur, iso)); xpTreinos += ganho; xpBonusSeq += ganho - base; }   // v95: dia leve mantém a sequência, mas vale metade do XP · NG+: exercícios parciais/pulados valem menos
         STREAK_MILESTONES.forEach(m=>{ if(cur>=m) milestonesHit.add(m); });
       } else if(freezeBalance > 0){
         freezeBalance--; // sequência protegida: mantém cur, não gera XP de treino
@@ -3197,6 +3200,8 @@ function computeNivelInfo(){
     }
     const newXp = xpTreinos + leves*NIVEL_XP_POR_LEVE + milestonesHit.size*NIVEL_XP_POR_MARCO;
     if(newXp > xp){
+      if(iso >= semanaRef) xpSemana += newXp - xp;
+      if(iso.slice(0,7) === mesRef) xpMes += newXp - xp;
       xp = newXp;
       while(tierIndex < NIVEL_TIERS.length-1 && xp >= boundaries[tierIndex+1]){
         tierIndex++;
@@ -3218,6 +3223,7 @@ function computeNivelInfo(){
     tierIndex, tierName: NIVEL_TIERS[tierIndex].name, xp, xpInTier, tierNeed, isMax, diasNaPatente,
     proximaTier: NIVEL_TIERS[tierIndex+1]?.name || null,
     ngNivel, xpNoNg, ngNeed: NG_NIVEL_XP, xpBonusSeq,
+    xpSemana, xpMes, treinosSemana, treinosMes, semanaRef, mesRef,
     treinos, leves, marcos: milestonesHit.size, xpTreinos: xpTreinos - xpBonusSeq, xpLeves: leves*NIVEL_XP_POR_LEVE, xpMarcos: milestonesHit.size*NIVEL_XP_POR_MARCO,
     streakAtual: cur, proximoMarco: STREAK_MILESTONES.find(m=>!milestonesHit.has(m)) || null,
     treinosParaProxima: isMax ? 0 : Math.max(1, Math.ceil((tierNeed-xpInTier)/NIVEL_XP_POR_TREINO)),
@@ -3515,51 +3521,58 @@ function renderHojeMissoes(){
     else { const live = document.getElementById("btn-treino-ao-vivo"); if(live && !live.disabled) live.click(); }
   });
 })();
-/* NG+ — Ranking entre os cadastrados (XP/nível, sequência de dias e volume total em kg).
+/* NG+ — Ranking entre os cadastrados (Combinado, XP/nível, sequência de dias e treinos; por semana, mês ou geral).
    Analogia: é o placar do grupo da academia. Cada um escreve só o próprio resultado no quadro; ninguém vê peso, medidas, fotos ou hábitos de ninguém.
    Como funciona: o app calcula as 3 métricas no aparelho e chama a função publicar_ranking (Supabase). O SERVIDOR lê o apelido e a idade do próprio perfil
    da pessoa (não confia no que o aparelho diz): menor de 18 anos, ou sem idade informada, nunca entra e a linha é apagada. Todos os adultos entram por padrão;
    quem sai (Configurações ou aba Treino › Ranking) tem a linha apagada e também deixa de ver o quadro. Sem login ou sem internet, o ranking some sem erro. */
+/* as colunas "xpP", "treinosP" e "comb" não vêm do servidor: são calculadas no aparelho para o período escolhido (rkLinhasP) */
 const RK_METRICAS = [
-  {k:"xp",  rot:"XP / nível", col:"xp",        sec:"sequencia"},
-  {k:"seq", rot:"Sequência",  col:"sequencia", sec:"xp"},
-  {k:"vol", rot:"Volume (kg)",col:"volume_kg", sec:"xp"}
+  {k:"comb", rot:"Combinado",  col:"comb",      sec:"xpP"},
+  {k:"xp",   rot:"Nível e XP", col:"xpP",       sec:"sequencia"},
+  {k:"seq",  rot:"Sequência",  col:"sequencia", sec:"xpP"},
+  {k:"tre",  rot:"Treinos",    col:"treinosP",  sec:"xpP"}
 ];
-let rkEscadaAberta = false, rkMetrica = "xp", rkCache = null, rkEu = null, rkErro = false, rkCarregando = false, rkTentou = 0, rkUltPub = 0, rkUltHash = "", rkSaidaOk = false;
+const RK_PERIODOS = [{k:"semana", rot:"Semana"}, {k:"mes", rot:"Mês"}, {k:"geral", rot:"Geral"}];
+const RK_PESOS = {xp:0.5, seq:0.3, tre:0.2};   // Combinado = 50% XP + 30% sequência + 20% treinos, cada um dividido pelo líder do grupo visível
+let rkEscadaAberta = false, rkMetrica = "xp", rkPeriodo = "geral", rkCache = null, rkEu = null, rkErro = false, rkCarregando = false, rkTentou = 0, rkUltPub = 0, rkUltHash = "", rkSaidaOk = false;
 function rkNuvem(){ const n = window.ngNuvem; return n && n.client ? n : null; }
 function rkIdade(){ const n = Number((state.perfil || {}).idade); return isFinite(n) && n > 0 ? Math.floor(n) : null; }
 function rkAdulto(){ const i = rkIdade(); return i != null && i >= 18; }
 function rkOculto(){ return !!(state.settings && state.settings.rankingOculto); }
-/* volume total = carga (kg) × repetições de todas as séries feitas, exercícios de repetição com carga registrada (peso do corpo e tempo não entram) */
-function rkVolumeKg(){
-  let total = 0;
-  Object.keys(state.checkins || {}).forEach(iso=>{
-    const c = state.checkins[iso]; if(!c || !c.cargas) return;
-    const day = state.rotina[c.dia || treinoKey(iso)], exs = (day && day.exercicios) || [];
-    exs.forEach((e, i)=>{
-      const x = exDoDia(e, iso, i), peso = Math.min(1000, Number(c.cargas[x.nome]));
-      if(!(peso > 0) || faixaDeReps(x.reps).unid !== "reps") return;
-      const est = estadoEx(c, i, x);
-      if(est.status === "pulado" || !est.n) return;
-      total += peso * fatorLados(x.nome) * est.sets.reduce((a, s)=> a + (Number(s.r) || 0), 0);
-    });
-  });
-  return Math.round(total);
-}
+/* segunda-feira da semana de hoje (AAAA-MM-DD) e mês de hoje (AAAA-MM): as mesmas referências que o servidor confere */
+function rkRefs(){ const t = todayISO(); return {semana: addDaysISO(t, -((new Date(t+"T00:00:00").getDay() + 6) % 7)), mes: t.slice(0, 7)}; }
 function rkMeus(){
   const info = computeNivelInfo();
-  return {xp:info.xp, nivel:info.tierIndex + 1, sequencia:computeStreak(), volume_kg:rkVolumeKg()};
+  return {xp:info.xp, nivel:info.tierIndex + 1, sequencia:computeStreak(), treinos:info.treinos, treinos_semana:info.treinosSemana, treinos_mes:info.treinosMes,
+          xp_semana:info.xpSemana, xp_mes:info.xpMes, semana_ref:info.semanaRef, mes_ref:info.mesRef};
+}
+/* valores do período escolhido; linha com referência de outro período (a pessoa não abriu o app nesta semana ou neste mês) vale zero */
+function rkLinhasP(linhas, periodo){
+  const ref = rkRefs(), per = periodo || "geral";
+  const l = (linhas || []).map(r=>{
+    let xpP = Number(r.xp) || 0, trP = Number(r.treinos) || 0;
+    if(per === "semana"){ const ok = r.semana_ref === ref.semana; xpP = ok ? Number(r.xp_semana) || 0 : 0; trP = ok ? Number(r.treinos_semana) || 0 : 0; }
+    else if(per === "mes"){ const ok = r.mes_ref === ref.mes; xpP = ok ? Number(r.xp_mes) || 0 : 0; trP = ok ? Number(r.treinos_mes) || 0 : 0; }
+    return Object.assign({}, r, {xpP, treinosP:trP, sequencia:Number(r.sequencia) || 0});
+  });
+  const mx = (f)=> Math.max(0, ...l.map(f));
+  const mXp = mx(r=> r.xpP), mSeq = mx(r=> r.sequencia), mTre = mx(r=> r.treinosP);
+  const fr = (v, m)=> m > 0 ? v / m : 0;
+  l.forEach(r=>{ r.comb = Math.round(100 * (RK_PESOS.xp * fr(r.xpP, mXp) + RK_PESOS.seq * fr(r.sequencia, mSeq) + RK_PESOS.tre * fr(r.treinosP, mTre)) * 10) / 10; });
+  return l;
 }
 /* posição com empate: quem tem o mesmo valor ocupa a mesma posição (1, 2, 2, 4) */
-function rkOrdena(linhas, mk){
+function rkOrdena(linhas, mk, periodo){
   const m = RK_METRICAS.find(x=> x.k === mk) || RK_METRICAS[0];
-  const l = (linhas || []).slice().sort((a, b)=> (b[m.col] - a[m.col]) || (b[m.sec] - a[m.sec]) || String(a.apelido).localeCompare(String(b.apelido), "pt-BR"));
+  const l = rkLinhasP(linhas, periodo || rkPeriodo).sort((a, b)=> (b[m.col] - a[m.col]) || (b[m.sec] - a[m.sec]) || String(a.apelido).localeCompare(String(b.apelido), "pt-BR"));
   return l.map(r=> Object.assign({}, r, {pos: 1 + l.filter(o=> o[m.col] > r[m.col]).length}));
 }
 function rkValor(r, mk){
   if(mk === "seq") return r.sequencia + (r.sequencia === 1 ? " dia" : " dias");
-  if(mk === "vol") return Number(r.volume_kg).toLocaleString("pt-BR") + " kg";
-  return "Nível " + r.nivel + " · " + Number(r.xp).toLocaleString("pt-BR") + " XP";
+  if(mk === "tre") return r.treinosP + (r.treinosP === 1 ? " treino" : " treinos");
+  if(mk === "comb") return Number(r.comb).toLocaleString("pt-BR", {maximumFractionDigits:1}) + " pts";
+  return "Nível " + r.nivel + " · " + Number(r.xpP != null ? r.xpP : r.xp).toLocaleString("pt-BR") + " XP";
 }
 /* quanto falta para passar quem está logo acima, na métrica escolhida; null quando a pessoa já lidera */
 function rkProxima(l, meu, mk){
@@ -3569,8 +3582,9 @@ function rkProxima(l, meu, mk){
   if(!acima.length) return null;
   const alvo = Math.min.apply(null, acima), falta = alvo - mine;
   const alvoPos = 1 + l.filter(r=> (Number(r[m.col]) || 0) > alvo).length;
-  const un = mk === "seq" ? (falta === 1 ? "dia" : "dias") : mk === "vol" ? "kg" : "XP";
-  return {falta, alvo, alvoPos, mine, txt: "faltam "+falta.toLocaleString("pt-BR")+" "+un+" para o "+alvoPos+"º lugar"};
+  const un = mk === "seq" ? (falta === 1 ? "dia" : "dias") : mk === "tre" ? (falta === 1 ? "treino" : "treinos") : mk === "comb" ? "pts" : "XP";
+  const f = mk === "comb" ? Math.round(falta * 10) / 10 : falta;
+  return {falta:f, alvo, alvoPos, mine, txt: "faltam "+f.toLocaleString("pt-BR", {maximumFractionDigits:1})+" "+un+" para o "+alvoPos+"º lugar"};
 }
 /* barra "Sua posição": só aparece fixa abaixo do topo quando o resumo saiu da tela (rolando a lista) */
 let rkFixaObs = null;
@@ -3610,7 +3624,8 @@ async function rkPublicar(forca){
   const d = rkMeus(), h = JSON.stringify(d), agora = Date.now();
   if(!forca && (agora - rkUltPub < 60e3 || (h === rkUltHash && agora - rkUltPub < 6 * 3600e3))) return null;
   try{
-    const r = await N.client.rpc("publicar_ranking", {p_xp:d.xp, p_nivel:d.nivel, p_sequencia:d.sequencia, p_volume_kg:d.volume_kg});
+    const r = await N.client.rpc("publicar_ranking", {p_xp:d.xp, p_nivel:d.nivel, p_sequencia:d.sequencia, p_treinos:d.treinos, p_treinos_semana:d.treinos_semana, p_treinos_mes:d.treinos_mes,
+      p_xp_semana:d.xp_semana, p_xp_mes:d.xp_mes, p_semana_ref:d.semana_ref, p_mes_ref:d.mes_ref});
     if(r.error) return null;
     rkUltPub = agora; rkUltHash = h; return r.data;
   }catch(e){ return null; }
@@ -3618,7 +3633,7 @@ async function rkPublicar(forca){
 async function rkLer(forca){
   const N = rkNuvem(); if(!N) return null;
   if(!forca && rkCache && Date.now() - rkCache.em < 5 * 60e3) return rkCache.linhas;
-  const r = await N.client.from("ranking").select("user_id,apelido,xp,nivel,sequencia,volume_kg,atualizado_em").limit(200);
+  const r = await N.client.from("ranking").select("user_id,apelido,xp,nivel,sequencia,treinos,treinos_semana,treinos_mes,xp_semana,xp_mes,semana_ref,mes_ref,atualizado_em").limit(200);
   if(r.error) throw r.error;
   rkCache = {linhas:r.data || [], em:Date.now()};
   return rkCache.linhas;
@@ -3662,7 +3677,7 @@ function rkLinhaHtml(r, mk, eu, max){
   if(max){
     barra = '<span class="rk-barra" aria-hidden="true"><i style="inline-size:'+rkPct(r, mk, max)+'%"></i></span>';
     pat = '<span class="rk-pat" style="--pat:var(--t'+(Math.max(1, Math.min(NIVEL_TIERS.length, Number(r.nivel) || 1)))+')">'+escapeHtml(rkPatente(r))+'</span>';
-    extra = '<span class="rk-extra" aria-hidden="true">'+RK_METRICAS.filter(m=> m.k !== mk).map(m=> '<span>'+escapeHtml(rkValor(r, m.k))+'</span>').join("")+'</span>';
+    extra = '<span class="rk-extra" aria-hidden="true">'+RK_METRICAS.filter(m=> m.k !== mk && m.k !== "comb").map(m=> '<span>'+escapeHtml(rkValor(r, m.k))+'</span>').join("")+'</span>';
   }
   return '<li class="rk-item'+(voce ? ' rk-eu' : '')+(max ? ' rk-comb' : '')+'">'+medalha+
     '<span class="rk-nome"><span class="sr-only">'+r.pos+'º lugar: </span>'+escapeHtml(r.apelido)+(voce ? ' <small>(você)</small>' : '')+'</span>'+pat+extra+
@@ -3706,7 +3721,7 @@ function renderRankingHoje(semBusca){
   const ok = rkNuvem() && rkAdulto() && !rkOculto() && rkCache && rkCache.linhas.length;
   if(!semBusca && rkPrecisaAtualizar() && rkAdulto() && !rkOculto()) rkAtualizar(false);
   if(!ok){ box.hidden = true; return; }
-  const l = rkOrdena(rkCache.linhas, "xp"), eu = rkEu;
+  const l = rkOrdena(rkCache.linhas, "xp", "geral"), eu = rkEu;
   const topo = l.slice(0, 3), meu = l.find(r=> r.user_id === eu);
   box.hidden = false;
   document.getElementById("rk-h-sub").textContent = l.length + (l.length === 1 ? " pessoa" : " pessoas") + " · por XP";
@@ -3740,6 +3755,9 @@ function renderRankingTreino(semBusca){
   const meu = l.find(r=> r.user_id === eu), max = rkMax(l, rkMetrica);
   box.innerHTML =
     rkResumoHtml(l, meu)+rkFixaHtml(l, meu, rkMetrica)+
+    '<div class="seg rk-seg rk-per" id="rk-per" role="group" aria-label="Período">'+
+      RK_PERIODOS.map(m=> '<button type="button" data-rkp="'+m.k+'" aria-pressed="'+(m.k === rkPeriodo)+'" class="'+(m.k === rkPeriodo ? "active" : "")+'">'+m.rot+'</button>').join("")+
+    '</div>'+
     '<div class="seg rk-seg" id="rk-seg" role="group" aria-label="Ordenar por">'+
       RK_METRICAS.map(m=> '<button type="button" data-rk="'+m.k+'" aria-pressed="'+(m.k === rkMetrica)+'" class="'+(m.k === rkMetrica ? "active" : "")+'">'+m.rot+'</button>').join("")+
     '</div>'+
@@ -3749,6 +3767,7 @@ function renderRankingTreino(semBusca){
     '<p class="hint rk-pe">'+(meu ? 'Você está em '+meu.pos+'º lugar. ' : 'Seus números ainda não chegaram ao quadro; abra a aba Hoje com internet. ')+
     'Atualizado '+rkQuando(rkCache.em)+'. <button type="button" class="link-btn" id="rk-atualizar">Atualizar agora</button></p>';
   box.querySelectorAll("[data-rk]").forEach(b=> b.addEventListener("click", ()=>{ rkMetrica = b.dataset.rk; renderRankingTreino(true); }));
+  box.querySelectorAll("[data-rkp]").forEach(b=> b.addEventListener("click", ()=>{ rkPeriodo = b.dataset.rkp; renderRankingTreino(true); }));
   rkLigaFixa(box);
   const esc = box.querySelector(".rk-escada"); if(esc) esc.addEventListener("toggle", ()=>{ rkEscadaAberta = esc.open; });
   const a = document.getElementById("rk-atualizar"); if(a) a.addEventListener("click", ()=> rkAtualizar(true));
@@ -3760,7 +3779,7 @@ function renderRankingConfig(){
   chk.checked = adulto && !rkOculto();
   if(nota) nota.textContent = idade == null ? "Informe sua idade no Perfil para participar. O ranking é só para maiores de 18 anos."
     : !adulto ? "O ranking é só para maiores de 18 anos. Seus dados não aparecem para ninguém."
-    : rkOculto() ? "Você está fora do ranking: ninguém vê seus números e você não vê o quadro." : "Seu apelido, XP/nível, sequência e volume total aparecem para os outros cadastrados.";
+    : rkOculto() ? "Você está fora do ranking: ninguém vê seus números e você não vê o quadro." : "Seu apelido, nível, XP, sequência e o número de treinos concluídos aparecem para os outros cadastrados.";
 }
 async function rkDefineVisivel(visivel){
   state.settings = Object.assign({}, state.settings, {rankingOculto: !visivel});
@@ -3781,7 +3800,7 @@ async function rkDefineVisivel(visivel){
   if(ver) ver.addEventListener("click", ()=> withTransition(()=> setSub("treino", "ranking"), {nav:true, dir:null}));
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && rkNuvem() && rkAdulto() && !rkOculto()) rkAtualizar(false); });
 })();
-window.ngRanking = {atualizar: rkAtualizar, meus: rkMeus, volumeKg: rkVolumeKg, ordena: rkOrdena, definirVisivel: rkDefineVisivel};
+window.ngRanking = {atualizar: rkAtualizar, meus: rkMeus, ordena: rkOrdena, definirVisivel: rkDefineVisivel};
 /* ---- NG+ visual v3 · Fase 7 · Corpo: KPIs com mini-gráficos e radar de músculos da semana.
         Tudo calculado de dados que o app já tem (nenhum dado novo é salvo). ---- */
 let ckJaAnimou = false;
