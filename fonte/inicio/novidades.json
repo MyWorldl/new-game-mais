@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-75", "data": "29/11/2026",
+    "titulo": "XP NG+: bônus de sequência e níveis depois do Titã",
+    "itens": [
+      { "t": "novo", "x": "Bônus de sequência: a partir de 30/11/2026, treino concluído com 7 dias seguidos rende 1,5x de XP, e com 14 dias seguidos rende 2x. O que você já treinou antes dessa data não muda." },
+      { "t": "novo", "x": "Depois do Titã o jogo continua em NG+: a cada 600 XP você sobe um nível NG+. O cartão de nível mostra o NG+ atual e quanto falta para o próximo." },
+      { "t": "melhoria", "x": "O Perfil detalha de onde vem o seu XP, agora com uma linha de bônus de sequência, e a animação de +XP mostra o ganho real do treino." }
+    ]
+  },
+  {
     "v": "ng-modular-74", "data": "29/11/2026",
     "titulo": "Topo fixo, card de XP único e logo que leva à Hoje",
     "itens": [
