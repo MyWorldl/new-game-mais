@@ -1392,7 +1392,7 @@ function renderVolumeAdjust(){
     if(volAdjOpen){
       const plan = planVolumeAdjust(volAdjMode);
       corpo =
-        '<div class="vadj-mode"><span class="vadj-note">Até onde reduzir?</span><div class="seg" role="group" aria-label="Meta do ajuste">'+
+        '<div class="vadj-mode"><span class="vadj-note">Até onde reduzir?</span><div class="seg seg-slide" role="group" aria-label="Meta do ajuste">'+
           '<button type="button" data-vadj="mode-teto" class="'+(volAdjMode==="teto"?'active':'')+'" aria-pressed="'+(volAdjMode==="teto")+'">Até o teto (MRV)</button>'+
           '<button type="button" data-vadj="mode-folga" class="'+(volAdjMode==="folga"?'active':'')+'" aria-pressed="'+(volAdjMode==="folga")+'">Com folga (meio MAV–MRV)</button>'+
         '</div></div>'+
@@ -2423,7 +2423,7 @@ function irParaMedidas(){
   setTimeout(()=>{
     const m = latestMedicao() || {};
     const alvo = document.getElementById(!(m.cinturaCm > 0) ? "m-cintura" : !(m.quadrilCm > 0) ? "m-quadril" : "m-pescoco");
-    if(alvo){ alvo.scrollIntoView({block:"center"}); alvo.focus({preventScroll:true}); }
+    if(alvo){ revelaPainelDe(alvo); alvo.scrollIntoView({block:"center"}); alvo.focus({preventScroll:true}); }
   }, 60);
 }
 document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("[data-goto-medidas], #btn-medidas-agora")) irParaMedidas(); });
@@ -3336,7 +3336,7 @@ function navAplicar(modo){
     feito:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.6"/></svg>'
   };
   const reduz = ()=> !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  function foca(id){ const i = document.getElementById(id); if(i){ i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }
+  function foca(id){ const i = document.getElementById(id); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }
   function itens(){
     const live = document.getElementById("btn-treino-ao-vivo"), quick = document.getElementById("btn-quick-checkin");
     const rot = document.getElementById("today-primary-label");
@@ -3432,7 +3432,7 @@ function hojeAtualizaAnelSemana(cur, total){
   if(box) box.setAttribute("aria-label", "Anel de fora, hoje: "+(total > 0 ? cur+" de "+total+" exercícios" : "dia sem treino")+". Anel de dentro, semana: "+(alvo ? s.feitos+" de "+alvo+" treinos da meta" : "sem treinos agendados")+".");
 }
 function hojeIrHabitos(){
-  Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=>{ const i = document.getElementById("h-sono"); if(i){ i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }, 60));
+  Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=>{ const i = document.getElementById("h-sono"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }, 60));
 }
 function hojeDiasDesde(iso){
   const a = new Date(iso+"T12:00:00"), b = new Date(todayISO()+"T12:00:00");
@@ -3491,11 +3491,24 @@ function hojeMissoes(){
 }
 const HOJE_IC_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const HOJE_IC_LUA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+/* Polimento das telas: contador em pílula (.cnt) e barra fina (.pgb) no cartão de Missões; a barra segue a aba escolhida (Hoje, semana ou mês) */
+function pgbMissoes(){
+  const bar = document.getElementById("chal-pgb"); if(!bar) return;
+  let feitas, total;
+  if(challengeScope === "hoje"){ const ms = hojeMissoes(); total = ms.length; feitas = ms.filter(m=> m.feita).length; }
+  else { const w = computeWeeklyChallenges(), m = computeMonthlyChallenges(); total = w.length + m.length; feitas = w.filter(i=> i.done).length + m.filter(i=> i.done).length; }
+  const pct = total ? Math.round(feitas / total * 100) : 0;
+  bar.hidden = !total;
+  bar.querySelector("i").style.width = pct+"%";
+  bar.setAttribute("aria-label", feitas+" de "+total+" missões feitas");
+  ["hmi-count","challenges-count"].forEach(id=>{ const e = document.getElementById(id); if(e) e.classList.toggle("done", total > 0 && feitas === total); });
+}
 function renderHojeMissoes(){
   const ul = document.getElementById("hmi-lista"), cnt = document.getElementById("hmi-count");
   if(!ul) return;
   const ms = hojeMissoes(), feitas = ms.filter(m=> m.feita).length;
   if(cnt) cnt.textContent = feitas+" de "+ms.length+" feitas";
+  pgbMissoes();
   ul.innerHTML = ms.map(m=>
     '<li class="hmi-item'+(m.feita ? ' feita' : '')+'" data-hmi="'+m.id+'">'+
       '<span class="hmi-st" aria-hidden="true">'+(m.descanso ? HOJE_IC_LUA : m.feita ? HOJE_IC_OK : '')+'</span>'+
@@ -3793,10 +3806,10 @@ function renderRankingTreino(semBusca){
   const meu = l.find(r=> r.user_id === eu), max = rkMax(l, rkMetrica);
   box.innerHTML =
     rkResumoHtml(l, meu, meu ? rkVariacao(meu.pos) : null)+rkFixaHtml(l, meu, rkMetrica)+
-    '<div class="seg rk-seg rk-per" id="rk-per" role="group" aria-label="Período">'+
+    '<div class="seg seg-slide rk-seg rk-per" id="rk-per" role="group" aria-label="Período">'+
       RK_PERIODOS.map(m=> '<button type="button" data-rkp="'+m.k+'" aria-pressed="'+(m.k === rkPeriodo)+'" class="'+(m.k === rkPeriodo ? "active" : "")+'">'+m.rot+'</button>').join("")+
     '</div>'+
-    '<div class="seg rk-seg" id="rk-seg" role="group" aria-label="Ordenar por">'+
+    '<div class="seg seg-slide rk-seg" id="rk-seg" role="group" aria-label="Ordenar por">'+
       RK_METRICAS.map(m=> '<button type="button" data-rk="'+m.k+'" aria-pressed="'+(m.k === rkMetrica)+'" class="'+(m.k === rkMetrica ? "active" : "")+'">'+m.rot+'</button>').join("")+
     '</div>'+
     rkPodioHtml(l, rkMetrica, eu)+
@@ -4044,17 +4057,16 @@ function renderDietaAnel(kcalAlvo, macros){
     ini += f;
     return el;
   }).join("");
-  const pressed = document.querySelector('#seg-objetivo [aria-pressed="true"]');
-  const obj = pressed ? pressed.textContent.trim() : "";
+  /* Polimento das telas: o título "Sua meta diária" saiu (o cartão já se chama "Calorias e macros" e o objetivo está logo acima);
+     cada linha mostra primeiro a fatia das calorias, grande, e embaixo o nome e os gramas. */
   const lista = itens.map(i=>
-    '<li><i class="da-sw da-'+i.cls+'" aria-hidden="true"></i><span class="da-n">'+i.nome+'</span><b>'+num(i.d.g,0)+' g</b><span class="da-pc">'+Math.round(i.d.kcal/tot*100)+'% das calorias</span></li>').join("");
+    '<li><i class="da-sw da-'+i.cls+'" aria-hidden="true"></i><span class="da-tx"><span class="da-pc">'+Math.round(i.d.kcal/tot*100)+'%</span><span class="da-sub"><span class="da-n">'+i.nome+'</span> · <b>'+num(i.d.g,0)+' g</b></span></span></li>').join("");
   const animar = !daJaAnimou; daJaAnimou = true;
   box.classList.toggle("da-anim", animar);
   box.innerHTML =
     '<div class="da-anel"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="da-trilho" cx="60" cy="60" r="48"/>'+arcos+'</svg>'+
       '<div class="da-centro"><b>'+num(kcalAlvo,0)+'</b><small>kcal/dia</small></div></div>'+
-    '<div class="da-info"><h2 class="da-t">Sua meta diária'+(obj ? ' <span>'+escapeHtml(obj)+'</span>' : '')+'</h2>'+
-      '<ul class="da-lista" aria-label="Macronutrientes da meta diária">'+lista+'</ul></div>';
+    '<div class="da-info"><ul class="da-lista" aria-label="Macronutrientes da meta diária">'+lista+'</ul></div>';
   if(animar) setTimeout(()=> box.classList.remove("da-anim"), 1200);   // não repete ao voltar para a aba
 }
 /* NG+ — Configurações organizadas em 5 grupos (antes eram 12 cartões soltos).
@@ -5962,6 +5974,7 @@ function renderChallenges(){
     const done = weekly.filter(i=>i.done).length + monthly.filter(i=>i.done).length;
     countEl.textContent = done+" de "+total+" concluídos";
   }
+  pgbMissoes();
 }
 
 /* resumo da semana passada — reforça o padrão de constância (não só o dia de hoje),
@@ -6001,6 +6014,10 @@ function renderStreak(){
   if(flame) flame.classList.toggle("hot", streak >= 3);
   const isPerfect = engine.perfect && streak >= 7;
   if(flame) flame.classList.toggle("perfect", isPerfect);
+  { const bn = document.getElementById("streak-bonus");   // Polimento: o bônus de XP da sequência (×1,5 a partir de 7 dias, ×2 a partir de 14) aparece como selo
+    if(bn){ const mult = multiplicadorSequencia(streak, todayISO()); bn.classList.toggle("on", mult > 1);
+      bn.querySelector("b").textContent = "×"+num(mult, mult % 1 ? 1 : 0);
+      bn.querySelector("span").textContent = mult > 1 ? "de XP em cada treino" : (todayISO() < XP_NGPLUS_DESDE ? "bônus de XP começa em "+fmtDateBR(XP_NGPLUS_DESDE).slice(0,5) : "bônus de XP a partir de 7 dias seguidos"); } }
   const perfectBadge = document.getElementById("streak-perfect-badge");
   if(perfectBadge) perfectBadge.hidden = !isPerfect;
   const msg = document.getElementById("streak-msg");
@@ -6339,10 +6356,10 @@ document.addEventListener("click", e=>{
   const go = b.dataset.emptyGo;
   if(go === "perfil") openPerfilEditor();
   else if(go === "cadastro") openOnboarding();
-  else if(go === "foto"){ const f = document.getElementById("btn-add-foto"); if(f) f.click(); }
+  else if(go === "foto"){ const f = document.getElementById("btn-add-foto"); if(f){ revelaPainelDe(f); f.click(); } }
   else if(go === "treino") showTabAnimated("treino");
   else if(go === "medir"){
-    const foco = ()=>{ const i = document.getElementById("m-peso"); if(i){ i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); } };
+    const foco = ()=>{ const i = document.getElementById("m-peso"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); } };
     const corpoVisivel = !document.getElementById("view-corpo").hidden;
     if(corpoVisivel) foco(); else Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(foco, 60));
   }
@@ -6957,7 +6974,7 @@ document.getElementById("btn-quick-checkin").addEventListener("click", (e)=>{
   }
 });
 function irParaPeso(){
-  const foco = ()=>{ const i = document.getElementById("m-peso"); if(i){ i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); } };
+  const foco = ()=>{ const i = document.getElementById("m-peso"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); } };
   Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(foco, 60));
 }
 document.getElementById("btn-treino-ao-vivo").addEventListener("click", ()=>{
@@ -8378,7 +8395,7 @@ function renderLiveWorkout(body){
     '<div class="quest-carga-row"><label>Carga</label><input type="number" step="0.5" min="0" class="quest-carga-input" id="lw-carga-input" value="'+cargaAtual+'" placeholder="kg"><span class="quest-carga-hint">'+cargaHint+'</span></div>'+
     cargaQuickHtml(i, ex.nome, cargaAtual, histAntes.length ? histAntes[histAntes.length-1].peso : null)+
     (sug ? '<div class="quest-sugestao">'+ic('bulb')+' Sugestão: '+fmtKg(sug.sugerido)+' kg — '+escapeHtml(sug.texto)+'</div>' : '')+
-    '<div class="quest-rpe-row"><label>RPE</label>'+tipBtn("rpe")+'<div class="seg quest-rpe-seg" id="lw-rpe-seg">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div><span class="quest-rpe-hint">'+(rpeAtual?RPE_HINTS[rpeAtual]:"")+'</span></div>'+
+    '<div class="quest-rpe-row"><label>RPE</label>'+tipBtn("rpe")+'<div class="seg seg-slide quest-rpe-seg" id="lw-rpe-seg">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div><span class="quest-rpe-hint">'+(rpeAtual?RPE_HINTS[rpeAtual]:"")+'</span></div>'+
     '<div class="lw-progress">'+serieLogHtml(i, ex, checkin, 'lw')+'</div>'+
     restTimerCellHtml(i, ex.nome)+
     '<div class="lw-nav">'+
@@ -8658,7 +8675,7 @@ function renderWeekTrailDetail(){
           '</div>'+
           (sug ? '<div class="qc-sug">'+ICON_TIP+'<span>Sugestão: '+fmtKg(sug.sugerido)+' kg — '+escapeHtml(sug.texto)+'</span></div>' : '')+
           '<div class="qc-field"><span class="qc-label">RPE'+tipBtn("rpe")+'</span>'+
-            '<div class="seg quest-rpe-seg" data-rpeidx="'+i+'">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div>'+
+            '<div class="seg seg-slide quest-rpe-seg" data-rpeidx="'+i+'">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div>'+
             '<span class="qc-hint">'+(rpeAtual?RPE_HINTS[rpeAtual]:"Esforço da última série (opcional)")+'</span>'+
           '</div>'+
           '<div class="qc-field"><span class="qc-label">Descanso</span>'+restTimerCellHtml(i, ex.nome)+'</div>'+
@@ -9741,6 +9758,29 @@ function renderPerfilSummary(){
 }
 document.getElementById("btn-edit-perfil").addEventListener("click", openPerfilEditor);
 
+/* Polimento das telas: campo numérico com botões − e + (alvo de 44 px). O campo continua sendo um <input type=number>: teclado, leitor de tela e validação seguem iguais. */
+function stepperiza(raiz, lista){
+  lista.forEach(([id, passo, nome])=>{
+    const inp = raiz.querySelector("#"+id);
+    if(!inp || inp.closest(".stp")) return;
+    const casas = String(passo).includes(".") ? String(passo).split(".")[1].length : 0;
+    const wrap = document.createElement("span"); wrap.className = "stp";
+    const mk = (sinal, texto)=>{
+      const b = document.createElement("button"); b.type = "button"; b.className = "stp-b"; b.textContent = sinal;
+      b.setAttribute("aria-label", texto+" "+nome);
+      b.addEventListener("click", ()=>{
+        const min = inp.min !== "" ? Number(inp.min) : -Infinity, max = inp.max !== "" ? Number(inp.max) : Infinity;
+        const atual = inp.value === "" ? (sinal === "+" ? (isFinite(min) ? min - passo : 0) : (isFinite(max) ? max + passo : 0)) : Number(String(inp.value).replace(",", "."));
+        const prox = Math.min(max, Math.max(min, atual + (sinal === "+" ? passo : -passo)));
+        inp.value = prox.toFixed(casas); playSound("tick");
+        inp.dispatchEvent(new Event("input", {bubbles:true})); inp.dispatchEvent(new Event("change", {bubbles:true}));
+      });
+      return b;
+    };
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(mk("−","Diminuir")); wrap.appendChild(inp); wrap.appendChild(mk("+","Aumentar"));
+  });
+}
 function openPerfilEditor(){
   const p = state.perfil || {nomeCompleto:"", nomeUsuario:"", sexo:null, idade:"", alturaCm:175, ativo:true, nivelAtividade:"moderado", objetivo:"manutencao", pesoMetaKg:null};
   const body = document.createElement("div");
@@ -9780,6 +9820,7 @@ function openPerfilEditor(){
     '<div class="foot-note u-err" id="p-erro" role="alert"></div>'+
     '<div class="modal-actions"><button class="btn" id="p-cancel">Cancelar</button><button class="btn primary" id="p-save">Salvar perfil</button></div>';
   openModal(body);
+  stepperiza(body, [["p-idade",1,"idade"],["p-altura",1,"altura (cm)"],["p-meta",0.1,"peso meta (kg)"]]);
   body.querySelector("#p-nome").value = p.nomeCompleto || "";
   body.querySelector("#p-usuario").value = p.nomeUsuario || "";
   body.querySelector("#p-sexo").value = sexoValido(p.sexo) ? p.sexo : "N";
@@ -10056,6 +10097,8 @@ function rceHtml(med, p){
    linha de cima, então continua correta em qualquer ordenação. Vazios vão pro fim. */
 let medSort = {col:"data", dir:"desc"};
 let medPeriodo = "all";   // v88 C1: "30" | "90" | "365" | "all"
+let medMostrarTudo = false;   // Polimento (Corpo): o histórico mostra 5 medições por vez; "Mostrar mais" abre todas
+const MED_LIMITE = 5;
 let medLinhasVisiveis = [];   // v88 C1: o que está na tela agora (base do CSV)
 let medVtNames = false;   // v85: true só durante a transição de ordenação (nomes de view-transition nas linhas)
 const MED_SORT_LABEL = {data:"Data", peso:"Peso", cintura:"Cintura", quadril:"Quadril", imc:"IMC", rcq:"RCQ", bf:"% Gordura"};
@@ -10088,7 +10131,7 @@ function renderTabelaMedicoes(){
   const scrollBox = document.getElementById("med-scroll");
   const toolsBox = document.getElementById("med-tools");
   const countEl = document.getElementById("med-count");
-  if(!crono.length){ tbody.innerHTML=""; empty.hidden=false; if(vazioFiltro) vazioFiltro.hidden=true; if(toolsBox) toolsBox.hidden=true; if(countEl) countEl.textContent=""; if(scrollBox) scrollBox.hidden=true; medLinhasVisiveis=[]; return; }
+  if(!crono.length){ const mb0 = document.getElementById("med-mais"); if(mb0) mb0.hidden = true; tbody.innerHTML=""; empty.hidden=false; if(vazioFiltro) vazioFiltro.hidden=true; if(toolsBox) toolsBox.hidden=true; if(countEl) countEl.textContent=""; if(scrollBox) scrollBox.hidden=true; medLinhasVisiveis=[]; return; }
   empty.hidden = true;
   if(toolsBox) toolsBox.hidden = false;
   if(scrollBox) scrollBox.hidden = false;
@@ -10132,10 +10175,18 @@ function renderTabelaMedicoes(){
     if(va === vb) return b.iso < a.iso ? -1 : 1;           // empate: mais recente primeiro
     return (va < vb ? -1 : 1) * mult;
   });
-  medLinhasVisiveis = linhas;
-  if(scrollBox) scrollBox.classList.toggle("is-tall", linhas.length > 8);
+  medLinhasVisiveis = linhas;   // o CSV leva todas as linhas do filtro, não só as 5 da tela
+  const maisBtn = document.getElementById("med-mais");
+  const limitado = !medMostrarTudo && linhas.length > MED_LIMITE;
+  const naTela = limitado ? linhas.slice(0, MED_LIMITE) : linhas;
+  if(maisBtn){
+    maisBtn.hidden = linhas.length <= MED_LIMITE;
+    maisBtn.setAttribute("aria-expanded", String(!limitado));
+    maisBtn.textContent = limitado ? "Mostrar mais ("+(linhas.length-MED_LIMITE)+")" : "Mostrar menos";
+  }
+  if(scrollBox) scrollBox.classList.toggle("is-tall", naTela.length > 8);
   const anoAtual = todayISO().slice(0,4);
-  tbody.innerHTML = linhas.map(l=>{
+  tbody.innerHTML = naTela.map(l=>{
     let delta = "";
     if(l.diff != null && Math.abs(l.diff) >= 0.05){
       const cls = l.diff<0 ? "down" : "up";
@@ -10193,6 +10244,23 @@ async function exportarMedicoesCsv(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url), 1500);
 }
+/* Corpo (polimento das telas): Registrar (Medição | Hábitos) e Histórico (Medições | Fotos) mostram um painel por vez. O painel escondido continua no HTML (os campos e a lista seguem existindo). */
+function selecionaPainel(seg, k, v){
+  if(!seg) return;
+  seg.querySelectorAll("button").forEach(b=>{ const on = b.dataset[k] === v; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+  seg.parentElement.querySelectorAll(":scope > [data-"+k+"-pane]").forEach(p=>{ p.hidden = p.dataset[k+"Pane"] !== v; });
+}
+function revelaPainelDe(el){   // atalhos (Hoje → hábitos, "Preencher medidas", "Adicionar foto") abrem o painel em que o campo mora
+  const pane = el && el.closest && el.closest("[data-reg-pane][hidden], [data-hist-pane][hidden]");
+  if(!pane) return;
+  if(pane.dataset.regPane) selecionaPainel(document.getElementById("reg-seg"), "reg", pane.dataset.regPane);
+  else selecionaPainel(document.getElementById("hist-seg"), "hist", pane.dataset.histPane);
+}
+[["reg-seg","reg"],["hist-seg","hist"]].forEach(([id,k])=>{
+  const seg = document.getElementById(id);
+  if(seg) seg.addEventListener("click", e=>{ const b = e.target.closest("button[data-"+k+"]"); if(b){ playSound("tick"); selecionaPainel(seg, k, b.dataset[k]); } });
+});
+document.getElementById("med-mais").addEventListener("click", ()=>{ medMostrarTudo = !medMostrarTudo; playSound("tick"); renderTabelaMedicoes(); });
 (function setupMedFiltro(){
   const card = document.getElementById("med-tools");
   if(!card) return;
@@ -10311,6 +10379,8 @@ function renderDieta(){
   if(!p || !med){
     stats.innerHTML = indicField("TMB","—","kcal")+indicField("TDEE","—","kcal")+indicField("Meta calórica","—","kcal")+indicField("Peso considerado","—","kg");
     document.getElementById("macro-table").innerHTML = "";
+    const mt0 = document.getElementById("macro-total"); if(mt0) mt0.textContent = "—";
+    const cs0 = document.getElementById("dieta-calc-sum"); if(cs0) cs0.textContent = "—";
     const ajEl = document.getElementById("ajuste-body"); if(ajEl) ajEl.innerHTML = "";
     document.getElementById("meta-peso-body").innerHTML = "";
     renderDietaAnel(null, null);
@@ -10331,15 +10401,22 @@ function renderDieta(){
     indicField("Peso considerado", num(med.pesoKg,1),"kg");
 
   document.getElementById("macro-hint").textContent = num(kcalAlvo,0)+" kcal/dia";
+  const cs = document.getElementById("dieta-calc-sum"); if(cs) cs.textContent = "TMB "+num(tmb,0)+" → TDEE "+num(tdee,0)+" → meta "+num(kcalAlvo,0);
   const rows = [
-    {nome:"proteína", color:"var(--s-aqua)", d:macros.proteina},
-    {nome:"carboidrato", color:"var(--s-yellow)", d:macros.carbo},
-    {nome:"gordura", color:"var(--s-magenta)", d:macros.gordura},
+    {nome:"Proteína", cls:"p", color:"var(--s-aqua)", d:macros.proteina},
+    {nome:"Carboidrato", cls:"c", color:"var(--s-yellow)", d:macros.carbo},
+    {nome:"Gordura", cls:"g", color:"var(--s-magenta)", d:macros.gordura},
   ];
-  /* PR C (P3.1): as barras de % repetiam o cartão da meta diária (mesmos g e %); ficam só os g/kg e kcal por macro */
+  /* Polimento das telas: a tabela ganhou "g por dia" (antes só aparecia no anel), a participação de cada macro e o total "Meta do dia".
+     As barras de % de antes (PR C, P3.1) continuam fora: aqui a barra é fina e mostra a fatia das calorias, a mesma do anel. */
+  const totKcal = rows.reduce((t,r)=> t + r.d.kcal, 0) || 1;
   document.getElementById("macro-table").innerHTML = rows.map(r=>{
-    return '<tr><td class="u-lower">'+r.nome+'</td><td class="num">'+num(r.d.gkg,2)+'</td><td class="num">'+num(r.d.kcal,0)+'</td></tr>';
+    const pc = Math.round(r.d.kcal/totKcal*100);
+    return '<tr><td><span class="nm"><i class="da-sw da-'+r.cls+'" aria-hidden="true"></i>'+r.nome+'</span>'+
+      '<span class="pr" aria-hidden="true"><span class="pb"><i style="width:'+pc+'%; background:'+r.color+';"></i></span><small>'+pc+'%</small></span></td>'+
+      '<td class="num">'+num(r.d.g,0)+'</td><td class="num">'+num(r.d.gkg,2)+'</td><td class="num">'+num(r.d.kcal,0)+'</td></tr>';
   }).join("");
+  const mt = document.getElementById("macro-total"); if(mt) mt.textContent = num(kcalAlvo,0);
 
   renderAjusteResultado(med, p, kcalAlvo, tdee);
   renderMetaPeso(med, p, kcalAlvo, tdee);
@@ -10501,9 +10578,10 @@ function renderMetaPeso(med, p, kcalAlvo, tdee){
       '<div class="metaring-info">'+
         '<div><b>'+num(atual,1)+'<small> kg</small></b> <span style="font-size:var(--fs-14); color:var(--muted); font-weight:600;">atual</span></div>'+
         '<div class="metaring-sub">De '+num(inicial,1)+' kg → meta '+num(meta,1)+' kg · faltam '+num(restante,1)+' kg</div>'+
-        '<div class="metaring-eta">'+etaTxt+'</div>'+
       '</div>'+
-    '</div>';
+    '</div>'+
+    '<p class="metaring-eta" role="note">'+etaTxt+'</p>'+
+    '<button type="button" class="link-btn" data-goto="perfil">Meta definida no Perfil · editar</button>';
 }
 
 /* ============================================================
@@ -10522,9 +10600,9 @@ const TOUR_PASSOS = [
   {aba:"treino:plano", alvo:{h2:"Rotina semanal"}, t:"Sua rotina", x:"Os treinos de cada dia da semana. Dá para editar exercícios, séries e repetições, ou trocar um exercício de vez."},
   {aba:"treino:progresso", alvo:{h2:"Cargas"}, t:"Carga, repetições e RPE", x:"Registre o peso e as repetições de cada série. RPE é o quanto a série foi difícil, de 1 a 10: perto de 8 (sobram umas 2 repetições) é o ponto certo. Suba a carga aos poucos, só quando completar as repetições com boa técnica."},
   {aba:"treino:progresso", alvo:"#analise-treino-card", t:"Análise do treino", x:"Mostra se o volume de cada músculo está na faixa recomendada e como suas cargas evoluem com o tempo."},
-  {aba:"dieta:metas", alvo:{h2:"Objetivo calórico"}, t:"Dieta", x:"Calorias e macronutrientes calculados pelo seu perfil e objetivo. É uma estimativa: o app ajusta pelo seu resultado. Para menores de 18 anos não há sugestão de déficit calórico."},
+  {aba:"dieta:metas", alvo:{h2:"Calorias e macros"}, t:"Dieta", x:"Calorias e macronutrientes calculados pelo seu perfil e objetivo. É uma estimativa: o app ajusta pelo seu resultado. Para menores de 18 anos não há sugestão de déficit calórico."},
   {aba:"dieta:cardapio", alvo:"#cardapio-card", t:"Cardápio da semana", x:"Ideias de refeições que batem com a sua meta, com lista de compras. Use Meus alimentos para marcar só o que você come (o cardápio e a lista de compras seguem a sua escolha) e Trocar alimentos para escolher outro alimento da mesma categoria; a porção se ajusta sozinha."},
-  {aba:"corpo", alvo:{h2:"Nova medição"}, t:"Medidas e fotos", x:"Registre peso e medidas, de preferência sempre no mesmo horário, para ver a evolução nos gráficos. As fotos de progresso ficam só na sua conta."},
+  {aba:"corpo", alvo:{h2:"Registrar"}, t:"Medidas e fotos", x:"Registre peso e medidas, de preferência sempre no mesmo horário, para ver a evolução nos gráficos. As fotos de progresso ficam só na sua conta."},
   {aba:"perfil", alvo:{h2:"Ficha de personagem"}, t:"Seu personagem", x:"Nível, XP e atributos sobem com a constância. As conquistas desbloqueiam quando você bate marcos."},
   {aba:"perfil", alvo:"#perfil-subnav", t:"Mais do app", x:"As abas no topo do Perfil levam às Configurações e ao Sobre, que reúne o Glossário (termos explicados) e as fontes dos cálculos."},
   {aba:"config", alvo:"#cfg-conta", t:"Seus dados", x:"Tudo é salvo primeiro no aparelho, por isso o app funciona sem internet, e vai para a nuvem quando houver conexão. Aqui você sincroniza, sai da conta e pode pedir o código de novo depois de um tempo fora do app."},

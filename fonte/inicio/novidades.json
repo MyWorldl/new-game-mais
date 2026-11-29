@@ -1,5 +1,16 @@
 [
   {
+    "v": "ng-modular-88", "data": "29/11/2026",
+    "titulo": "Polimento das telas: Hoje, Treino, Dieta, Corpo e Perfil",
+    "itens": [
+      { "t": "melhoria", "x": "Dieta: calorias e macros agora ficam em um cartão só, com a tabela de gramas por dia e o total, e o \"Como calculamos\" recolhido para quem quer ver a conta. A meta de peso mostra o ritmo real." },
+      { "t": "melhoria", "x": "Corpo: Registrar e Histórico ganharam abas (Medição | Hábitos e Medições | Fotos), com 5 linhas por vez, para a tela ficar menor e mais clara." },
+      { "t": "melhoria", "x": "Perfil: Ficha, Próximos marcos e Conquistas abrem e fecham, e idade, altura e peso meta têm botões − e + para ajustar sem digitar." },
+      { "t": "novo", "x": "Hoje: as missões mostram uma barra de progresso e um selo de bônus de XP pela sequência (o bônus começa em 30/11)." },
+      { "t": "melhoria", "x": "Treino e Ranking: os seletores (esforço, períodos dos gráficos, ranking, onde treina) têm um indicador que desliza entre as opções." }
+    ]
+  },
+  {
     "v": "ng-modular-87", "data": "29/11/2026",
     "titulo": "App Android: corrige o fechamento ao abrir",
     "itens": [

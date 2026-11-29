@@ -66,6 +66,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
   // ---------------- B) foto com zoom
   ({ c, p } = await mk());
   await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(700);
+  await p.evaluate(() => { const b = document.querySelector('[data-hist=fotos]'); if (b) b.click(); });
   if (!(await p.locator('#fotos-grid').isVisible())) { const subs = await p.locator('[data-subtab]').count(); for (let i = 0; i < subs && !(await p.locator('#fotos-grid').isVisible()); i++) { await p.locator('[data-subtab]').nth(i).click(); await p.waitForTimeout(400); } }
   await p.locator('#fotos-grid').scrollIntoViewIfNeeded();
   t('Fotos: cada miniatura é um botão "Ampliar a foto de …"', (await p.locator('#fotos-grid [data-fotozoom]').count()) === 2 && /Ampliar/.test(await p.getAttribute('#fotos-grid [data-fotozoom] >> nth=0', 'aria-label')));
@@ -102,6 +103,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
   // uma foto só: sem setas e sem "Comparar"
   ({ c, p } = await mk(1440, 900, 1));
   await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(700);
+  await p.evaluate(() => { const b = document.querySelector('[data-hist=fotos]'); if (b) b.click(); });
   if (!(await p.locator('#fotos-grid').isVisible())) { const subs = await p.locator('[data-subtab]').count(); for (let i = 0; i < subs && !(await p.locator('#fotos-grid').isVisible()); i++) { await p.locator('[data-subtab]').nth(i).click(); await p.waitForTimeout(400); } }
   await p.click('#fotos-grid [data-fotozoom]'); await p.waitForTimeout(300);
   t('com 1 foto: abre o zoom, sem setas e sem "Comparar"', (await p.locator('dialog.foto-zoom[open]').count()) === 1 && (await p.locator('.fz-nav').first().isHidden()) && (await p.locator('#fotos-grid .foto-cmpbtn').count()) === 0);
@@ -112,6 +114,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p2.evaluate(async () => { const db = await window.claude.use('db'); await db.doc('config/perfil').set({ nomeCompleto: 'T', nomeUsuario: 't', sexo: 'M', idade: 30, alturaCm: 178, ativo: true, nivelAtividade: 'ativo', objetivo: 'manutencao', experiencia: 'intermediario', local: 'academia', criadoEm: '2026-01-01' }); const c = document.createElement('canvas'); c.width = 300; c.height = 400; c.getContext('2d').fillRect(0, 0, 300, 400); await db.doc('fotos/f0').set({ iso: '2026-11-05', criadoEm: 1, localUrl: c.toDataURL() }); });
     await p2.reload(); await p2.waitForTimeout(1500); await p2.evaluate(() => { document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()); document.getElementById('tab-perfil').click(); });
     await p2.evaluate(() => { const bt = document.querySelector('[data-tab=corpo], #tab-corpo'); bt && bt.click(); }); await p2.waitForTimeout(600);
+    await p2.evaluate(() => { const b = document.querySelector('[data-hist=fotos]'); if (b) b.click(); });
     for (let i = 0, n = await p2.locator('[data-subtab]').count(); i < n && !(await p2.locator('#fotos-grid').isVisible()); i++) { await p2.locator('[data-subtab]').nth(i).click(); await p2.waitForTimeout(400); }
     await p2.locator('#fotos-grid [data-fotozoom]').first().tap(); await p2.waitForTimeout(400);
     const r = await p2.evaluate(() => { const i = document.querySelector('.fz-img').getBoundingClientRect(); return { w: Math.round(i.width), h: Math.round(i.height), vw: innerWidth }; });

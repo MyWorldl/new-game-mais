@@ -13,13 +13,13 @@ const D = n => iso(Date.now() - n * 864e5);
     const { c, p } = await abre(b, w, 'dark');
     await p.evaluate(() => localStorage.setItem('ng_test_hooks', '1')); await p.reload(); await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
-    await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(700);
+    await p.evaluate(() => { document.getElementById('tab-corpo').click(); document.querySelector('[data-reg=habitos]').click(); }); await p.waitForTimeout(700);
     const hoje = D(0), ontem = D(1), dia1 = D(2), amanha = iso(Date.now() + 864e5);
     // o dia 1 e o dia 2 ficam vazios (a pessoa esqueceu); o seed já traz hábitos em outros dias
     await p.evaluate(async ([a, b2]) => { const db = await window.claude.use('db'); for (const d of [a, b2]) await db.doc('checkins/' + d).set({ data: d, dia: 'seg', concluido: false }); }, [dia1, ontem]);
     await p.reload(); await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
-    await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(700);
+    await p.evaluate(() => { document.getElementById('tab-corpo').click(); document.querySelector('[data-reg=habitos]').click(); }); await p.waitForTimeout(700);
     const st = await p.evaluate(() => { const d = document.getElementById('h-data'); return { v: d.value, min: d.min, max: d.max }; });
     t(L + 'seletor de dia: começa em hoje, mínimo = ontem, máximo = hoje', st.v === hoje && st.min === ontem && st.max === hoje, JSON.stringify(st));
     t(L + 'texto explica a janela (hoje e dia anterior)', /hoje e o dia anterior/i.test(await p.textContent('#hab-janela')));

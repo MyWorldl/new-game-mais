@@ -55,6 +55,10 @@
 3 cardapio-trocas
 3 config-grupos
 3 corpo-v3
+3 corpo-polimento
+3 perfil-polimento
+3 hoje-polimento
+3 treino-polimento
 3 formato-semana-auto
 3 medicao
 3 melhorias-n1

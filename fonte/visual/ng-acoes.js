@@ -11,7 +11,7 @@
     feito:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.6"/></svg>'
   };
   const reduz = ()=> !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  function foca(id){ const i = document.getElementById(id); if(i){ i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }
+  function foca(id){ const i = document.getElementById(id); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }
   function itens(){
     const live = document.getElementById("btn-treino-ao-vivo"), quick = document.getElementById("btn-quick-checkin");
     const rot = document.getElementById("today-primary-label");

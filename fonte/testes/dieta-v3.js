@@ -17,12 +17,36 @@ const irDieta = async p => { await p.evaluate(() => document.getElementById('tab
       const centro = a.querySelector('.da-centro b').textContent.replace(/\D/g, '');
       const sw = [...a.querySelectorAll('.da-sw')].map(e => getComputedStyle(e).backgroundColor);
       const r = a.getBoundingClientRect();
-      return { vis: getComputedStyle(a).display !== 'none', arcos, g, centro, sw, h2: a.querySelector('h2').textContent.trim(), esc: document.documentElement.scrollWidth <= innerWidth, w: r.width, anelW: a.querySelector('.da-anel').getBoundingClientRect().width };
+      return { vis: getComputedStyle(a).display !== 'none', arcos, g, centro, sw, h2: (document.getElementById('dieta-calc-h') || {textContent:''}).textContent.trim(), esc: document.documentElement.scrollWidth <= innerWidth, w: r.width, anelW: a.querySelector('.da-anel').getBoundingClientRect().width };
     });
     t(w + ': cartão do anel visível com meta em kcal', r.vis && r.centro.length >= 3, r.centro);
     t(w + ': 3 arcos somam ~100% (com folgas entre eles)', Math.abs(r.arcos.reduce((s, x) => s + x, 0) - 100) < 4.5, r.arcos.join(','));
     t(w + ': legenda tem proteína, carboidrato e gordura em g + %', r.g.length === 3 && r.g.map(x => x.n).join() === 'Proteína,Carboidrato,Gordura' && r.g.every(x => x.g > 0 && x.pc > 0), JSON.stringify(r.g));
     t(w + ': percentuais da legenda somam 100 (±1)', Math.abs(r.g.reduce((s, x) => s + x.pc, 0) - 100) <= 1, r.g.map(x => x.pc).join('+'));
+    // Polimento das telas (Dieta): um cartão só "Calorias e macros", tabela por macro com g por dia e total, "Como calculamos" recolhível, Meta de peso + Ritmo real juntos
+    t(w + ': o cartão se chama "Calorias e macros" e contém objetivo, anel, tabela e indicadores', r.h2 === 'Calorias e macros', r.h2);
+    const pol = await p.evaluate(() => {
+      const card = document.getElementById('dieta-calc');
+      const th = [...card.querySelectorAll('.mxt thead th')].map(e => e.textContent.trim());
+      const linhas = [...card.querySelectorAll('#macro-table tr')].map(tr => [...tr.children].map(td => td.textContent.replace(/\s+/g, ' ').trim()));
+      const kcalLinhas = linhas.reduce((s, l) => s + parseInt(l[3].replace(/\D/g, ''), 10), 0);
+      const tot = parseInt(document.getElementById('macro-total').textContent.replace(/\D/g, ''), 10);
+      const centro = parseInt(card.querySelector('.da-centro b').textContent.replace(/\D/g, ''), 10);
+      const pcAnel = [...card.querySelectorAll('.da-lista .da-pc')].map(e => parseInt(e.textContent, 10));
+      const pcTab = [...card.querySelectorAll('#macro-table .pr small')].map(e => parseInt(e.textContent, 10));
+      const gAnel = [...card.querySelectorAll('.da-lista b')].map(e => parseInt(e.textContent, 10));
+      const gTab = linhas.map(l => parseInt(l[1], 10));
+      const det = document.getElementById('dieta-como');
+      const cards = [...document.querySelectorAll('#view-dieta > section.card')].filter(e => e.offsetParent).map(e => e.querySelector('h2').textContent.trim());
+      const meta = document.getElementById('dieta-meta');
+      return { th, n: linhas.length, kcalLinhas, tot, centro, pcAnel, pcTab, gAnel, gTab, detAberto: det.open, detInd: det.querySelectorAll('#dieta-stats .indic-item, #dieta-stats .stat').length, sum: document.getElementById('dieta-calc-sum').textContent, cards,
+        metaH3: meta && [...meta.querySelectorAll('h2,h3')].map(e => e.textContent.trim()), tabW: card.querySelector('.mxt').scrollWidth <= card.querySelector('.mxt').clientWidth + 1, barras: card.querySelectorAll('.mxt .pb i').length };
+    });
+    t(w + ': tabela com Macro, g por dia, g por kg e kcal', pol.th.join('|') === 'Macro|g por dia|g por kg|kcal' && pol.n === 3, JSON.stringify(pol.th));
+    t(w + ': total "Meta do dia" = kcal do anel e soma das linhas (±3)', pol.tot === pol.centro && Math.abs(pol.kcalLinhas - pol.tot) <= 3, pol.tot + '/' + pol.centro + '/' + pol.kcalLinhas);
+    t(w + ': % e gramas da tabela são os mesmos do anel', pol.pcAnel.join() === pol.pcTab.join() && pol.gAnel.join() === pol.gTab.join() && pol.barras === 3, JSON.stringify(pol));
+    t(w + ': "Como calculamos" começa fechado e guarda os 4 indicadores', !pol.detAberto && pol.detInd === 4 && /TMB .* TDEE .* meta/.test(pol.sum), JSON.stringify([pol.detAberto, pol.detInd, pol.sum]));
+    t(w + ': Metas tem 2 cartões (Calorias e macros; Meta de peso com Ritmo real) e a tabela cabe sem rolar', pol.cards.join('|') === 'Calorias e macros|Meta de peso' && pol.metaH3 && pol.metaH3.includes('Ritmo real do peso') && pol.tabW, JSON.stringify([pol.cards, pol.metaH3, pol.tabW]));
     t(w + ': 3 cores de legenda distintas (nunca só cor: há nome e valor)', new Set(r.sw).size === 3 && !r.sw.includes('rgba(0, 0, 0, 0)'), r.sw.join('|'));
     // a Dieta abre em Metas (anel e objetivo); as refeições ficam em Cardápio
     const alvo = await p.evaluate(() => (document.body.innerText.match(/2\.954/g) || []).length);

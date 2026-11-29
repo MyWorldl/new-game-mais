@@ -80,7 +80,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.evaluate(() => document.querySelectorAll('.qc-panel').forEach(s => { try { s.hidePopover(); } catch (e) {} }));
 
     // ---- Calendário do app (Hábitos)
-    await go('#tab-config'); await go('#subtab-corpo');
+    await go('#tab-config'); await go('#subtab-corpo'); await p.evaluate(() => document.querySelector('[data-reg=habitos]').click());
     await p.evaluate(() => document.getElementById('habitos-card').scrollIntoView({ block: 'start' }));
     const hoje = iso(Date.now()), ontem = iso(Date.now() - 864e5);
     const dp0 = await p.evaluate(() => { const d = document.getElementById('h-data'); const w = d._ngd; return { botao: !!w, rel: w && w.rel.textContent, val: w && w.txt.textContent, v: d.value, aria: w && w.btn.getAttribute('aria-label') }; });
