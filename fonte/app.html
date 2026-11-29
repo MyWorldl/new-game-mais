@@ -10460,6 +10460,8 @@ function renderLiveWorkout(body){
       mudouHtml(resumoMudouDesdeUltima(iso, day, state.checkins[iso]))+
       '<div class="lw-nav"><button class="btn primary" type="button" data-lwclose>Fechar</button></div>';
     body.querySelector("[data-lwclose]").addEventListener("click", closeModal);
+    body.classList.add("lw-fim");   // treino terminado: solta a tela ligada
+    wakeSync();
     return;
   }
 
@@ -10498,7 +10500,8 @@ function renderLiveWorkout(body){
     '<div class="lw-nav">'+
       '<button class="btn" type="button" data-lwprev '+(i<=0?'disabled':'')+'>← Anterior</button>'+
       '<button class="btn primary" type="button" data-lwnext>'+(i>=n-1?'Concluir':'Próximo →')+'</button>'+
-    '</div>';
+    '</div>'+
+    (wakeSuportado() ? '<button class="btn ghost small lw-tela" type="button" id="lw-tela" aria-pressed="'+wakeLigada()+'"><span>Manter a tela ligada no treino</span><b>'+(wakeLigada() ? 'Sim' : 'Não')+'</b></button>' : '');
 
   body.querySelectorAll("[data-lwgo]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
@@ -10508,6 +10511,14 @@ function renderLiveWorkout(body){
       liveWorkoutIdx = k;
       renderLiveWorkout(body);
     });
+  });
+  const btnTela = body.querySelector("#lw-tela");
+  if(btnTela) btnTela.addEventListener("click", ()=>{
+    const nova = !wakeLigada();
+    try{ localStorage.setItem("ng_tela_ligada", nova ? "1" : "0"); }catch(e){}
+    btnTela.setAttribute("aria-pressed", String(nova));
+    btnTela.querySelector("b").textContent = nova ? "Sim" : "Não";
+    wakeSync();
   });
   bindSerieLog(body, 'lw', iso, key, ()=>renderLiveWorkout(body), semFocoEmCampo(()=>renderLiveWorkout(body)));
   atualizaRotuloModal();   // o título do exercício vira o nome do diálogo
@@ -12663,6 +12674,26 @@ function rotuloDoModal(modal){
   }
 }
 function atualizaRotuloModal(){ const m = document.querySelector("#modal-root .modal"); if(m) rotuloDoModal(m); }
+/* Tela ligada durante o treino ao vivo (Screen Wake Lock): enquanto o treino está aberto, a tela do celular não apaga sozinha entre uma série e outra.
+   Só pede quando o navegador suporta e a pessoa não desligou (ng_tela_ligada = "0"). O sistema solta o bloqueio sozinho ao sair do app, então pedimos de novo ao voltar. */
+let wakeSentinel = null, wakePedindo = false;
+function wakeSuportado(){ return typeof navigator !== "undefined" && !!navigator.wakeLock && typeof navigator.wakeLock.request === "function"; }
+function wakeLigada(){ try{ return localStorage.getItem("ng_tela_ligada") !== "0"; }catch(e){ return true; } }
+function wakeSync(){
+  const quer = wakeSuportado() && wakeLigada() && document.visibilityState === "visible" && !!document.querySelector("#modal-root .live-workout:not(.lw-fim)");
+  if(quer && !wakeSentinel && !wakePedindo){
+    wakePedindo = true;
+    navigator.wakeLock.request("screen").then(sn=>{
+      wakePedindo = false;
+      if(!document.querySelector("#modal-root .live-workout:not(.lw-fim)") || !wakeLigada()){ sn.release().catch(()=>{}); return; }
+      wakeSentinel = sn;
+      sn.addEventListener("release", ()=>{ if(wakeSentinel === sn) wakeSentinel = null; });
+    }).catch(()=>{ wakePedindo = false; });
+  } else if(!quer && wakeSentinel){
+    const sn = wakeSentinel; wakeSentinel = null; sn.release().catch(()=>{});
+  }
+}
+document.addEventListener("visibilitychange", wakeSync);
 function openModal(contentEl, opts){
   const dismissible = !opts || opts.dismissible !== false;
   const root = document.getElementById("modal-root");
@@ -12691,6 +12722,7 @@ function openModal(contentEl, opts){
   // foco inicial no próprio diálogo (não num campo: evita abrir o teclado do celular sozinho)
   modal.focus({preventScroll:true});
   atualizaFaixaSessao();
+  wakeSync();
 }
 function closeModal(){
   const root = document.getElementById("modal-root");
@@ -12704,6 +12736,7 @@ function closeModal(){
   }
   modalOpener = null;
   atualizaFaixaSessao();
+  wakeSync();
 }
 
 /* ============================================================
