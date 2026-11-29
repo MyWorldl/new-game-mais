@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-77", "data": "29/11/2026",
+    "titulo": "Ranking: sua posição sempre à vista",
+    "itens": [
+      { "t": "novo", "x": "Ao rolar a lista do Ranking, uma barra fixa mostra sua posição, quanto falta para o lugar de cima e uma barra de progresso. Ela acompanha a métrica escolhida (XP, sequência ou volume)." },
+      { "t": "melhoria", "x": "A linha de cada pessoa agora diz \"Nível 3 · 1.250 XP\" por extenso, em vez de \"Nv. 3\"." },
+      { "t": "melhoria", "x": "Quem lidera vê \"Você está na frente\" na barra, em vez de um texto vazio." }
+    ]
+  },
+  {
     "v": "ng-modular-76", "data": "29/11/2026",
     "titulo": "Treino em andamento sempre à mão",
     "itens": [

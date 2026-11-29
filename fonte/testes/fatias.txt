@@ -19,6 +19,7 @@
 1 topo-mobile
 1 topo-xp-card
 2 faixa-treino-andamento
+3 ranking-posicao-fixa
 1 unilaterais
 1 unit-lembretes
 2 acessibilidade-sw

@@ -1797,6 +1797,16 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 .volA-row.foco .volA-done{ box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
 
 /* 51. Ranking redesenhado: resumo, pódio em degraus (o elemento de destaque), lista com barra e escada de patentes */
+/* Barra "Sua posição" fixa: aparece sob o topo quando o resumo sai da tela. Abaixo do modal e da faixa de treino; não cobre a barra inferior. */
+.rk-fixa{ position:fixed; z-index:18; inset-inline:12px; inset-block-start:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 8px); display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:12px; row-gap:6px; padding:8px 14px; box-sizing:border-box; min-block-size:48px; background:var(--surface); border:1px solid var(--accent); border-radius:14px; box-shadow:0 8px 22px -10px rgb(0 0 0 / .5); }
+.rk-fixa[hidden]{ display:none; }
+.rk-fixa-pos{ font-size:22px; line-height:1; color:var(--accent-fg, var(--accent)); }
+.rk-fixa-pos small{ font-size:12px; color:var(--muted); font-weight:600; }
+.rk-fixa-txt{ font-size:14px; font-weight:700; min-inline-size:0; }
+.rk-fixa-barra{ grid-column:1 / -1; block-size:4px; border-radius:99px; background:var(--surface-3, var(--line)); overflow:hidden; }
+.rk-fixa-barra i{ display:block; block-size:100%; background:var(--accent); border-radius:inherit; }
+@media (min-width:768px){ .rk-fixa{ inset-inline:auto 24px; inline-size:min(420px, calc(100vw - 48px)); inset-block-start:calc(var(--top-h, 64px) + 12px); } }
+html.kb-open .rk-fixa{ display:none; }
 .rk-resumo{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-block-end:12px; }
 .rk-res-c{ display:flex; flex-direction:column; gap:2px; min-inline-size:0; padding:10px 12px; border:1px solid var(--line); border-radius:14px; background:var(--surface-2); }
 .rk-res-r{ font-size:var(--fs-xs,12px); color:var(--ink-soft); }

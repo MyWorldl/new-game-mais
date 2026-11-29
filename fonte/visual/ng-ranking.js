@@ -42,7 +42,44 @@ function rkOrdena(linhas, mk){
 function rkValor(r, mk){
   if(mk === "seq") return r.sequencia + (r.sequencia === 1 ? " dia" : " dias");
   if(mk === "vol") return Number(r.volume_kg).toLocaleString("pt-BR") + " kg";
-  return "Nv. " + r.nivel + " · " + Number(r.xp).toLocaleString("pt-BR") + " XP";
+  return "Nível " + r.nivel + " · " + Number(r.xp).toLocaleString("pt-BR") + " XP";
+}
+/* quanto falta para passar quem está logo acima, na métrica escolhida; null quando a pessoa já lidera */
+function rkProxima(l, meu, mk){
+  if(!meu || meu.pos <= 1) return null;
+  const m = RK_METRICAS.find(x=> x.k === mk) || RK_METRICAS[0], mine = Number(meu[m.col]) || 0;
+  const acima = l.filter(r=> (Number(r[m.col]) || 0) > mine).map(r=> Number(r[m.col]) || 0);
+  if(!acima.length) return null;
+  const alvo = Math.min.apply(null, acima), falta = alvo - mine;
+  const alvoPos = 1 + l.filter(r=> (Number(r[m.col]) || 0) > alvo).length;
+  const un = mk === "seq" ? (falta === 1 ? "dia" : "dias") : mk === "vol" ? "kg" : "XP";
+  return {falta, alvo, alvoPos, mine, txt: "faltam "+falta.toLocaleString("pt-BR")+" "+un+" para o "+alvoPos+"º lugar"};
+}
+/* barra "Sua posição": só aparece fixa abaixo do topo quando o resumo saiu da tela (rolando a lista) */
+let rkFixaObs = null;
+function rkFixaHtml(l, meu, mk){
+  if(!meu) return "";
+  const pr = rkProxima(l, meu, mk);
+  const pct = pr ? Math.max(4, Math.min(100, Math.round(pr.mine / pr.alvo * 100))) : 100;
+  return '<div class="rk-fixa" id="rk-fixa" hidden role="status" aria-label="Sua posição no ranking">'+
+    '<b class="rk-fixa-pos">'+meu.pos+'º<small> de '+l.length+'</small></b> '+
+    '<span class="rk-fixa-txt">'+(pr ? escapeHtml(pr.txt) : 'Você está na frente')+'</span>'+
+    '<span class="rk-fixa-barra" aria-hidden="true"><i style="inline-size:'+pct+'%"></i></span></div>';
+}
+function rkLimpaFixa(){
+  if(rkFixaObs){ rkFixaObs.disconnect(); rkFixaObs = null; }
+  document.querySelectorAll("body > #rk-fixa").forEach(e=> e.remove());
+}
+function rkLigaFixa(box){
+  rkLimpaFixa();
+  const fixa = box.querySelector("#rk-fixa"), alvo = box.querySelector(".rk-resumo");
+  if(!fixa || !alvo || !window.IntersectionObserver) return;
+  document.body.appendChild(fixa);   // fora das telas: um ancestral com transform (animação de troca de tela) prenderia o "fixed" dentro dele
+  rkFixaObs = new IntersectionObserver(es=>{
+    const e = es[es.length - 1];
+    fixa.hidden = !!e.isIntersecting || box.offsetParent === null;
+  }, {rootMargin:"-72px 0px 0px 0px"});
+  rkFixaObs.observe(alvo);
 }
 function rkQuando(em){ const m = Math.round((Date.now() - em) / 60000); return m < 1 ? "agora há pouco" : "há " + m + " min"; }
 async function rkSessaoId(){
@@ -162,6 +199,7 @@ function renderRankingHoje(semBusca){
 }
 function renderRankingTreino(semBusca){
   const box = document.getElementById("rk-t-corpo"); if(!box) return;
+  rkLimpaFixa();
   const N = rkNuvem(), idade = rkIdade();
   const sub = document.getElementById("rk-t-sub");
   const msg = (txt, extra)=>{ box.innerHTML = '<p class="hint rk-aviso">'+txt+'</p>'+(extra || ""); if(sub) sub.textContent = ""; };
@@ -184,7 +222,7 @@ function renderRankingTreino(semBusca){
   if(sub) sub.textContent = l.length + (l.length === 1 ? " pessoa" : " pessoas");
   const meu = l.find(r=> r.user_id === eu), max = rkMax(l, rkMetrica);
   box.innerHTML =
-    rkResumoHtml(l, meu)+
+    rkResumoHtml(l, meu)+rkFixaHtml(l, meu, rkMetrica)+
     '<div class="seg rk-seg" id="rk-seg" role="group" aria-label="Ordenar por">'+
       RK_METRICAS.map(m=> '<button type="button" data-rk="'+m.k+'" aria-pressed="'+(m.k === rkMetrica)+'" class="'+(m.k === rkMetrica ? "active" : "")+'">'+m.rot+'</button>').join("")+
     '</div>'+
@@ -194,6 +232,7 @@ function renderRankingTreino(semBusca){
     '<p class="hint rk-pe">'+(meu ? 'Você está em '+meu.pos+'º lugar. ' : 'Seus números ainda não chegaram ao quadro; abra a aba Hoje com internet. ')+
     'Atualizado '+rkQuando(rkCache.em)+'. <button type="button" class="link-btn" id="rk-atualizar">Atualizar agora</button></p>';
   box.querySelectorAll("[data-rk]").forEach(b=> b.addEventListener("click", ()=>{ rkMetrica = b.dataset.rk; renderRankingTreino(true); }));
+  rkLigaFixa(box);
   const esc = box.querySelector(".rk-escada"); if(esc) esc.addEventListener("toggle", ()=>{ rkEscadaAberta = esc.open; });
   const a = document.getElementById("rk-atualizar"); if(a) a.addEventListener("click", ()=> rkAtualizar(true));
 }
