@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-81", "data": "29/11/2026",
+    "titulo": "Treino ao vivo: pule direto para qualquer exercício",
+    "itens": [
+      { "t": "novo", "x": "No treino ao vivo, uma fileira de números (1, 2, 3...) mostra todos os exercícios do dia. O atual fica destacado, os concluídos ficam em verde e os pulados riscados. Toque num número para ir direto a ele." },
+      { "t": "melhoria", "x": "Os botões do seletor têm tamanho de toque confortável e são lidos pelo leitor de tela com o estado de cada exercício (atual, concluído, pulado, em andamento ou pendente)." },
+      { "t": "melhoria", "x": "Carga e repetições abrem o teclado de números no celular, com os botões de menos e mais ao lado. Isso passou a ser conferido por teste automático a cada versão." }
+    ]
+  },
+  {
     "v": "ng-modular-80", "data": "29/11/2026",
     "titulo": "Hoje: avisos em uma linha e Dia concluído",
     "itens": [

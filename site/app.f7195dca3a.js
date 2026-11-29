@@ -8238,6 +8238,15 @@ function openTreinoAoVivo(){
   renderLiveWorkout(body);
 }
 
+/* Foco: seletor com os exercícios do dia (1 2 3 4 5). Mostra o atual, os feitos, os pulados e os pendentes; tocar leva direto ao exercício. */
+function seletorExerciciosHtml(exercicios, iso, checkin, atual){
+  if(exercicios.length < 2) return "";
+  const rot = {ok:"concluído", parcial:"encerrado antes do fim", pulado:"pulado", andamento:"em andamento", pendente:"pendente"};
+  return '<div class="lw-seletor" role="group" aria-label="Exercícios do treino">'+exercicios.map((e,k)=>{
+    const x = exDoDia(e, iso, k), st = estadoEx(checkin, k, x).status;
+    return '<button type="button" class="lw-sel st-'+st+(k===atual ? ' atual' : '')+'" data-lwgo="'+k+'" aria-label="Exercício '+(k+1)+' de '+exercicios.length+': '+escapeHtml(x.nome)+', '+(k===atual ? 'atual, ' : '')+rot[st]+'"'+(k===atual ? ' aria-current="step"' : '')+'>'+(k+1)+'</button>';
+  }).join("")+'</div>';
+}
 function renderLiveWorkout(body){
   const iso = todayISO();
   const key = treinoKey(iso);
@@ -8274,6 +8283,7 @@ function renderLiveWorkout(body){
 
   body.innerHTML =
     '<div class="lw-head">'+escapeHtml(day.nome)+' · Exercício '+(i+1)+' de '+n+'</div>'+
+    seletorExerciciosHtml(exercicios, iso, checkin, i)+
     '<h2 class="lw-name">'+escapeHtml(ex.nome)+'</h2>'+
     (ex.nota ? '<div class="quest-nota">'+ic('bulb')+' '+escapeHtml(ex.nota)+'</div>' : '')+
     (ex.trocado ? '<div class="qc-swapped lw-swapped">Trocado hoje · original: '+escapeHtml(ex.original)+'</div>' : '')+
@@ -8293,6 +8303,15 @@ function renderLiveWorkout(body){
       '<button class="btn primary" type="button" data-lwnext>'+(i>=n-1?'Concluir':'Próximo →')+'</button>'+
     '</div>';
 
+  body.querySelectorAll("[data-lwgo]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const k = Number(btn.dataset.lwgo);
+      if(k === i) return;
+      cancelRestTimer(i);
+      liveWorkoutIdx = k;
+      renderLiveWorkout(body);
+    });
+  });
   bindSerieLog(body, 'lw', iso, key, ()=>renderLiveWorkout(body), semFocoEmCampo(()=>renderLiveWorkout(body)));
   atualizaRotuloModal();   // o título do exercício vira o nome do diálogo
   aplicaFocoPendente();
