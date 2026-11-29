@@ -18,5 +18,14 @@ function renderMolduras(){
     const lv = wrap.querySelector(".pa-lv");
     if(lv) lv.textContent = String(n);
   }
-  aplica(document.getElementById("top-avatar"));
+  const av = document.getElementById("top-avatar");
+  aplica(av);
+  // card único do topo: XP total no texto e nível no anel do avatar (derivados de computeNivelInfo; nada novo é salvo)
+  const xp = document.getElementById("top-xp"), lvTop = document.getElementById("top-lv");
+  if(xp) xp.textContent = num(info.xp)+" XP";
+  if(lvTop) lvTop.textContent = String(n);
+  if(av){
+    const nome = navPrimeiroNome();
+    av.setAttribute("aria-label", (nome ? "Abrir o perfil de "+nome : "Abrir o perfil")+". Nível "+n+" de "+NIVEL_TIERS.length+", "+num(info.xp)+" XP.");
+  }
 }

@@ -16,6 +16,7 @@
 1 meta-semanal-teto
 1 rolagem-render
 1 topo-mobile
+1 topo-xp-card
 1 unilaterais
 1 unit-lembretes
 2 acessibilidade-sw
