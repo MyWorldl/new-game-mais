@@ -1933,3 +1933,19 @@ button.mark{ appearance:none; border:0; padding:0; cursor:pointer; font:inherit;
     @keyframes ng-tb-sec{ to{ transform:translateY(-9px) scale(.8); } }
   }
 }
+
+/* 58 — Hoje · Avisos em uma linha ("N avisos" + prévia) e "Dia concluído". O resumo é um botão de 48 px; recolhido, os detalhes saem da ordem do Tab ([hidden]). */
+.perdido-card{ padding-block:0; }
+.perdido-card .hp-resumo{ display:flex; align-items:center; gap:var(--sp-2); inline-size:100%; min-block-size:48px; padding:var(--sp-1) 0; background:none; border:0; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+.perdido-card .hp-n{ flex:none; font-weight:700; font-size:var(--fs-sm); color:var(--warn, #d9a441); }
+.perdido-card .hp-previa{ flex:1 1 auto; min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--fs-sm); color:var(--muted); }
+.perdido-card .hp-seta{ flex:none; inline-size:18px; block-size:18px; transition:transform .2s; }
+.perdido-card .hp-resumo[aria-expanded="true"] .hp-seta{ transform:rotate(180deg); }
+.perdido-card .hp-lista{ padding-block:var(--sp-1) var(--sp-3); }
+.perdido-card .hp-lista[hidden]{ display:none; }
+.perdido-card .hp-act .btn{ min-block-size:44px; }
+.perdido-card .hp-resumo:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce){ .perdido-card .hp-seta{ transition:none; } }
+.today-hero #btn-desfazer-dia{ display:inline-flex; align-items:center; min-block-size:44px; }
+.today-hero #btn-desfazer-dia[hidden]{ display:none; }
+.today-hero #btn-ver-rotina{ display:inline-flex; align-items:center; min-block-size:44px; }

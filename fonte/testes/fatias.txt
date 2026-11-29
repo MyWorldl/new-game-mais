@@ -39,6 +39,7 @@
 2 politica
 2 ranking-amigos
 2 reagenda
+2 hoje-avisos-dia-concluido
 2 rolagem-clique
 2 semana-casa
 2 treino-f3

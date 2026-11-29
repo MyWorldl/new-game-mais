@@ -252,6 +252,7 @@ button{font-family:inherit;}
 .today-body .eyebrow{margin-bottom:2px;}
 .today-body h2{font-size:var(--fs-num-sm); line-height:1.05; margin-bottom:var(--sp-1);}
 .today-dots{display:flex; gap:var(--sp-1); margin-top:var(--sp-2); flex-wrap:wrap;}
+.today-amanha{margin-top:var(--sp-1); font-size:var(--fs-sm); color:var(--muted);}
 .today-dots span{width:8px; height:8px; border-radius:50%; background:var(--line-strong); flex:none;}
 .today-dots span.on{background:var(--good);}
 .today-actions{display:flex; gap:var(--sp-2); flex-wrap:wrap; width:100%;}
@@ -2911,9 +2912,10 @@ html.kb-open .sessao-faixa{ display:none; }
         <b id="today-ring-label">0/0</b>
       </div>
       <div class="today-body">
-        <div class="eyebrow">Quest de hoje</div>
+        <div class="eyebrow" id="today-eyebrow">Quest de hoje</div>
         <h2 id="today-title">—</h2>
         <div class="hint" id="today-hint">—</div>
+        <div class="today-amanha" id="today-amanha" hidden></div>
         <div class="today-dots" id="today-dots"></div>
       </div>
       <div class="today-actions">
@@ -2924,12 +2926,13 @@ html.kb-open .sessao-faixa{ display:none; }
         <div class="today-links">
           <button class="link-btn" id="btn-quick-checkin" type="button">Já treinei: marcar como feito</button>
           <button class="link-btn" id="btn-hoje-extra" type="button" hidden>Registrar meu peso</button>
+          <button class="link-btn" id="btn-desfazer-dia" type="button" aria-label="Desfazer: desmarcar o treino de hoje" hidden>Desfazer</button>
           <button class="link-btn" id="btn-ver-rotina" type="button" data-goto="treino">Ver rotina</button>
         </div>
       </div>
     </div>
 
-    <section class="card perdido-card" id="hoje-perdido" aria-labelledby="hp-t" hidden></section>
+    <section class="card perdido-card" id="hoje-perdido" aria-label="Avisos" hidden></section>
 
     <button type="button" class="nivel-mini" id="nivel-mini" data-goto="perfil" style="--tier-color: var(--t1);" aria-label="Ver sua patente no Perfil">
       <span class="nivel-shield">
@@ -6330,28 +6333,43 @@ function renderPerdidoCard(){
   const lista = treinosPerdidos().filter(p=> p.iso >= addDaysISO(hoje, -3));
   const p = lista[lista.length - 1];
   let dispensado = null; try{ dispensado = localStorage.getItem("ng_perdido_dispensado"); }catch(e){}
-  let html = "";
+  const linhas = [];   // cada aviso: {t: título (vai para a prévia de uma linha), h: HTML da linha}
   if(p && livre && dispensado !== p.iso+"|"+hoje){
     const ontem = p.iso === addDaysISO(hoje, -1);
     const quando = ontem ? "Ontem" : DAY_FULL[dayKeyFromISO(p.iso)];
     const plano = planoReagenda(p.iso);
     const hojeKey = plano.orig[0];
     const nota = treinoAtivoKey(hojeKey) ? "O treino de hoje ("+rotuloTreino(hojeKey)+") vai para amanhã e a semana segue na ordem." : "Hoje seria descanso: dá para repor sem mexer no resto.";
-    html += '<div class="hp-row"><div class="hp-body"><b id="hp-t">'+quando+' ficou sem treino: '+escapeHtml(p.nome)+'</b><span>Imprevistos acontecem. Quer fazer esse treino hoje? '+escapeHtml(nota)+'</span></div>'+
+    const tit = quando+' ficou sem treino: '+p.nome;
+    linhas.push({t: tit, h: '<div class="hp-row"><div class="hp-body"><b id="hp-t">'+escapeHtml(tit)+'</b><span>Imprevistos acontecem. Quer fazer esse treino hoje? '+escapeHtml(nota)+'</span></div>'+
       '<div class="hp-act"><button type="button" class="btn small primary" data-hp="fazer" data-iso="'+p.iso+'">Fazer hoje</button>'+
-      '<button type="button" class="link-btn" data-hp="dispensar" data-iso="'+p.iso+'">Agora não</button></div></div>';
+      '<button type="button" class="link-btn" data-hp="dispensar" data-iso="'+p.iso+'">Agora não</button></div></div>'});
   }
   if(reagendaAtiva()){
     const k = treinoKey(hoje);
     const hojeTxt = (k !== dayKeyFromISO(hoje) && treinoAtivoKey(k)) ? "Hoje: "+rotuloTreino(k)+" (treino de "+DAY_FULL[k]+")." : (treinoAtivoKey(k) ? "Hoje: "+rotuloTreino(k)+"." : "Hoje é descanso.");
-    html += '<div class="hp-row"><div class="hp-body"'+(html ? '' : ' id="hp-t"')+'><b>Esta semana foi reorganizada</b><span>'+escapeHtml(hojeTxt)+(livre ? '' : ' O treino de hoje já foi feito; dá para desfazer só os próximos dias.')+'</span></div>'+
-      '<div class="hp-act"><button type="button" class="btn small" data-reagdesf="1">'+(livre ? 'Voltar à rotina normal' : 'Desfazer os próximos dias')+'</button></div></div>';
+    linhas.push({t: "Esta semana foi reorganizada", h: '<div class="hp-row"><div class="hp-body"><b>Esta semana foi reorganizada</b><span>'+escapeHtml(hojeTxt)+(livre ? '' : ' O treino de hoje já foi feito; dá para desfazer só os próximos dias.')+'</span></div>'+
+      '<div class="hp-act"><button type="button" class="btn small" data-reagdesf="1">'+(livre ? 'Voltar à rotina normal' : 'Desfazer os próximos dias')+'</button></div></div>'});
   }
-  if(!html){ el.hidden = true; el.innerHTML = ""; return; }
-  el.innerHTML = html;
+  if(!linhas.length){ el.hidden = true; el.innerHTML = ""; return; }
+  // Avisos em uma linha: "N avisos" + prévia do primeiro; tocar abre os detalhes e os botões (recolhido sai da ordem do Tab). A escolha fica guardada no aparelho.
+  const aberto = avisosAbertos(), n = linhas.length;
+  el.innerHTML = '<button type="button" class="hp-resumo" id="hp-resumo" aria-expanded="'+aberto+'" aria-controls="hp-lista">'+
+    '<span class="hp-n">'+n+' aviso'+(n === 1 ? '' : 's')+'</span><span class="hp-previa">'+escapeHtml(linhas[0].t)+(n > 1 ? ' e mais '+(n-1) : '')+'</span>'+
+    '<svg class="hp-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'+
+    '<div class="hp-lista" id="hp-lista"'+(aberto ? '' : ' hidden')+'>'+linhas.map(l=> l.h).join('')+'</div>';
   el.hidden = false;
 }
+function avisosAbertos(){ try{ return localStorage.getItem("ng_avisos_abertos") === "1"; }catch(e){ return false; } }
 document.addEventListener("click", (e)=>{
+  const rs = e.target.closest && e.target.closest("#hp-resumo");
+  if(rs){
+    const abrir = rs.getAttribute("aria-expanded") !== "true";
+    try{ localStorage.setItem("ng_avisos_abertos", abrir ? "1" : "0"); }catch(_){}
+    rs.setAttribute("aria-expanded", String(abrir));
+    const lista = document.getElementById("hp-lista"); if(lista) lista.hidden = !abrir;
+    return;
+  }
   const r = e.target.closest && e.target.closest("[data-recup]");
   if(r){ abrirReagenda(r.dataset.recup); return; }
   if(e.target.closest && e.target.closest("[data-reagdesf]")){ desfazerReagenda(); return; }
@@ -8860,6 +8878,7 @@ function renderTodayCard(){
     aplicaAcaoHoje(state.perfil ? "descanso" : "cadastro", 0, 0, false);
     renderTodayDots(null, null);
     setTodayRing(0, 0, false);
+    try{ renderDiaConcluido(false, null, null); }catch(e){ ngReporta(e,"dia-concluido"); }
     return;
   }
   const checkin = state.checkins[iso];
@@ -8872,7 +8891,33 @@ function renderTodayCard(){
   if(done) nDone = day.exercicios.length;
   aplicaAcaoHoje(!state.perfil ? "cadastro" : done ? "concluido" : (algum || nDone > 0) ? "andamento" : "pendente", nDone, day.exercicios.length, !!(checkin && checkin.leve));
   setTodayRing(nDone, day.exercicios.length, done);
+  try{ renderDiaConcluido(done, day, checkin); }catch(e){ ngReporta(e,"dia-concluido"); }
 }
+/* "Dia concluído": ao marcar o treino, o cartão da Quest vira o fechamento do dia (anel cheio, sequência, o que vem amanhã, Ver treino feito e Desfazer). */
+function renderDiaConcluido(done, day, checkin){
+  const eb = document.getElementById("today-eyebrow"), am = document.getElementById("today-amanha"), des = document.getElementById("btn-desfazer-dia"), ver = document.getElementById("btn-ver-rotina"), hint = document.getElementById("today-hint");
+  if(!eb || !am || !des) return;
+  if(!done || !day){
+    eb.textContent = "Quest de hoje"; am.hidden = true; am.textContent = ""; des.hidden = true;
+    if(ver) ver.textContent = "Ver rotina";
+    return;
+  }
+  eb.textContent = "Dia concluído";
+  const n = (day.exercicios||[]).length;
+  let streak = 0; try{ streak = computeStreakEngine().streak; }catch(e){ ngReporta(e,"streak"); }
+  if(hint) hint.textContent = n+" exercício"+(n === 1 ? "" : "s")+" no dia"+(streak > 0 ? " · sequência de "+streak+" dia"+(streak === 1 ? "" : "s") : "")+(checkin && checkin.leve ? " · dia leve: sequência mantida" : (checkin && checkin.rapido ? " · sessão rápida" : ""));
+  const amanhaIso = addDaysISO(todayISO(), 1), kA = treinoKey(amanhaIso), diaA = state.rotina[kA];
+  if(diaA && treinoAtivoKey(kA)){ const nA = (diaA.exercicios||[]).length; am.textContent = "Amanhã · "+(diaA.nome || "Treino")+" · "+nA+" exercício"+(nA === 1 ? "" : "s"); }
+  else am.textContent = "Amanhã · Descanso planejado";
+  am.hidden = false; des.hidden = false;
+  if(ver) ver.textContent = "Ver treino feito";
+}
+document.getElementById("btn-desfazer-dia").addEventListener("click", ()=>{
+  const iso = todayISO(), cur = state.checkins[iso];
+  if(!cur || !cur.concluido) return;
+  const prev = snapCheckin(iso); prev.concluido = false; delete prev.leve; delete prev.rapido;
+  desfazerCheckin(iso, prev);
+});
 const FORMATOS_SEMANA = [
   {t:4, r:3, nome:"Mais descanso", d:"Ex.: Superior/Inferior, 2× cada. Sessões mais longas e mais recuperação entre elas — bom para começar ou com agenda apertada."},
   {t:5, r:2, nome:"Equilíbrio", d:"Ex.: Peito-Costas-Pernas (PPL) + Superior/Inferior. Frequência de 2× por músculo com 2 dias livres — ponto de partida versátil."},
