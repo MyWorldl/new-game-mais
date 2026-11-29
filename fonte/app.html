@@ -10243,6 +10243,23 @@ document.addEventListener("change", (e)=>{
 function restAutoHtml(){
   return '<label class="rest-auto"><input type="checkbox" role="switch" data-restauto'+(restAutoOn()?' checked':'')+'><span class="rest-auto-t">Descanso automático<small>começa sozinho ao concluir uma série</small></span></label>';
 }
+/* Linha "Próxima" do descanso: o que vem depois (série, carga e repetições-alvo, ou o próximo exercício). Só texto, sem anúncio por segundo. */
+function descansoProximaHtml(idx){
+  try{
+    const iso = todayISO(), day = state.rotina && state.rotina[treinoKey(iso)];
+    if(!day || !day.exercicios || !day.exercicios[idx]) return "";
+    const ex = exDoDia(day.exercicios[idx], iso, idx), c = state.checkins[iso], e = estadoEx(c, idx, ex);
+    let txt;
+    if(e.n >= e.prev){
+      const prox = day.exercicios[idx+1];
+      txt = prox ? "exercício "+(idx+2)+" · "+exDoDia(prox, iso, idx+1).nome : "fim do treino de hoje";
+    } else {
+      const carga = c && c.cargas && c.cargas[ex.nome] != null && Number(c.cargas[ex.nome]) > 0 ? Number(c.cargas[ex.nome]) : null;
+      txt = "série "+(e.n+1)+" de "+e.prev+(carga ? " · "+fmtKg(carga)+" kg" : "")+(ex.reps ? " · "+ex.reps+" reps" : "");
+    }
+    return '<div class="rest-prox"><span class="rest-prox-l">Próxima</span> '+escapeHtml(txt)+'</div>';
+  }catch(err){ return ""; }
+}
 function restTimerCellHtml(idx, exNome){
   const t = restTimers[idx];
   if(t){
@@ -10258,7 +10275,7 @@ function restTimerCellHtml(idx, exNome){
       '</span>'+
       '<span class="quest-rest-display">'+mm+':'+ss+'</span>'+
       '<button class="btn small ghost quest-rest-cancel" type="button" data-restcancel="'+idx+'">Cancelar</button>'+
-    '</div>'+restAutoHtml();
+    '</div>'+descansoProximaHtml(idx)+restAutoHtml();
   }
   const pref = restPref();
   const sg = exNome ? restSugerido(exNome) : null;   // v95 (T3)
@@ -10386,6 +10403,46 @@ function seletorExerciciosHtml(exercicios, iso, checkin, atual){
     return '<button type="button" class="lw-sel st-'+st+(k===atual ? ' atual' : '')+'" data-lwgo="'+k+'" aria-label="Exercício '+(k+1)+' de '+exercicios.length+': '+escapeHtml(x.nome)+', '+(k===atual ? 'atual, ' : '')+rot[st]+'"'+(k===atual ? ' aria-current="step"' : '')+'>'+(k+1)+'</button>';
   }).join("")+'</div>';
 }
+/* "O que mudou desde a última vez": compara o treino de hoje com a vez anterior de cada exercício (mesmo nome, com carga e séries registradas).
+   Volume = repetições × carga. Recorde = carga acima de todas as anteriores; senão compara volume (Mais volume, Igual, Abaixo). Só entra quem tem um registro anterior. */
+function resumoMudouDesdeUltima(iso, day, checkin){
+  const volDe = (c, k, exp)=>{ const sets = setsDe(c, k, exp); const reps = sets.reduce((a,x)=> a + x.r, 0); const nome = exp.nome; const kg = c && c.cargas && c.cargas[nome] != null ? Number(c.cargas[nome]) : 0; return (reps > 0 && kg > 0) ? {vol: reps*kg, kg} : null; };
+  const anteriores = Object.keys(state.checkins).filter(d=> d < iso && state.checkins[d]).sort().reverse();
+  const linhas = []; let somaHoje = 0, somaAntes = 0;
+  (day.exercicios || []).forEach((exBase, k)=>{
+    const ex = exDoDia(exBase, iso, k);
+    const hoje = volDe(checkin, k, ex);
+    if(!hoje) return;
+    let antes = null, prevMax = 0;
+    for(const d of anteriores){
+      const c = state.checkins[d], dp = state.rotina[c.dia]; if(!dp || !dp.exercicios) continue;
+      for(let kk = 0; kk < dp.exercicios.length; kk++){
+        const nome = (c.trocas && c.trocas[kk]) || dp.exercicios[kk].nome;
+        if(nome !== ex.nome) continue;
+        const v = volDe(c, kk, {nome, series: dp.exercicios[kk].series});
+        if(v){ if(!antes) antes = v; if(v.kg > prevMax) prevMax = v.kg; }
+      }
+    }
+    if(!antes) return;
+    let st = "Igual";
+    if(hoje.kg > prevMax) st = "Recorde";
+    else if(hoje.vol > antes.vol) st = "Mais volume";
+    else if(hoje.vol < antes.vol) st = "Abaixo";
+    somaHoje += hoje.vol; somaAntes += antes.vol;
+    linhas.push({nome: ex.nome, st, vol: hoje.vol, kg: hoje.kg});
+  });
+  if(!linhas.length) return null;
+  return {linhas, volume: somaHoje, pct: somaAntes > 0 ? (somaHoje - somaAntes)/somaAntes*100 : 0, recordes: linhas.filter(l=> l.st === "Recorde").length};
+}
+function mudouHtml(r){
+  if(!r) return "";
+  const sinal = r.pct > 0 ? "+" : (r.pct < 0 ? "−" : "");
+  const pct = sinal+num(Math.abs(r.pct), 1).replace(".", ",")+"%";
+  const rec = r.recordes ? " · "+r.recordes+" recorde"+(r.recordes === 1 ? "" : "s") : "";
+  return '<section class="lw-mudou" aria-labelledby="lw-mudou-t"><h3 id="lw-mudou-t">O que mudou desde a última vez</h3>'+
+    '<p class="lw-mudou-tot"><b>'+Math.round(r.volume).toLocaleString("pt-BR")+' kg</b> de volume · '+pct+' sobre a vez anterior'+rec+'</p>'+
+    '<ul class="lw-mudou-lista">'+r.linhas.map(l=> '<li><span class="lw-m-n">'+escapeHtml(l.nome)+'</span><span class="lw-m-s st-'+l.st.replace(/\s/g,"-").toLowerCase()+'">'+l.st+'</span></li>').join("")+'</ul></section>';
+}
 function renderLiveWorkout(body){
   const iso = todayISO();
   const key = treinoKey(iso);
@@ -10400,6 +10457,7 @@ function renderLiveWorkout(body){
       '<div class="lw-head">'+escapeHtml(day.nome)+'</div>'+
       '<h2 class="lw-name">Treino concluído!</h2>'+
       '<p class="empty-note">Todos os '+n+' exercícios de hoje foram revisados. Bom treino!</p>'+
+      mudouHtml(resumoMudouDesdeUltima(iso, day, state.checkins[iso]))+
       '<div class="lw-nav"><button class="btn primary" type="button" data-lwclose>Fechar</button></div>';
     body.querySelector("[data-lwclose]").addEventListener("click", closeModal);
     return;

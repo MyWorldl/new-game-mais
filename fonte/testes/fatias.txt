@@ -101,3 +101,4 @@
 2 backend-gerir-acesso
 2 backend-delete-account
 3 treino-foco-seletor
+3 treino-resumo-descanso
