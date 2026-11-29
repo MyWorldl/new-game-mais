@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-80", "data": "29/11/2026",
+    "titulo": "Hoje: avisos em uma linha e Dia concluído",
+    "itens": [
+      { "t": "novo", "x": "Os avisos da tela Hoje (treino que ficou para trás, semana reorganizada) agora cabem numa linha: \"1 aviso\" e uma prévia. Toque para abrir os detalhes e os botões." },
+      { "t": "novo", "x": "Ao marcar o treino, o cartão do dia vira \"Dia concluído\": mostra quantos exercícios foram, a sua sequência e o que vem amanhã (ou descanso planejado)." },
+      { "t": "melhoria", "x": "Ficou fácil conferir e corrigir: \"Ver treino feito\" abre o treino e \"Desfazer\" desmarca o dia, sem perder as séries que você registrou." }
+    ]
+  },
+  {
     "v": "ng-modular-79", "data": "29/11/2026",
     "titulo": "Histórico de atualizações em página própria",
     "itens": [
