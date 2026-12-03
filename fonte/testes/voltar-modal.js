@@ -1,0 +1,73 @@
+// Botão Voltar do Android com pop-up aberto: fecha o pop-up e não sai do app (achado no celular real).
+// Uso: node voltar-modal.js http://localhost:8791
+const { chromium } = require('playwright');
+const { abre } = require('./telas-dados-seed.js');
+let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };
+const aberto = p => p.evaluate(() => !!document.querySelector('#modal-root .modal'));
+const clicaRotina = p => p.evaluate(() => { const e = [...document.querySelectorAll('button')].find(x => /editar rotina/i.test(x.textContent) && x.getClientRects().length); if (e) e.click(); return !!e; });
+const voltar = async p => { await p.goBack().catch(() => null); await p.waitForTimeout(500); };
+(async () => {
+  const b = await chromium.launch();
+  for (const w of [360, 1280]) {
+    const { c, p } = await abre(b, w, 'dark'); const L = w + ': ';
+    await p.goto((process.argv[2] || 'http://localhost:8791') + '/index.html'); await p.waitForTimeout(1500);   // navegação nova: o preparo deixa uma entrada de histórico suja (tira o pop-up do DOM na mão)
+    await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(1200);
+    const url0 = p.url();
+
+    // 1) Voltar fecha o pop-up e fica no app
+    const tem = await clicaRotina(p); await p.waitForTimeout(700);
+    const st = await p.evaluate(() => JSON.stringify(history.state));
+    t(L + 'Editar rotina abre e usa uma entrada do histórico', tem && (await aberto(p)) && st.includes('ngModal'), st);
+    await voltar(p);
+    t(L + 'Voltar fecha o pop-up', !(await aberto(p)));
+    t(L + 'Voltar com pop-up aberto não sai do app (mesma página, tela liberada, ainda no Treino)', p.url() === url0 && await p.evaluate(() => !document.querySelector('.app').inert && !document.getElementById('view-treino').hidden), p.url());
+
+    // 2) Fechar pelo botão da tela devolve a entrada
+    await clicaRotina(p); await p.waitForTimeout(700);
+    await p.click('#rotina-cancel'); await p.waitForTimeout(600);
+    t(L + 'Cancelar fecha e deixa o histórico limpo', !(await aberto(p)) && (await p.evaluate(() => history.state)) === null);
+    await clicaRotina(p); await p.waitForTimeout(700);
+    await voltar(p);
+    t(L + 'abrir de novo depois de Cancelar: Voltar continua fechando só o pop-up', !(await aberto(p)) && p.url() === url0);
+
+    // 3) Esc também devolve a entrada
+    await clicaRotina(p); await p.waitForTimeout(700);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(600);
+    t(L + 'Esc fecha o pop-up e deixa o histórico limpo', !(await aberto(p)) && (await p.evaluate(() => history.state)) === null);
+
+    // 4) Fechar e abrir de novo no mesmo instante não derruba o segundo pop-up
+    await clicaRotina(p); await p.waitForTimeout(700);
+    await p.evaluate(() => { document.getElementById('rotina-cancel').click(); const e = [...document.querySelectorAll('button')].find(x => /editar rotina/i.test(x.textContent) && x.getClientRects().length); e.click(); });
+    await p.waitForTimeout(800);
+    t(L + 'fechar e abrir outro no mesmo instante: o segundo pop-up fica aberto', await aberto(p));
+    await voltar(p);
+    t(L + '… e Voltar fecha o segundo sem sair do app', !(await aberto(p)) && p.url() === url0);
+
+    // 5) Salvar também libera a entrada
+    await clicaRotina(p); await p.waitForTimeout(700);
+    await p.click('#rotina-save'); await p.waitForTimeout(800);
+    t(L + 'Salvar rotina fecha o pop-up e deixa o histórico limpo', !(await aberto(p)) && (await p.evaluate(() => history.state)) === null);
+
+    t(L + 'sem rolagem horizontal e sem erro de console', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && p.errs.length === 0, p.errs.join(' | '));
+    await c.close();
+  }
+
+  // 6) Cadastro inicial (não pode ser dispensado): Voltar não fecha
+  {
+    const ctx = await b.newContext({ viewport: { width: 360, height: 700 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('ng_dev_semnuvem', '1'); localStorage.setItem('ng_tutorial_visto', '1'); } catch (e) { } });
+    const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(String(e)));
+    await p.goto((process.argv[2] || 'http://localhost:8791') + '/index.html'); await p.waitForTimeout(2500);
+    const url0 = p.url();
+    t('cadastro inicial aparece para quem é novo', await aberto(p));
+    await voltar(p);
+    t('cadastro inicial: Voltar não fecha o pop-up', await aberto(p) && p.url() === url0);
+    await voltar(p);
+    t('cadastro inicial: nem no segundo Voltar (a entrada é reposta)', await aberto(p));
+    t('cadastro inicial: sem erro de console', errs.length === 0, errs.join(' | '));
+    await ctx.close();
+  }
+  await b.close();
+  console.log(ok + ' ok, ' + bad + ' falhas'); process.exit(bad ? 1 : 0);
+})();

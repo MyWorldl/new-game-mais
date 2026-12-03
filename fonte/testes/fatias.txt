@@ -60,6 +60,7 @@
 3 hoje-polimento
 3 treino-polimento
 3 ranking-abas
+3 voltar-modal
 3 hoje-humor
 3 desfazer-polimento
 3 cardapio-polimento

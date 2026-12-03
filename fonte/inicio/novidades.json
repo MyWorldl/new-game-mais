@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-91", "data": "03/12/2026",
+    "titulo": "Botão Voltar do celular fecha o pop-up em vez de sair do app",
+    "itens": [
+      { "t": "correcao", "x": "Android: com um pop-up aberto (Editar rotina, treino ao vivo, Trocar alimentos e outros), o botão ou o gesto de Voltar agora fecha só o pop-up. Antes, o app inteiro fechava." },
+      { "t": "melhoria", "x": "O cadastro inicial continua protegido: Voltar não o fecha no meio do preenchimento." },
+      { "t": "melhoria", "x": "Fechar pelo botão, por Esc ou ao salvar deixa o histórico limpo, sem Voltar \"que não faz nada\" depois." }
+    ]
+  },
+  {
     "v": "ng-modular-90", "data": "03/12/2026",
     "titulo": "Ajustes finos vistos no celular: Ranking e Treino",
     "itens": [
