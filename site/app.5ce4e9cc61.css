@@ -5160,3 +5160,34 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
             mask-image:linear-gradient(to right, transparent 0, #000 var(--fade-e), #000 calc(100% - var(--fade-d)), transparent 100%);
   }
 }
+
+
+/* ng-98 · Modo Foco no Plano (um exercício por vez) e "Organizar a Hoje" */
+.fc-seg{ margin-block:10px 12px; }
+.fc-nav{ display:flex; flex-direction:column; gap:10px; margin-block-end:12px; }
+.fc-dots{ display:flex; gap:8px; overflow-x:auto; padding:2px 2px 4px; scrollbar-width:none; }
+.fc-dots::-webkit-scrollbar{ display:none; }
+.fc-dot{ flex:0 0 auto; display:grid; place-items:center; inline-size:44px; block-size:44px; border-radius:50%; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft); font:700 max(12px,.9rem)/1 'IBM Plex Mono',monospace; cursor:pointer; }
+.fc-dot svg{ inline-size:18px; block-size:18px; }
+.fc-dot.ok{ color:var(--good, var(--accent)); border-color:color-mix(in srgb, var(--good, var(--accent)) 45%, var(--line)); }
+.fc-dot.skip, .fc-dot.part{ color:var(--ink-mute, var(--ink-soft)); border-style:dashed; }
+.fc-dot.on{ background:color-mix(in srgb, var(--accent) 18%, transparent); border-color:var(--accent); color:var(--accent-fg, var(--accent)); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent); }
+.fc-pager{ display:flex; gap:8px; }
+.fc-pager .btn{ flex:1 1 0; min-block-size:44px; }
+.fc-pager .btn[disabled]{ opacity:.45; }
+.fc-card{ border-color:color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.fc-card .qc-name{ white-space:normal; font-size:max(1.125rem, 16px); line-height:1.25; }
+.fc-card .sl-count{ font-size:max(1rem,16px); }
+.fc-card .sl-count b{ font-size:max(1.75rem, 24px); line-height:1; }
+.fc-card .qc-panel{ margin-block-start:12px; }
+.hoje-org{ padding:12px 14px; }
+.ho-abrir{ inline-size:100%; min-block-size:44px; }
+.ho-lista{ list-style:none; margin:10px 0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.ho-item{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 6px 6px 12px; border:1px solid var(--line); border-radius:var(--r-md,12px); background:var(--surface-2); }
+.ho-nome{ min-inline-size:0; font-weight:600; overflow-wrap:anywhere; }
+.ho-btns{ display:flex; gap:6px; flex:0 0 auto; }
+.ho-mv{ inline-size:44px; min-block-size:44px; padding:0; font-size:1.125rem; }
+.ho-mv[disabled]{ opacity:.35; }
+.ho-rodape{ display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; }
+.ho-rodape .btn{ min-block-size:44px; }
+.fc-card .sl-leg{ display:none; }

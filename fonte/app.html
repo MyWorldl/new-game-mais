@@ -10292,6 +10292,33 @@ const restTimers = {};
 const restFim = {};   // índice do exercício → quando o descanso acabou (mostra "Descanso concluído" por 2 min, além do som, da vibração e do aviso)
 // índices dos exercícios de hoje com o painel de registro aberto (Rotina semanal)
 const questExpanded = new Set();
+/* NG+ (ng-98): alternador Lista | Foco na aba Plano. Foco mostra um exercício por vez, com o registro de séries, carga, RPE e descanso já abertos. */
+const VISTA_CHAVE = "ng_treino_vista";
+function vistaTreino(){ try{ return localStorage.getItem(VISTA_CHAVE) === "foco" ? "foco" : "lista"; }catch(e){ return "lista"; } }
+function defineVista(v){ try{ localStorage.setItem(VISTA_CHAVE, v); }catch(e){} }
+let focoIdx = null, focoIso = null;
+function focoIndice(day, iso, checkin){
+  const n = (day.exercicios||[]).length;
+  if(focoIso !== iso){ focoIso = iso; focoIdx = null; }
+  if(focoIdx == null || focoIdx >= n){
+    const i = day.exercicios.findIndex((b,k)=>{ const st = estadoEx(checkin, k, exDoDia(b, iso, k)).status; return st !== "ok" && st !== "pulado"; });
+    focoIdx = i < 0 ? 0 : i;
+  }
+  return focoIdx;
+}
+function focoNavHtml(day, iso, checkin, fi){
+  const n = day.exercicios.length;
+  const chips = day.exercicios.map((b,k)=>{
+    const ex = exDoDia(b, iso, k), st = estadoEx(checkin, k, ex).status;
+    const cls = (k===fi?' on':'')+(st==="ok"?' ok':st==="parcial"?' part':st==="pulado"?' skip':'');
+    return '<button type="button" class="fc-dot'+cls+'" data-fcgo="'+k+'" aria-label="Exercício '+(k+1)+' de '+n+': '+escapeHtml(ex.nome)+(st==="ok"?', completo':st==="pulado"?', pulado':st==="parcial"?', encerrado antes':'')+'"'+(k===fi?' aria-current="step"':'')+'>'+(st==="ok"?ICON_CHECK:(k+1))+'</button>';
+  }).join("");
+  const ex = exDoDia(day.exercicios[fi], iso, fi), e = estadoEx(checkin, fi, ex);
+  const rep = (e.status !== "parcial" && e.status !== "pulado" && e.status !== "ok" && e.n > 0 && e.n < e.prev) ? '<button type="button" class="btn small ghost" data-fcrep="'+fi+'">Repetir '+e.sets[e.n-1].r+(faixaDeReps(ex.reps).unid==="s"?' s':' reps')+'</button>' : '';
+  return '<nav class="fc-nav" aria-label="Exercícios do treino"><div class="fc-dots">'+chips+'</div>'+
+    '<div class="fc-pager"><button type="button" class="btn small" data-fcgo="'+(fi-1)+'"'+(fi<=0?' disabled':'')+'>← Anterior</button>'+rep+
+    '<button type="button" class="btn small'+(e.status==="ok"?' primary':'')+'" data-fcgo="'+(fi+1)+'"'+(fi>=n-1?' disabled':'')+'>Próximo →</button></div></nav>';
+}
 let sheetFresh = -1;   // v94 C4: índice do exercício cuja folha acabou de abrir (anima só nessa vez)
 const modoFolha = ()=> !!(window.matchMedia && matchMedia("(max-width:767px)").matches && typeof HTMLElement.prototype.showPopover === "function");
 const REST_PRESETS = [60, 90, 120, 180];
@@ -10786,7 +10813,8 @@ function renderWeekTrailDetail(){
   } else if(isToday && (day.exercicios||[]).length){
     const checkin = state.checkins[iso];
     const resDia = resumoDia(checkin, day);
-    const questItems = day.exercicios.map((exBase,i)=>{
+    const emFoco = vistaTreino() === "foco";
+    const itemHtml = (exBase,i,foco)=>{
       const ex = exDoDia(exBase, iso, i);
       const est = estadoEx(checkin, i, ex);
       const exDone = est.status === "ok";
@@ -10800,7 +10828,7 @@ function renderWeekTrailDetail(){
       const rpeAtual = (checkin && checkin.rpe && checkin.rpe[i]!=null) ? Number(checkin.rpe[i]) : null;
       const sug = (cargaAtual==="") ? sugestaoProgressao(ex.nome) : null;
       const alt = alternativasDoDia(ex, iso, i);
-      const open = questExpanded.has(i);
+      const open = foco || questExpanded.has(i);
       const timer = restTimers[i];
 
       // resumo em pílulas (sempre visível, mesmo com o painel fechado)
@@ -10825,7 +10853,7 @@ function renderWeekTrailDetail(){
       if(est.status === "parcial") subParts.push('<span class="qc-st">encerrado aqui</span>');
       if(est.status === "pulado") subParts.push('<span class="qc-st">pulado</span>');
 
-      const folha = modoFolha();
+      const folha = !foco && modoFolha();
       const panelHtml = !open ? '' :
         (folha
           ? '<div class="qc-panel qc-sheet" popover="manual" role="dialog" aria-label="Registrar '+escapeHtml(ex.nome)+'" tabindex="-1"'+(sheetFresh===i?' data-fresh':'')+'>'+
@@ -10849,27 +10877,31 @@ function renderWeekTrailDetail(){
           permBtnHtml(i, ex)+
         '</div>';
 
-      return '<li class="qc'+(exDone?' done':'')+(est.status==="parcial"?' part':'')+(est.status==="pulado"?' skip':'')+(open?' open':'')+(ex.nome===cargaChartExercise?' sel':'')+'" data-qi="'+i+'" data-qper="1" data-noswipe>'+
+      return '<li class="qc'+(foco?' fc-card':'')+(exDone?' done':'')+(est.status==="parcial"?' part':'')+(est.status==="pulado"?' skip':'')+(open?' open':'')+(ex.nome===cargaChartExercise?' sel':'')+'" data-qi="'+i+'" data-qper="1" data-noswipe>'+
         '<div class="qc-head">'+
           '<span class="qc-badge" aria-hidden="true">'+(exDone ? ICON_CHECK : est.status==="parcial" ? "½" : est.status==="pulado" ? "–" : (i+1))+'</span>'+
           '<div class="qc-title"><span class="qc-name" title="'+escapeHtml(ex.nome)+'">'+escapeHtml(ex.nome)+'</span><span class="qc-sub">'+subParts.map(x=>'<span class="qc-sp">'+x+'</span>').join('')+'</span></div>'+
           '<span class="qc-count" title="séries registradas"><b>'+est.n+'</b>/'+est.prev+'</span>'+
         '</div>'+
-        serieLogHtml(i, ex, checkin, 'qc')+
+        (foco ? serieLogHtml(i, ex, checkin, 'qc').replace('✓ Registrar série','✓ Série feita') : serieLogHtml(i, ex, checkin, 'qc'))+
         '<div class="qc-foot">'+
           '<div class="qc-pills">'+pills.join("")+'</div>'+
           '<div class="qc-actions">'+
             '<a class="qc-btn video" href="'+youtubeSearchUrl(ex.nome)+'" target="_blank" rel="noopener noreferrer" title="Buscar vídeo de execução no YouTube">'+ICON_PLAY+'Vídeo</a>'+
-            '<button class="qc-btn" type="button" data-qtoggle="'+i+'" aria-expanded="'+open+'">'+(open?'Fechar':'Registrar')+'<span class="qc-chev">'+ICON_CHEVRON+'</span></button>'+
+            (foco ? '' : '<button class="qc-btn" type="button" data-qtoggle="'+i+'" aria-expanded="'+open+'">'+(open?'Fechar':'Registrar')+'<span class="qc-chev">'+ICON_CHEVRON+'</span></button>')+
           '</div>'+
         '</div>'+
         panelHtml+
       '</li>';
-    }).join("");
+    };
+    const fi = emFoco ? focoIndice(day, iso, checkin) : 0;
+    const questItems = emFoco ? itemHtml(day.exercicios[fi], fi, true) : day.exercicios.map((b,i)=>itemHtml(b,i,false)).join("");
     bodyHtml = '<div class="wtd-actions qc-dayhead"><button class="btn small '+(done?'':'primary')+'" data-checkin="'+todayKey+'">'+(done?'✓ Concluído hoje':'Concluir treino inteiro')+'</button>'+
         (resDia.total ? '<span class="qc-daycount"><b>'+resDia.ok+'</b> de <b>'+resDia.total+'</b> completos'+(resDia.parcial ? ' · '+resDia.parcial+' encerrado'+(resDia.parcial===1?'':'s')+' antes' : '')+(resDia.pulado ? ' · '+resDia.pulado+' pulado'+(resDia.pulado===1?'':'s') : '')+'</span>' : '')+
       '</div>'+
-      '<ul class="quest-list">'+questItems+'</ul>'+
+      '<div class="seg seg-slide fc-seg" role="group" aria-label="Como ver o treino"><button type="button" data-vista="lista" class="'+(emFoco?'':'active')+'" aria-pressed="'+(!emFoco)+'">Lista</button><button type="button" data-vista="foco" class="'+(emFoco?'active':'')+'" aria-pressed="'+emFoco+'">Foco</button></div>'+
+      (emFoco ? focoNavHtml(day, iso, checkin, fi) : '')+
+      '<ul class="quest-list'+(emFoco?' fc-lista':'')+'">'+questItems+'</ul>'+
       (resDia.completo ? analiseDoDiaHtml(iso, day) : '');
   } else if(isToday){
     bodyHtml = '<div class="wtd-actions"><button class="btn small '+(done?'':'primary')+'" data-checkin="'+todayKey+'">'+(done?'✓ Concluído hoje':'Concluir hoje')+'</button></div>';
@@ -11025,6 +11057,29 @@ function renderWeekTrailDetail(){
       } else if(modoFolha()){
         const f = el.querySelector('.qc-foot [data-qtoggle="'+idx+'"]'); if(f) f.focus({preventScroll:true});   // devolve o foco ao botão que abriu a folha
       }
+    });
+  });
+  el.querySelectorAll("[data-vista]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      if(btn.dataset.vista === vistaTreino()) return;
+      defineVista(btn.dataset.vista); questExpanded.clear(); focoIdx = null;
+      renderWeekTrailDetail();
+      const nb = el.querySelector('[data-vista="'+btn.dataset.vista+'"]'); if(nb) nb.focus({preventScroll:true});
+    });
+  });
+  el.querySelectorAll("[data-fcgo]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const k = Number(btn.dataset.fcgo), n = ((state.rotina[todayKey]||{}).exercicios||[]).length;
+      if(!(k >= 0 && k < n)) return;
+      focoIdx = k; renderWeekTrailDetail();
+      const c = el.querySelector(".fc-card .qc-name"); if(c) { c.setAttribute("tabindex","-1"); c.focus({preventScroll:true}); }
+    });
+  });
+  el.querySelectorAll("[data-fcrep]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const idx = Number(btn.dataset.fcrep), ex0 = state.rotina[todayKey].exercicios[idx];
+      const ex = exDoDia(ex0, iso, idx), e = estadoEx(state.checkins[iso], idx, ex);
+      if(e.n > 0) acaoSerie("registrar", iso, todayKey, idx, e.sets[e.n-1].r, btn, null);
     });
   });
   el.querySelectorAll("[data-rest]").forEach(btn=>{
@@ -14537,6 +14592,60 @@ function resumoParaTreinador(){
       if(b && !b.hidden && b.offsetParent !== null && b.dataset.acao === "treino") b.click(); else { showTab("treino"); showToast("Sem treino para começar agora: hoje é descanso ou o treino já foi concluído."); }
     }
   }, 300);
+})();
+/* NG+ (ng-98): "Organizar a Hoje" — a pessoa escolhe a ordem dos cards da tela Hoje (por aparelho, em localStorage). O topo (treino de hoje e avisos) fica fixo. */
+(function(){
+  const view = document.getElementById("view-painel"); if(!view) return;
+  const ROT = {"hoje-humor":"Como você está hoje","nivel-mini":"Patente e XP","cc-missoes":"Missões","plano-porque-hoje":"Por que este treino","hoje-metricas":"Resumo de hoje","hoje-ranking":"Ranking","narrator-card":"Recado do dia","cc-semana":"Sua semana","quick-stats":"Números rápidos","cc-vermais":"Ver mais: peso e recordes"};
+  const CH = "ng_hoje_ordem";
+  const padrao = Array.from(view.children).filter(e=> ROT[e.id]).map(e=> e.id);
+  let ordem = padrao.slice();
+  try{ const j = JSON.parse(localStorage.getItem(CH) || "null"); if(Array.isArray(j)){ const ok = j.filter(x=> padrao.includes(x)); ordem = ok.concat(padrao.filter(x=> !ok.includes(x))); } }catch(e){}
+  const mudou = ()=> ordem.some((x,i)=> x !== padrao[i]);
+  function aplica(){
+    const kids = Array.from(view.children), fila = ordem.map(id=> document.getElementById(id)).filter(Boolean);
+    let k = 0; const novo = kids.map(e=> ROT[e.id] ? fila[k++] : e);
+    if(novo.every((e,i)=> e === kids[i])) return;
+    novo.forEach(e=> view.appendChild(e));
+  }
+  function guarda(){ try{ if(mudou()) localStorage.setItem(CH, JSON.stringify(ordem)); else localStorage.removeItem(CH); }catch(e){} }
+  const visiveis = ()=> ordem.filter(id=>{ const e = document.getElementById(id); return e && !e.hidden; });
+  const box = document.createElement("section");
+  box.className = "card hoje-org"; box.id = "hoje-organizar"; box.setAttribute("aria-labelledby","ho-t");
+  let aberto = false, live = "";
+  function desenha(foco){
+    if(!aberto){
+      box.innerHTML = '<h2 class="sr-only" id="ho-t">Organizar a Hoje</h2><button type="button" class="btn small ghost ho-abrir" data-ho="abrir">Organizar a Hoje</button>';
+      if(foco){ const b = box.querySelector("[data-ho]"); if(b) b.focus({preventScroll:true}); }
+      return;
+    }
+    const v = visiveis();
+    box.innerHTML = '<div class="card-head"><h2 id="ho-t">Organizar a Hoje</h2></div>'+
+      '<p class="hint">O treino de hoje e os avisos ficam sempre no topo. Mova os outros cards para cima ou para baixo; a ordem fica salva neste aparelho.</p>'+
+      '<ol class="ho-lista">'+v.map((id,i)=> '<li class="ho-item"><span class="ho-nome">'+escapeHtml(ROT[id])+'</span><span class="ho-btns">'+
+        '<button type="button" class="btn small ho-mv" data-ho="sobe" data-id="'+id+'" aria-label="Subir: '+escapeHtml(ROT[id])+'"'+(i===0?' disabled':'')+'>↑</button>'+
+        '<button type="button" class="btn small ho-mv" data-ho="desce" data-id="'+id+'" aria-label="Descer: '+escapeHtml(ROT[id])+'"'+(i===v.length-1?' disabled':'')+'>↓</button></span></li>').join("")+'</ol>'+
+      '<p class="sr-only" role="status">'+escapeHtml(live)+'</p>'+
+      '<div class="ho-rodape"><button type="button" class="btn small ghost" data-ho="restaura"'+(mudou()?'':' disabled')+'>Restaurar ordem original</button><button type="button" class="btn small primary" data-ho="fecha">Concluir</button></div>';
+    if(foco){ let b = box.querySelector('[data-ho="'+foco.tipo+'"][data-id="'+foco.id+'"]'); if(b && b.disabled) b = box.querySelector('[data-ho="'+(foco.tipo==="sobe"?"desce":"sobe")+'"][data-id="'+foco.id+'"]'); if(!b) b = box.querySelector("[data-ho]"); if(b) b.focus({preventScroll:true}); }
+  }
+  box.addEventListener("click", ev=>{
+    const b = ev.target.closest("[data-ho]"); if(!b || b.disabled) return;
+    const t = b.dataset.ho, id = b.dataset.id;
+    if(t === "abrir"){ aberto = true; live = ""; desenha({tipo:"sobe", id:null}); return; }
+    if(t === "fecha"){ aberto = false; desenha(true); return; }
+    if(t === "restaura"){ ordem = padrao.slice(); aplica(); guarda(); live = "Ordem original restaurada."; desenha(null); const r = box.querySelector('[data-ho="fecha"]'); if(r) r.focus({preventScroll:true}); return; }
+    const v = visiveis(), i = v.indexOf(id), alvo = v[i + (t === "sobe" ? -1 : 1)];
+    if(i < 0 || !alvo) return;
+    const a = ordem.indexOf(id), c = ordem.indexOf(alvo);
+    ordem[a] = alvo; ordem[c] = id;
+    aplica(); guarda();
+    live = ROT[id]+" agora é o "+(visiveis().indexOf(id)+1)+"º card, de "+v.length+".";
+    desenha({tipo:t, id:id});
+  });
+  aplica();
+  view.appendChild(box);
+  desenha(null);
 })();
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
 try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries}; }catch(e){}
