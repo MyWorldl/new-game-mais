@@ -7615,7 +7615,7 @@ function registroDoExercicio(exNome, iso){
   let idx = -1, ex = null;
   exs.forEach((e,i)=>{ if(idx >= 0) return; const x = exDoDia(e, iso, i); if(x.nome === exNome){ idx = i; ex = x; } });
   if(idx < 0) return null;
-  const reais = (c.sets && Array.isArray(c.sets[idx])) ? c.sets[idx].map(s=> Number(s && s.r)||0).filter(r=> r > 0) : [];
+  const reais = (c.sets && Array.isArray(c.sets[idx])) ? c.sets[idx].filter(s=> !ehAquecimento(s)).map(s=> Number(s && s.r)||0).filter(r=> r > 0) : [];
   const e = estadoEx(c, idx, ex);
   return {idx, ex, sets: reais, completo: e.status === "ok" && reais.length >= e.prev, faixa: faixaDeReps(ex.reps),
           rpe: (c.rpe && c.rpe[idx] != null) ? Number(c.rpe[idx]) : null};
@@ -7680,7 +7680,8 @@ function sessoesDoExercicio(nome, ateISO){
     const est = estadoEx(c, idx, ex);
     if(est.status === "pulado" || !est.n) return;
     const sets = est.sets.map(x=> x.r);
-    out.push({iso, idx, peso: (c.cargas && c.cargas[nome] != null) ? Number(c.cargas[nome]) : null,
+    const pesoDia = (c.cargas && c.cargas[nome] != null) ? Number(c.cargas[nome]) : null;
+    out.push({iso, idx, peso: pesoDia, kgs: est.sets.map(x=> x.kg > 0 ? x.kg : pesoDia),
       sets, total: sets.reduce((a,b)=> a+b, 0), n: sets.length, prev: est.prev, completo: est.status === "ok",
       real: !!(c.sets && Array.isArray(c.sets[idx])), rpe: (c.rpe && c.rpe[idx] != null) ? Number(c.rpe[idx]) : null,
       unid: faixaDeReps(ex.reps).unid, musculos: ex.musculos || []});
@@ -7756,7 +7757,7 @@ function analiseExercicio(nome, musculos, totaisPlan){
   let tendencia = "";
   if(adulto){
     const e1 = sess.filter(x=> x.real && x.peso > 0 && x.unid === "reps").map(x=>{
-      const m = Math.max.apply(null, x.sets.filter(r=> r > 0 && r <= 12).map(r=> x.peso * (1 + r/30)).concat([0])); return m > 0 ? {iso:x.iso, v:m} : null; }).filter(Boolean);
+      const m = Math.max.apply(null, x.sets.map((r,k)=> (r > 0 && r <= 12 && x.kgs[k] > 0) ? x.kgs[k] * (1 + r/30) : 0).concat([0])); return m > 0 ? {iso:x.iso, v:m} : null; }).filter(Boolean);
     if(e1.length >= 3){
       const a = e1[0].v, b = e1[e1.length-1].v, pct = (b - a) / a * 100;
       tendencia = "Força estimada (1RM, fórmula de Epley): "+fmtKg(Math.round(a*2)/2)+" → "+fmtKg(Math.round(b*2)/2)+" kg ("+(pct >= 0 ? "+" : "−")+Math.abs(pct).toFixed(1).replace(".", ",")+"%). É uma estimativa, não um teste de carga máxima.";
@@ -7920,7 +7921,10 @@ function getCargaHistory(exNome){
 
 /* ============================================================
    LANÇAMENTO SÉRIE A SÉRIE (NG+ · Treino Fase 1)
-   checkins/<iso>.sets[idx]   = [{r}]  uma entrada por série, com as repetições (ou segundos) que a pessoa fez de verdade
+   checkins/<iso>.sets[idx]   = [{r, kg?, t?, l?}]  uma entrada por série: repetições (ou segundos) que a pessoa fez de verdade;
+                                kg = carga desta série (ausente: vale a carga do exercício no dia, cargas[nome]);
+                                t  = "a" aquecimento (fica fora de volume, recordes, ranking e comparações) | "d" drop | "f" falha (ausente: série normal);
+                                l  = "d" direito | "e" esquerdo (só unilaterais; ausente: não informado)
    checkins/<iso>.status[idx] = "parcial" | "pulado"   (ausente = normal)
    checkins/<iso>.motivo[idx] = "cansaco" | "dor" | "tempo" | "equipamento" | "outro"   (opcional)
    checkins/<iso>.progresso[idx] = soma das repetições — derivado, só para manter backups e telas antigas válidos.
@@ -7935,8 +7939,21 @@ function faixaDeReps(reps){
   m = r.match(/^(\d+)$/); if(m) return {min:+m[1], max:+m[1], unid:"reps"};
   return {min:0, max:0, unid:"reps"};
 }
-function setsDe(c, idx, ex){
-  if(c && c.sets && Array.isArray(c.sets[idx])) return c.sets[idx].map(s=>({r: Math.max(0, Number(s && s.r)||0)}));
+/* ng-99 (PR-3): a série ganhou kg (carga própria), t (tipo: a aquecimento, d drop, f falha) e l (lado: d direito, e esquerdo). Tudo opcional: o formato antigo {r} continua valendo. */
+const TIPOS_SERIE = {a:{s:"A", t:"Aquecimento"}, d:{s:"▼", t:"Drop"}, f:{s:"F", t:"Falha"}};
+const LADOS_SERIE = {d:{s:"D", t:"Direito"}, e:{s:"E", t:"Esquerdo"}};
+function serieLimpa(s){
+  const o = {r: Math.max(0, Number(s && s.r)||0)};
+  const kg = Number(s && s.kg);
+  if(isFinite(kg) && kg > 0 && kg <= 1000) o.kg = Math.round(kg*100)/100;
+  if(s && TIPOS_SERIE[s.t]) o.t = s.t;
+  if(s && LADOS_SERIE[s.l]) o.l = s.l;
+  return o;
+}
+function ehAquecimento(s){ return !!(s && s.t === "a"); }
+/* todas as séries do exercício no dia, aquecimento incluído (a lista que a pessoa vê e edita); índice = posição em checkins[dia].sets[idx] */
+function setsTodas(c, idx, ex){
+  if(c && c.sets && Array.isArray(c.sets[idx])) return c.sets[idx].map(serieLimpa);
   const prog = Number(c && c.progresso && c.progresso[idx])||0;
   if(prog <= 0) return [];
   const prev = Math.max(1, Number(ex && ex.series)||1);
@@ -7947,20 +7964,33 @@ function setsDe(c, idx, ex){
   for(let k=0; k<n; k++){ const v = Math.min(por, resto); out.push({r:v}); resto -= v; }
   return out;
 }
+/* séries de trabalho: tudo menos o aquecimento. É o que conta para "n de N séries", volume, recordes, ranking e comparação com o último treino */
+function setsDe(c, idx, ex){ return setsTodas(c, idx, ex).filter(x=> !ehAquecimento(x)); }
+/* carga de uma série: a própria (kg) ou, nas antigas e nas sem carga, a do exercício no dia */
+function cargaDaSerie(c, nome, s){
+  if(s && s.kg > 0) return s.kg;
+  const v = c && c.cargas && c.cargas[nome] != null ? Number(c.cargas[nome]) : 0;
+  return v > 0 ? v : null;
+}
+/* o lado da próxima série de um unilateral: o oposto da última série com lado (começa pelo direito) */
+function proximoLado(todas){
+  for(let k = todas.length-1; k >= 0; k--){ if(todas[k].l) return todas[k].l === "d" ? "e" : "d"; }
+  return "d";
+}
 function statusDe(c, idx){
   const s = c && c.status && c.status[idx];
   return (s === "parcial" || s === "pulado") ? s : null;
 }
 function estadoEx(c, idx, ex){
   const prev = Math.max(1, Number(ex && ex.series)||1);
-  const sets = setsDe(c, idx, ex), n = sets.length;
+  const todas = setsTodas(c, idx, ex), sets = todas.filter(x=> !ehAquecimento(x)), n = sets.length;
   const st = statusDe(c, idx);
   let s;
   if(st === "pulado") s = "pulado";
   else if(st === "parcial") s = n > 0 ? "parcial" : "pulado";   // "encerrar aqui" sem nenhuma série registrada equivale a pular
   else if(n >= prev) s = "ok";
   else s = n > 0 ? "andamento" : "pendente";
-  return {n, prev, sets, status:s, resolvido: s==="ok"||s==="parcial"||s==="pulado", feito: s==="ok"||s==="parcial"};
+  return {n, prev, sets, todas, aquec: todas.length - n, status:s, resolvido: s==="ok"||s==="parcial"||s==="pulado", feito: s==="ok"||s==="parcial"};
 }
 function resumoDia(c, day){
   const exs = (day && day.exercicios) || [];
@@ -7997,15 +8027,23 @@ function mudarSeries(iso, key, mut){
   const cur = state.checkins[iso] || {};
   const day = state.rotina[key];
   const exs = (day && day.exercicios) || [];
-  const sets = {}; Object.keys(cur.sets||{}).forEach(k=>{ sets[k] = (cur.sets[k]||[]).map(s=>({r:Number(s && s.r)||0})); });
+  const sets = {}; Object.keys(cur.sets||{}).forEach(k=>{ sets[k] = (cur.sets[k]||[]).map(serieLimpa); });
   const status = Object.assign({}, cur.status), motivo = Object.assign({}, cur.motivo), progresso = Object.assign({}, cur.progresso);
   exs.forEach((ex,i)=>{ if(!sets[i] && Number(progresso[i]) > 0) sets[i] = setsDe(cur, i, ex); });
   mut({sets, status, motivo, exs});
   Object.keys(sets).forEach(k=>{
     if(!sets[k].length){ delete sets[k]; delete progresso[k]; }
-    else progresso[k] = sets[k].reduce((a,s)=> a + (Number(s.r)||0), 0);
+    else progresso[k] = sets[k].reduce((a,s)=> a + (ehAquecimento(s) ? 0 : (Number(s.r)||0)), 0);
+  });
+  /* a carga do exercício no dia acompanha a série de trabalho mais pesada que tem kg (as análises e gráficos antigos leem cargas[nome]) */
+  const cargas = Object.assign({}, cur.cargas);
+  exs.forEach((ex,i)=>{
+    const lista = (sets[i] || []).filter(x=> !ehAquecimento(x) && x.kg > 0);
+    if(!lista.length) return;
+    cargas[exDoDia(ex, iso, i).nome] = Math.max.apply(null, lista.map(x=> x.kg));
   });
   const data = Object.assign({}, cur, {data:iso, dia:key, sets, status, motivo, progresso});
+  if(Object.keys(cargas).length) data.cargas = cargas;
   if(!Object.keys(sets).length) delete data.sets;
   if(!Object.keys(status).length) delete data.status;
   if(!Object.keys(motivo).length) delete data.motivo;
@@ -8015,16 +8053,32 @@ function mudarSeries(iso, key, mut){
   state.checkins[iso] = data;
   saveDoc("checkins/"+iso, data);
 }
-function registrarSerie(iso, key, idx, reps){
+/* "dados" é o número de repetições ou {r, kg, t, l} */
+function dadosDaSerie(dados){
+  const d = (dados && typeof dados === "object") ? dados : {r: dados};
+  const o = serieLimpa(d);
+  o.r = Math.max(1, Math.min(999, Math.round(Number(d.r)||0)));
+  return o;
+}
+function registrarSerie(iso, key, idx, dados){
   mudarSeries(iso, key, o=>{
     const prev = Math.max(1, Number(o.exs[idx] && o.exs[idx].series)||1);
     const lista = o.sets[idx] || (o.sets[idx] = []);
-    if(lista.length < 20) lista.push({r: Math.max(1, Math.min(999, Math.round(reps)))});
-    if(lista.length >= prev){ delete o.status[idx]; delete o.motivo[idx]; }   // completou as séries previstas: deixa de ser parcial
+    if(lista.length < 20) lista.push(dadosDaSerie(dados));
+    if(lista.filter(x=> !ehAquecimento(x)).length >= prev){ delete o.status[idx]; delete o.motivo[idx]; }   // completou as séries previstas: deixa de ser parcial
   });
 }
-function editarSerie(iso, key, idx, k, reps){
-  mudarSeries(iso, key, o=>{ if(o.sets[idx] && o.sets[idx][k]) o.sets[idx][k].r = Math.max(1, Math.min(999, Math.round(reps))); });
+/* extra: {kg, t, l}; chave ausente = não mexe; kg null, t "" ou l "" = tira */
+function editarSerie(iso, key, idx, k, reps, extra){
+  mudarSeries(iso, key, o=>{
+    const alvo = o.sets[idx] && o.sets[idx][k]; if(!alvo) return;
+    alvo.r = Math.max(1, Math.min(999, Math.round(reps)));
+    const e = extra || {};
+    if("kg" in e){ if(e.kg > 0) alvo.kg = e.kg; else delete alvo.kg; }
+    if("t" in e){ if(TIPOS_SERIE[e.t]) alvo.t = e.t; else delete alvo.t; }
+    if("l" in e){ if(LADOS_SERIE[e.l]) alvo.l = e.l; else delete alvo.l; }
+    o.sets[idx][k] = serieLimpa(alvo);
+  });
 }
 function removerSerie(iso, key, idx, k){
   mudarSeries(iso, key, o=>{
@@ -8053,6 +8107,8 @@ function restaurarCheckin(iso, prev){
 const setDraft = {};   // idx -> texto digitado
 const setEdit = {};    // idx -> índice da série em edição
 const setExtra = {};   // idx -> true quando a pessoa abriu "série extra" depois de completar as previstas
+const setDraftKg = {}, setDraftTipo = {}, setDraftLado = {};   // ng-99: rascunho da carga, do tipo (a/d/f) e do lado (d/e) da série que está sendo lançada
+function limpaRascunho(i){ delete setDraft[i]; delete setDraftKg[i]; delete setDraftTipo[i]; delete setDraftLado[i]; }
 function alvoReps(ex, sets){
   if(sets && sets.length) return sets[sets.length-1].r || 1;
   const f = faixaDeReps(ex.reps);
@@ -8104,26 +8160,39 @@ function serieLogHtml(i, ex, c, pfx){
   const e = estadoEx(c, i, ex), f = faixaDeReps(ex.reps);
   const lado = ladoDe(ex.nome), porLado = lado ? " por "+lado : "";
   const un = f.unid === "s" ? " s" : "", unLong = (f.unid === "s" ? "segundos" : "repetições")+porLado;
-  const editK = (setEdit[i] != null && setEdit[i] < e.n) ? setEdit[i] : null;
+  const todas = e.todas;
+  const editK = (setEdit[i] != null && setEdit[i] < todas.length) ? setEdit[i] : null;
   if(setEdit[i] != null && editK == null) delete setEdit[i];
+  const editS = editK != null ? todas[editK] : null;
   const alvo = alvoReps(ex, e.sets);
-  const draft = setDraft[i] != null ? setDraft[i] : String(editK != null ? e.sets[editK].r : alvo);
+  const draft = setDraft[i] != null ? setDraft[i] : String(editS ? editS.r : alvo);
+  const ultimaKg = (()=>{ for(let k = todas.length-1; k >= 0; k--){ if(todas[k].kg > 0 && !ehAquecimento(todas[k])) return todas[k].kg; } return null; })();
+  const kgBase = editS ? cargaDaSerie(c, ex.nome, editS) : (ultimaKg || cargaDaSerie(c, ex.nome, null));
+  const draftKg = setDraftKg[i] != null ? setDraftKg[i] : (kgBase != null ? String(kgBase).replace(".", ",") : "");
+  const tipoSel = setDraftTipo[i] != null ? setDraftTipo[i] : (editS ? (editS.t || "") : "");
+  const ladoSel = !lado ? "" : (setDraftLado[i] != null ? setDraftLado[i] : (editS ? (editS.l || "") : proximoLado(todas)));
   const pct = Math.min(100, Math.round(e.n/e.prev*100));
   const faixaTxt = f.max ? "meta "+(f.min === f.max ? f.min : f.min+"–"+f.max)+(f.unid === "s" ? " s" : " reps")+porLado+" · por série" : "";
   const ranks = rankSeries(e.sets);
   const deltas = deltasSeries(e.sets, setsAnteriores(ex.nome, (c && c.data) || todayISO()));
-  const chips = e.sets.map((s,k)=>{
-    const rf = rotuloFaixa(s.r, ex), md = ranks[k], dl = deltas[k];
+  let wi = -1;
+  const chips = todas.map((s,k)=>{
+    const aq = ehAquecimento(s); if(!aq) wi++;
+    const rf = aq ? null : rotuloFaixa(s.r, ex), md = aq ? {k:'aq', t:'aquecimento, fora do volume'} : ranks[wi], dl = aq ? null : deltas[wi];
     const dTxt = dl == null ? '' : dl > 0 ? ', '+dl+' a mais que no último treino' : dl < 0 ? ', '+Math.abs(dl)+' a menos que no último treino' : ', igual ao último treino';
-    return '<li><button type="button" class="sl-chip sl-'+md.k+(editK===k?' on':'')+'" data-medalha="'+md.k+'" data-slchip="'+k+'" aria-pressed="'+(editK===k)+'" aria-label="Série '+(k+1)+': '+s.r+' '+unLong+(rf ? ', '+rf.t : '')+', '+md.t+dTxt+'. Toque para editar.">'+
-      '<span class="sl-chip-n">'+(k+1)+'ª</span><b>'+s.r+un+'</b>'+(rf ? '<small aria-hidden="true">'+rf.s+'</small>' : '')+deltaHtml(dl, unLong)+'</button></li>';
+    const kgS = cargaDaSerie(c, ex.nome, s);
+    const extras = (kgS ? ', '+fmtKg(kgS)+' quilos' : '')+(s.t ? ', '+TIPOS_SERIE[s.t].t.toLowerCase() : '')+(s.l ? ', lado '+LADOS_SERIE[s.l].t.toLowerCase() : '');
+    return '<li><button type="button" class="sl-chip sl-'+md.k+(editK===k?' on':'')+'" data-medalha="'+md.k+'" data-slchip="'+k+'" aria-pressed="'+(editK===k)+'" aria-label="Série '+(k+1)+': '+s.r+' '+unLong+extras+(rf ? ', '+rf.t : '')+', '+md.t+dTxt+'. Toque para editar.">'+
+      '<span class="sl-chip-n">'+(k+1)+'ª</span><b>'+s.r+un+'</b>'+(kgS ? '<small class="sl-kg">'+fmtKg(kgS)+' kg</small>' : '')+(rf ? '<small aria-hidden="true">'+rf.s+'</small>' : '')+
+      (s.t ? '<i class="sl-t sl-t-'+s.t+'" aria-hidden="true">'+TIPOS_SERIE[s.t].s+'</i>' : '')+(s.l ? '<i class="sl-l" aria-hidden="true">'+LADOS_SERIE[s.l].s+'</i>' : '')+deltaHtml(dl, unLong)+'</button></li>';
   }).join("");
   let h = '<div class="sl" data-sl="'+i+'" data-pfx="'+pfx+'">'+
-    '<div class="sl-top"><span class="sl-count" tabindex="-1"><b>'+e.n+'</b> de '+e.prev+' série'+(e.prev===1?'':'s')+'</span>'+(faixaTxt ? '<span class="sl-faixa">'+faixaTxt+'</span>' : '')+'</div>'+
+    '<div class="sl-top"><span class="sl-count" tabindex="-1"><b>'+e.n+'</b> de '+e.prev+' série'+(e.prev===1?'':'s')+(e.aquec ? ' · '+e.aquec+' de aquecimento' : '')+'</span>'+(faixaTxt ? '<span class="sl-faixa">'+faixaTxt+'</span>' : '')+'</div>'+
     '<div class="sl-segs" aria-hidden="true" style="--n:'+Math.max(1,e.prev)+';">'+Array.from({length:Math.max(1,e.prev)},(_,k)=>'<i class="'+(k<e.n?'on':(k===e.n?'next':''))+'"></i>').join("")+'</div>'+
-    (lado ? '<div class="sl-lado">Conte as repetições de '+({perna:'uma perna', "braço":'um braço', lado:'um lado'})[lado]+' por vez; o total do exercício soma '+({perna:'as duas', "braço":'os dois', lado:'os dois lados'})[lado]+'.</div>' : '')+
-    (e.n ? '<ul class="sl-sets" aria-label="Séries registradas">'+chips+'</ul>' : '');
-  if(e.n && f.max) h += '<div class="sl-leg"><span class="sl-rk"><i class="sl-dot sl-ouro"></i>melhor</span><span class="sl-rk"><i class="sl-dot sl-prata"></i>2º</span><span class="sl-rk"><i class="sl-dot sl-bronze"></i>3º</span><span class="sl-rk"><i class="sl-dot sl-cinza"></i>demais</span><span class="sl-rg">▼ abaixo · ● na faixa · ▲ acima da faixa — sem certo ou errado</span><span class="sl-rg">+n / −n: comparado à mesma série do último treino. Empate de reps: vale a série mais tarde.</span></div>';
+    (lado ? '<div class="sl-lado">Conte as repetições de '+({perna:'uma perna', "braço":'um braço', lado:'um lado'})[lado]+' por vez; o total do exercício soma '+({perna:'as duas', "braço":'os dois', lado:'os dois lados'})[lado]+'.'+
+      (todas.some(x=> x.l) ? ' <span class="sl-lado-c">Direito: <b>'+e.sets.filter(x=> x.l === "d").length+'</b> · Esquerdo: <b>'+e.sets.filter(x=> x.l === "e").length+'</b></span>' : '')+'</div>' : '')+
+    (todas.length ? '<ul class="sl-sets" aria-label="Séries registradas">'+chips+'</ul>' : '');
+  if(e.n && f.max) h += '<div class="sl-leg"><span class="sl-rk"><i class="sl-dot sl-ouro"></i>melhor</span><span class="sl-rk"><i class="sl-dot sl-prata"></i>2º</span><span class="sl-rk"><i class="sl-dot sl-bronze"></i>3º</span><span class="sl-rk"><i class="sl-dot sl-cinza"></i>demais</span><span class="sl-rg">▼ abaixo · ● na faixa · ▲ acima da faixa — sem certo ou errado</span><span class="sl-rg">+n / −n: comparado à mesma série do último treino. Empate de reps: vale a série mais tarde.</span>'+(todas.some(x=> x.t) ? '<span class="sl-rg">A aquecimento (fica fora do volume e das comparações) · ▼ drop · F até a falha.</span>' : '')+'</div>';
   if(e.status === "parcial" || e.status === "pulado"){
     const m = (c && c.motivo && c.motivo[i]) || null;
     h += '<div class="sl-status '+e.status+'" role="status"><b>'+(e.status === "parcial" ? 'Encerrado aqui' : 'Exercício pulado')+'</b> — '+
@@ -8141,6 +8210,12 @@ function serieLogHtml(i, ex, c, pfx){
         '<button type="button" class="sl-step" data-slstep="-1" aria-label="Uma a menos">−</button>'+
         '<input id="sl-in-'+pfx+i+'" class="sl-in" data-slin type="number" inputmode="numeric" min="1" max="999" step="1" value="'+escapeHtml(draft)+'">'+
         '<button type="button" class="sl-step" data-slstep="1" aria-label="Uma a mais">+</button>'+
+      '</div>'+
+      '<div class="sl-ext">'+
+        '<label class="sl-kgl" for="sl-kg-'+pfx+i+'"><span>Carga desta série (kg)</span><input id="sl-kg-'+pfx+i+'" class="sl-kg-in" data-slkg type="text" inputmode="decimal" autocomplete="off" placeholder="sem carga" value="'+escapeHtml(draftKg)+'"></label>'+
+        '<div class="sl-tipos" role="group" aria-label="Tipo da série">'+Object.keys(TIPOS_SERIE).map(t=>'<button type="button" class="sl-tp'+(tipoSel===t?' on':'')+'" data-sltipo="'+t+'" aria-pressed="'+(tipoSel===t)+'"><b aria-hidden="true">'+TIPOS_SERIE[t].s+'</b>'+TIPOS_SERIE[t].t+'</button>').join("")+'</div>'+
+        (lado ? '<div class="sl-lados" role="group" aria-label="Lado desta série">'+Object.keys(LADOS_SERIE).map(l=>'<button type="button" class="sl-ld'+(ladoSel===l?' on':'')+'" data-sllado="'+l+'" aria-pressed="'+(ladoSel===l)+'">'+LADOS_SERIE[l].t+'</button>').join("")+'</div>' : '')+
+        (tipoSel === "a" ? '<p class="sl-dica">Aquecimento não conta nas séries do exercício, no volume nem nas comparações.</p>' : '')+
       '</div>';
     if(editK != null){
       h += '<div class="sl-btns"><button type="button" class="btn primary" data-slok>Salvar série</button><button type="button" class="btn" data-slrm>Remover série</button><button type="button" class="btn ghost" data-slcancel>Cancelar</button></div>';
@@ -8170,7 +8245,7 @@ function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   const before = captureCelebrationBaseline();
   let desfazerMsg = null;
   if(tipo === "registrar") registrarSerie(iso, key, idx, arg);
-  else if(tipo === "editar") editarSerie(iso, key, idx, arg.k, arg.r);
+  else if(tipo === "editar") editarSerie(iso, key, idx, arg.k, arg.r, arg);
   else if(tipo === "remover"){ removerSerie(iso, key, idx, arg); desfazerMsg = "Série removida."; }
   else if(tipo === "encerrar"){ encerrarExercicio(iso, key, idx, "parcial"); cancelRestTimer(idx); }
   else if(tipo === "pular"){ encerrarExercicio(iso, key, idx, "pulado"); cancelRestTimer(idx); }
@@ -8229,30 +8304,53 @@ function bindSerieLog(root, pfx, iso, key, rerender, tick){
       const v = Math.max(1, Math.min(999, ponto + Number(b.dataset.slstep)));
       inp.value = String(v); setDraft[i] = String(v); hapticPulse(6);
     }));
+    const kgInp = box.querySelector("[data-slkg]");
+    const lerKg = ()=>{
+      const raw = String(kgInp ? kgInp.value : "").trim().replace(",", ".");
+      if(raw === "") return {ok:true, v:null};
+      const v = Number(raw);
+      return (isFinite(v) && v > 0 && v <= 1000) ? {ok:true, v:Math.round(v*100)/100} : {ok:false};
+    };
+    if(kgInp){
+      kgInp.addEventListener("input", ()=>{ setDraftKg[i] = kgInp.value; });
+      kgInp.addEventListener("keydown", (ev)=>{ if(ev.key === "Enter"){ ev.preventDefault(); const ok1 = box.querySelector("[data-slok]"); if(ok1) ok1.click(); } });
+    }
     const ok = box.querySelector("[data-slok]");
     if(ok) ok.addEventListener("click", ()=>{
       const n = lerValor();
       if(!(n >= 1 && n <= 999)){ showToast("Digite quantas você fez (de 1 a 999)."); if(inp) inp.focus(); return; }
+      const kg = lerKg();
+      if(!kg.ok){ showToast("A carga precisa ser um número até 1000 kg (ou deixe em branco)."); if(kgInp) kgInp.focus(); return; }
+      const tSel = box.querySelector('[data-sltipo][aria-pressed="true"]'), lSel = box.querySelector('[data-sllado][aria-pressed="true"]');
+      const extra = {kg: kg.v, t: tSel ? tSel.dataset.sltipo : "", l: lSel ? lSel.dataset.sllado : ""};
       const k = setEdit[i];
-      delete setDraft[i]; delete setExtra[i];
-      if(k != null){ delete setEdit[i]; act("editar", {k, r:n}, ok); }
-      else act("registrar", n, ok);
+      limpaRascunho(i); delete setExtra[i];
+      if(k != null){ delete setEdit[i]; act("editar", Object.assign({k, r:n}, extra), ok); }
+      else act("registrar", Object.assign({r:n}, extra), ok);
     });
     box.querySelectorAll("[data-slchip]").forEach(b=> b.addEventListener("click", ()=>{
       const k = Number(b.dataset.slchip);
-      if(setEdit[i] === k){ delete setEdit[i]; delete setDraft[i]; }
-      else { setEdit[i] = k; delete setDraft[i]; }
+      if(setEdit[i] === k){ delete setEdit[i]; limpaRascunho(i); }
+      else { setEdit[i] = k; limpaRascunho(i); }
       if(rerender) rerender(); else renderWeekTrailDetail();
       const campo = document.getElementById("sl-in-"+pfx+i); if(campo){ try{ campo.focus({preventScroll:true}); campo.select(); }catch(e){} }
     }));
     const rm = box.querySelector("[data-slrm]");
-    if(rm) rm.addEventListener("click", ()=>{ const k = setEdit[i]; delete setEdit[i]; delete setDraft[i]; if(k != null) act("remover", k, rm); });
+    if(rm) rm.addEventListener("click", ()=>{ const k = setEdit[i]; delete setEdit[i]; limpaRascunho(i); if(k != null) act("remover", k, rm); });
     const cn = box.querySelector("[data-slcancel]");
-    if(cn) cn.addEventListener("click", ()=>{ delete setEdit[i]; delete setDraft[i]; if(rerender) rerender(); else renderWeekTrailDetail(); });
-    const ex1 = box.querySelector("[data-slextra]"); if(ex1) ex1.addEventListener("click", ()=>{ setExtra[i] = true; delete setDraft[i]; if(rerender) rerender(); else renderWeekTrailDetail(); const campo = document.getElementById("sl-in-"+pfx+i); if(campo){ try{ campo.focus({preventScroll:true}); campo.select(); }catch(e){} } });
-    const ex0 = box.querySelector("[data-slextraoff]"); if(ex0) ex0.addEventListener("click", ()=>{ delete setExtra[i]; delete setDraft[i]; if(rerender) rerender(); else renderWeekTrailDetail(); });
+    if(cn) cn.addEventListener("click", ()=>{ delete setEdit[i]; limpaRascunho(i); if(rerender) rerender(); else renderWeekTrailDetail(); });
+    const ex1 = box.querySelector("[data-slextra]"); if(ex1) ex1.addEventListener("click", ()=>{ setExtra[i] = true; limpaRascunho(i); if(rerender) rerender(); else renderWeekTrailDetail(); const campo = document.getElementById("sl-in-"+pfx+i); if(campo){ try{ campo.focus({preventScroll:true}); campo.select(); }catch(e){} } });
+    const ex0 = box.querySelector("[data-slextraoff]"); if(ex0) ex0.addEventListener("click", ()=>{ delete setExtra[i]; limpaRascunho(i); if(rerender) rerender(); else renderWeekTrailDetail(); });
     const refresh = ()=>{ if(rerender) rerender(); else renderWeekTrailDetail(); };
     const focaApos = (sel)=>{ focoPendente = {pfx, i, sel, ate: Date.now()+1500}; aplicaFocoPendente(); };
+    box.querySelectorAll("[data-sltipo]").forEach(b=> b.addEventListener("click", ()=>{
+      setDraftTipo[i] = b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.sltipo;
+      hapticPulse(6); refresh(); focaApos('[data-sltipo="'+b.dataset.sltipo+'"]');
+    }));
+    box.querySelectorAll("[data-sllado]").forEach(b=> b.addEventListener("click", ()=>{
+      setDraftLado[i] = b.dataset.sllado;
+      hapticPulse(6); refresh(); focaApos('[data-sllado="'+b.dataset.sllado+'"]');
+    }));
     box.querySelectorAll("[data-slrpe]").forEach(b=> b.addEventListener("click", ()=>{
       const v = Number(b.dataset.slrpe);
       saveRPE(iso, i, v); rpeMarcaIntro(); hapticPulse(8);
@@ -8487,7 +8585,7 @@ function seletorExerciciosHtml(exercicios, iso, checkin, atual){
 /* "O que mudou desde a última vez": compara o treino de hoje com a vez anterior de cada exercício (mesmo nome, com carga e séries registradas).
    Volume = repetições × carga. Recorde = carga acima de todas as anteriores; senão compara volume (Mais volume, Igual, Abaixo). Só entra quem tem um registro anterior. */
 function resumoMudouDesdeUltima(iso, day, checkin){
-  const volDe = (c, k, exp)=>{ const sets = setsDe(c, k, exp); const reps = sets.reduce((a,x)=> a + x.r, 0); const nome = exp.nome; const kg = c && c.cargas && c.cargas[nome] != null ? Number(c.cargas[nome]) : 0; return (reps > 0 && kg > 0) ? {vol: reps*kg, kg} : null; };
+  const volDe = (c, k, exp)=>{ const sets = setsDe(c, k, exp); let vol = 0, kg = 0, reps = 0; sets.forEach(x=>{ const g = cargaDaSerie(c, exp.nome, x) || 0; reps += x.r; if(g > 0){ vol += x.r*g; kg = Math.max(kg, g); } }); return (reps > 0 && vol > 0) ? {vol, kg} : null; };
   const anteriores = Object.keys(state.checkins).filter(d=> d < iso && state.checkins[d]).sort().reverse();
   const linhas = []; let somaHoje = 0, somaAntes = 0;
   (day.exercicios || []).forEach((exBase, k)=>{
@@ -8972,7 +9070,7 @@ function renderWeekTrailDetail(){
     const e = estadoEx(state.checkins[iso], idx, ex);
     if(e.status === "parcial" || e.status === "pulado"){ showToast("Este exercício foi encerrado. Toque em Retomar para continuar."); return; }
     if(step > 0) acaoSerie("registrar", iso, todayKey, idx, alvoReps(ex, e.sets), anchorEl, null);
-    else if(e.n > 0) acaoSerie("remover", iso, todayKey, idx, e.n-1, anchorEl, null);
+    else if(e.todas.length > 0) acaoSerie("remover", iso, todayKey, idx, e.todas.length-1, anchorEl, null);
   };
   bindSerieLog(el, 'qc', iso, todayKey, null);
   aplicaFocoPendente();
@@ -9068,7 +9166,7 @@ function renderWeekTrailDetail(){
     btn.addEventListener("click", ()=>{
       const idx = Number(btn.dataset.fcrep), ex0 = state.rotina[todayKey].exercicios[idx];
       const ex = exDoDia(ex0, iso, idx), e = estadoEx(state.checkins[iso], idx, ex);
-      if(e.n > 0) acaoSerie("registrar", iso, todayKey, idx, e.sets[e.n-1].r, btn, null);
+      if(e.n > 0){ const u = e.sets[e.n-1]; acaoSerie("registrar", iso, todayKey, idx, {r:u.r, kg:u.kg, l: ladoDe(ex.nome) ? proximoLado(e.todas) : undefined}, btn, null); }
     });
   });
   el.querySelectorAll("[data-rest]").forEach(btn=>{
@@ -12768,5 +12866,5 @@ function resumoParaTreinador(){
   desenha(null);
 })();
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
-try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries}; }catch(e){}
+try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado}; }catch(e){}
 })();

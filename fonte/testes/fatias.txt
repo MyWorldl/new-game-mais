@@ -110,6 +110,7 @@
 2 backend-gerir-acesso
 2 backend-delete-account
 3 treino-foco-seletor
+2 treino-serie-detalhe
 3 treino-resumo-descanso
 4 tabelas-sombra-rolagem
 2 treino-tela-ligada

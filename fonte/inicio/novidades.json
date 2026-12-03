@@ -1,5 +1,15 @@
 [
   {
+    "v": "ng-modular-99", "data": "03/12/2026",
+    "titulo": "Cada série com a sua carga, o seu tipo e o seu lado",
+    "itens": [
+      { "t": "novo", "x": "Cada série agora guarda a própria carga (kg). O campo vem preenchido com a última carga usada, e a carga do exercício no dia acompanha a série de trabalho mais pesada." },
+      { "t": "novo", "x": "Tipo da série: A (aquecimento), ▼ (drop) e F (até a falha). O aquecimento aparece na lista, mas não conta nas séries do exercício, no volume, nos recordes nem na comparação com o último treino." },
+      { "t": "novo", "x": "Nos exercícios unilaterais, escolha Direito ou Esquerdo em cada série. O app alterna o lado sozinho e mostra a contagem de cada lado." },
+      { "t": "melhoria", "x": "Treinos antigos continuam valendo do mesmo jeito: séries sem carga própria usam a carga do exercício naquele dia, e nada do seu histórico foi reescrito." }
+    ]
+  },
+  {
     "v": "ng-modular-98", "data": "03/12/2026",
     "titulo": "Modo Foco no treino e ordem dos cards da Hoje do seu jeito",
     "itens": [
