@@ -116,3 +116,4 @@
 4 ranking-variacao
 3 texto-alvos
 3 voltar-aba
+3 escala-controles
