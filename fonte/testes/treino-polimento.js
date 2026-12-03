@@ -46,6 +46,7 @@ const info = sel => document.querySelector(sel) && (() => { const e = document.q
     t(L + 'ranking: o atalho leva à privacidade do ranking no Perfil (Configurações)', pv.vis && pv.dentro, JSON.stringify(pv));
     await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(500);
     t(L + 'sem rolagem horizontal e sem erro de console', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && p.errs.length === 0, p.errs.join(' | '));
+    await p.waitForTimeout(1500);   // espera as transições terminarem: o axe mede contraste e pega cores no meio da animação
     if (axeSrc) { await p.evaluate(axeSrc); const v = await p.evaluate(async () => (await axe.run('#view-treino', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); t(L + 'axe sem violações no Treino', v.length === 0, v.join(',')); }
     await c.close();
   }

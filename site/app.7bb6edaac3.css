@@ -1522,10 +1522,10 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
 .pr-foot{font-size:var(--fs-2xs); color:#777; margin-top:26px; border-top:1px solid #ccc; padding-top:var(--sp-2);}
 
 /* formato da semana — recolhido por padrão (v78) */
-.formato-more > summary{cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px var(--sp-3); border:1px solid var(--line-strong); border-radius:10px; font-weight:700; font-size:var(--fs-sm); color:var(--accent-fg,var(--accent)); background:var(--surface-2); min-height:var(--touch-min);}
+.formato-more > summary{cursor:pointer; list-style:none; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 10px; padding:10px var(--sp-3); border:1px solid var(--line-strong); border-radius:10px; font-weight:700; font-size:var(--fs-sm); color:var(--accent-fg,var(--accent)); background:var(--surface-2); min-height:var(--touch-min);}
 .formato-more > summary::-webkit-details-marker{display:none;}
-.formato-more > summary span{font-family:'IBM Plex Mono',monospace; font-size:var(--fs-2xs); font-weight:600; color:var(--muted);}
-.formato-more > summary::after{content:"▾"; margin-left:auto; transition:transform .2s ease;}
+.formato-more > summary span{grid-column:1; grid-row:2; font-family:'IBM Plex Mono',monospace; font-size:var(--fs-2xs); font-weight:600; color:var(--muted);}
+.formato-more > summary::after{content:"▾"; grid-column:2; grid-row:1 / span 2; justify-self:end; transition:transform .2s ease;}
 .formato-more[open] > summary::after{transform:rotate(180deg);}
 .formato-more[open] > summary{margin-bottom:10px;}
 /* ============ v79: ícones HUD nos cartões, ajuste de volume, tornar permanente ============ */
@@ -4606,6 +4606,12 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 .rk-seg{ inline-size:100%; box-sizing:border-box; }
 #rk-seg{ grid-template-columns:repeat(2,minmax(0,1fr)); }
 @media (min-width:480px){ #rk-seg{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+/* o .seg-slide põe os botões em uma linha só (grid-auto-flow:column) e "Combinado" ficava cortado em 360 px: em tela estreita volta ao 2 x 2 e o destaque vai no próprio botão ativo, já que o indicador que desliza só serve a uma linha */
+@media (max-width:479.98px){
+  #rk-seg.seg-slide{ grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #rk-seg.seg-slide::before{ display:none; }
+  #rk-seg.seg-slide > button.active{ background:color-mix(in srgb, var(--accent) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+}
 .rk-per{ margin-block-end:8px; }
 .rk-pe{ margin-block-start:12px; }
 .rk-aviso{ margin-block:0 12px; }

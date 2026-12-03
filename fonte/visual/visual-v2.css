@@ -1747,6 +1747,12 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 .rk-seg{ inline-size:100%; box-sizing:border-box; }
 #rk-seg{ grid-template-columns:repeat(2,minmax(0,1fr)); }
 @media (min-width:480px){ #rk-seg{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+/* o .seg-slide põe os botões em uma linha só (grid-auto-flow:column) e "Combinado" ficava cortado em 360 px: em tela estreita volta ao 2 x 2 e o destaque vai no próprio botão ativo, já que o indicador que desliza só serve a uma linha */
+@media (max-width:479.98px){
+  #rk-seg.seg-slide{ grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #rk-seg.seg-slide::before{ display:none; }
+  #rk-seg.seg-slide > button.active{ background:color-mix(in srgb, var(--accent) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+}
 .rk-per{ margin-block-end:8px; }
 .rk-pe{ margin-block-start:12px; }
 .rk-aviso{ margin-block:0 12px; }

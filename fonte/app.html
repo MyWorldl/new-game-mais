@@ -1522,10 +1522,10 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
 .pr-foot{font-size:var(--fs-2xs); color:#777; margin-top:26px; border-top:1px solid #ccc; padding-top:var(--sp-2);}
 
 /* formato da semana — recolhido por padrão (v78) */
-.formato-more > summary{cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px var(--sp-3); border:1px solid var(--line-strong); border-radius:10px; font-weight:700; font-size:var(--fs-sm); color:var(--accent-fg,var(--accent)); background:var(--surface-2); min-height:var(--touch-min);}
+.formato-more > summary{cursor:pointer; list-style:none; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 10px; padding:10px var(--sp-3); border:1px solid var(--line-strong); border-radius:10px; font-weight:700; font-size:var(--fs-sm); color:var(--accent-fg,var(--accent)); background:var(--surface-2); min-height:var(--touch-min);}
 .formato-more > summary::-webkit-details-marker{display:none;}
-.formato-more > summary span{font-family:'IBM Plex Mono',monospace; font-size:var(--fs-2xs); font-weight:600; color:var(--muted);}
-.formato-more > summary::after{content:"▾"; margin-left:auto; transition:transform .2s ease;}
+.formato-more > summary span{grid-column:1; grid-row:2; font-family:'IBM Plex Mono',monospace; font-size:var(--fs-2xs); font-weight:600; color:var(--muted);}
+.formato-more > summary::after{content:"▾"; grid-column:2; grid-row:1 / span 2; justify-self:end; transition:transform .2s ease;}
 .formato-more[open] > summary::after{transform:rotate(180deg);}
 .formato-more[open] > summary{margin-bottom:10px;}
 /* ============ v79: ícones HUD nos cartões, ajuste de volume, tornar permanente ============ */
@@ -5785,6 +5785,15 @@ function showTab(name){
     nav.querySelectorAll(".subtab-btn").forEach(b=>{
       b.setAttribute("aria-selected", String((b.dataset.sub || b.dataset.subtab) === subAtual[g]));
     });
+    // barra que rola de lado (Treino tem 4 abas em 360 px): leva a aba ativa para dentro da vista, sem mexer na rolagem da página
+    if(ativo && nav.scrollWidth > nav.clientWidth + 1){
+      const sel = nav.querySelector('.subtab-btn[aria-selected="true"]');
+      if(sel){
+        const nr = nav.getBoundingClientRect(), sr = sel.getBoundingClientRect();
+        const alvo = nav.scrollLeft + (sr.left - nr.left) - (nr.width - sr.width) / 2;
+        nav.scrollTo({left: Math.max(0, alvo), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+      }
+    }
   });
   const host = document.getElementById("subnav-host"); if(host) host.hidden = !temSub;
   aplicaSubInterna(mainName);

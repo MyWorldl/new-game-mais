@@ -1980,6 +1980,15 @@ function showTab(name){
     nav.querySelectorAll(".subtab-btn").forEach(b=>{
       b.setAttribute("aria-selected", String((b.dataset.sub || b.dataset.subtab) === subAtual[g]));
     });
+    // barra que rola de lado (Treino tem 4 abas em 360 px): leva a aba ativa para dentro da vista, sem mexer na rolagem da página
+    if(ativo && nav.scrollWidth > nav.clientWidth + 1){
+      const sel = nav.querySelector('.subtab-btn[aria-selected="true"]');
+      if(sel){
+        const nr = nav.getBoundingClientRect(), sr = sel.getBoundingClientRect();
+        const alvo = nav.scrollLeft + (sr.left - nr.left) - (nr.width - sr.width) / 2;
+        nav.scrollTo({left: Math.max(0, alvo), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+      }
+    }
   });
   const host = document.getElementById("subnav-host"); if(host) host.hidden = !temSub;
   aplicaSubInterna(mainName);
