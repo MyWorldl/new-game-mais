@@ -45,6 +45,17 @@ const escala = (p, e) => p.evaluate(e => { const sh = new CSSStyleSheet(); sh.re
       const est = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth }));
       t(L + tela.join('/') + ' a 200 %: sem rolagem horizontal da página (cabe em 360 px)', est.sw <= 360, JSON.stringify(est));
     }
+    // ng-95: rótulos de gráficos com 12 px na tela e anel de calorias que cresce com o texto
+    await p.evaluate(() => { document.adoptedStyleSheets = []; });
+    const grafs = {};
+    for (const tela of [telas[0], telas[2], telas[4]]) {
+      await vai(p, tela);
+      Object.assign(grafs, await p.evaluate(() => { const o = {}; document.querySelectorAll('svg.chart text').forEach(e => { if (e.closest('[hidden]') || !e.ownerSVGElement.getBoundingClientRect().width) return; const m = e.getScreenCTM(); const k = m ? Math.hypot(m.a, m.b) : 1; const f = Math.round(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10; const id = e.ownerSVGElement.id || 'svg'; o[id] = Math.min(o[id] || 99, f); }); return o; }));
+    }
+    t(L + 'rótulos dos gráficos (peso, cargas, evolução) com pelo menos 12 px renderizados', Object.keys(grafs).length >= 2 && Object.values(grafs).every(f => f >= 11.9), JSON.stringify(grafs));
+    await escala(p, 1.3); await vai(p, telas[5]); await p.waitForTimeout(400);
+    const anel = await p.evaluate(() => { const a = document.querySelector('.da-anel'), n = document.querySelector('.da-centro b'); if (!a || !n || !a.getClientRects().length) return null; const ra = a.getBoundingClientRect(), rn = n.getBoundingClientRect(); return { anel: Math.round(ra.width), numero: Math.round(rn.width), quadrado: Math.abs(ra.width - ra.height) < 1 }; });
+    t(L + 'Dieta a 130%: o número do anel cabe dentro do traço (até 70% do diâmetro) e o anel segue quadrado', !!anel && anel.quadrado && anel.numero <= anel.anel * 0.7, JSON.stringify(anel));
     t(L + 'sem erro de console', p.errs.length === 0, p.errs.join(' | '));
     await c.close();
   }

@@ -6661,7 +6661,7 @@ function drawLineChart(svg, series, unit, opts){
   const cw = (svg.getBoundingClientRect().width) || 640;
   const sc = Math.max(1, 640/cw);
   const k = Math.min(sc, 1.7);
-  const fs = Math.round(10.5*sc*10)/10;
+  const fs = Math.round(12*sc*10)/10;   // ng-95: rótulos dos gráficos com 12 px na tela (antes 10,5)
   const W = 640, H = sc>1.15 ? Math.round(Math.min(380, 175*sc)) : 200;
   const endL = opts.endLabels && series.length >= 2 && series.length <= 4;
   const padL = Math.round(fs*2.6)+6, padR = endL ? Math.round(fs*4.6)+10 : 14, padT = Math.round(14*k), padB = Math.round(fs*1.9);

@@ -1117,7 +1117,7 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 /* ===== VISUAL V3 · Fase 6 — Dieta: anel de calorias e macros, refeições com ícone e fatia do dia ===== */
 .dieta-anel.is-vazio{ display:none; }
 .dieta-anel{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-4) var(--sp-5); }   /* agora dentro do cartão "Calorias e macros" */
-.da-anel{ position:relative; flex:none; inline-size:140px; block-size:140px; margin-inline:auto; }
+.da-anel{ position:relative; flex:none; inline-size:min(8.75rem,100%); aspect-ratio:1; margin-inline:auto; }   /* em rem: com texto grande o anel cresce junto e o número não encosta no traço */
 .da-anel svg{ inline-size:100%; block-size:100%; display:block; overflow:visible; }
 .da-trilho{ fill:none; stroke:var(--line-strong); stroke-width:12; }
 .da-arco{ fill:none; stroke-width:12; stroke-linecap:butt; }
