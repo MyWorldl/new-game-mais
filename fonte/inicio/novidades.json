@@ -1,5 +1,13 @@
 [
   {
+    "v": "ng-modular-95", "data": "03/12/2026",
+    "titulo": "Gráficos mais legíveis e anel de calorias que acompanha o texto",
+    "itens": [
+      { "t": "melhoria", "x": "Rótulos dos gráficos de peso, cargas e evolução passaram de 10,5 para 12 px na tela." },
+      { "t": "correcao", "x": "Dieta: com o texto do celular aumentado, o número de calorias não encosta mais no anel; o anel cresce junto com o texto." }
+    ]
+  },
+  {
     "v": "ng-modular-94", "data": "03/12/2026",
     "titulo": "Voltar leva à Hoje e trocas de aba mais leves",
     "itens": [
