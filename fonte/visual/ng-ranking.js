@@ -296,6 +296,12 @@ async function rkDefineVisivel(visivel){
 (function ligaRanking(){
   const chk = document.getElementById("cfg-ranking");
   if(chk) chk.addEventListener("change", ()=> rkDefineVisivel(chk.checked));
+  const priv = document.getElementById("rk-priv");
+  if(priv) priv.addEventListener("click", ()=> withTransition(()=>{
+    showTab("config");
+    setTimeout(()=>{ const alvo = document.getElementById("cfg-ranking-card"), chk = document.getElementById("cfg-ranking");
+      if(alvo) alvo.scrollIntoView({block:"center"}); if(chk && !chk.disabled) chk.focus({preventScroll:true}); }, 80);
+  }, {nav:true, dir:null}));
   const ver = document.getElementById("rk-h-ver");
   if(ver) ver.addEventListener("click", ()=> withTransition(()=> setSub("treino", "ranking"), {nav:true, dir:null}));
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && rkNuvem() && rkAdulto() && !rkOculto()) rkAtualizar(false); });

@@ -22,19 +22,19 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
         dias: dias.length === 7 && mesmaLinha(tops('.cdp-day')),
         diasCabem: dias.every(d => d.querySelector('b').scrollWidth <= d.clientWidth + 1),
         chips: document.querySelectorAll('.cdp-tchip').length === 4 && [...document.querySelectorAll('.cdp-tchip')].every(c => c.scrollWidth <= c.clientWidth + 1),
-        selects: document.querySelectorAll('.cdp-controls .ngs-btn').length === 3,
+        selects: document.querySelectorAll('.cdp-controls .cdp-pills').length === 3 && !!document.querySelector('.cdp-controls details.cdp-cfg') && [...document.querySelectorAll('.cdp-controls .cdp-pills')].every(g => g.querySelector('[aria-pressed="true"]')),
         semRolagem: document.documentElement.scrollWidth <= innerWidth,
       };
     });
     t(L + 'Trocar alimentos, Meus alimentos e Refazer formulário lado a lado', g.acoes, JSON.stringify(g));
     t(L + 'os 7 dias numa só linha e com o texto dentro do botão', g.dias && g.diasCabem, JSON.stringify(g));
     t(L + 'Kcal, Prot., Carb. e Gord. em blocos organizados (sem texto cortado)', g.chips, JSON.stringify(g));
-    t(L + 'jeito, rotina e refeições usam o seletor do app', g.selects);
+    t(L + 'jeito, rotina e refeições são botões dentro de "Como você come", cada grupo com uma opção marcada', g.selects);
     t(L + 'sem rolagem lateral', g.semRolagem);
     // seletor do cardápio troca o jeito de comer
-    await p.click('.cdp-controls .ngs-btn >> nth=0'); await p.waitForTimeout(400);
-    await p.click('.ngs-op[data-v="veg"]'); await p.waitForTimeout(700);
-    t(L + 'escolher no seletor muda o cardápio (Vegetariano)', await p.evaluate(() => document.querySelector('[data-cdp-sel="jeito"]').value === 'veg' && /Vegetariano/.test(document.querySelector('.cdp-controls .ngs-val').textContent)));
+    await p.click('.cdp-cfg > summary'); await p.waitForTimeout(300);
+    await p.click('[data-cdp="jeito"][data-v="veg"]'); await p.waitForTimeout(700);
+    t(L + 'escolher o botão Vegetariano muda o cardápio', await p.evaluate(() => document.querySelector('[data-cdp-sel="jeito"]').value === 'veg' && document.querySelector('[data-cdp="jeito"][data-v="veg"]').getAttribute('aria-pressed') === 'true' && /Vegetariano/.test(document.querySelector('[data-r="cfgresumo"]').textContent)));
     // ---- lista de compras ----
     await p.evaluate(() => { const d = document.querySelector('.cdp-shop'); d.open = true; d.scrollIntoView(); }); await p.waitForTimeout(300);
     const n0 = await p.evaluate(() => document.querySelectorAll('[data-cdp-buy]').length);

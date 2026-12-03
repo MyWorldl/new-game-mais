@@ -19,9 +19,9 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.evaluate(() => { document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()); document.getElementById('tab-dieta').click(); }); await p.waitForTimeout(700);
     await p.evaluate(() => document.getElementById('subtab-dieta-cardapio').click()); await p.waitForTimeout(1200);
     // o formulário "Conte como você come" pode demorar a montar (no WebKit do CI demorou): espera ele OU o cardápio já pronto, em vez de olhar uma vez só
-    await p.waitForSelector('[data-form="salvar"], [data-cdp-sel="rotina"]', { timeout: 25000 }).catch(() => { });
+    await p.waitForSelector('[data-form="salvar"], .cdp-cfg', { timeout: 25000 }).catch(() => { });
     { const f = p.locator('[data-form="salvar"]'); if (await f.count()) { await f.evaluate(e => e.click()); await p.waitForTimeout(900); } }
-    try { await p.waitForSelector('[data-cdp-sel="rotina"]', { timeout: 25000 }); }
+    try { await p.waitForSelector('.cdp-cfg', { timeout: 25000 }); await p.evaluate(() => { document.querySelector('details.cdp-cfg').open = true; }); }
     catch (e) {   // diagnóstico para o CI: mostra o que a página tinha em vez de só "Timeout"
       console.log('FAIL [' + nome + ' ' + w + 'px] o cardápio não apareceu em 25 s. erros: ' + p.errs.join(' | ').slice(0, 300));
       console.log('   texto da tela: ' + (await p.evaluate(() => (document.getElementById('cardapio-card') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 240))));
@@ -32,10 +32,10 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       for (const dy of [0, 400, 900]) {
         await p.evaluate(() => document.querySelector('#cardapio-card').scrollIntoView({ block: 'start' }));
         await p.evaluate(d => window.scrollBy(0, d), dy); await p.waitForTimeout(300);
-        const el = p.locator('[data-cdp-sel="rotina"]').first();
+        const el = p.locator('[data-cdp="rotina"][data-v="' + rot + '"]').first();
         await el.evaluate((e, d) => { window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + scrollY - 140 + d * 0.3)); }, dy); await p.waitForTimeout(250);
         const y0 = await p.evaluate(() => Math.round(scrollY)); const h0 = await p.evaluate(() => document.documentElement.scrollHeight);
-        await el.evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, rot); await p.waitForTimeout(600);
+        await el.evaluate(e => e.click()); await p.waitForTimeout(600);
         const y1 = await p.evaluate(() => Math.round(scrollY)); const h1 = await p.evaluate(() => document.documentElement.scrollHeight);
         t(`[${nome} ${w}px] rotina "${rot}" com a página rolada ${y0}px: não pula`, Math.abs(y1 - y0) <= 3, y0 + ' -> ' + y1 + ' (altura ' + h0 + ' -> ' + h1 + ')');
       }
@@ -73,10 +73,10 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       }
     }
     for (const jeito of ['vegan', 'omni']) {
-      const el = p.locator('[data-cdp-sel="jeito"]').first();
+      const el = p.locator('[data-cdp="jeito"][data-v="' + jeito + '"]').first();
       await el.evaluate((e) => { window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + scrollY - 140)); }); await p.waitForTimeout(250);
       const y0 = await p.evaluate(() => Math.round(scrollY));
-      await el.evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, jeito); await p.waitForTimeout(600);
+      await el.evaluate(e => e.click()); await p.waitForTimeout(600);
       const y1 = await p.evaluate(() => Math.round(scrollY));
       t(`[${nome} ${w}px] jeito "${jeito}" com a página rolada ${y0}px: não pula`, Math.abs(y1 - y0) <= 3, y0 + ' -> ' + y1);
     }

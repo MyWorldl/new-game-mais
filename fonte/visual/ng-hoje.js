@@ -82,6 +82,26 @@ function pgbMissoes(){
   bar.setAttribute("aria-label", feitas+" de "+total+" missões feitas");
   ["hmi-count","challenges-count"].forEach(id=>{ const e = document.getElementById(id); if(e) e.classList.toggle("done", total > 0 && feitas === total); });
 }
+/* Humor do dia (Hoje): 3 toques gravam a energia (a mesma resposta de "Como você está hoje?" das Configurações) e a sugestão do dia acompanha. */
+const HOJE_HUMOR_TXT = [
+  "Sem pressão: faça o treino mais curto ou registre um dia leve (caminhada, cárdio leve ou mobilidade). Os dois contam e a sequência segue.",
+  "Plano completo. Siga o treino de hoje no seu ritmo.",
+  "Plano completo. Se sobrar fôlego, uma série extra no último exercício, sem obrigação."
+];
+function renderHojeHumor(){
+  const box = document.getElementById("hoje-humor"); if(!box) return;
+  const iso = todayISO(), key = treinoKey(iso);
+  const ativo = !!state.perfil && treinoAtivoKey(key) && !(state.checkins[iso] && state.checkins[iso].concluido);
+  box.hidden = !ativo;
+  if(!ativo) return;
+  const v = recupDia(iso).energia;
+  box.querySelectorAll("button[data-humor]").forEach(b=>{
+    const on = Number(b.dataset.humor) === v;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  document.getElementById("humor-txt").textContent = v == null ? "Toque em como você está: a sugestão do dia acompanha. É opcional." : HOJE_HUMOR_TXT[v];
+  document.getElementById("humor-leve").hidden = v !== 0;
+}
 function renderHojeMissoes(){
   const ul = document.getElementById("hmi-lista"), cnt = document.getElementById("hmi-count");
   if(!ul) return;
@@ -120,6 +140,12 @@ function renderHojeMissoes(){
       });
     }, {passive:true});
   }
+  const hum = document.getElementById("hoje-humor");
+  if(hum) hum.addEventListener("click", (e)=>{
+    const b = e.target.closest("button[data-humor]");
+    if(b){ saveRecup(todayISO(), "energia", Number(b.dataset.humor)); renderHojeHumor(); renderRecupConfig(); return; }
+    if(e.target.closest("#humor-leve")) registrarDiaLeve();
+  });
   if(mis) mis.addEventListener("click", (e)=>{
     const b = e.target.closest("[data-hmi-go]"); if(!b) return;
     const id = b.dataset.hmiGo;

@@ -2933,6 +2933,17 @@ html.kb-open .sessao-faixa{ display:none; }
 
     <section class="card perdido-card" id="hoje-perdido" aria-label="Avisos" hidden></section>
 
+    <section class="humor-row" id="hoje-humor" aria-label="Como você está hoje" hidden>
+      <span class="humor-q" id="humor-q">Como você está hoje?</span>
+      <div class="seg seg-slide humor-seg" id="humor-seg" role="group" aria-labelledby="humor-q">
+        <button type="button" data-humor="0" aria-pressed="false"><span class="humor-em" aria-hidden="true">😴</span> Cansado</button>
+        <button type="button" data-humor="1" aria-pressed="false"><span class="humor-em" aria-hidden="true">🙂</span> Normal</button>
+        <button type="button" data-humor="2" aria-pressed="false"><span class="humor-em" aria-hidden="true">⚡</span> Animado</button>
+      </div>
+      <p class="humor-txt" id="humor-txt" role="status"></p>
+      <button type="button" class="link-btn" id="humor-leve" hidden>Registrar dia leve</button>
+    </section>
+
     <button type="button" class="nivel-mini" id="nivel-mini" data-goto="perfil" style="--tier-color: var(--t1);" aria-label="Ver sua patente no Perfil">
       <span class="nivel-shield">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/></svg>
@@ -3224,12 +3235,13 @@ html.kb-open .sessao-faixa{ display:none; }
     <section class="card rk-card" id="treino-ranking" data-sub="ranking" aria-labelledby="rk-t-t">
       <div class="card-head"><h2 id="rk-t-t">Ranking</h2><span class="hint" id="rk-t-sub"></span></div>
       <div id="rk-t-corpo"></div>
+      <details class="rk-info" id="treino-ranking-info">
+        <summary>O que aparece no ranking</summary>
+        <p class="hint">Aparecem para os outros cadastrados: seu apelido (o mesmo de Configurações), nível, XP, sequência de dias e quantos treinos você concluiu (na semana, no mês e no total). <b>Nunca</b> aparecem peso, medidas, fotos, hábitos, quais exercícios ou cargas, nem nome completo.</p>
+        <p class="hint">Só maiores de 18 anos participam. Você pode sair a qualquer momento em Perfil › Configurações › Ranking; sair apaga seus números do quadro.</p>
+      </details>
+      <p class="rk-priv"><button type="button" class="link-btn" id="rk-priv">Privacidade do ranking: gerenciar no Perfil</button></p>
     </section>
-    <div class="card" data-sub="ranking" id="treino-ranking-info">
-      <div class="card-head"><h2>O que aparece no ranking</h2></div>
-      <p class="hint">Aparecem para os outros cadastrados: seu apelido (o mesmo de Configurações), nível, XP, sequência de dias e quantos treinos você concluiu (na semana, no mês e no total). <b>Nunca</b> aparecem peso, medidas, fotos, hábitos, quais exercícios ou cargas, nem nome completo.</p>
-      <p class="hint">Só maiores de 18 anos participam. Você pode sair a qualquer momento em Configurações → Ranking; sair apaga seus números do quadro.</p>
-    </div>
     <div class="card" data-sub="calculadoras">
       <div class="card-head">
         <h2>Calculadoras rápidas</h2>
@@ -3316,10 +3328,10 @@ html.kb-open .sessao-faixa{ display:none; }
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head"><h2>Composição corporal</h2></div>
-        <div id="comp-body"></div>
-      </div>
+      <details class="card sec-card" id="comp-card" open>
+        <summary class="card-head"><h2>Composição corporal</h2><span class="hint sec-sum" id="comp-sum"></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="sec-body"><div id="comp-body"></div></div>
+      </details>
     </div>
 
     <div class="card" id="habitos-card">
@@ -3329,12 +3341,12 @@ html.kb-open .sessao-faixa{ display:none; }
 
     <div class="card">
       <div class="card-head"><h2>Evolução</h2></div>
-      <div class="metric-tabs" id="evolucao-tabs">
-        <button class="metric-tab active" type="button" data-metric="peso">Peso</button>
-        <button class="metric-tab" type="button" data-metric="cintura">Cintura</button>
-        <button class="metric-tab" type="button" data-metric="quadril">Quadril</button>
-        <button class="metric-tab" type="button" data-metric="rcq">RCQ</button>
-        <button class="metric-tab" type="button" data-metric="comparar" title="Peso, cintura e quadril na mesma escala: variação percentual desde o início do período">Comparar %</button>
+      <div class="mgrid" id="evolucao-tabs" role="group" aria-label="Medida do gráfico">
+        <button class="metric-tab mtl active" type="button" data-metric="peso" aria-pressed="true"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9a5 5 0 0 1 8 0"/><path d="m12 9 2-2"/></svg>Peso</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
+        <button class="metric-tab mtl" type="button" data-metric="cintura" aria-pressed="false"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="3"/><path d="M8 8v3M12 8v2M16 8v3"/></svg>Cintura</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
+        <button class="metric-tab mtl" type="button" data-metric="quadril" aria-pressed="false"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="3"/><path d="M8 8v3M12 8v2M16 8v3"/></svg>Quadril</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
+        <button class="metric-tab mtl" type="button" data-metric="rcq" aria-pressed="false"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="18" r="1.6"/><path d="M5 12h14"/></svg>RCQ</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
+        <button class="metric-tab mtl wide" type="button" data-metric="comparar" aria-pressed="false" aria-label="Comparar variação percentual de peso, cintura e quadril" title="Peso, cintura e quadril na mesma escala: variação percentual desde o início do período"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Comparar %</span><span class="t"><span>Peso, cintura e quadril na mesma escala (%)</span></span></button>
       </div>
       <div class="seg seg-slide u-m10-0-12" id="evolucao-period">
         <button type="button" data-period="3">3 meses</button>
@@ -3348,8 +3360,9 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="empty-state" id="evolucao-chart-empty" hidden><div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-line-chart"/></svg></div><div class="empty-title">Sem dados suficientes ainda</div><div class="empty-text">São necessárias pelo menos duas medições no período escolhido.</div><button type="button" class="btn small primary" data-empty-go="medir">Registrar medição</button></div>
     </div>
 
-    <div class="card" id="historico-card">
-      <div class="card-head"><h2>Histórico</h2></div>
+    <details class="card sec-card" id="historico-card" open>
+      <summary class="card-head"><h2>Histórico</h2><span class="hint sec-sum" id="hist-sum"></span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="sec-body">
       <div class="seg seg-slide reg-seg" id="hist-seg" role="group" aria-label="Ver no histórico">
         <button type="button" data-hist="medicoes" class="active" aria-pressed="true">Medições</button>
         <button type="button" data-hist="fotos" aria-pressed="false">Fotos</button>
@@ -3398,7 +3411,8 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="foto-cmp" id="foto-cmp" hidden></div>
       <div class="fotos-grid" id="fotos-grid"></div>
       </div>
-    </div>
+      </div>
+    </details>
 
   </section>
 
@@ -6692,12 +6706,13 @@ function salvarHabitos(){
   const cur = state.checkins[iso] || {};
   if(!Object.keys(hab).length && !cur.hab){ habMsg("Preencha ao menos um campo para salvar."); return; }
   habMsg(null);
+  const antesHab = state.checkins[iso] ? JSON.parse(JSON.stringify(state.checkins[iso])) : null;
   const data = Object.assign({}, cur, {data:iso, dia:treinoKey(iso)});
   if(Object.keys(hab).length) data.hab = hab; else delete data.hab;
   state.checkins[iso] = data;
   saveDoc("checkins/"+iso, data);
   render();
-  showToast(Object.keys(hab).length ? "Hábitos de "+fmtDateBR(iso)+" salvos." : "Hábitos de "+fmtDateBR(iso)+" removidos.");
+  showToast(Object.keys(hab).length ? "Hábitos de "+fmtDateBR(iso)+" salvos." : "Hábitos de "+fmtDateBR(iso)+" removidos.", {action:{label:"Desfazer", fn:()=> restaurarCheckin(iso, antesHab)}});
 }
 function renderHabitos(){
   const box = document.getElementById("hab-resumo");
@@ -6733,7 +6748,8 @@ function renderHabitos(){
     return '<li><span class="hab-d">'+fmtDateBR(x.iso)+'</span><span class="hab-v">'+partes.join(' · ')+'</span></li>';
   }).join("");
   /* v98 F9 — a lista dia a dia vem ACIMA do resumo "Últimos 7 dias" */
-  box.innerHTML = '<ul class="hab-list" aria-label="Registro por dia">'+lista+'</ul>'+
+  const mapa = (typeof habMapaHtml === "function") ? habMapaHtml(reg.length) : "";
+  box.innerHTML = mapa+'<details class="hab-det"'+(mapa ? '' : ' open')+'><summary>Ver dia a dia</summary><ul class="hab-list" aria-label="Registro por dia">'+lista+'</ul></details>'+
     '<div class="hab-sum"><div class="hab-sum-h">Últimos 7 dias · '+reg.length+(reg.length === 1 ? ' dia registrado' : ' dias registrados')+'</div><ul class="hab-notes">'+linhas.join("")+'</ul></div>';
 }
 (function setupHabitos(){
@@ -8562,6 +8578,7 @@ document.querySelectorAll("#evolucao-period button").forEach(btn=>{
 });
 
 function renderEvolucaoChart(){
+  if(typeof renderEvolucaoTiles === "function") renderEvolucaoTiles();
   const svg = document.getElementById("evolucao-chart");
   const empty = document.getElementById("evolucao-chart-empty");
   const callout = document.getElementById("evolucao-callout");
@@ -11753,7 +11770,7 @@ function renderPerfilSummary(){
   el.innerHTML =
     perfilRow(PERFIL_ICONS.genero, "Gênero para cálculo", sexoLabel(p.sexo)) +
     perfilRow(PERFIL_ICONS.idade, "Idade", p.idade+" anos") +
-    perfilRow(PERFIL_ICONS.altura, "Altura", num(p.alturaCm,0)+" cm") +
+    perfilRow(PERFIL_ICONS.altura, "Altura", num(p.alturaCm/100,2)+" m") +
     perfilRow(PERFIL_ICONS.atividade, "Nível de atividade", lvl?lvl.label:"Sedentário") +
     perfilRow(PERFIL_ICONS.meta, "Foco corporal", focoNomes(p).join(" e ") || "—") +
     (p.experiencia || p.diasSemana || p.local ? perfilRow(PERFIL_ICONS.meta, "Treino", [labelDe(OB_EXPERIENCIA,p.experiencia), p.diasSemana ? p.diasSemana+"×/semana" : "", labelDe(OB_LOCAL,p.local)].filter(Boolean).join(" · ")) : "") +
@@ -11767,7 +11784,7 @@ document.getElementById("btn-edit-perfil").addEventListener("click", openPerfilE
 
 /* Polimento das telas: campo numérico com botões − e + (alvo de 44 px). O campo continua sendo um <input type=number>: teclado, leitor de tela e validação seguem iguais. */
 function stepperiza(raiz, lista){
-  lista.forEach(([id, passo, nome])=>{
+  lista.forEach(([id, passo, nome, op])=>{
     const inp = raiz.querySelector("#"+id);
     if(!inp || inp.closest(".stp")) return;
     const casas = String(passo).includes(".") ? String(passo).split(".")[1].length : 0;
@@ -11776,10 +11793,11 @@ function stepperiza(raiz, lista){
       const b = document.createElement("button"); b.type = "button"; b.className = "stp-b"; b.textContent = sinal;
       b.setAttribute("aria-label", texto+" "+nome);
       b.addEventListener("click", ()=>{
-        const min = inp.min !== "" ? Number(inp.min) : -Infinity, max = inp.max !== "" ? Number(inp.max) : Infinity;
-        const atual = inp.value === "" ? (sinal === "+" ? (isFinite(min) ? min - passo : 0) : (isFinite(max) ? max + passo : 0)) : Number(String(inp.value).replace(",", "."));
+        const min = op && op.min != null ? op.min : inp.min !== "" ? Number(inp.min) : -Infinity, max = op && op.max != null ? op.max : inp.max !== "" ? Number(inp.max) : Infinity;
+        const lido = op && op.metros ? normalizarAlturaCm(inp.value).cm / 100 : Number(String(inp.value).replace(",", "."));
+        const atual = inp.value === "" ? (sinal === "+" ? (isFinite(min) ? min - passo : 0) : (isFinite(max) ? max + passo : 0)) : lido;
         const prox = Math.min(max, Math.max(min, atual + (sinal === "+" ? passo : -passo)));
-        inp.value = prox.toFixed(casas); playSound("tick");
+        inp.value = op && op.metros ? prox.toFixed(2).replace(".", ",") : prox.toFixed(casas); playSound("tick");
         inp.dispatchEvent(new Event("input", {bubbles:true})); inp.dispatchEvent(new Event("change", {bubbles:true}));
       });
       return b;
@@ -11807,7 +11825,7 @@ function openPerfilEditor(){
         '<label>Gênero para cálculo<select id="p-sexo"><option value="M">Masculino</option><option value="F">Feminino</option><option value="N">Prefiro não informar</option></select></label>'+
         '<label>Idade<input type="number" id="p-idade" inputmode="numeric" min="'+IDADE_MIN+'" max="'+IDADE_MAX+'" step="1"></label>'+
       '</div>'+
-      '<label>Altura (em centímetros)<input type="number" id="p-altura" min="100" max="230" step="any" inputmode="decimal" placeholder="ex.: 152"></label>'+
+      '<label>Altura (m)<input type="text" id="p-altura" inputmode="decimal" autocomplete="off" placeholder="ex.: 1,75" aria-describedby="p-altura-dica"><span class="field-hint" id="p-altura-dica">Altura em metros, como 1,75. Se digitar 175, o app entende 1,75 m.</span></label>'+
       '<div class="field-row">'+
         '<label>Experiência<select id="p-exp"><option value="">Não informado</option>'+OB_EXPERIENCIA.map(o=>'<option value="'+o.v+'">'+o.t+'</option>').join("")+'</select></label>'+
         '<label>Dias de treino<select id="p-dias"><option value="">Não informado</option>'+OB_DIAS.map(o=>'<option value="'+o.v+'">'+o.t+' por semana</option>').join("")+'</select></label>'+
@@ -11827,7 +11845,7 @@ function openPerfilEditor(){
     '<div class="foot-note u-err" id="p-erro" role="alert"></div>'+
     '<div class="modal-actions"><button class="btn" id="p-cancel">Cancelar</button><button class="btn primary" id="p-save">Salvar perfil</button></div>';
   openModal(body);
-  stepperiza(body, [["p-idade",1,"idade"],["p-altura",1,"altura (cm)"],["p-meta",0.1,"peso meta (kg)"]]);
+  stepperiza(body, [["p-idade",1,"idade"],["p-altura",0.01,"altura (m)",{min:1,max:2.3,metros:true}],["p-meta",0.1,"peso meta (kg)"]]);
   body.querySelector("#p-nome").value = p.nomeCompleto || "";
   body.querySelector("#p-usuario").value = p.nomeUsuario || "";
   body.querySelector("#p-sexo").value = sexoValido(p.sexo) ? p.sexo : "N";
@@ -11843,7 +11861,7 @@ function openPerfilEditor(){
   ["#p-tempo","#p-retorno"].forEach(id=> body.querySelector(id).addEventListener("change", ()=>{ }));
   body.querySelector("#p-refazer").addEventListener("click", e=>{ const b = e.currentTarget, on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("active", on); });
   syncRestrUI();
-  body.querySelector("#p-altura").value = p.alturaCm;
+  body.querySelector("#p-altura").value = (p.alturaCm/100).toFixed(2).replace(".", ",");
   body.querySelector("#p-meta").value = p.pesoMetaKg || "";
   const sel = body.querySelector("#p-atividade");
   sel.innerHTML = ACTIVITY_LEVELS.filter(l=>l.v!=="sedentario").map(l=>'<option value="'+l.v+'">'+l.label+'</option>').join("");   // só o nome na lista (a descrição longa aparece abaixo e quebra linha, sem alargar o formulário)
@@ -11870,7 +11888,10 @@ function openPerfilEditor(){
     body.querySelector("#p-foto-escolher").textContent = fotoSel ? "Trocar foto" : "Escolher foto";
   }
   body.querySelector("#p-foto-escolher").addEventListener("click", ()=> fotoArq.click());
-  fotoRem.addEventListener("click", ()=>{ fotoSel = null; fotoMsg.textContent = "Foto removida. Salve o perfil para confirmar."; syncFoto(); });
+  fotoRem.addEventListener("click", ()=>{
+    const antes = fotoSel; fotoSel = null; fotoMsg.textContent = "Foto removida. Salve o perfil para confirmar."; syncFoto();
+    showToast("Foto de perfil removida.", {action:{label:"Desfazer", fn:()=>{ fotoSel = antes; fotoMsg.textContent = "Foto de volta. Salve o perfil para confirmar."; syncFoto(); }}});
+  });
   fotoArq.addEventListener("change", async ()=>{
     const f = fotoArq.files && fotoArq.files[0]; fotoArq.value = "";
     if(!f) return;
@@ -11898,7 +11919,7 @@ function openPerfilEditor(){
     body.querySelector("#p-idade").removeAttribute("aria-invalid");
     const altN = normalizarAlturaCm(body.querySelector("#p-altura").value);
     if(!altN.cm || altN.cm < 100 || altN.cm > 230){
-      body.querySelector("#p-erro").textContent = "Altura em centímetros, entre 100 e 230 (por exemplo, 152).";
+      body.querySelector("#p-erro").textContent = "A altura precisa estar entre 1,00 e 2,30 m. Exemplo: 1,75.";
       body.querySelector("#p-altura").focus();
       return;
     }
@@ -12034,13 +12055,21 @@ document.getElementById("form-medicao").addEventListener("submit", (e)=>{
   if(isFinite(cintura)) data.cinturaCm = cintura;
   if(isFinite(quadril)) data.quadrilCm = quadril;
   if(isFinite(pescoco)) data.pescocoCm = pescoco;
+  const antesMed = state.medicoes[iso] ? JSON.parse(JSON.stringify(state.medicoes[iso])) : null;
+  const medAnterior = sortedMedicoes().filter(m=> m.iso < iso).pop();
   state.medicoes[iso] = data;
   saveDoc("medicoes/"+iso, data);
   e.target.reset();
   document.getElementById("medicao-status").textContent = "Medição de "+fmtDateBR(iso)+" salva.";
   microReward(e.target.querySelector('button[type="submit"]'));
   render();
-  showToast("Medição registrada.");
+  const dPeso = medAnterior && isFinite(medAnterior.pesoKg) ? peso - medAnterior.pesoKg : null;
+  showToast("💪 "+(antesMed ? "Medição de hoje atualizada: " : "Medição registrada: ")+num(peso,1)+" kg"+(dPeso != null ? (Math.abs(dPeso) < 0.05 ? " (igual a "+fmtDateBR(medAnterior.iso)+")" : " ("+(dPeso > 0 ? "+" : "−")+num(Math.abs(dPeso),1)+" kg desde "+fmtDateBR(medAnterior.iso)+")") : "")+".", {action:{label:"Desfazer", fn:()=>{
+    if(antesMed){ state.medicoes[iso] = antesMed; saveDoc("medicoes/"+iso, antesMed); }
+    else { delete state.medicoes[iso]; deleteDocRemote("medicoes/"+iso); }
+    render();
+    showToast("Medição desfeita.");
+  }}});
 });
 
 function renderComposicao(){

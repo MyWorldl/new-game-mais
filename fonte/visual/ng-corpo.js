@@ -152,3 +152,90 @@ function renderMusculosSemana(){
     if(t) t.scrollIntoView({block:"start"});
   });
 })();
+
+/* Polimento 2 (Corpo): Composição corporal e Histórico recolhíveis; fechadas, mostram um resumo na linha do título. */
+function corpoResumosSec(){
+  const comp = document.getElementById("comp-sum"), hist = document.getElementById("hist-sum");
+  if(comp){
+    let txt = "falta medir";
+    try{
+      const p = state.perfil, medB = p && ultimaComBF(p);
+      if(medB){ const bf = calcBFNavy(p.sexo, medB.cinturaCm, medB.quadrilCm, medB.pescocoCm, p.alturaCm); txt = num(Math.max(3, Math.min(bf, 60)), 1)+"% de gordura"; }
+    }catch(e){}
+    comp.textContent = txt;
+  }
+  if(hist){
+    const nm = Object.keys(state.medicoes || {}).length, nf = countFotosRegistradas();
+    hist.textContent = nm+(nm === 1 ? " medição" : " medições")+" · "+nf+(nf === 1 ? " foto" : " fotos");
+  }
+}
+
+/* Polimento 2 (Corpo · Evolução): cada medida vira um tile com valor, variação no período e minigráfico (sparkline). */
+function renderEvolucaoTiles(){
+  const box = document.getElementById("evolucao-tabs"); if(!box) return;
+  const cutoff = evolucaoPeriodo === "all" ? null : addDaysISO(todayISO(), -31*Number(evolucaoPeriodo));
+  const meds = sortedMedicoes().filter(m=> !cutoff || m.iso >= cutoff);
+  const meta = state.perfil ? Number(state.perfil.pesoMetaKg) : NaN;
+  const ultimoPeso = meds.length ? meds[meds.length-1].pesoKg : NaN;
+  box.querySelectorAll(".metric-tab").forEach(btn=>{
+    const k = btn.dataset.metric, on = evolucaoMetric === k;
+    btn.classList.toggle("active", on); btn.setAttribute("aria-pressed", on ? "true" : "false");
+    if(k === "comparar") return;
+    const cfg = EVOLUCAO_METRICS[k]; if(!cfg) return;
+    const pts = meds.map(m=>({iso:m.iso, v:cfg.get(m)})).filter(d=> d.v != null && !isNaN(d.v));
+    const v = btn.querySelector(".v"), dl = btn.querySelector(".dl"), sp = btn.querySelector(".sp");
+    if(!pts.length){
+      v.textContent = "—"; dl.textContent = "sem medidas"; dl.className = "dl flat"; sp.setAttribute("hidden","");
+      btn.setAttribute("aria-label", cfg.label+": sem medidas neste período"); return;
+    }
+    const first = pts[0], last = pts[pts.length-1], dv = last.v - first.v;
+    const flat = pts.length < 2 || Math.abs(dv) < (cfg.digits === 2 ? 0.005 : 0.05);
+    const fnum = x=> num(x, cfg.digits);
+    // peso: bom é ir em direção à meta (se houver); as demais medidas: bom é diminuir
+    const bom = k === "peso" ? (isFinite(meta) && isFinite(ultimoPeso) ? ((dv > 0) === (meta >= last.v)) : null) : dv < 0;
+    v.innerHTML = fnum(last.v)+(cfg.unit ? "<small>"+cfg.unit+"</small>" : "");
+    dl.textContent = pts.length < 2 ? "só 1 medida" : flat ? "igual no período" : (dv > 0 ? "▲ " : "▼ ")+fnum(Math.abs(dv))+(cfg.unit ? " "+cfg.unit : "");
+    dl.className = "dl "+((pts.length < 2 || flat || bom == null) ? "flat" : bom ? "good" : "warn");
+    btn.setAttribute("aria-label", cfg.label+": "+fnum(last.v)+(cfg.unit ? " "+cfg.unit : "")+", "+dl.textContent+(pts.length > 1 ? " desde "+fmtDateBR(first.iso) : ""));
+    if(pts.length >= 2){
+      let lo = Infinity, hi = -Infinity; pts.forEach(p=>{ lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); });
+      if(hi - lo < 1e-6){ lo -= 1; hi += 1; }
+      const t0 = Date.parse(first.iso), span = Math.max(1, Date.parse(last.iso) - t0);
+      const d = pts.map((p,i)=> (i ? "L" : "M")+(Math.round((Date.parse(p.iso) - t0)/span*1000)/10)+" "+(Math.round((3 + (1 - (p.v - lo)/(hi - lo))*22)*10)/10)).join(" ");
+      const path = sp.querySelector("path"); path.setAttribute("d", d);
+      sp.removeAttribute("hidden");
+      // reinicia o desenho da linha quando os dados mudam
+      path.style.animation = "none"; void path.getBoundingClientRect(); path.style.animation = "";
+    } else sp.setAttribute("hidden","");
+  });
+}
+
+/* ===== Polimento 2 · Corpo › Hábitos: mapa de calor dos últimos 7 dias (protótipo .hmap) ===== */
+const HAB_METAS = {sono:7, passos:8000, cardio:20};
+function habNivel(v, meta){ if(v == null) return 0; const r = v/meta; return r >= 1 ? 3 : (r >= 0.7 ? 2 : 1); }
+function habMapaHtml(nRegistrados){
+  const hoje = todayISO(), dias = [];
+  for(let i = 6; i >= 0; i--) dias.push(addDaysISO(hoje, -i));
+  const ini = ["D","S","T","Q","Q","S","S"], nom = ["dom","seg","ter","qua","qui","sex","sáb"];
+  const dow = (iso)=> new Date(iso+"T12:00:00").getDay();
+  const kfmt = (n)=> n >= 1000 ? num(n/1000,1)+"k" : String(Math.round(n));
+  const linhas = [
+    {k:"sono", rot:"Sono", fv:(v)=> num(v,1), fa:(v)=> num(v,1)+" h", un:" h"},
+    {k:"passos", rot:"Passos", fv:kfmt, fa:(v)=> num(Math.round(v),0), un:" passos"},
+    {k:"cardio", rot:"Cárdio", fv:(v)=> String(Math.round(v)), fa:(v)=> Math.round(v)+" min", un:" min"}
+  ];
+  const cab = dias.map(iso=> '<span'+(iso === hoje ? ' class="hj"' : '')+'>'+ini[dow(iso)]+'</span>').join("");
+  const rows = linhas.map(L=>{
+    const vals = dias.map(iso=>{ const h = habDe(iso); return h && h[L.k] != null ? h[L.k] : null; });
+    const reg = vals.filter(v=> v != null);
+    const media = reg.length ? reg.reduce((a,b)=> a+b, 0)/reg.length : null;
+    const bate = vals.filter(v=> habNivel(v, HAB_METAS[L.k]) === 3).length;
+    const cel = vals.map((v,i)=> '<span class="hcl l'+habNivel(v, HAB_METAS[L.k])+'" style="--k:'+i+'">'+(v == null ? "" : L.fv(v))+'</span>').join("");
+    const aria = L.rot+": "+dias.map((iso,i)=> nom[dow(iso)]+" "+(vals[i] == null ? "sem registro" : L.fv(vals[i])+L.un)).join(", ")+". Meta batida em "+bate+" de 7 dias.";
+    return '<div class="hrow"><div class="hl"><span>'+L.rot+'</span><span class="av">média <b>'+(media == null ? "—" : L.fa(media))+'</b> · '+bate+'/7</span></div><div class="hcs" role="img" aria-label="'+aria+'">'+cel+'</div></div>';
+  }).join("");
+  return '<div class="hmap" role="group" aria-label="Mapa de hábitos dos últimos 7 dias"><div class="hmap-t">Últimos 7 dias · '+nRegistrados+' de 7 registrados</div>'+
+    '<div class="hhd" aria-hidden="true">'+cab+'</div>'+rows+
+    '<div class="hleg"><span><i class="l3"></i>meta batida</span><span><i class="l2"></i>perto</span><span><i class="l1"></i>abaixo</span></div>'+
+    '<p class="hint">Metas de referência do app: sono 7 h, 8 mil passos e 20 min de cárdio. Não são diagnóstico nem prescrição.</p></div>';
+}

@@ -59,6 +59,9 @@
 3 perfil-polimento
 3 hoje-polimento
 3 treino-polimento
+3 hoje-humor
+3 desfazer-polimento
+3 cardapio-polimento
 3 formato-semana-auto
 3 medicao
 3 melhorias-n1

@@ -2904,12 +2904,13 @@ function salvarHabitos(){
   const cur = state.checkins[iso] || {};
   if(!Object.keys(hab).length && !cur.hab){ habMsg("Preencha ao menos um campo para salvar."); return; }
   habMsg(null);
+  const antesHab = state.checkins[iso] ? JSON.parse(JSON.stringify(state.checkins[iso])) : null;
   const data = Object.assign({}, cur, {data:iso, dia:treinoKey(iso)});
   if(Object.keys(hab).length) data.hab = hab; else delete data.hab;
   state.checkins[iso] = data;
   saveDoc("checkins/"+iso, data);
   render();
-  showToast(Object.keys(hab).length ? "Hábitos de "+fmtDateBR(iso)+" salvos." : "Hábitos de "+fmtDateBR(iso)+" removidos.");
+  showToast(Object.keys(hab).length ? "Hábitos de "+fmtDateBR(iso)+" salvos." : "Hábitos de "+fmtDateBR(iso)+" removidos.", {action:{label:"Desfazer", fn:()=> restaurarCheckin(iso, antesHab)}});
 }
 /* NG+ — grade de hábitos das últimas 12 semanas. Só leitura de checkins/<iso>.hab (inclui o campo opcional "agua").
    Cada quadradinho é uma semana; o número é quantos dias daquela semana tiveram o hábito registrado (sem meta, sem culpa). */
@@ -3027,7 +3028,8 @@ function renderHabitos(){
     return '<li><span class="hab-d">'+fmtDateBR(x.iso)+'</span><span class="hab-v">'+partes.join(' · ')+'</span></li>';
   }).join("");
   /* v98 F9 — a lista dia a dia vem ACIMA do resumo "Últimos 7 dias" */
-  box.innerHTML = '<ul class="hab-list" aria-label="Registro por dia">'+lista+'</ul>'+
+  const mapa = (typeof habMapaHtml === "function") ? habMapaHtml(reg.length) : "";
+  box.innerHTML = mapa+'<details class="hab-det"'+(mapa ? '' : ' open')+'><summary>Ver dia a dia</summary><ul class="hab-list" aria-label="Registro por dia">'+lista+'</ul></details>'+
     '<div class="hab-sum"><div class="hab-sum-h">Últimos 7 dias · '+reg.length+(reg.length === 1 ? ' dia registrado' : ' dias registrados')+'</div><ul class="hab-notes">'+linhas.join("")+'</ul></div>';
 }
 (function setupHabitos(){
@@ -3503,6 +3505,26 @@ function pgbMissoes(){
   bar.setAttribute("aria-label", feitas+" de "+total+" missões feitas");
   ["hmi-count","challenges-count"].forEach(id=>{ const e = document.getElementById(id); if(e) e.classList.toggle("done", total > 0 && feitas === total); });
 }
+/* Humor do dia (Hoje): 3 toques gravam a energia (a mesma resposta de "Como você está hoje?" das Configurações) e a sugestão do dia acompanha. */
+const HOJE_HUMOR_TXT = [
+  "Sem pressão: faça o treino mais curto ou registre um dia leve (caminhada, cárdio leve ou mobilidade). Os dois contam e a sequência segue.",
+  "Plano completo. Siga o treino de hoje no seu ritmo.",
+  "Plano completo. Se sobrar fôlego, uma série extra no último exercício, sem obrigação."
+];
+function renderHojeHumor(){
+  const box = document.getElementById("hoje-humor"); if(!box) return;
+  const iso = todayISO(), key = treinoKey(iso);
+  const ativo = !!state.perfil && treinoAtivoKey(key) && !(state.checkins[iso] && state.checkins[iso].concluido);
+  box.hidden = !ativo;
+  if(!ativo) return;
+  const v = recupDia(iso).energia;
+  box.querySelectorAll("button[data-humor]").forEach(b=>{
+    const on = Number(b.dataset.humor) === v;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  document.getElementById("humor-txt").textContent = v == null ? "Toque em como você está: a sugestão do dia acompanha. É opcional." : HOJE_HUMOR_TXT[v];
+  document.getElementById("humor-leve").hidden = v !== 0;
+}
 function renderHojeMissoes(){
   const ul = document.getElementById("hmi-lista"), cnt = document.getElementById("hmi-count");
   if(!ul) return;
@@ -3541,6 +3563,12 @@ function renderHojeMissoes(){
       });
     }, {passive:true});
   }
+  const hum = document.getElementById("hoje-humor");
+  if(hum) hum.addEventListener("click", (e)=>{
+    const b = e.target.closest("button[data-humor]");
+    if(b){ saveRecup(todayISO(), "energia", Number(b.dataset.humor)); renderHojeHumor(); renderRecupConfig(); return; }
+    if(e.target.closest("#humor-leve")) registrarDiaLeve();
+  });
   if(mis) mis.addEventListener("click", (e)=>{
     const b = e.target.closest("[data-hmi-go]"); if(!b) return;
     const id = b.dataset.hmiGo;
@@ -3847,6 +3875,12 @@ async function rkDefineVisivel(visivel){
 (function ligaRanking(){
   const chk = document.getElementById("cfg-ranking");
   if(chk) chk.addEventListener("change", ()=> rkDefineVisivel(chk.checked));
+  const priv = document.getElementById("rk-priv");
+  if(priv) priv.addEventListener("click", ()=> withTransition(()=>{
+    showTab("config");
+    setTimeout(()=>{ const alvo = document.getElementById("cfg-ranking-card"), chk = document.getElementById("cfg-ranking");
+      if(alvo) alvo.scrollIntoView({block:"center"}); if(chk && !chk.disabled) chk.focus({preventScroll:true}); }, 80);
+  }, {nav:true, dir:null}));
   const ver = document.getElementById("rk-h-ver");
   if(ver) ver.addEventListener("click", ()=> withTransition(()=> setSub("treino", "ranking"), {nav:true, dir:null}));
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && rkNuvem() && rkAdulto() && !rkOculto()) rkAtualizar(false); });
@@ -4006,6 +4040,93 @@ function renderMusculosSemana(){
     if(t) t.scrollIntoView({block:"start"});
   });
 })();
+
+/* Polimento 2 (Corpo): Composição corporal e Histórico recolhíveis; fechadas, mostram um resumo na linha do título. */
+function corpoResumosSec(){
+  const comp = document.getElementById("comp-sum"), hist = document.getElementById("hist-sum");
+  if(comp){
+    let txt = "falta medir";
+    try{
+      const p = state.perfil, medB = p && ultimaComBF(p);
+      if(medB){ const bf = calcBFNavy(p.sexo, medB.cinturaCm, medB.quadrilCm, medB.pescocoCm, p.alturaCm); txt = num(Math.max(3, Math.min(bf, 60)), 1)+"% de gordura"; }
+    }catch(e){}
+    comp.textContent = txt;
+  }
+  if(hist){
+    const nm = Object.keys(state.medicoes || {}).length, nf = countFotosRegistradas();
+    hist.textContent = nm+(nm === 1 ? " medição" : " medições")+" · "+nf+(nf === 1 ? " foto" : " fotos");
+  }
+}
+
+/* Polimento 2 (Corpo · Evolução): cada medida vira um tile com valor, variação no período e minigráfico (sparkline). */
+function renderEvolucaoTiles(){
+  const box = document.getElementById("evolucao-tabs"); if(!box) return;
+  const cutoff = evolucaoPeriodo === "all" ? null : addDaysISO(todayISO(), -31*Number(evolucaoPeriodo));
+  const meds = sortedMedicoes().filter(m=> !cutoff || m.iso >= cutoff);
+  const meta = state.perfil ? Number(state.perfil.pesoMetaKg) : NaN;
+  const ultimoPeso = meds.length ? meds[meds.length-1].pesoKg : NaN;
+  box.querySelectorAll(".metric-tab").forEach(btn=>{
+    const k = btn.dataset.metric, on = evolucaoMetric === k;
+    btn.classList.toggle("active", on); btn.setAttribute("aria-pressed", on ? "true" : "false");
+    if(k === "comparar") return;
+    const cfg = EVOLUCAO_METRICS[k]; if(!cfg) return;
+    const pts = meds.map(m=>({iso:m.iso, v:cfg.get(m)})).filter(d=> d.v != null && !isNaN(d.v));
+    const v = btn.querySelector(".v"), dl = btn.querySelector(".dl"), sp = btn.querySelector(".sp");
+    if(!pts.length){
+      v.textContent = "—"; dl.textContent = "sem medidas"; dl.className = "dl flat"; sp.setAttribute("hidden","");
+      btn.setAttribute("aria-label", cfg.label+": sem medidas neste período"); return;
+    }
+    const first = pts[0], last = pts[pts.length-1], dv = last.v - first.v;
+    const flat = pts.length < 2 || Math.abs(dv) < (cfg.digits === 2 ? 0.005 : 0.05);
+    const fnum = x=> num(x, cfg.digits);
+    // peso: bom é ir em direção à meta (se houver); as demais medidas: bom é diminuir
+    const bom = k === "peso" ? (isFinite(meta) && isFinite(ultimoPeso) ? ((dv > 0) === (meta >= last.v)) : null) : dv < 0;
+    v.innerHTML = fnum(last.v)+(cfg.unit ? "<small>"+cfg.unit+"</small>" : "");
+    dl.textContent = pts.length < 2 ? "só 1 medida" : flat ? "igual no período" : (dv > 0 ? "▲ " : "▼ ")+fnum(Math.abs(dv))+(cfg.unit ? " "+cfg.unit : "");
+    dl.className = "dl "+((pts.length < 2 || flat || bom == null) ? "flat" : bom ? "good" : "warn");
+    btn.setAttribute("aria-label", cfg.label+": "+fnum(last.v)+(cfg.unit ? " "+cfg.unit : "")+", "+dl.textContent+(pts.length > 1 ? " desde "+fmtDateBR(first.iso) : ""));
+    if(pts.length >= 2){
+      let lo = Infinity, hi = -Infinity; pts.forEach(p=>{ lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); });
+      if(hi - lo < 1e-6){ lo -= 1; hi += 1; }
+      const t0 = Date.parse(first.iso), span = Math.max(1, Date.parse(last.iso) - t0);
+      const d = pts.map((p,i)=> (i ? "L" : "M")+(Math.round((Date.parse(p.iso) - t0)/span*1000)/10)+" "+(Math.round((3 + (1 - (p.v - lo)/(hi - lo))*22)*10)/10)).join(" ");
+      const path = sp.querySelector("path"); path.setAttribute("d", d);
+      sp.removeAttribute("hidden");
+      // reinicia o desenho da linha quando os dados mudam
+      path.style.animation = "none"; void path.getBoundingClientRect(); path.style.animation = "";
+    } else sp.setAttribute("hidden","");
+  });
+}
+
+/* ===== Polimento 2 · Corpo › Hábitos: mapa de calor dos últimos 7 dias (protótipo .hmap) ===== */
+const HAB_METAS = {sono:7, passos:8000, cardio:20};
+function habNivel(v, meta){ if(v == null) return 0; const r = v/meta; return r >= 1 ? 3 : (r >= 0.7 ? 2 : 1); }
+function habMapaHtml(nRegistrados){
+  const hoje = todayISO(), dias = [];
+  for(let i = 6; i >= 0; i--) dias.push(addDaysISO(hoje, -i));
+  const ini = ["D","S","T","Q","Q","S","S"], nom = ["dom","seg","ter","qua","qui","sex","sáb"];
+  const dow = (iso)=> new Date(iso+"T12:00:00").getDay();
+  const kfmt = (n)=> n >= 1000 ? num(n/1000,1)+"k" : String(Math.round(n));
+  const linhas = [
+    {k:"sono", rot:"Sono", fv:(v)=> num(v,1), fa:(v)=> num(v,1)+" h", un:" h"},
+    {k:"passos", rot:"Passos", fv:kfmt, fa:(v)=> num(Math.round(v),0), un:" passos"},
+    {k:"cardio", rot:"Cárdio", fv:(v)=> String(Math.round(v)), fa:(v)=> Math.round(v)+" min", un:" min"}
+  ];
+  const cab = dias.map(iso=> '<span'+(iso === hoje ? ' class="hj"' : '')+'>'+ini[dow(iso)]+'</span>').join("");
+  const rows = linhas.map(L=>{
+    const vals = dias.map(iso=>{ const h = habDe(iso); return h && h[L.k] != null ? h[L.k] : null; });
+    const reg = vals.filter(v=> v != null);
+    const media = reg.length ? reg.reduce((a,b)=> a+b, 0)/reg.length : null;
+    const bate = vals.filter(v=> habNivel(v, HAB_METAS[L.k]) === 3).length;
+    const cel = vals.map((v,i)=> '<span class="hcl l'+habNivel(v, HAB_METAS[L.k])+'" style="--k:'+i+'">'+(v == null ? "" : L.fv(v))+'</span>').join("");
+    const aria = L.rot+": "+dias.map((iso,i)=> nom[dow(iso)]+" "+(vals[i] == null ? "sem registro" : L.fv(vals[i])+L.un)).join(", ")+". Meta batida em "+bate+" de 7 dias.";
+    return '<div class="hrow"><div class="hl"><span>'+L.rot+'</span><span class="av">média <b>'+(media == null ? "—" : L.fa(media))+'</b> · '+bate+'/7</span></div><div class="hcs" role="img" aria-label="'+aria+'">'+cel+'</div></div>';
+  }).join("");
+  return '<div class="hmap" role="group" aria-label="Mapa de hábitos dos últimos 7 dias"><div class="hmap-t">Últimos 7 dias · '+nRegistrados+' de 7 registrados</div>'+
+    '<div class="hhd" aria-hidden="true">'+cab+'</div>'+rows+
+    '<div class="hleg"><span><i class="l3"></i>meta batida</span><span><i class="l2"></i>perto</span><span><i class="l1"></i>abaixo</span></div>'+
+    '<p class="hint">Metas de referência do app: sono 7 h, 8 mil passos e 20 min de cárdio. Não são diagnóstico nem prescrição.</p></div>';
+}
 /* ---- NG+ visual v3 · Fases 8 e 9 · Perfil: moldura do avatar em CSS puro (anel de XP + ornamentos por patente).
         Tudo derivado de computeNivelInfo(); nada novo é salvo. ---- */
 function renderMolduras(){
@@ -6440,6 +6561,7 @@ document.querySelectorAll("#evolucao-period button").forEach(btn=>{
 });
 
 function renderEvolucaoChart(){
+  if(typeof renderEvolucaoTiles === "function") renderEvolucaoTiles();
   const svg = document.getElementById("evolucao-chart");
   const empty = document.getElementById("evolucao-chart-empty");
   const callout = document.getElementById("evolucao-callout");
@@ -9746,7 +9868,7 @@ function renderPerfilSummary(){
   el.innerHTML =
     perfilRow(PERFIL_ICONS.genero, "Gênero para cálculo", sexoLabel(p.sexo)) +
     perfilRow(PERFIL_ICONS.idade, "Idade", p.idade+" anos") +
-    perfilRow(PERFIL_ICONS.altura, "Altura", num(p.alturaCm,0)+" cm") +
+    perfilRow(PERFIL_ICONS.altura, "Altura", num(p.alturaCm/100,2)+" m") +
     perfilRow(PERFIL_ICONS.atividade, "Nível de atividade", lvl?lvl.label:"Sedentário") +
     perfilRow(PERFIL_ICONS.meta, "Foco corporal", focoNomes(p).join(" e ") || "—") +
     (p.experiencia || p.diasSemana || p.local ? perfilRow(PERFIL_ICONS.meta, "Treino", [labelDe(OB_EXPERIENCIA,p.experiencia), p.diasSemana ? p.diasSemana+"×/semana" : "", labelDe(OB_LOCAL,p.local)].filter(Boolean).join(" · ")) : "") +
@@ -9760,7 +9882,7 @@ document.getElementById("btn-edit-perfil").addEventListener("click", openPerfilE
 
 /* Polimento das telas: campo numérico com botões − e + (alvo de 44 px). O campo continua sendo um <input type=number>: teclado, leitor de tela e validação seguem iguais. */
 function stepperiza(raiz, lista){
-  lista.forEach(([id, passo, nome])=>{
+  lista.forEach(([id, passo, nome, op])=>{
     const inp = raiz.querySelector("#"+id);
     if(!inp || inp.closest(".stp")) return;
     const casas = String(passo).includes(".") ? String(passo).split(".")[1].length : 0;
@@ -9769,10 +9891,11 @@ function stepperiza(raiz, lista){
       const b = document.createElement("button"); b.type = "button"; b.className = "stp-b"; b.textContent = sinal;
       b.setAttribute("aria-label", texto+" "+nome);
       b.addEventListener("click", ()=>{
-        const min = inp.min !== "" ? Number(inp.min) : -Infinity, max = inp.max !== "" ? Number(inp.max) : Infinity;
-        const atual = inp.value === "" ? (sinal === "+" ? (isFinite(min) ? min - passo : 0) : (isFinite(max) ? max + passo : 0)) : Number(String(inp.value).replace(",", "."));
+        const min = op && op.min != null ? op.min : inp.min !== "" ? Number(inp.min) : -Infinity, max = op && op.max != null ? op.max : inp.max !== "" ? Number(inp.max) : Infinity;
+        const lido = op && op.metros ? normalizarAlturaCm(inp.value).cm / 100 : Number(String(inp.value).replace(",", "."));
+        const atual = inp.value === "" ? (sinal === "+" ? (isFinite(min) ? min - passo : 0) : (isFinite(max) ? max + passo : 0)) : lido;
         const prox = Math.min(max, Math.max(min, atual + (sinal === "+" ? passo : -passo)));
-        inp.value = prox.toFixed(casas); playSound("tick");
+        inp.value = op && op.metros ? prox.toFixed(2).replace(".", ",") : prox.toFixed(casas); playSound("tick");
         inp.dispatchEvent(new Event("input", {bubbles:true})); inp.dispatchEvent(new Event("change", {bubbles:true}));
       });
       return b;
@@ -9800,7 +9923,7 @@ function openPerfilEditor(){
         '<label>Gênero para cálculo<select id="p-sexo"><option value="M">Masculino</option><option value="F">Feminino</option><option value="N">Prefiro não informar</option></select></label>'+
         '<label>Idade<input type="number" id="p-idade" inputmode="numeric" min="'+IDADE_MIN+'" max="'+IDADE_MAX+'" step="1"></label>'+
       '</div>'+
-      '<label>Altura (em centímetros)<input type="number" id="p-altura" min="100" max="230" step="any" inputmode="decimal" placeholder="ex.: 152"></label>'+
+      '<label>Altura (m)<input type="text" id="p-altura" inputmode="decimal" autocomplete="off" placeholder="ex.: 1,75" aria-describedby="p-altura-dica"><span class="field-hint" id="p-altura-dica">Altura em metros, como 1,75. Se digitar 175, o app entende 1,75 m.</span></label>'+
       '<div class="field-row">'+
         '<label>Experiência<select id="p-exp"><option value="">Não informado</option>'+OB_EXPERIENCIA.map(o=>'<option value="'+o.v+'">'+o.t+'</option>').join("")+'</select></label>'+
         '<label>Dias de treino<select id="p-dias"><option value="">Não informado</option>'+OB_DIAS.map(o=>'<option value="'+o.v+'">'+o.t+' por semana</option>').join("")+'</select></label>'+
@@ -9820,7 +9943,7 @@ function openPerfilEditor(){
     '<div class="foot-note u-err" id="p-erro" role="alert"></div>'+
     '<div class="modal-actions"><button class="btn" id="p-cancel">Cancelar</button><button class="btn primary" id="p-save">Salvar perfil</button></div>';
   openModal(body);
-  stepperiza(body, [["p-idade",1,"idade"],["p-altura",1,"altura (cm)"],["p-meta",0.1,"peso meta (kg)"]]);
+  stepperiza(body, [["p-idade",1,"idade"],["p-altura",0.01,"altura (m)",{min:1,max:2.3,metros:true}],["p-meta",0.1,"peso meta (kg)"]]);
   body.querySelector("#p-nome").value = p.nomeCompleto || "";
   body.querySelector("#p-usuario").value = p.nomeUsuario || "";
   body.querySelector("#p-sexo").value = sexoValido(p.sexo) ? p.sexo : "N";
@@ -9836,7 +9959,7 @@ function openPerfilEditor(){
   ["#p-tempo","#p-retorno"].forEach(id=> body.querySelector(id).addEventListener("change", ()=>{ }));
   body.querySelector("#p-refazer").addEventListener("click", e=>{ const b = e.currentTarget, on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("active", on); });
   syncRestrUI();
-  body.querySelector("#p-altura").value = p.alturaCm;
+  body.querySelector("#p-altura").value = (p.alturaCm/100).toFixed(2).replace(".", ",");
   body.querySelector("#p-meta").value = p.pesoMetaKg || "";
   const sel = body.querySelector("#p-atividade");
   sel.innerHTML = ACTIVITY_LEVELS.filter(l=>l.v!=="sedentario").map(l=>'<option value="'+l.v+'">'+l.label+'</option>').join("");   // só o nome na lista (a descrição longa aparece abaixo e quebra linha, sem alargar o formulário)
@@ -9863,7 +9986,10 @@ function openPerfilEditor(){
     body.querySelector("#p-foto-escolher").textContent = fotoSel ? "Trocar foto" : "Escolher foto";
   }
   body.querySelector("#p-foto-escolher").addEventListener("click", ()=> fotoArq.click());
-  fotoRem.addEventListener("click", ()=>{ fotoSel = null; fotoMsg.textContent = "Foto removida. Salve o perfil para confirmar."; syncFoto(); });
+  fotoRem.addEventListener("click", ()=>{
+    const antes = fotoSel; fotoSel = null; fotoMsg.textContent = "Foto removida. Salve o perfil para confirmar."; syncFoto();
+    showToast("Foto de perfil removida.", {action:{label:"Desfazer", fn:()=>{ fotoSel = antes; fotoMsg.textContent = "Foto de volta. Salve o perfil para confirmar."; syncFoto(); }}});
+  });
   fotoArq.addEventListener("change", async ()=>{
     const f = fotoArq.files && fotoArq.files[0]; fotoArq.value = "";
     if(!f) return;
@@ -9891,7 +10017,7 @@ function openPerfilEditor(){
     body.querySelector("#p-idade").removeAttribute("aria-invalid");
     const altN = normalizarAlturaCm(body.querySelector("#p-altura").value);
     if(!altN.cm || altN.cm < 100 || altN.cm > 230){
-      body.querySelector("#p-erro").textContent = "Altura em centímetros, entre 100 e 230 (por exemplo, 152).";
+      body.querySelector("#p-erro").textContent = "A altura precisa estar entre 1,00 e 2,30 m. Exemplo: 1,75.";
       body.querySelector("#p-altura").focus();
       return;
     }
@@ -10027,13 +10153,21 @@ document.getElementById("form-medicao").addEventListener("submit", (e)=>{
   if(isFinite(cintura)) data.cinturaCm = cintura;
   if(isFinite(quadril)) data.quadrilCm = quadril;
   if(isFinite(pescoco)) data.pescocoCm = pescoco;
+  const antesMed = state.medicoes[iso] ? JSON.parse(JSON.stringify(state.medicoes[iso])) : null;
+  const medAnterior = sortedMedicoes().filter(m=> m.iso < iso).pop();
   state.medicoes[iso] = data;
   saveDoc("medicoes/"+iso, data);
   e.target.reset();
   document.getElementById("medicao-status").textContent = "Medição de "+fmtDateBR(iso)+" salva.";
   microReward(e.target.querySelector('button[type="submit"]'));
   render();
-  showToast("Medição registrada.");
+  const dPeso = medAnterior && isFinite(medAnterior.pesoKg) ? peso - medAnterior.pesoKg : null;
+  showToast("💪 "+(antesMed ? "Medição de hoje atualizada: " : "Medição registrada: ")+num(peso,1)+" kg"+(dPeso != null ? (Math.abs(dPeso) < 0.05 ? " (igual a "+fmtDateBR(medAnterior.iso)+")" : " ("+(dPeso > 0 ? "+" : "−")+num(Math.abs(dPeso),1)+" kg desde "+fmtDateBR(medAnterior.iso)+")") : "")+".", {action:{label:"Desfazer", fn:()=>{
+    if(antesMed){ state.medicoes[iso] = antesMed; saveDoc("medicoes/"+iso, antesMed); }
+    else { delete state.medicoes[iso]; deleteDocRemote("medicoes/"+iso); }
+    render();
+    showToast("Medição desfeita.");
+  }}});
 });
 
 function renderComposicao(){
@@ -10434,7 +10568,7 @@ function renderDieta(){
 /* Carregamento sob demanda: o cardápio é um módulo ES separado (cardapio.<hash>.js, gerado pelo esbuild em fonte/build.sh).
    Só é baixado e executado na primeira vez que a aba Dieta o desenha; o app não paga esse custo na abertura. O build troca
    o nome do arquivo na constante CARDAPIO_URL pelo nome com hash (fonte/externaliza.py) e o service worker guarda o arquivo na instalação (funciona offline). */
-const CARDAPIO_URL = "./cardapio.a47a109fdb.js";
+const CARDAPIO_URL = "./cardapio.6f0c7482bc.js";
 let CARDAPIO = null, cardapioPromessa = null, cardapioMeta = null, cardapioFalhas = 0;
 function renderCardapio(kcalAlvo, macros){
   cardapioMeta = [kcalAlvo, macros];                       // sempre a meta mais recente (a Dieta pode redesenhar durante o carregamento)
@@ -12282,7 +12416,7 @@ function renderFontes(){
 /* v94 P1: render por seção. Antes, cada clique refazia as 33 funções de desenho (tela inteira, inclusive abas ocultas).
    Agora só a aba visível é redesenhada; as demais ficam marcadas e são desenhadas quando abertas (showTab). */
 const SECTION_RENDERERS = {
-  painel: [renderPlanoPorque, renderStreak, renderNarrator, renderRankingHoje, renderLastWeekRecap, renderWeekDots, renderQuickStats, renderWeightChart, renderTodayCard, renderHojeMetricas, renderHojeMissoes, renderChallenges, renderResumoMes, renderRecordesPessoais, renderSemanaResumo],
+  painel: [renderPlanoPorque, renderStreak, renderNarrator, renderRankingHoje, renderLastWeekRecap, renderWeekDots, renderQuickStats, renderWeightChart, renderTodayCard, renderHojeMetricas, renderHojeMissoes, renderHojeHumor, corpoResumosSec, renderChallenges, renderResumoMes, renderRecordesPessoais, renderSemanaResumo],
   treino: [renderRankingTreino, renderPlanoPorque, renderFormatoCard, renderWeekGrid, renderCargas, renderAnaliseTreino, renderVolume, renderHeatmap, renderBibliotecaExercicios],
   corpo: [renderCorpoKpis, renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderMusculosSemana, renderEvolucaoChart, renderFotosProgresso, renderTabelaMedicoes],
   dieta: [renderDieta],

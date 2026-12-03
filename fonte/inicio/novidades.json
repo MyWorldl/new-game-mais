@@ -1,5 +1,18 @@
 [
   {
+    "v": "ng-modular-89", "data": "02/12/2026",
+    "titulo": "Polimento, segunda parte: humor do dia, Cardápio, Evolução e Desfazer",
+    "itens": [
+      { "t": "novo", "x": "Hoje: registre como você está (Cansado, Normal ou Animado). Se estiver cansado, o app oferece o dia leve." },
+      { "t": "novo", "x": "Desfazer ao salvar hábitos, registrar uma medição e remover a foto de perfil, para corrigir um toque errado na hora." },
+      { "t": "melhoria", "x": "Dieta: no Cardápio, \"Como você come\" virou um bloco recolhível com botões para jeito de comer, rotina e refeições por dia, e o cardápio do dia sobe na tela." },
+      { "t": "melhoria", "x": "Corpo: Composição corporal e Histórico recolhem com um resumo na linha do título; a Evolução ganhou blocos de peso, cintura, quadril e RCQ com minigráfico, e os hábitos têm um mapa de calor dos últimos 7 dias." },
+      { "t": "melhoria", "x": "Perfil: a altura agora é em metros (1,75), com os botões − e +." },
+      { "t": "melhoria", "x": "Treino: o Ranking ficou em um cartão só, com atalho para a privacidade no Perfil." },
+      { "t": "correcao", "x": "O menu do botão + agora abre por cima da faixa \"Treino em andamento\", que antes cobria os itens de baixo." }
+    ]
+  },
+  {
     "v": "ng-modular-88", "data": "29/11/2026",
     "titulo": "Polimento das telas: Hoje, Treino, Dieta, Corpo e Perfil",
     "itens": [

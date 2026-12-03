@@ -12,7 +12,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     await p.evaluate(() => document.getElementById('tab-perfil').click()); await p.waitForTimeout(1500);
     const s0 = await p.evaluate(() => ['ficha-card', 'marcos-card', 'conquistas-card'].map(id => { const d = document.getElementById(id); return { id, tag: d.tagName, open: d.open, h2: d.querySelector('summary h2').textContent.trim(), alt: d.querySelector('summary').getBoundingClientRect().height }; }));
     t(L + '3 seções são <details> abertos por padrão, com título no resumo e alvo ≥ 44 px', s0.every(x => x.tag === 'DETAILS' && x.open && x.alt >= 44), JSON.stringify(s0));
-    await p.click('#conquistas-card > summary'); await p.waitForTimeout(300);
+    await p.click('#conquistas-card > summary'); await p.waitForTimeout(600);
     const s1 = await p.evaluate(() => { const d = document.getElementById('conquistas-card'); const g = document.getElementById('achievements-grid'); return { open: d.open, vis: g.checkVisibility({ contentVisibilityAuto: true, checkVisibilityCSS: true }) }; });
     t(L + 'tocar no título recolhe Conquistas (a grade some)', !s1.open && !s1.vis, JSON.stringify(s1));
     await p.focus('#conquistas-card > summary'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
@@ -28,8 +28,11 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     await p.click('.stp:has(#p-meta) .stp-b:last-child');
     const m1 = await p.evaluate(() => document.getElementById('p-meta').value);
     t(L + 'campo vazio: + parte do mínimo seguro, sem NaN', /^\d+(\.\d)?$/.test(m1) && Number(m1) >= 0, m1);
+    t(L + 'altura aparece em metros, com vírgula (ex.: 1,75)', /^\d,\d\d$/.test(r0.alt) && /Altura \(m\)/.test(await p.evaluate(() => document.querySelector('label:has(#p-altura)').textContent)), r0.alt);
     await p.fill('#p-altura', '171'); await p.click('.stp:has(#p-altura) .stp-b:last-child');
-    t(L + 'digitar continua funcionando e + soma 1 cm', await p.evaluate(() => document.getElementById('p-altura').value) === '172');
+    t(L + 'digitar 171 vira 1,71 m e + soma 1 cm (1,72)', await p.evaluate(() => document.getElementById('p-altura').value) === '1,72');
+    await p.fill('#p-altura', '1,75'); await p.click('.stp:has(#p-altura) .stp-b:first-child');
+    t(L + 'digitar 1,75 e − dá 1,74', await p.evaluate(() => document.getElementById('p-altura').value) === '1,74');
     t(L + 'editor sem rolagem horizontal', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     if (axeSrc) {
       await p.evaluate(axeSrc);
