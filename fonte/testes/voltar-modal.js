@@ -17,7 +17,10 @@ const voltar = async p => { await p.goBack().catch(() => null); await p.waitForT
     // 1) Voltar fecha o pop-up e fica no app
     const tem = await clicaRotina(p); await p.waitForTimeout(700);
     const st = await p.evaluate(() => JSON.stringify(history.state));
-    t(L + 'Editar rotina abre e usa uma entrada do histórico', tem && (await aberto(p)) && st.includes('ngModal'), st);
+    t(L + 'Editar rotina abre e usa uma entrada do histórico', tem && (await aberto(p)) && st.includes('ngOv'), st);
+    t(L + 'o foco fica dentro do pop-up quando ele abre (não em BODY)', await p.evaluate(() => document.getElementById('modal-root').contains(document.activeElement)), await p.evaluate(() => document.activeElement.tagName + '.' + String(document.activeElement.className).slice(0, 20)));
+    await p.keyboard.press('Tab'); await p.waitForTimeout(150);
+    t(L + 'Tab dentro do pop-up mantém o foco dentro dele e sem erro de JS', await p.evaluate(() => document.getElementById('modal-root').contains(document.activeElement)) && p.errs.length === 0, p.errs.join(' | '));
     await voltar(p);
     t(L + 'Voltar fecha o pop-up', !(await aberto(p)));
     t(L + 'Voltar com pop-up aberto não sai do app (mesma página, tela liberada, ainda no Treino)', p.url() === url0 && await p.evaluate(() => !document.querySelector('.app').inert && !document.getElementById('view-treino').hidden), p.url());
@@ -47,6 +50,26 @@ const voltar = async p => { await p.goBack().catch(() => null); await p.waitForT
     await clicaRotina(p); await p.waitForTimeout(700);
     await p.click('#rotina-save'); await p.waitForTimeout(800);
     t(L + 'Salvar rotina fecha o pop-up e deixa o histórico limpo', !(await aberto(p)) && (await p.evaluate(() => history.state)) === null);
+
+    // 6) Menu "+" (celular): Voltar fecha só o menu
+    if (w < 480) {
+      const exp = () => p.evaluate(() => document.getElementById('nav-fab').getAttribute('aria-expanded'));
+      await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(700);
+      await p.click('#nav-fab'); await p.waitForTimeout(500);
+      const stF = await p.evaluate(() => JSON.stringify(history.state));
+      t(L + 'menu "+" abre e usa uma entrada do histórico', (await exp()) === 'true' && stF.includes('ngOv'), stF);
+      await voltar(p);
+      t(L + 'Voltar fecha o menu "+" e fica no app', (await exp()) === 'false' && p.url() === url0 && await p.evaluate(() => !document.getElementById('view-painel').hidden));
+      await p.click('#nav-fab'); await p.waitForTimeout(400); await p.click('#nav-fab'); await p.waitForTimeout(600);
+      t(L + 'abrir e fechar o menu "+" pelo botão deixa o histórico limpo', (await exp()) === 'false' && (await p.evaluate(() => history.state)) === null);
+      await p.click('#nav-fab'); await p.waitForTimeout(400);
+      await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(700);
+      t(L + 'trocar de aba com o menu "+" aberto fecha o menu e deixa o histórico limpo', (await exp()) === 'false' && (await p.evaluate(() => history.state)) === null);
+      await clicaRotina(p); await p.waitForTimeout(700);
+      t(L + 'pop-up depois do menu "+": Voltar fecha o pop-up', await aberto(p));
+      await voltar(p);
+      t(L + '… e fecha só o pop-up', !(await aberto(p)) && p.url() === url0);
+    }
 
     t(L + 'sem rolagem horizontal e sem erro de console', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && p.errs.length === 0, p.errs.join(' | '));
     await c.close();

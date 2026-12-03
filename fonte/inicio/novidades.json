@@ -1,5 +1,15 @@
 [
   {
+    "v": "ng-modular-92", "data": "03/12/2026",
+    "titulo": "Voltar do celular também fecha o menu +",
+    "itens": [
+      { "t": "correcao", "x": "Android: com o menu \"+\" aberto, o botão ou o gesto de Voltar agora fecha só o menu. Antes, o app inteiro fechava." },
+      { "t": "melhoria", "x": "Pop-ups e o menu \"+\" passaram a usar a mesma lógica de histórico, então abrir um e fechar outro no mesmo instante não confunde o Voltar." },
+      { "t": "melhoria", "x": "Trocar de aba com o menu \"+\" aberto fecha o menu e deixa o histórico limpo." },
+      { "t": "correcao", "x": "Pop-ups: o foco do teclado e do leitor de tela agora fica dentro do pop-up quando ele abre; antes ele se perdia no fundo da página." }
+    ]
+  },
+  {
     "v": "ng-modular-91", "data": "03/12/2026",
     "titulo": "Botão Voltar do celular fecha o pop-up em vez de sair do app",
     "itens": [
