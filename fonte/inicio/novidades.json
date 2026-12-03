@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-94", "data": "03/12/2026",
+    "titulo": "Voltar leva à Hoje e trocas de aba mais leves",
+    "itens": [
+      { "t": "novo", "x": "Android: fora da aba Hoje, o botão ou o gesto de Voltar leva primeiro à Hoje; na Hoje, Voltar sai do app como sempre." },
+      { "t": "melhoria", "x": "Trocar de aba ficou cerca de duas vezes mais leve nas telas Treino, Corpo e Dieta: os cartões abaixo da dobra só são desenhados quando chegam perto da tela." },
+      { "t": "correcao", "x": "Tocar numa ação do menu \"+\" (que fecha o menu e muda de aba ao mesmo tempo) não embaralha mais o histórico do Voltar." }
+    ]
+  },
+  {
     "v": "ng-modular-93", "data": "03/12/2026",
     "titulo": "Texto que acompanha o tamanho de fonte do celular",
     "itens": [

@@ -32,6 +32,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'hábitos: grade com 12 colunas', (await hg.locator('.hg-cells').first().locator('.hg-c').count()) === 12);
     // ---- medições ----
     const res = p.locator('#med-resumo');
+    await res.scrollIntoViewIfNeeded(); await p.waitForTimeout(150);   // ng-94: cartões abaixo da dobra só são desenhados perto da tela (content-visibility); innerText de cartão não desenhado vem vazio
     t(L + 'medições: resumo do período com 4 indicadores', (await res.locator('.mr-i').count()) === 4 && /74,5/.test(await res.innerText()), await res.innerText());
     t(L + 'medições: variação desde a 1ª medição do período', (await res.locator('.mr-d.down').count()) >= 1);
     t(L + 'medições: aviso de variação grande (74,5 depois de 86,3)', (await p.locator('#tabela-medicoes .hist-flag').count()) === 1);

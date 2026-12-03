@@ -2026,7 +2026,22 @@ function showTabAnimated(name){
   const a = TAB_ORDER.indexOf(abaPrincipal(cur)), b = TAB_ORDER.indexOf(abaPrincipal(base));
   const dir = (a === b || a < 0 || b < 0) ? null : (b > a ? "fwd" : "back");
   // trocar de tela abre no topo (como num app nativo); tocar na aba em que já está não mexe na rolagem
+  sincVoltaHoje(base);
   return withTransition(()=>{ showTab(name); if(cur !== base) window.scrollTo(0, 0); }, {nav:true, dir});
+}
+/* Voltar do Android fora da Hoje: leva à Hoje em vez de fechar o app (Hoje é a "casa"; na Hoje, Voltar sai como sempre).
+   Só uma entrada de histórico para qualquer número de trocas de aba; voltar a tocar na Hoje devolve a entrada. */
+let tokenAba = null;
+function sincVoltaHoje(destino){
+  const casa = abaPrincipal(String(destino)) === "painel";
+  if(!casa && !tokenAba){
+    // sem toque recente o navegador não guarda a entrada (e history.back() sairia do app): nesse caso Voltar continua como era
+    if(navigator.userActivation && !navigator.userActivation.isActive) return;
+    tokenAba = { dispensavel:true, fecha(){ tokenAba = null; showTabAnimated("painel"); } };
+    ngVoltar.empilha(tokenAba);
+  } else if(casa && tokenAba){
+    const t = tokenAba; tokenAba = null; ngVoltar.desempilha(t);
+  }
 }
 document.querySelectorAll(".tab-btn:not(.subtab-btn)").forEach(b=>{
   b.addEventListener("click", ()=> showTabAnimated(b.dataset.tab));
@@ -10884,23 +10899,34 @@ let modalOpener = null, modalDismissible = true;
    Cada camada aberta ocupa uma entrada do histórico; ngVoltar guarda a pilha. Camada que não pode ser dispensada (cadastro inicial) fica onde está.
    Fechar por botão, Esc ou ao salvar devolve a entrada com history.back(); o contador backPend separa esse "voltar" nosso do que a pessoa aperta. */
 const ngVoltar = window.ngVoltar = (function(){
-  const pilha = []; let backPend = 0;
+  const pilha = []; let backPend = 0, adiados = [], relogio = 0;
   const push = ()=>{ try{ history.pushState({ngOv:1}, ""); }catch(e){} };
+  /* history.back() é assíncrono: um pushState feito antes de ele terminar faria o "voltar" cair na entrada errada (ex.: tocar numa ação do menu "+",
+     que fecha o menu e troca de aba no mesmo instante). Enquanto há "voltar" nosso pendente, a entrada nova espera na fila e entra assim que ele termina. */
+  const libera = ()=>{ clearTimeout(relogio); backPend = 0; const f = adiados; adiados = []; f.forEach(it=>{ it.entrada = true; push(); }); };
   try{ if(history.state && history.state.ngOv) history.replaceState(null, ""); }catch(e){}   // recarregou com uma camada aberta: a entrada que sobrou não vale mais
   window.addEventListener("popstate", ()=>{
-    if(backPend > 0){ backPend--; return; }
+    if(backPend > 0){ backPend--; if(backPend === 0) libera(); return; }
     const topo = pilha[pilha.length-1];
     if(!topo) return;
     if(topo.dispensavel === false){ push(); return; }
     pilha.pop(); topo.fecha();
   });
   return {
-    empilha(item){ pilha.push(item); push(); },
+    empilha(item){
+      pilha.push(item);
+      if(backPend > 0){ adiados.push(item); item.entrada = false; } else { item.entrada = true; push(); }
+    },
     desempilha(item){
       const i = pilha.indexOf(item); if(i < 0) return;
-      pilha.splice(i, 1); backPend++;
+      pilha.splice(i, 1);
+      const j = adiados.indexOf(item);
+      if(j >= 0){ adiados.splice(j, 1); return; }   // a entrada dele nem chegou a ser criada
+      backPend++;
+      clearTimeout(relogio); relogio = setTimeout(libera, 700);   // se o navegador não avisar (entrada ignorada), não trava a fila
       try{ history.back(); }catch(e){ backPend--; }
-    }
+    },
+    camadas(){ return pilha.length; }
   };
 })();
 let modalToken = null;

@@ -57,6 +57,7 @@ const vaiProgresso = async p => { await p.evaluate(() => document.getElementById
     t(L + 'figuras com a mesma quantidade de regiões dos dois lados (frente 11 ou 12, costas 11 ou 12)', await p.locator('.vmap-m').count() >= 20);
     // estados: peito 12/13 dentro da faixa; ombros abaixo do mínimo
     const peito = p.locator('.vmap-item', { hasText: 'Peito' });
+    await peito.first().scrollIntoViewIfNeeded(); await p.waitForTimeout(150);   // ng-94: content-visibility: innerText de cartão ainda não desenhado vem vazio
     t(L + 'peito aparece com classe de estado e números', /(ok|warn|crit)/.test(await peito.getAttribute('class')) && /\d+\/\d+/.test(await peito.innerText()));
     await peito.click(); await p.waitForTimeout(600);   // o painel de detalhe troca de texto com uma saída curta (Motion, ~0,2 s)
     t(L + 'tocar na lista mostra os números e marca o item (aria-pressed)', (await peito.getAttribute('aria-pressed')) === 'true' && /Peito.*séries planejadas.*feitas nesta semana/.test(await p.locator('.vmap-detalhe').innerText()));
