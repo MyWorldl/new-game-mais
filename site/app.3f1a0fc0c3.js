@@ -10873,6 +10873,22 @@ function iniciarTutorial(depois){
    MODAL
    ============================================================ */
 let modalOpener = null, modalDismissible = true;
+/* Botão Voltar do Android (e o gesto de voltar): com um pop-up aberto, fecha o pop-up em vez de sair do app.
+   O pop-up ocupa uma entrada do histórico enquanto está aberto. Pop-up que não pode ser dispensado (cadastro inicial) fica onde está. */
+let modalHist = false, modalBackPend = false;
+function modalHistPush(){ try{ history.pushState({ngModal:1}, ""); modalHist = true; }catch(e){ modalHist = false; } }
+try{ if(history.state && history.state.ngModal) history.replaceState(null, ""); }catch(e){}   // recarregou com um pop-up aberto: a entrada que sobrou não vale mais
+window.addEventListener("popstate", ()=>{
+  if(modalBackPend){   // o "voltar" que nós mesmos pedimos ao fechar; se outro pop-up abriu no meio tempo, ele pega a entrada agora
+    modalBackPend = false;
+    if(!modalHist && document.querySelector("#modal-root .modal")) modalHistPush();
+    return;
+  }
+  if(!modalHist) return;
+  modalHist = false;
+  if(!document.querySelector("#modal-root .modal")) return;
+  if(modalDismissible) closeModal(true); else modalHistPush();
+});
 const MODAL_FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
 function modalKeydown(e){
   const root = document.getElementById("modal-root");
@@ -10945,12 +10961,13 @@ function openModal(contentEl, opts){
   const app = document.querySelector(".app");
   if(app) app.inert = true;   // foco e leitor de tela ficam só no modal
   if(!wasOpen) document.addEventListener("keydown", modalKeydown);
+  if(!wasOpen && !modalHist && !modalBackPend) modalHistPush();
   // foco inicial no próprio diálogo (não num campo: evita abrir o teclado do celular sozinho)
   modal.focus({preventScroll:true});
   atualizaFaixaSessao();
   wakeSync();
 }
-function closeModal(){
+function closeModal(vindoDoVoltar){
   const root = document.getElementById("modal-root");
   const wasOpen = !!root.querySelector(".modal");
   root.innerHTML = "";
@@ -10961,6 +10978,10 @@ function closeModal(){
     modalOpener.focus({preventScroll:true});
   }
   modalOpener = null;
+  if(modalHist && vindoDoVoltar !== true){   // fechou pelo botão da tela: devolve a entrada do histórico que o pop-up usava
+    modalHist = false; modalBackPend = true;
+    try{ history.back(); }catch(e){ modalBackPend = false; }
+  }
   atualizaFaixaSessao();
   wakeSync();
 }
