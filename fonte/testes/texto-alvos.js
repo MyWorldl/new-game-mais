@@ -24,6 +24,15 @@ const escala = (p, e) => p.evaluate(e => { const sh = new CSSStyleSheet(); sh.re
       });
       t(L + tela.join('/') + ': nenhum texto abaixo de 12 px', Object.keys(peq).length === 0, JSON.stringify(peq));
     }
+    // ng-96: o piso de 12 px do <small> não pode passar por cima do tamanho próprio de cada <small> ("dias seguidos", "kg", "kcal", "%")
+    for (const tela of telas) {
+      await vai(p, tela);
+      const gr = await p.evaluate(() => [...document.querySelectorAll('.app small')].filter(e => e.getClientRects().length && !e.closest('[hidden]')).map(e => ({ n: (e.parentElement.id || e.parentElement.className || e.parentElement.tagName) + ' "' + e.textContent.trim().slice(0, 14) + '"', fs: Math.round(parseFloat(getComputedStyle(e).fontSize)) })).filter(x => x.fs > 24));
+      t(L + tela.join('/') + ': nenhum <small> maior que 24 px', gr.length === 0, JSON.stringify(gr.slice(0, 5)));
+    }
+    await vai(p, telas[0]);
+    const sq = await p.evaluate(() => { const s = document.querySelector('#streak-value small'), v = document.getElementById('streak-value'); return s && v ? { s: Math.round(parseFloat(getComputedStyle(s).fontSize)), v: Math.round(parseFloat(getComputedStyle(v).fontSize)) } : null; });
+    t(L + '"dias seguidos" é pequeno ao lado do número da sequência', !!sq && sq.s <= 20 && sq.s * 3 < sq.v, JSON.stringify(sq));
     // área de toque dos botões de texto e dos dias do gráfico de cargas
     await vai(p, telas[0]);
     const lb = await p.evaluate(() => [...document.querySelectorAll('.link-btn')].filter(e => e.getClientRects().length && !e.closest('[hidden]')).map(e => Math.round(e.getBoundingClientRect().height)));

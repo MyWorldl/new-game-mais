@@ -2238,7 +2238,7 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .humor-seg{ grid-template-columns:repeat(3,minmax(min-content,1fr)); max-inline-size:100%; overflow-x:auto; scrollbar-width:none; }   /* texto grande: nenhum botão passa por cima do outro; a linha rola de lado */
 
 /* ng-93 — texto a 200 %: grades que tinham colunas fixas passam a quebrar de linha em vez de estourar a tela */
-:where(small){ font-size:max(.8333em, var(--fs-12)); }   /* o <small> padrão ficava com 10 px dentro de um texto de 12 px */
+@layer legacy{ :where(small){ font-size:max(.8333em, var(--fs-12)); } }   /* o <small> padrão ficava com 10 px dentro de um texto de 12 px. Dentro da camada legacy ele só vale quando nenhuma regra dá tamanho próprio (antes, fora das camadas, passava por cima de todas: "dias seguidos", "kg" e "%" ficavam enormes) */
 .dots{ min-inline-size:0; }
 .dot{ min-inline-size:0; block-size:auto; min-block-size:26px; }
 .attrs-grid.cols-4{ grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); }
@@ -2261,3 +2261,14 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
    Só em Treino e Corpo (Dieta ficou de fora: o cartão de proteína deslocava ~0,05 de layout ao desenhar); o primeiro cartão de cada aba fica de fora para o topo aparecer na hora. */
 #view-treino .card:not(:first-child),
 #view-corpo .card:not(:first-child){ content-visibility:auto; contain-intrinsic-size:auto 14rem; }
+
+/* ng-96 — reanálise: cartões que quebravam só com a fonte do celular em 130 % ou mais */
+.an-ex>summary{ flex-wrap:wrap; row-gap:4px; }
+.an-ex>summary .an-name{ flex:1 1 9rem; overflow-wrap:break-word; }
+.an-ex>summary .chip{ flex:none; }
+.sl-rpe-opts{ grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr)); }   /* 2×2 no tamanho normal; vira coluna única em vez de uma palavra por linha */
+.streak-stats{ grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr)); }
+.streak-stat span{ overflow-wrap:normal; hyphens:none; }   /* "RE-CORDE" / "PROTE-ÇÕES": melhor ir para a linha de baixo do que partir a palavra */
+.mxt th{ white-space:normal; overflow-wrap:break-word; padding-inline-start:4px; }   /* "g por dia" e "g por kg" quebram em 2 linhas em vez de se sobrepor */
+.mxt th:first-child{ padding-inline-start:0; }
+.hint.formato-lead{ font-size:var(--fs-sm); }
