@@ -10,8 +10,9 @@ const irDieta = async p => { await abreCardapio(p, { espera: 2200 }); };
 const clica = async (p, rot, v) => {
   await p.evaluate(([r, v]) => {
     if (r === 'dia') return document.querySelector('[data-cdp="dia"][data-v="' + v + '"]').click();
+    const g = document.querySelector('details.cdp-cfg'); if (g) g.open = true;   // "Como você come" nasce recolhido; as notas só existem na tela com ele aberto
     if (r === 'restr') { const d = document.querySelector('details.cdp-multi'); if (d) d.open = true; return document.querySelector('[data-cdp-chk="restr"][data-v="' + v + '"]').click(); }
-    const e = document.querySelector('[data-cdp-sel="' + r + '"]'); e.value = String(v); e.dispatchEvent(new Event('change', { bubbles: true }));
+    const e = document.querySelector('[data-cdp="' + r + '"][data-v="' + v + '"]'); e.click();   // botão (pílula)
   }, [rot, v]); await p.waitForTimeout(450);
 };
 const selVal = (p, r) => p.evaluate(r => document.querySelector('[data-cdp-sel="' + r + '"]').value, r);
@@ -90,7 +91,7 @@ const PROIBIDOS = {
       t(w + ': axe no card do cardápio', v.length === 0, v.slice(0, 3).join(' | '));
     }
     if (w < 800) {
-      const al = await p.evaluate(() => [...document.querySelectorAll('select[data-cdp-sel], .cdp-multi summary, [data-cdp-chk="restr"]')].filter(e => e.getBoundingClientRect().width > 0 && !e.disabled).map(e => { const l = e.closest('label') || e; return Math.round(l.getBoundingClientRect().height); }));
+      const al = await p.evaluate(() => { document.querySelectorAll('details.cdp-cfg, details.cdp-multi').forEach(d => { d.open = true; }); return [...document.querySelectorAll('.cdp-cfg > summary, .cdp-pill, .cdp-multi summary, [data-cdp-chk="restr"]')].filter(e => e.getBoundingClientRect().width > 0 && !e.disabled).map(e => { const l = e.closest('label') || e; return Math.round(l.getBoundingClientRect().height); }); });
       t(w + ': campos de filtro com alvo ≥ 44 px no toque', al.length > 0 && Math.min(...al) >= 44, 'min ' + Math.min(...al));
     }
     t(w + ': sem erro de console', p.errs.length === 0, p.errs.join(' | '));

@@ -22,11 +22,11 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       await p.evaluate(d => window.scrollBy(0, d), dy - 0); await p.waitForTimeout(300);
       for (const s of sels) {
         const ehSel = s.startsWith('sel:'), [, campo, valor] = ehSel ? s.split(':') : [];
-        if (!ehSel) await p.evaluate(() => { const d = document.querySelector('details.cdp-multi'); if (d) d.open = true; });
-        const el = p.locator(ehSel ? '[data-cdp-sel="' + campo + '"]' : s).first(); if (!(await el.count())) { t(`[${w}] existe ${s}`, false); continue; }
+        await p.evaluate(() => { document.querySelectorAll('details.cdp-cfg, details.cdp-multi').forEach(d => { d.open = true; }); });
+        const el = p.locator(ehSel ? '[data-cdp="' + campo + '"][data-v="' + valor + '"]' : s).first(); if (!(await el.count())) { t(`[${w}] existe ${s}`, false); continue; }
         await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await p.waitForTimeout(250);
         const y0 = await p.evaluate(() => Math.round(scrollY));
-        await el.evaluate((e, v) => { if (v) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } else e.click(); }, valor); await p.waitForTimeout(500);   // clique do DOM: sem a rolagem automática do Playwright
+        await el.evaluate(e => e.click()); await p.waitForTimeout(500);   // clique do DOM: sem a rolagem automática do Playwright
         const y1 = await p.evaluate(() => Math.round(scrollY));
         t(`[${w}px] clicar ${s} não muda a rolagem`, Math.abs(y1 - y0) <= 3, y0 + ' -> ' + y1);
       }

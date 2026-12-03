@@ -12,11 +12,12 @@ module.exports.abreCardapio = async (p, opts = {}) => {
 };
 module.exports.escolhe = async (p, rot, v) => {
   if (rot === 'dia') { await p.click('[data-cdp="dia"][data-v="' + v + '"]'); return; }
+  await p.evaluate(() => { const g = document.querySelector('details.cdp-cfg'); if (g) g.open = true; });   // "Como você come" nasce recolhido
   if (rot === 'restr') {
     await p.evaluate(() => { const d = document.querySelector('details.cdp-multi'); if (d) d.open = true; });
     const c = p.locator('[data-cdp-chk="restr"][data-v="' + v + '"]');
     await c.click();
-  } else await p.selectOption('[data-cdp-sel="' + rot + '"]', String(v));
+  } else await p.click('[data-cdp="' + rot + '"][data-v="' + v + '"]');   // botões (pílulas); o <select> oculto só espelha o valor
   await p.waitForTimeout(350);
 };
 module.exports.valorDe = (p, rot, v) => rot === 'restr'

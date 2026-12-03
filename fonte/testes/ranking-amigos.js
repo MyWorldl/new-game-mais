@@ -49,7 +49,9 @@ async function instalaFalsa(p, xpEu) {
     });
     await p.reload(); await p.waitForTimeout(1500);
     const m0 = await p.evaluate(() => ngRanking.meus());
-    t(L + 'meus números: treinos, semana e mês coerentes (semana ≤ mês ≤ total) e sem volume', m0.treinos >= m0.treinos_mes && m0.treinos_mes >= m0.treinos_semana && m0.xp >= m0.xp_mes && m0.xp_mes >= m0.xp_semana && !('volume_kg' in m0), JSON.stringify(m0));
+    // a semana (segunda a domingo) pode atravessar a virada do mês: nessa semana, "semana ≤ mês" não vale (ex.: segunda 30/11 com hoje em 03/12)
+    const mesmoMes = m0.semana_ref.slice(0, 7) === m0.mes_ref;
+    t(L + 'meus números: treinos, semana e mês coerentes (semana ≤ mês ≤ total, se a semana está no mesmo mês) e sem volume', m0.treinos >= m0.treinos_mes && m0.xp >= m0.xp_mes && m0.treinos >= m0.treinos_semana && m0.xp >= m0.xp_semana && (!mesmoMes || (m0.treinos_mes >= m0.treinos_semana && m0.xp_mes >= m0.xp_semana)) && !('volume_kg' in m0), JSON.stringify(m0));
     t(L + 'meus números: referências da semana (segunda-feira) e do mês', /^\d{4}-\d\d-\d\d$/.test(m0.semana_ref) && new Date(m0.semana_ref + 'T00:00:00').getDay() === 1 && /^\d{4}-\d\d$/.test(m0.mes_ref), m0.semana_ref + ' / ' + m0.mes_ref);
 
     // ---- adulto, na nuvem: publica as 3 métricas e mostra o quadro

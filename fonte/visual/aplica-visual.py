@@ -99,7 +99,7 @@ rep('function renderNivel(){\n', hoje+'function renderNivel(){\n')
 # ===== Ranking entre cadastrados (tabela ranking no Supabase; card em Hoje, sub-aba Treino › Ranking, chave em Configurações) =====
 rkjs=open(base+'/ng-ranking.js',encoding='utf8').read()
 rep('function renderNivel(){\n', rkjs+'function renderNivel(){\n')
-rep('renderTodayCard, renderChallenges','renderTodayCard, renderHojeMetricas, renderHojeMissoes, renderChallenges')
+rep('renderTodayCard, renderChallenges','renderTodayCard, renderHojeMetricas, renderHojeMissoes, renderHojeHumor, corpoResumosSec, renderChallenges')
 
 # ===== Fase 7 (v3) — Corpo: KPIs com mini-gráficos e radar de músculos da semana =====
 corpo=open(base+'/ng-corpo.js',encoding='utf8').read()

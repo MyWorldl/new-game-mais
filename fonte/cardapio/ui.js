@@ -339,7 +339,9 @@ export function criaCardapio(ctx){
   }
   const regiao = (el, nome)=> el.querySelector('[data-r="'+nome+'"]');
   const botao = (el, rot, v)=> el.querySelector('[data-cdp="'+rot+'"][data-v="'+v+'"]');
-  const seletor = (rot, itens, titulo)=> '<select class="cdp-sel" data-ngselect aria-label="'+titulo+'" data-cdp-sel="'+rot+'">'+itens.map(i=> '<option value="'+i[0]+'">'+i[1]+'</option>').join("")+'</select>';
+  /* Polimento 2: os botões (pílulas) são o controle visível; o <select> fica oculto só como espelho do valor (data-cdp-sel). */
+  const seletor = (rot, itens, titulo)=> '<div class="cdp-pills" role="group" aria-label="'+titulo+'">'+itens.map(i=> '<button type="button" class="cdp-pill" data-cdp="'+rot+'" data-v="'+i[0]+'" aria-pressed="false">'+i[1]+'</button>').join("")+'</div>'+
+    '<select class="cdp-sel" hidden aria-hidden="true" tabindex="-1" data-cdp-sel="'+rot+'">'+itens.map(i=> '<option value="'+i[0]+'">'+i[1]+'</option>').join("")+'</select>';
 
   /* Esqueleto: montado uma única vez enquanto houver meta. Dias e rótulos são fixos (CDPE.DAYS/TRAIN). */
   function monta(el){
@@ -347,11 +349,14 @@ export function criaCardapio(ctx){
     el.innerHTML =
       '<p class="cdp-sub" data-r="sub"></p>'+
       '<div class="cdp-controls">'+
-        '<label class="cdp-field"><span class="cdp-lbl">Jeito de comer</span>'+seletor("jeito", CDP_JEITOS, "Jeito de comer")+'</label>'+
-        '<label class="cdp-field"><span class="cdp-lbl">Rotina</span>'+seletor("rotina", CDP_ROTINAS, "Rotina")+'<span class="cdp-note" data-r="rotdesc"></span></label>'+
-        '<label class="cdp-field"><span class="cdp-lbl">Refeições por dia</span>'+seletor("nref", CDP_NREF.map(n=> [String(n), n+" refeições"]), "Refeições por dia")+'<span class="cdp-note" data-r="nrefinfo"></span></label>'+
+        '<details class="cdp-cfg" data-esqueleto="1"><summary><span class="cdp-lbl">Como você come</span><span class="cdp-cfg-val" data-r="cfgresumo"></span></summary>'+
+        '<div class="cdp-cfg-body">'+
+        '<div class="cdp-field"><span class="cdp-lbl">Jeito de comer</span>'+seletor("jeito", CDP_JEITOS, "Jeito de comer")+'</div>'+
+        '<div class="cdp-field"><span class="cdp-lbl">Rotina</span>'+seletor("rotina", CDP_ROTINAS, "Rotina")+'<span class="cdp-note" data-r="rotdesc"></span></div>'+
+        '<div class="cdp-field"><span class="cdp-lbl">Refeições por dia</span>'+seletor("nref", CDP_NREF.map(n=> [String(n), n+" refeições"]), "Refeições por dia")+'<span class="cdp-note" data-r="nrefinfo"></span></div>'+
         '<details class="cdp-field cdp-field-restr cdp-multi"><summary><span class="cdp-lbl">Restrições</span><span class="cdp-multi-val" data-r="restrinfo"></span></summary>'+
           '<div class="cdp-chk-list" role="group" aria-label="Restrições">'+CDP_RESTR.map(i=> '<label class="cdp-chk"><input type="checkbox" data-cdp-chk="restr" data-v="'+i[0]+'"><span>'+i[1]+'</span></label>').join("")+'</div></details>'+
+        '</div></details>'+
         '<div class="cdp-edit">'+
           '<button type="button" class="btn cdp-edit-btn" data-cdp="editar" aria-haspopup="dialog">'+ICO_TROCA+'<span>Trocar alimentos</span></button>'+
           '<button type="button" class="btn cdp-edit-btn" data-cdp="meus" aria-haspopup="dialog">'+ICO_MEUS+'<span>Meus alimentos</span></button>'+
@@ -482,6 +487,12 @@ export function criaCardapio(ctx){
     defineSel(el, "rotina", v.ligados.rotina);
     defineSel(el, "nref", v.ligados.nref);
     const selN = el.querySelector('[data-cdp-sel="nref"]'); if(selN && selN.disabled !== v.ligados.nrefFixo) selN.disabled = v.ligados.nrefFixo;
+    CDP_JEITOS.forEach(i=> liga(el, "jeito", i[0], String(v.ligados.jeito) === i[0]));
+    CDP_ROTINAS.forEach(i=> liga(el, "rotina", i[0], String(v.ligados.rotina) === i[0]));
+    CDP_NREF.forEach(n=> liga(el, "nref", String(n), String(v.ligados.nref) === String(n)));
+    CDP_NREF.forEach(n=>{ const b = botao(el, "nref", String(n)); if(b && b.disabled !== !!v.ligados.nrefFixo) b.disabled = !!v.ligados.nrefFixo; });
+    const rotulo = (lista, id)=> { const x = lista.find(i=> i[0] === String(id)); return x ? x[1] : ""; };
+    troca(el, "cfgresumo", escapeTxt([rotulo(CDP_JEITOS, v.ligados.jeito), rotulo(CDP_ROTINAS, v.ligados.rotina), v.ligados.nref+" refeições"].filter(Boolean).join(" · ")));
     CDP_RESTR.forEach(i=>{ const c = el.querySelector('[data-cdp-chk="restr"][data-v="'+i[0]+'"]'); if(c && c.checked !== !!v.ligados[i[0]]) c.checked = !!v.ligados[i[0]]; });
     troca(el, "restrinfo", escapeTxt(restrResumo(cfg)));
     for(let d = 0; d < 7; d++) liga(el, "dia", String(d), v.ligados.dia === String(d));
