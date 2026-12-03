@@ -114,3 +114,4 @@
 4 tabelas-sombra-rolagem
 2 treino-tela-ligada
 4 ranking-variacao
+3 texto-alvos

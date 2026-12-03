@@ -8,6 +8,10 @@
   "background_color": "#06080a",
   "theme_color": "#06080a",
   "lang": "pt-BR",
+  "shortcuts": [
+    {"name": "Começar treino", "short_name": "Treino", "description": "Abre o treino de hoje", "url": "./?atalho=treino", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]},
+    {"name": "Registrar medição", "short_name": "Medir", "description": "Abre o campo de peso em Corpo", "url": "./?atalho=medicao", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]}
+  ],
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
