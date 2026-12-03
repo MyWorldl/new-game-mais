@@ -48,7 +48,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     await p.waitForTimeout(400);
     t(L + 'tocar noutro dia mostra só o painel dele', await p.evaluate(o => { const vis = [...document.querySelectorAll('.carga-cat')].filter(x => !x.hidden); return vis.length === 1 && vis[0].dataset.dia === o; }, outro));
     // texto do chip não estoura
-    t(L + 'textos das abas de dia cabem (sem corte)', await p.evaluate(() => [...document.querySelectorAll('.carga-day')].every(x => x.scrollWidth <= x.clientWidth + 1)));
+    t(L + 'textos das abas de dia cabem (sem corte; a área de toque ::after estendida não conta)', await p.evaluate(() => [...document.querySelectorAll('.carga-day')].every(x => { const r = x.getBoundingClientRect(); return [...x.querySelectorAll('b,small')].every(k => { const q = k.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1 && k.scrollWidth <= k.clientWidth + 1; }); })));
     t(L + 'sem erros de script', erros.length === 0, erros.join(' | '));
     await c.close();
   }
