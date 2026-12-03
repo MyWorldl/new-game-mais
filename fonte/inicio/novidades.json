@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-96", "data": "03/12/2026",
+    "titulo": "Textos pequenos voltam ao tamanho certo e cartões não quebram com a fonte maior",
+    "itens": [
+      { "t": "correcao", "x": "Hoje, Dieta e Corpo: \"dias seguidos\", \"kg\", \"kcal\" e \"%\" voltaram ao tamanho pequeno ao lado dos números (estavam enormes desde a versão 93)." },
+      { "t": "correcao", "x": "Treino › Progresso: nomes de exercício não são mais cortados no meio da palavra quando a fonte do celular está grande." },
+      { "t": "correcao", "x": "Com a fonte grande, \"Como foi esse exercício?\", os rótulos da sequência e o cabeçalho da tabela de macros deixaram de espremer ou sobrepor o texto." }
+    ]
+  },
+  {
     "v": "ng-modular-95", "data": "03/12/2026",
     "titulo": "Gráficos mais legíveis e anel de calorias que acompanha o texto",
     "itens": [
