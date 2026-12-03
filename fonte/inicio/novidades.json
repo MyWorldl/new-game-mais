@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-97", "data": "03/12/2026",
+    "titulo": "Menus e cartões mais arrumados quando a fonte do celular está grande",
+    "itens": [
+      { "t": "melhoria", "x": "Barra inferior, trilha da semana e sub-abas do Treino: os rótulos não encostam mais nas bordas nem uns nos outros com a fonte grande; as sub-abas que rolam ganham uma borda esmaecida avisando que tem mais." },
+      { "t": "melhoria", "x": "Dieta: Emagrecimento, Manutenção e Hipertrofia ficam na mesma linha, e o número de calorias acompanha o tamanho do anel (inclusive de lado)." },
+      { "t": "melhoria", "x": "Corpo, Calculadoras e Config: os campos passam para uma coluna quando o nome ficaria espremido em quatro linhas." }
+    ]
+  },
+  {
     "v": "ng-modular-96", "data": "03/12/2026",
     "titulo": "Textos pequenos voltam ao tamanho certo e cartões não quebram com a fonte maior",
     "itens": [

@@ -2272,3 +2272,33 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .mxt th{ white-space:normal; overflow-wrap:break-word; padding-inline-start:4px; }   /* "g por dia" e "g por kg" quebram em 2 linhas em vez de se sobrepor */
 .mxt th:first-child{ padding-inline-start:0; }
 .hint.formato-lead{ font-size:var(--fs-sm); }
+
+/* ng-97 — reanálise (itens médios e baixos): com a fonte do celular em 130 % ou mais, controles compactos e cartões deixam de espremer o texto.
+   Regra geral: rótulos de controles compactos crescem no máximo até ~12,6 px (piso de 12 px mantido); blocos de leitura continuam seguindo a fonte do sistema. */
+.week-trail-lbl{ font-size:max(12px, min(var(--fs-2xs), 3.5vw)); letter-spacing:.02em; }   /* TER / QUA e SEX / SÁB não encostam um no outro */
+.metaring-wrap{ justify-content:center; }
+.metaring-svg{ inline-size:5.625rem; block-size:5.625rem; }   /* o anel cresce junto com o texto; quando falta espaço ele fica centralizado em cima do texto */
+.metaring-info{ flex:1 1 9rem; min-inline-size:0; }
+#seg-objetivo button{ font-size:max(12px, min(0.75rem, 3.5vw)); padding-inline:3px; letter-spacing:0; }   /* Emagrecimento · Manutenção · Hipertrofia cabem numa linha em 360 px até com fonte 130 % */
+.field-row{ grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr)); }   /* 2 colunas no tamanho normal (7,5 rem = 120 px, igual ao original); 1 coluna quando o rótulo ficaria em 4 linhas */
+.mgrid{ grid-template-columns:repeat(auto-fit,minmax(min(100%,7.25rem),1fr)); }   /* 2 colunas até 320 px no tamanho normal; 1 coluna quando a fonte cresce e o rótulo ficaria espremido */
+.da-anel{ container-type:inline-size; }
+.da-centro b{ font-size:min(2rem, 24cqw); }   /* o número de calorias nunca passa de ~quarto do anel, em retrato ou paisagem */
+@media (max-width:600px){
+  :root .bottomnav .tab-btn{ font-size:max(12px, min(0.75rem, 3.4vw)); letter-spacing:.02em; }   /* "TREINO" não encosta nas bordas da pílula ativa */
+}
+@media (max-width:460px){
+  .subtabs-wrap .tab-btn{ font-size:max(12px, min(0.75rem, 3.4vw)); }
+}
+/* indicador de rolagem nas sub-abas (Treino, Corpo): as bordas que ainda têm conteúdo escondido ficam esmaecidas; sem rolagem, nada muda */
+@supports (animation-timeline:scroll()){
+  @property --fade-e{ syntax:"<length>"; inherits:false; initial-value:0px; }
+  @property --fade-d{ syntax:"<length>"; inherits:false; initial-value:0px; }
+  @keyframes ng-fade-rolagem{ 0%{ --fade-e:0px; --fade-d:28px; } 10%{ --fade-e:28px; --fade-d:28px; } 90%{ --fade-e:28px; --fade-d:28px; } 100%{ --fade-e:28px; --fade-d:0px; } }
+  .subtabs-wrap{
+    animation:ng-fade-rolagem linear both; animation-timeline:scroll(self inline);
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 var(--fade-e), #000 calc(100% - var(--fade-d)), transparent 100%);
+            mask-image:linear-gradient(to right, transparent 0, #000 var(--fade-e), #000 calc(100% - var(--fade-d)), transparent 100%);
+  }
+}
+
