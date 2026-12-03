@@ -1,5 +1,15 @@
 [
   {
+    "v": "ng-modular-93", "data": "03/12/2026",
+    "titulo": "Texto que acompanha o tamanho de fonte do celular",
+    "itens": [
+      { "t": "novo", "x": "O texto do app passa a crescer e diminuir junto com o tamanho de fonte que você escolheu nas configurações do Android (Chrome)." },
+      { "t": "melhoria", "x": "Nenhum texto fica menor que 12 px: legendas, macros e rótulos ganharam leitura mais confortável." },
+      { "t": "melhoria", "x": "Dias do gráfico de cargas e botões de texto ganharam área de toque de 44 px, sem mudar o desenho." },
+      { "t": "novo", "x": "Atalhos no ícone do app instalado: Começar treino e Registrar medição." }
+    ]
+  },
+  {
     "v": "ng-modular-92", "data": "03/12/2026",
     "titulo": "Voltar do celular também fecha o menu +",
     "itens": [

@@ -12612,6 +12612,26 @@ function resumoParaTreinador(){
     volume: MUSCLE_ORDER.filter(m=> (plan[m]||0) > 0).map(m=>({musculo:MUSCLE_LANDMARKS[m].label, realizado:real[m]||0, planejado:plan[m], minimo:MUSCLE_LANDMARKS[m].mev, ideal:MUSCLE_LANDMARKS[m].mav, teto:MUSCLE_LANDMARKS[m].mrv}))
   };
 }
+/* Atalhos do ícone do app (manifest "shortcuts"): ?atalho=treino | medicao. Só leva à tela certa — não salva nada. */
+(function(){
+  let a = ""; try{ a = new URLSearchParams(location.search).get("atalho") || ""; }catch(_){}
+  if(a !== "treino" && a !== "medicao") return;
+  try{ history.replaceState(history.state, "", location.pathname + location.hash); }catch(_){}
+  let n = 0;
+  const t = setInterval(()=>{
+    if(++n > 40){ clearInterval(t); return; }
+    if(!(state && state.perfil) || document.querySelector("#modal-root .modal")) return;   // ainda carregando, ou no cadastro inicial
+    clearInterval(t);
+    if(a === "medicao"){
+      showTab("corpo");
+      setTimeout(()=>{ const el = document.getElementById("m-peso"); if(el){ revelaPainelDe(el); el.scrollIntoView({block:"center"}); el.focus({preventScroll:true}); } }, 80);
+    } else {
+      showTab("painel");
+      const b = document.getElementById("btn-treino-ao-vivo");
+      if(b && !b.hidden && b.offsetParent !== null && b.dataset.acao === "treino") b.click(); else { showTab("treino"); showToast("Sem treino para começar agora: hoje é descanso ou o treino já foi concluído."); }
+    }
+  }, 300);
+})();
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
 try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries}; }catch(e){}
 })();
