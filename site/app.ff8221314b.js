@@ -139,6 +139,7 @@ const ICONS = {
   refresh:  ["M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8","M21 3v5h-5","M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16","M8 16H3v5"],
   search:   ["m21 21-4.34-4.34","M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"],
   x:        ["M18 6 6 18","m6 6 12 12"],
+  check:    ["M20 6 9 17l-5-5"],
   alert:    ["m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3","M12 9v4","M12 17h.01"]
 };
 const ic = (name, cls)=> '<svg class="ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-'+name+'"/></svg>';
@@ -1724,7 +1725,7 @@ async function initStore(){
   const faltam = new Set(["perfil","settings","rotina","checkins","medicoes","fotos"]);
   const marca = k=>{ faltam.delete(k); if(!faltam.size) fimCarregamento(); };
   let falhaAvisada = false;   // v98 F7: erro de leitura não passa em silêncio (avisa uma vez por abertura)
-  const falha = k=>{ if(!falhaAvisada){ falhaAvisada = true; showToast("Não consegui carregar todos os seus dados. Confira a conexão e abra o app de novo."); } marca(k); };
+  const falha = k=>{ if(!falhaAvisada){ falhaAvisada = true; showToast("Não consegui carregar todos os seus dados. Confira a conexão e abra o app de novo."); mostraBannerErro("carga", "Não consegui carregar todos os seus dados. Confira a conexão e tente de novo.", ()=> location.reload()); } marca(k); };
 
   unsubs.push(db.doc("config/perfil").onSnapshot(snap=>{
     state.perfil = snap.exists ? snap.data() : null;
@@ -1845,7 +1846,7 @@ function syncEstado(){
   if(window.ngNuvem){ const e = window.ngNuvem.estado(); return {k:e.k, n:e.n||0}; }   // B1: estado real da sincronização com a conta
   if(window.bffRuntime) return {k:"saved", n:0};   // A1: gravação local no aparelho, não depende de internet
   if(navigator.onLine === false) return {k:"offline", n};
-  if(n > 0) return {k:"pending", n};
+  if(n > 0) return {k: (flushAttempt >= 2 && !flushing) ? "erro" : "pending", n};   // PR-1: a 2ª falha seguida de gravação vira erro (alerta + banner)
   return {k:"saved", n};
 }
 function syncHora(){
@@ -1857,9 +1858,9 @@ function syncTextos(k, n){
   return ({
     loading: {ic:"refresh", txt:"Conectando", full:"Conectando para buscar seus dados…"},
     syncing: {ic:"refresh", txt:"Sincronizando", full:"Sincronizando com a sua conta…"},
-    erro:    {ic:"cloud-off", txt: n===1 ? "1 pendente" : n+" pendentes", full: alt+" ainda não chegaram à nuvem. Estão guardadas neste aparelho e o app tenta de novo sozinho. Toque para tentar agora."},
-    saved:   {ic:"cloud-check", txt:"Salvo", full:"Tudo salvo"+(window.ngNuvem ? " e sincronizado com a sua conta" : (window.bffRuntime ? " neste aparelho" : ""))+(hora ? " — última gravação às "+hora : "")+"."},
+    saved:   {ic:"check", txt:"Salvo", full:"Tudo salvo"+(window.ngNuvem ? " e sincronizado com a sua conta" : (window.bffRuntime ? " neste aparelho" : ""))+(hora ? " — última gravação às "+hora : "")+"."},
     pending: {ic: flushing ? "refresh" : "cloud", txt: n===1 ? "1 pendente" : n+" pendentes", full: alt+" aguardando para salvar. Toque para tentar agora."},
+    erro:    {ic:"alert", txt:"Erro ao salvar", full: alt+" ainda não chegaram à nuvem. Estão guardadas neste aparelho e o app tenta de novo sozinho. Toque para tentar agora."},
     offline: {ic:"cloud-off", txt:"Sem conexão", full:"Sem conexão"+(n ? ". "+(n===1 ? "1 alteração está guardada neste aparelho e será enviada" : n+" alterações estão guardadas neste aparelho e serão enviadas")+" ao reconectar." : ". O que você registrar fica guardado e é enviado ao reconectar.")},
     local:   {ic:"cloud-off", txt:"Modo local", full:"Modo local: o que você registrar vale só até fechar o app."}
   })[k];
@@ -1869,15 +1870,40 @@ function updateSyncPill(){
   if(!b) return;
   const {k, n} = syncEstado();
   const L = syncTextos(k, n);
-  b.dataset.state = k;
-  if(flushing || k === "loading" || k === "syncing") b.dataset.busy = "1"; else delete b.dataset.busy;
-  b.innerHTML = ic(L.ic)+'<span class="sync-txt">'+L.txt+'</span>';
+  const assina = k+"|"+L.ic+"|"+L.txt+"|"+(flushing ? 1 : 0);
+  if(b.dataset.sig !== assina){   // só redesenha o ícone quando algo mudou: a animação do check não repete a cada chamada
+    b.dataset.state = k;
+    if(flushing || k === "loading" || k === "syncing") b.dataset.busy = "1"; else delete b.dataset.busy;
+    b.dataset.novo = updateSyncPill._k !== undefined && updateSyncPill._k !== k ? "1" : "0";
+    b.innerHTML = ic(L.ic)+'<span class="sync-txt">'+L.txt+'</span>';
+    b.dataset.sig = assina;
+  }
   b.setAttribute("aria-label", L.full);
   b.title = L.full;
+  bannerDaGravacao(k, n);
   const live = document.getElementById("sync-live");
   if(live && updateSyncPill._k !== undefined && updateSyncPill._k !== "loading" && updateSyncPill._k !== k) live.textContent = L.full;
   updateSyncPill._k = k;
 }
+/* banner padrão de erro (TOP-12): aparece no topo de qualquer tela quando a gravação falha seguidas vezes ou os dados não carregam, sempre com "Tentar de novo" */
+let _bannerOrigem = null, _bannerAcao = null;
+function mostraBannerErro(origem, texto, acao){
+  const b = document.getElementById("erro-banner"), t = document.getElementById("erro-banner-tx");
+  if(!b || !t) return;
+  _bannerOrigem = origem; _bannerAcao = acao;
+  if(t.textContent !== texto) t.textContent = texto;
+  b.hidden = false;
+}
+function escondeBannerErro(origem){
+  if(origem && _bannerOrigem !== origem) return;
+  const b = document.getElementById("erro-banner"); if(b) b.hidden = true;
+  _bannerOrigem = null; _bannerAcao = null;
+}
+function bannerDaGravacao(k, n){
+  if(k === "erro") mostraBannerErro("gravacao", "Não consegui salvar "+(n === 1 ? "1 alteração" : n+" alterações")+". Elas ficam guardadas neste aparelho e eu continuo tentando.", ()=>{ const pil = document.getElementById("sync-pill"); if(pil) pil.click(); });   // o toque na pílula já sabe tentar de novo (fila local ou nuvem)
+  else escondeBannerErro("gravacao");
+}
+document.addEventListener("click", (e)=>{ if(e.target.closest && e.target.closest("#erro-banner-retry") && _bannerAcao) _bannerAcao(); });
 (function setupSyncPill(){
   const b = document.getElementById("sync-pill");
   if(!b) return;
@@ -1885,6 +1911,7 @@ function updateSyncPill(){
     const {k, n} = syncEstado();
     if(window.ngNuvem && (k === "pending" || k === "erro" || k === "offline")){ window.ngNuvem.sincronizar(); showToast(k === "offline" ? syncTextos(k, n).full : "Tentando sincronizar agora…", {perto:"pilula"}); }
     else if(k === "pending"){ flushAttempt = 0; scheduleFlush(true); showToast("Tentando salvar agora…", {perto:"pilula"}); }
+    else if(k === "erro"){ flushAttempt = 0; scheduleFlush(true); showToast("Tentando salvar de novo…", {perto:"pilula"}); }
     else showToast(syncTextos(k, n).full, {perto:"pilula"});
   });
   updateSyncPill();
@@ -1964,6 +1991,7 @@ function showTab(name){
     name = par[0];
   }
   const mainName = abaPrincipal(name);
+  document.documentElement.dataset.aba = mainName;   // o CSS esconde a faixa de treino do topo dentro da aba Treino
   if(GRUPOS_SECOES[mainName]) subAtual[mainName] = name;
   document.querySelectorAll(".view").forEach(v=>{
     const id = v.id.replace("view-","");
@@ -8530,23 +8558,56 @@ function encerraSessaoTreino(){
   try{ localStorage.removeItem(SESSAO_CHAVE); }catch(e){}
   atualizaFaixaSessao();
 }
+/* cronômetro da sessão: m:ss (ou h:mm:ss a partir de uma hora) contado desde que o Treino ao vivo foi aberto hoje */
 function textoTempoSessao(t0){
-  const m = Math.max(0, Math.floor((Date.now() - t0) / 60000));
-  if(m < 1) return "começou agora";
-  if(m < 60) return "há "+m+" min";
-  const h = Math.floor(m / 60), r = m % 60;
-  return "há "+h+" h"+(r ? " "+r+" min" : "");
+  const tot = Math.max(0, Math.floor((Date.now() - t0) / 1000));
+  const h = Math.floor(tot / 3600), m = Math.floor((tot % 3600) / 60), sg = tot % 60;
+  const dois = n=> (n < 10 ? "0" : "")+n;
+  return h ? h+":"+dois(m)+":"+dois(sg) : m+":"+dois(sg);
+}
+function textoMinSeg(seg){ seg = Math.max(0, Math.round(seg)); return Math.floor(seg / 60)+":"+((seg % 60) < 10 ? "0" : "")+(seg % 60); }
+/* onde a pessoa está no treino de hoje: exercício atual (o primeiro ainda sem resolver), série X de Y, fração das séries feitas e descanso em curso */
+function resumoSessaoAoVivo(){
+  const iso = todayISO();
+  const day = state.rotina && state.rotina[treinoKey(iso)];
+  const exs = (day && day.ativo && day.exercicios) || [];
+  if(!exs.length) return null;
+  const c = state.checkins && state.checkins[iso];
+  let feitas = 0, total = 0, atual = -1, nome = "", n = 0, prev = 0;
+  exs.forEach((exBase, k)=>{
+    const ex = exDoDia(exBase, iso, k), e = estadoEx(c, k, ex);
+    total += e.prev; feitas += e.resolvido ? e.prev : Math.min(e.n, e.prev);
+    if(atual < 0 && !e.resolvido){ atual = k; nome = ex.nome; n = e.n; prev = e.prev; }
+  });
+  let descanso = null;
+  Object.keys(restTimers).forEach(k=>{ const t = restTimers[k]; if(t && t.remaining > 0 && (!descanso || Number(k) === atual)) descanso = t.remaining; });
+  return {atual, nome, serie: Math.min(n + 1, prev || 1), de: prev, pct: total ? Math.round(feitas / total * 100) : 0, completo: atual < 0, descanso, exercicios: exs.length, feitas, total};
 }
 function atualizaFaixaSessao(){
   const el = document.getElementById("sessao-faixa");
   if(!el) return;
   const s = sessaoTreino();
   const modalAberto = !!document.querySelector("#modal-root .modal");
+  const root = document.documentElement;
   el.hidden = !s || modalAberto;
-  document.documentElement.classList.toggle("tem-faixa-treino", !!s && !modalAberto);
-  if(s){ const t = document.getElementById("sf-tempo"); if(t) t.textContent = textoTempoSessao(s.t0); }
+  root.classList.toggle("tem-faixa-treino", !!s && !modalAberto);
+  root.classList.toggle("treino-ao-vivo", !!s);   // o logo do topo pulsa enquanto há treino em andamento
+  if(!s || el.hidden) return;
+  const r = resumoSessaoAoVivo();
+  const poe = (id, tx)=>{ const o = document.getElementById(id); if(o && o.textContent !== tx) o.textContent = tx; };
+  if(r){
+    poe("sf-ex", r.completo ? "Treino completo" : r.nome);
+    poe("sf-serie", r.completo ? (r.exercicios === 1 ? "1 exercício feito" : r.exercicios+" exercícios feitos") : "Série "+r.serie+" de "+r.de);
+    poe("sf-tempo", r.descanso != null ? "Descanso "+textoMinSeg(r.descanso) : textoTempoSessao(s.t0));
+    if(r.descanso != null) el.dataset.descanso = "1"; else delete el.dataset.descanso;
+    el.style.setProperty("--sf-p", r.pct+"%");
+    const b = document.getElementById("sf-barra"); if(b) b.setAttribute("aria-valuenow", String(r.pct));
+  }else{
+    poe("sf-ex", "Treino em andamento"); poe("sf-serie", ""); poe("sf-tempo", textoTempoSessao(s.t0));
+    delete el.dataset.descanso; el.style.setProperty("--sf-p", "0%");
+  }
 }
-setInterval(atualizaFaixaSessao, 30000);
+setInterval(atualizaFaixaSessao, 1000);   // cronômetro e descanso andam de segundo em segundo (só mexe no texto quando muda)
 setTimeout(atualizaFaixaSessao, 0);   // após recarregar a página, a faixa volta se o treino de hoje ficou em andamento
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) atualizaFaixaSessao(); });
 (function ligaFaixaSessao(){
@@ -12675,6 +12736,7 @@ function render(){
     const cur = visibleViewId();
     Object.keys(SECTION_RENDERERS).forEach(id=>{ if(id === cur) renderSection(id); else dirtyViews.add(id); });
   });
+  atualizaFaixaSessao();   // exercício, série e progresso da faixa do topo acompanham cada registro
 }
 function renderAll(){ preservandoRolagem(()=>{ Object.keys(SECTION_RENDERERS).forEach(renderSection); applyAccentSkin(); applyGameMode(); renderNivel(); }); }   // impressão/exportação e testes
 
@@ -12866,5 +12928,5 @@ function resumoParaTreinador(){
   desenha(null);
 })();
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
-try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado}; }catch(e){}
+try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro}; }catch(e){}
 })();

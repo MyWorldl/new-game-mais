@@ -58,6 +58,7 @@
 3 corpo-polimento
 3 perfil-polimento
 3 hoje-polimento
+1 topo-ao-vivo
 3 treino-polimento
 3 ranking-abas
 3 voltar-modal

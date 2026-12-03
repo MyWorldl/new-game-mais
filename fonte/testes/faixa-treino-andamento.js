@@ -1,4 +1,4 @@
-// Faixa "Treino em andamento" (ng-modular-76): aparece ao fechar o treino ao vivo no meio, leva de volta ao treino, some ao concluir, no X e na virada do dia.
+// Faixa "Treino em andamento" (ng-modular-76; PR-1 / ng-modular-100: mora no topo, com exercício, série e cronômetro): aparece ao fechar o treino ao vivo no meio, leva de volta ao treino, some ao concluir, no X e na virada do dia.
 // Uso: node faixa-treino-andamento.js http://localhost:8791
 const { chromium } = require('playwright');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
@@ -21,7 +21,7 @@ async function abre(b, w, touch) {
   await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
   return { c, p };
 }
-const faixa = p => p.evaluate(() => { const e = document.getElementById('sessao-faixa'); const r = e.getBoundingClientRect(); const bn = document.getElementById('bottomnav'); return { hidden: e.hidden, shown: r.width > 0 && getComputedStyle(e).display !== 'none', tempo: document.getElementById('sf-tempo').textContent, w: Math.round(r.width), btnH: Math.round(e.querySelector('[data-sf-retomar]').getBoundingClientRect().height), xH: Math.round(e.querySelector('[data-sf-fim]').getBoundingClientRect().height), bottom: Math.round(r.bottom), bnTop: bn && getComputedStyle(bn).position === 'fixed' ? Math.round(bn.getBoundingClientRect().top) : null, sw: document.documentElement.scrollWidth - innerWidth }; });
+const faixa = p => p.evaluate(() => { const e = document.getElementById('sessao-faixa'); const r = e.getBoundingClientRect(); const bn = document.getElementById('bottomnav'); return { hidden: e.hidden, shown: r.width > 0 && getComputedStyle(e).display !== 'none', tempo: document.getElementById('sf-tempo').textContent, w: Math.round(r.width), btnH: Math.round(e.querySelector('[data-sf-retomar]').getBoundingClientRect().height), xH: Math.round(e.querySelector('[data-sf-fim]').getBoundingClientRect().height), noTopo: !!e.closest('.topbar'), abaixoDoTitulo: r.top >= document.querySelector('.topbar .brand').getBoundingClientRect().bottom - 1, sw: document.documentElement.scrollWidth - innerWidth }; });
 const abreTreino = p => p.evaluate(() => { const bt = document.getElementById('btn-treino-ao-vivo'); bt.dataset.acao = 'treino'; bt.click(); });
 (async () => {
   const b = await chromium.launch();
@@ -36,9 +36,9 @@ const abreTreino = p => p.evaluate(() => { const bt = document.getElementById('b
     await p.evaluate(() => document.querySelector('.modal-backdrop').click()); await p.waitForTimeout(500);   // fecha tocando fora
     f = await faixa(p);
     t(L + 'ao fechar no meio do treino, a faixa aparece', !f.hidden && f.shown, JSON.stringify(f));
-    t(L + 'a faixa diz há quanto tempo começou', /começou agora|há \d+ min/.test(f.tempo), f.tempo);
+    t(L + 'a faixa mostra o cronômetro da sessão (m:ss)', /^\d+:\d\d(:\d\d)?$/.test(f.tempo), f.tempo);
     t(L + 'alvos de 44 px (Retomar e X)', f.btnH >= 44 && f.xH >= 44, JSON.stringify([f.btnH, f.xH]));
-    if (mobile) t(L + 'fica acima da barra inferior, com folga de 8 px ou mais', f.bnTop != null && f.bnTop - f.bottom >= 8, JSON.stringify([f.bottom, f.bnTop]));
+    t(L + 'a faixa mora dentro do topo, abaixo da linha do título', f.noTopo && f.abaixoDoTitulo, JSON.stringify([f.noTopo, f.abaixoDoTitulo]));
     t(L + 'sem rolagem lateral', f.sw <= 0, f.sw);
     await p.evaluate(() => document.getElementById('tab-perfil').click()); await p.waitForTimeout(500);
     t(L + 'a faixa acompanha a pessoa em outra tela (Perfil)', (await faixa(p)).shown);
@@ -75,7 +75,7 @@ const abreTreino = p => p.evaluate(() => { const bt = document.getElementById('b
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove())); await p.evaluate(() => window.__ngAtualizaFaixa && 0);
     await p.waitForTimeout(300);
     f = await faixa(p);
-    t(L + 'ao recarregar no mesmo dia, a faixa volta com o tempo certo', f.shown && /há 2 h 5 min/.test(f.tempo), JSON.stringify(f));
+    t(L + 'ao recarregar no mesmo dia, a faixa volta com o tempo certo', f.shown && /^2:05:0\d$/.test(f.tempo), JSON.stringify(f));
     t(L + 'sem erros de JS', p.errs.length === 0, p.errs.join('|'));
     await c.close();
   }
