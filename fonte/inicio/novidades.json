@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-90", "data": "03/12/2026",
+    "titulo": "Ajustes finos vistos no celular: Ranking e Treino",
+    "itens": [
+      { "t": "correcao", "x": "Ranking: os filtros (Combinado, Nível e XP, Sequência e Treinos) não cortam mais o texto em telas estreitas; ficam em duas linhas de dois." },
+      { "t": "correcao", "x": "Treino: a aba escolhida (como o Ranking) sempre aparece inteira na barra de abas, sem ficar escondida na borda." },
+      { "t": "melhoria", "x": "Treino › Plano: o cabeçalho de \"Escolher outro formato\" fica compacto, com os formatos logo abaixo do título e sem espaço vazio." }
+    ]
+  },
+  {
     "v": "ng-modular-89", "data": "02/12/2026",
     "titulo": "Polimento, segunda parte: humor do dia, Cardápio, Evolução e Desfazer",
     "itens": [
