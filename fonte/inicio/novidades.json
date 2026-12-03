@@ -1,5 +1,13 @@
 [
   {
+    "v": "ng-modular-98", "data": "03/12/2026",
+    "titulo": "Modo Foco no treino e ordem dos cards da Hoje do seu jeito",
+    "itens": [
+      { "t": "novo", "x": "Treino > Plano ganhou o alternador Lista | Foco. No Foco aparece um exercício por vez, com a série atual em destaque, carga, esforço e descanso já abertos, atalhos para o exercício anterior e o próximo, e o botão Repetir para lançar a mesma quantidade da série anterior." },
+      { "t": "novo", "x": "Na Hoje, o botão Organizar a Hoje (no fim da tela) deixa você subir e descer os cards na ordem que preferir. O treino de hoje e os avisos continuam no topo, e dá para restaurar a ordem original." }
+    ]
+  },
+  {
     "v": "ng-modular-97", "data": "03/12/2026",
     "titulo": "Menus e cartões mais arrumados quando a fonte do celular está grande",
     "itens": [

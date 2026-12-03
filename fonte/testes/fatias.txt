@@ -117,3 +117,5 @@
 3 texto-alvos
 3 voltar-aba
 3 escala-controles
+2 treino-foco-alternador
+4 hoje-reordenar
