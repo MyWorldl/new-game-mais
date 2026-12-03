@@ -30,7 +30,7 @@
        desligado: !podeFeito, run(){ quick.click(); }}
     ];
   }
-  let lista = [], fechaTimer = null;
+  let lista = [], fechaTimer = null, tokenFab = null;
   const aberto = ()=> fab.getAttribute("aria-expanded") === "true";
   function monta(){
     lista = itens();
@@ -53,6 +53,10 @@
     fab.setAttribute("aria-expanded", "true");
     requestAnimationFrame(()=> menu.classList.add("on"));
     const p = menu.querySelector(".na-item"); if(p) p.focus();
+    if(window.ngVoltar && !tokenFab){   // Voltar do Android fecha o menu em vez de sair do app
+      tokenFab = { fecha(){ tokenFab = null; fecha(true); } };
+      window.ngVoltar.empilha(tokenFab);
+    }
   }
   function fecha(volta){
     if(!aberto()) return;
@@ -61,6 +65,7 @@
     clearTimeout(fechaTimer);
     fechaTimer = setTimeout(()=>{ menu.hidden = true; }, reduz() ? 0 : 200);
     if(volta) fab.focus();
+    if(tokenFab && window.ngVoltar){ const tk = tokenFab; tokenFab = null; window.ngVoltar.desempilha(tk); }
   }
   fab.addEventListener("click", ()=>{ aberto() ? fecha(true) : abre(); });
   menu.addEventListener("click", (e)=>{
