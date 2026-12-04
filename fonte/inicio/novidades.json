@@ -1,5 +1,13 @@
 [
   {
+    "v": "ng-modular-105", "data": "04/12/2026",
+    "titulo": "Cardápio: um emoji para cada grupo de alimento",
+    "itens": [
+      { "t": "novo", "x": "Em Meus alimentos e em Monte seu cardápio, cada grupo ganhou o seu emoji: Proteínas, Carboidratos, Leguminosas, Frutas, Vegetais e Gorduras ficam mais fáceis de achar na lista." },
+      { "t": "melhoria", "x": "Na lista de compras, os grupos (Proteínas, Carboidratos e leguminosas, Frutas e vegetais, Gorduras) também mostram o emoji, ao lado do nome e da contagem." },
+      { "t": "melhoria", "x": "O emoji é só um apoio visual: o nome do grupo continua escrito e o leitor de tela lê só o nome. A lista copiada ou compartilhada segue sem emoji." }
+    ]
+  },  {
     "v": "ng-modular-104", "data": "04/12/2026",
     "titulo": "Dieta: cada macro com a sua forma, além da cor",
     "itens": [
