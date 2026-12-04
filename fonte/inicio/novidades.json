@@ -1,5 +1,13 @@
 [
   {
+    "v": "ng-modular-104", "data": "04/12/2026",
+    "titulo": "Dieta: cada macro com a sua forma, além da cor",
+    "itens": [
+      { "t": "novo", "x": "Em Calorias e macros, Proteína é um círculo, Carboidrato é um quadrado e Gordura é um triângulo. A forma aparece no meio de cada fatia do anel, na lista ao lado e na tabela Distribuição por macro." },
+      { "t": "melhoria", "x": "Quem não distingue bem azul, amarelo e magenta agora reconhece cada macro só pela forma; o nome e os gramas continuam escritos em todas as linhas." },
+      { "t": "melhoria", "x": "Os marcadores da lista e da tabela ficaram um pouco maiores (14 px) e mantêm as mesmas cores nos temas claro e escuro." }
+    ]
+  },  {
     "v": "ng-modular-103", "data": "04/12/2026",
     "titulo": "Treino: Foco mais claro, fim de treino com resumo e aviso de registro não salvo",
     "itens": [
