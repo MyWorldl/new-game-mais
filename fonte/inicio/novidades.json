@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-111", "data": "04/12/2026",
+    "titulo": "Hoje: toque num dia da semana para ver o que aconteceu nele",
+    "itens": [
+      { "t": "novo", "x": "Em Hoje, cada dia da semana virou um botão: toque e abre um painel com o treino daquele dia e se foi concluído, protegido, ficou para depois, é o próximo ou é descanso." },
+      { "t": "novo", "x": "Num dia que ficou para depois, o painel já traz o botão \"Fazer este treino hoje\"; no dia de hoje, o atalho \"Ir para o treino\"." },
+      { "t": "melhoria", "x": "O painel desliza de leve ao abrir e não se mexe se o aparelho estiver com \"Reduzir movimento\"; dá para abrir com o teclado e ele cabe com a fonte a 130 %." }
+    ]
+  },
+  {
     "v": "ng-modular-110", "data": "04/12/2026",
     "titulo": "Cardápio: dia de hoje marcado, seletor fixo, macros por refeição e total do dia com barras",
     "itens": [

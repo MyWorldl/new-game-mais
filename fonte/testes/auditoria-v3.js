@@ -68,6 +68,8 @@ const tema = async (p, k, modo) => {
         el.querySelectorAll('button, a[href], [role="button"], input:not([type="hidden"]), select, summary').forEach(x => {
           const r = x.getBoundingClientRect(); if (r.width === 0 || r.height === 0 || getComputedStyle(x).visibility === 'hidden') return;
           if (x.closest('[hidden]') || x.closest('[aria-hidden="true"]')) return;
+          // exceção única e justificada: as 7 cápsulas da semana (Hoje) dividem uma linha de ~256 px; altura 44+ e largura >= 28 px (WCAG 2.5.8 pede 24) com 6 px de respiro
+          if (x.matches('#week-dots .dot')) { if (r.height < 44 - 0.5 || r.width < 28) out.push('dot ' + Math.round(r.width) + 'x' + Math.round(r.height)); return; }
           if (Math.min(r.width, r.height) < 44 - 0.5 && !x.closest('.skip-link') && !(x.tagName === 'A' && getComputedStyle(x).display === 'inline')) out.push((x.id || x.className || x.tagName).toString().slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
         });
         return out.slice(0, 6);

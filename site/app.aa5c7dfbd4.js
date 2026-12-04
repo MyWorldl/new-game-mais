@@ -6488,10 +6488,53 @@ function salvarRegistrosHoje(){
 }
 document.addEventListener("input", (e)=>{ if(e.target && /^rh-(sono|passos|cardio)$/.test(e.target.id)) e.target.dataset.sujo = "1"; });
 document.addEventListener("click", (e)=>{ if(e.target.closest && e.target.closest("#rh-salvar")) salvarRegistrosHoje(); });
+/* HOJ-17: tocar numa cápsula da semana abre o painel daquele dia (feito / protegido / ficou para depois / próximo / descanso) */
+let weekDayInfo = {}, weekDayOpen = null, weekDayFlip = 0;
+function renderWeekDayPanel(animar){
+  const el = document.getElementById("week-day-panel");
+  if(!el) return;
+  const info = weekDayOpen && weekDayInfo[weekDayOpen];
+  if(!info){ weekDayOpen = null; el.hidden = true; el.innerHTML = ""; return; }
+  const day = state.rotina[treinoKey(info.iso)] || {nome:"", ativo:false, exercicios:[]};
+  const exs = (day.exercicios || []);
+  const ck = state.checkins[info.iso];
+  let chip, txt;
+  if(info.isFrozen){ chip = '<span class="wkd-chip frozen">'+ic("snow")+' Protegido</span>'; txt = "Um congelamento cobriu este dia: a sequência continuou."; }
+  else if(info.isDone){ chip = '<span class="wkd-chip done">✓ '+(ck && ck.leve ? "Dia leve" : "Concluído")+'</span>'; txt = ""; }
+  else if(info.perdido){ chip = '<span class="wkd-chip lost">✕ Ficou para depois</span>'; txt = "Sem treino registrado nesse dia. Sem problema: dá para fazer hoje."; }
+  else if(info.ativo && info.isToday){ chip = '<span class="wkd-chip today">○ Hoje</span>'; txt = "Treino de hoje ainda não concluído."; }
+  else if(info.ativo){ chip = '<span class="wkd-chip next">○ Próximo</span>'; txt = "Treino planejado para este dia."; }
+  else { chip = '<span class="wkd-chip rest">Descanso</span>'; txt = info.antes ? "Este dia é anterior ao seu cadastro e não entra na conta." : "Dia de descanso: recuperar também faz parte do treino."; }
+  let prog = "";
+  if(info.ativo && exs.length){
+    if(ck && info.isDone && !ck.leve){ try{ const r = resumoDia(ck, day); prog = r.ok+" de "+r.total+" completos"; }catch(_){ prog = exs.length+" exercícios"; } }
+    else prog = exs.length+" exercício"+(exs.length===1?"":"s");
+  }
+  let acao = "";
+  if(info.perdido && treinosPerdidos().some(p=> p.iso === info.iso)) acao = '<button type="button" class="btn small primary" data-recup="'+info.iso+'">Fazer este treino hoje</button>';
+  else if(info.isToday && info.ativo && !info.isDone) acao = '<button type="button" class="btn small primary" data-goto="treino">Ir para o treino</button>';
+  el.innerHTML =
+    '<div class="wkd-head"><div><div class="wkd-title">'+escapeHtml(info.ativo ? (day.nome || DAY_FULL[info.wd]) : DAY_FULL[info.wd])+'</div>'+
+    '<div class="wkd-sub">'+DAY_FULL[info.wd]+' · '+fmtDateBR(info.iso)+(info.isToday?' · hoje':'')+(prog ? ' · '+prog : '')+'</div></div>'+chip+'</div>'+
+    (txt ? '<div class="wkd-txt">'+escapeHtml(txt)+'</div>' : '')+
+    (acao ? '<div class="wkd-act">'+acao+'</div>' : '');
+  if(animar){ weekDayFlip = 1 - weekDayFlip; el.classList.remove("dpa","dpb"); void el.offsetWidth; el.classList.add(weekDayFlip ? "dpa" : "dpb"); }
+  el.hidden = false;
+}
+document.addEventListener("click", (e)=>{
+  const b = e.target.closest && e.target.closest("#week-dots .dot[data-iso]");
+  if(!b) return;
+  const iso = b.dataset.iso;
+  weekDayOpen = (weekDayOpen === iso) ? null : iso;
+  document.querySelectorAll("#week-dots .dot").forEach(d=>{ const on = d.dataset.iso === weekDayOpen; d.setAttribute("aria-expanded", String(on)); d.classList.toggle("sel", on); });
+  renderWeekDayPanel(true);
+});
 function renderWeekDots(){
   const days = weekRange(todayISO());
   const wrap = document.getElementById("week-dots");
+  const focoIso = (wrap.contains(document.activeElement) && document.activeElement.dataset) ? document.activeElement.dataset.iso : null;
   wrap.innerHTML = "";
+  weekDayInfo = {};
   const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
   const inicio = getTrackingStartISO();   // dias antes do cadastro não entram na conta (a meta da semana já fazia isso: assim "de N" e a meta combinam)
   let done=0, total=0;
@@ -6503,15 +6546,24 @@ function renderWeekDots(){
     const isToday = iso === todayISO();
     const isFrozen = freezeUsedSet.has(iso);
     if(ativo){ total++; if(isDone) done++; }
-    const el = document.createElement("div");
+    const el = document.createElement("button");
+    el.type = "button";
+    el.dataset.iso = iso;
     const perdido = ativo && !isDone && !isFrozen && iso < todayISO();   // PR-2: dia de treino que passou sem concluir ("ficou para depois")
     el.className = "dot" + (isDone?" done":"") + (isDone && state.checkins[iso].leve ? " leve" : "") + (!ativo?" rest":"") + (isToday?" today":"") + (isFrozen?" frozen":"") + (perdido?" lost":"");
     const wd = dayKeyFromISO(iso);
     const glifo = isFrozen ? ic("snow") : (isDone ? "✓" : (perdido ? "✕" : (ativo ? "○" : "")));
     el.innerHTML = '<span class="d-n">'+DAY_LABEL[wd]+'</span><span class="d-s" aria-hidden="true">'+glifo+'</span>';
     el.title = DAY_FULL[wd] + (isFrozen ? " — protegido por congelamento" : (ativo ? (isDone ? (state.checkins[iso].leve ? " — dia leve" : " — concluído") : (perdido ? " — ficou para depois" : (isToday ? " — hoje" : " — próximo"))) : (antes ? " — antes do seu cadastro" : " — descanso")));
+    weekDayInfo[iso] = {iso, wd, ativo, antes, isDone, isToday, isFrozen, perdido};
+    el.setAttribute("aria-expanded", String(weekDayOpen === iso));
+    el.setAttribute("aria-controls", "week-day-panel");
+    el.setAttribute("aria-label", DAY_FULL[wd]+(isToday?", hoje":"")+": "+(isFrozen?"protegido":isDone?"concluído":perdido?"ficou para depois":ativo?(isToday?"treino de hoje":"próximo treino"):(antes?"antes do cadastro":"descanso"))+". Toque para ver os detalhes.");
+    if(weekDayOpen === iso) el.classList.add("sel");
     wrap.appendChild(el);
+    if(focoIso === iso) el.focus({preventScroll:true});
   });
+  renderWeekDayPanel();
   const wl = document.getElementById("week-label");
   wl.textContent = done+" de "+total+" treinos concluídos";
   wl.title = "Dias de treino desta semana, contados a partir do seu cadastro. A meta da semana (mensagem abaixo) pode ser menor que esse total: é o mínimo para manter a sequência.";
