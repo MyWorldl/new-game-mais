@@ -5563,3 +5563,11 @@ html.ngkb-on .toast{ bottom:calc(var(--ngkb-h, 0px) + var(--sp-4)); }
 @keyframes ngkb-sobe{ from{ transform:translateY(40%); opacity:.4; } to{ transform:none; opacity:1; } }
 @keyframes ngkb-tic{ from{ transform:scale(1.08); } to{ transform:none; } }
 @keyframes ngkb-nao{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+
+/* ===== PR-16 — sub-abas que rolam mostram que há mais (esmaecido na borda) ===== */
+@media (max-width:767px){
+  .subnav-host .subtabs-wrap[data-mais-dir="1"]{ -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent); mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent); }
+  .subnav-host .subtabs-wrap[data-mais-esq="1"]{ -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent); mask-image:linear-gradient(to left,#000 calc(100% - 34px),transparent); }
+  .subnav-host .subtabs-wrap[data-mais-esq="1"][data-mais-dir="1"]{ -webkit-mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent); mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent); }
+  .subnav-host .subtabs-wrap{ scroll-padding-inline:34px; }
+}

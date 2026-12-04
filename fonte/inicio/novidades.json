@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-116", "data": "04/12/2026",
+    "titulo": "Sub-abas que mostram quando há mais para o lado",
+    "itens": [
+      { "t": "melhoria", "x": "Nas sub-abas do Treino (Plano, Progresso, Calculadoras, Ranking), a borda com abas escondidas ganha um esmaecido, para ficar claro que dá para deslizar; antes a última aba aparecia cortada a 130 % de fonte." },
+      { "t": "correcao", "x": "Ao escolher uma aba que estava fora da vista, a barra desliza até ela (sem animação quando Reduzir movimento está ligado)." },
+      { "t": "melhoria", "x": "Em telas largas, onde tudo cabe, nada muda." }
+    ]
+  },
+  {
     "v": "ng-modular-115", "data": "04/12/2026",
     "titulo": "Teclado numérico próprio para carga, repetições e medidas",
     "itens": [

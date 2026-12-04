@@ -76,3 +76,34 @@ function navAplicar(modo){
   const s = document.getElementById("top-search");
   if(s) s.addEventListener("click", ()=>{ const c = document.getElementById("cmdk-open"); if(c) c.click(); });
 })();
+/* PR-16 — sub-abas que não cabem (Treino a 130 % de fonte: "Ranking" ficava cortado, sem sinal de que havia mais): a borda com conteúdo
+   escondido ganha um esmaecido (data-mais-esq / data-mais-dir) e a aba escolhida é trazida para dentro da vista. */
+(function setupSubabasRolagem(){
+  const barras = () => document.querySelectorAll(".subnav-host .subtabs-wrap");
+  function marca(nav){
+    const max = nav.scrollWidth - nav.clientWidth, x = Math.abs(nav.scrollLeft);
+    nav.dataset.maisEsq = max > 2 && x > 2 ? "1" : "0";
+    nav.dataset.maisDir = max > 2 && x < max - 2 ? "1" : "0";
+  }
+  function traz(nav){
+    const a = nav.querySelector('[aria-selected="true"]'); if(!a || !nav.clientWidth) return;
+    const r = a.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    if(r.left < n.left + 8 || r.right > n.right - 8){
+      const reduz = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      nav.scrollTo({left: nav.scrollLeft + (r.left - n.left) - (n.width - r.width) / 2, behavior: reduz ? "auto" : "smooth"});
+    }
+  }
+  function liga(nav){
+    if(nav._ngRol) return; nav._ngRol = true;
+    nav.addEventListener("scroll", ()=>marca(nav), {passive:true});
+    new MutationObserver(()=>{ marca(nav); traz(nav); }).observe(nav, {attributes:true, subtree:true, attributeFilter:["aria-selected","hidden"]});
+    marca(nav);
+  }
+  const todas = () => barras().forEach(n=>{ liga(n); marca(n); });
+  todas();
+  addEventListener("resize", todas, {passive:true});
+  const host = document.getElementById("subnav-host");
+  if(host) new MutationObserver(()=>{ todas(); barras().forEach(traz); }).observe(host, {attributes:true, attributeFilter:["hidden"], subtree:true});
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(todas);
+  setTimeout(todas, 600);
+})();
