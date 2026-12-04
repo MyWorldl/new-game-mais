@@ -5275,3 +5275,14 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 
 /* PR-2: botão Salvar dos Registros de hoje (alvo de toque 44 px; sem camada para vencer .btn.small da camada features) */
 #hoje-registros #rh-salvar{min-block-size:44px; min-inline-size:96px;}
+
+/* PR-4a (Treino, Lista): linha ao vivo, "Usar a anterior", "− série", esforço recolhido e "Próximo exercício" */
+.qc-live{ display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; margin:0; font-size:var(--fs-sm); color:var(--ink-soft); }
+.qc-live-s{ font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--ink); }
+.qc-live-t{ font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; color:var(--muted); }
+.qc-live-t::before{ content:"·"; margin-inline-end:14px; }
+.qc .sl-acoes .btn{ min-block-size:44px; }
+.qc .sl-prox{ inline-size:100%; min-block-size:52px; border-radius:var(--r-md); }
+.qc .sl-rpe-fecha{ display:flex; justify-content:center; }
+.qc .sl-rpe-fecha .btn{ min-block-size:44px; }
+.qc{ scroll-margin-block-start:96px; }

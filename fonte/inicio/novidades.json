@@ -1,5 +1,15 @@
 [
   {
+    "v": "ng-modular-102", "data": "03/12/2026",
+    "titulo": "Treino mais fluido: o próximo exercício vem até você",
+    "itens": [
+      { "t": "novo", "x": "No cartão do treino de hoje (Lista), uma linha ao vivo mostra quantas séries você já fez (por exemplo, 5 de 14) e o tempo desde a primeira série. O cronômetro começa sozinho quando você registra a primeira série e some quando o treino fecha." },
+      { "t": "novo", "x": "Ao fechar a última série de um exercício, a tela rola até o próximo que falta, com o foco no contador dele (sem abrir o teclado). O exercício concluído ganha o botão Próximo exercício, que leva ao mesmo lugar." },
+      { "t": "novo", "x": "Cada exercício da Lista ganhou Usar a anterior, que copia repetições, carga e tipo da última série para os campos sem registrar nada, e − série, que remove a última série com opção de desfazer." },
+      { "t": "melhoria", "x": "Em exercício concluído, a pergunta de esforço (RPE) fica recolhida atrás do botão Como foi?, para não empurrar o resto da tela. Você responde se quiser, e a pergunta continua aberta no Foco e no Treino ao vivo." }
+    ]
+  },
+  {
     "v": "ng-modular-101", "data": "03/12/2026",
     "titulo": "Hoje mais clara: semana legível, seu ritmo e registros rápidos",
     "itens": [

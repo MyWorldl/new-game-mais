@@ -31,9 +31,12 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
   const box = (p, i) => p.locator('#week-trail-detail .sl[data-sl="' + i + '"]');
   const fecha = async (p, i, reps) => { for (const r of reps) { await box(p, i).locator('[data-slin]').fill(String(r)); await box(p, i).locator('[data-slok]').click(); await p.waitForTimeout(200); } };
 
+  const abre = async (p, i) => { const b = box(p, i).locator('[data-slrpe-abre]'); if (await b.count()) { await b.click(); await p.waitForTimeout(300); } };
   // ---- A) adulto intermediário
   let { c, p } = await mk({});
   await fecha(p, 0, [10, 9, 8]);
+  t('PR-4a: na Lista a pergunta de esforço fica recolhida (botão "Como foi?")', (await box(p, 0).locator('.sl-rpe').count()) === 0 && (await box(p, 0).locator('[data-slrpe-abre]').count()) === 1);
+  await abre(p, 0);
   t('exercício completo mostra a pergunta "Como foi esse exercício?"', (await box(p, 0).locator('.sl-rpe').count()) === 1);
   t('intro com analogia do combustível na 1ª vez', /combust/i.test(await box(p, 0).locator('.sl-rpe-intro').innerText()));
   t('adulto intermediário vê as 4 opções (inclui Falha)', (await box(p, 0).locator('[data-slrpe]').count()) === 4);
@@ -93,7 +96,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
   // ---- C) menor de idade e iniciante
   for (const [nome, perfil] of [['menor de 18', { idade: 16 }], ['iniciante', { experiencia: 'iniciante' }]]) {
     ({ c, p } = await mk(perfil));
-    await fecha(p, 0, [10, 9, 8]);
+    await fecha(p, 0, [10, 9, 8]); await abre(p, 0);
     t(nome + ': pergunta NÃO oferece "Falha" (3 opções)', (await box(p, 0).locator('[data-slrpe]').count()) === 3 && (await box(p, 0).locator('[data-slrpe="10"]').count()) === 0);
     if (nome === 'menor de 18') { await p.locator('#week-trail-detail [data-qtoggle="0"]').first().click(); await p.waitForTimeout(400); t('menor: seletor manual tem 6–9 e não tem o 10', await p.evaluate(() => { const v = [...document.querySelectorAll('.quest-rpe-seg button')].map(b => b.dataset.rpeval); return v.length === 4 && !v.includes('10'); })); }
     await c.close();
