@@ -1,5 +1,15 @@
 [
   {
+    "v": "ng-modular-103", "data": "04/12/2026",
+    "titulo": "Treino: Foco mais claro, fim de treino com resumo e aviso de registro não salvo",
+    "itens": [
+      { "t": "novo", "x": "No Foco, a tela diz em que ponto você está (Exercício 2 de 5 · série 3 de 4) e a carga ganhou botões − e + grandes, de 2,5 em 2,5 kg, ao lado das repetições." },
+      { "t": "novo", "x": "Ao fechar o último exercício, a Lista mostra por um instante Somando as séries… e depois O que mudou desde a última vez: volume total, variação e recordes. Com movimento reduzido ativado, o resumo aparece direto." },
+      { "t": "novo", "x": "Formato da semana ganhou uma quarta opção, 3×4 (Mínimo eficaz): três treinos de corpo inteiro, com Segunda, Quarta e Sexta sugeridos." },
+      { "t": "melhoria", "x": "Se os seus registros ainda não foram salvos (pendentes, sem conexão ou com erro), cada série avisa isso ali mesmo, com Tentar de novo, em vez de só mudar o ícone lá no topo." }
+    ]
+  },
+  {
     "v": "ng-modular-102", "data": "03/12/2026",
     "titulo": "Treino mais fluido: o próximo exercício vem até você",
     "itens": [
