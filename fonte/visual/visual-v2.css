@@ -2498,3 +2498,20 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
   input[aria-invalid="true"]{ animation:ng-nudge .38s ease-in-out; }
   .rest-ring.fim{ animation:rest-pulso var(--dur-slow) var(--ease-out) both, ng-nudge .4s ease-in-out .15s; }
 }
+
+/* PR-6c · Cardápio: macros por refeição, "trocado", total do dia com barras e etiqueta, dia de hoje e seletor de dias fixo */
+.cdp-it[data-troca] .cdp-n::after{ content:" · trocado"; font-size:var(--fs-xs,12px); font-weight:600; color:var(--ink-soft); white-space:nowrap; }
+.cdp-mm{ display:flex; flex-wrap:wrap; gap:4px 14px; padding:2px 0 8px; font-size:var(--fs-xs,12px); color:var(--ink-soft); }
+.cdp-mm-i{ display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.cdp-mm-i b{ color:var(--ink); font-variant-numeric:tabular-nums; }
+.cdp-total-tag{ grid-column:1 / -1; font:600 var(--fs-sm,14px)/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+.cdp-tchip b .da-sw{ display:inline-block; inline-size:10px; block-size:10px; margin-inline-end:5px; vertical-align:-1px; }
+.cdp-tbar-f{ display:block; block-size:4px; margin-block-start:6px; border-radius:99px; background:var(--line-strong); overflow:hidden; }
+.cdp-tbar-f::before{ content:""; display:block; block-size:100%; inline-size:calc(var(--p, 0) * 100%); border-radius:inherit; background:var(--accent-fg, var(--accent)); }
+.cdp-tchip.warn .cdp-tbar-f::before{ background:var(--warn); }
+.cdp-day[data-hoje="1"]{ box-shadow:inset 0 -3px 0 var(--accent-fg, var(--accent)); }
+.cdp-day[data-hoje="1"].on{ box-shadow:inset 0 -3px 0 var(--accent-fg, var(--accent)), 0 10px 20px -14px var(--accent); }
+/* DCA-02: a rolagem até um botão/foco não pode parar atrás do seletor de dias fixo (WCAG 2.4.11) */
+html[data-aba="dieta"]{ scroll-padding-top:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 12px + 76px); }
+.cdp-days{ position:sticky; inset-block-start:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 6px); z-index:6; padding-block:6px; margin-block:-6px 0;
+  background:color-mix(in srgb, var(--surface) 97%, transparent); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }

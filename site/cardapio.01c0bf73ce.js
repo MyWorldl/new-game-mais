@@ -924,21 +924,24 @@ function montaVisao(e, h) {
   const rK = cur.tot.kcal / cur.target.kcal, rP = cur.tot.P / cur.target.P;
   const kOk = Math.abs(rK - 1) <= 0.07, pOk = rP >= 0.9;
   const kcalDia = Math.max(1, cur.tot.kcal);
-  const chip = (lbl, val, meta, ok, un, ref) => '<span class="cdp-tchip ' + (ok ? "ok" : "warn") + '"><b>' + lbl + "</b><strong>" + num2(val, 0) + (un ? "<small>" + un + "</small>" : "") + "</strong><i>" + (meta != null ? "meta " + num2(meta, 0) + (un ? " " + un : "") : ref || "") + "</i></span>";
-  const total = chip("kcal", cur.tot.kcal, cur.target.kcal, kOk, "") + chip("Prot.", cur.tot.P, cur.target.P, pOk, "g") + chip("Carb.", cur.tot.C, null, true, "g", num2(cur.tot.C * 4 / kcalDia * 100, 0) + "% das kcal") + chip("Gord.", cur.tot.F, null, true, "g", num2(cur.tot.F * 9 / kcalDia * 100, 0) + "% das kcal");
+  const chip = (lbl, val, meta, ok, un, ref, cls, frac) => '<span class="cdp-tchip ' + (ok ? "ok" : "warn") + '"><b>' + (cls ? '<span class="da-sw da-' + cls + '" aria-hidden="true"></span>' : "") + lbl + "</b><strong>" + num2(val, 0) + (un ? "<small>" + un + "</small>" : "") + "</strong><i>" + (meta != null ? "meta " + num2(meta, 0) + (un ? " " + un : "") : ref || "") + "</i>" + (frac != null ? '<span class="cdp-tbar-f" aria-hidden="true" style="--p:' + Math.max(0, Math.min(1, frac)).toFixed(3) + '"></span>' : "") + "</span>";
+  const tagDia = '<span class="cdp-total-tag">' + (cur.train ? "" : '<span aria-hidden="true">😴 </span>') + escapeHtml(DAYS[dia]) + " · " + (cur.train ? "dia de treino" : "dia de descanso") + "</span>";
+  const total = tagDia + chip("kcal", cur.tot.kcal, cur.target.kcal, kOk, "", null, null, rK) + chip("Prot.", cur.tot.P, cur.target.P, pOk, "g", null, "p", rP) + chip("Carb.", cur.tot.C, null, true, "g", num2(cur.tot.C * 4 / kcalDia * 100, 0) + "% das kcal", "c", cur.tot.C * 4 / kcalDia) + chip("Gord.", cur.tot.F, null, true, "g", num2(cur.tot.F * 9 / kcalDia * 100, 0) + "% das kcal", "g", cur.tot.F * 9 / kcalDia);
   const media = semana.reduce((a, d) => ({ k: a.k + d.tot.kcal / 7, P: a.P + d.tot.P / 7 }), { k: 0, P: 0 });
   const diasBaixos = semana.filter((d) => d.tot.P / d.target.P < 0.9).length;
   const dicas = { fora: "No por quilo, comece pelas saladas e legumes, escolha uma proteína grelhada e complete com arroz e feijão.", marmita: "Este almoço e jantar se repetem nos dias do mesmo lote (cozinhe no domingo e na quinta)." };
   const refeicoes = cur.meals.map((ml) => {
     const rows = ml.items.map((it) => {
       const f = FOODS[it.id];
-      return '<div class="cdp-it"><span class="cdp-n">' + cdpNome(f) + '</span><span class="cdp-q"><b>' + escapeHtml(cdpQtd(it.id, it.g)) + "</b></span></div>";
+      return '<div class="cdp-it"' + (it.troca ? ' data-troca="1"' : "") + '><span class="cdp-n">' + cdpNome(f) + '</span><span class="cdp-q"><b>' + escapeHtml(cdpQtd(it.id, it.g)) + "</b></span></div>";
     }).join("");
     const dica = ml.slot === "almoco" && dicas[cfg.rotina] ? '<div class="cdp-tip">' + escapeHtml(dicas[cfg.rotina]) + "</div>" : "";
     const pct = cur.tot.kcal ? Math.round(ml.m.kcal / cur.tot.kcal * 100) : 0;
+    const mm = (cls, rot, v) => '<span class="cdp-mm-i"><span class="da-sw da-' + cls + '" aria-hidden="true"></span>' + rot + " <b>" + num2(v, 0) + " g</b></span>";
+    const macrosHtml = '<div class="cdp-mm" role="group" aria-label="Macros da refeição">' + mm("p", "Prot.", ml.m.P) + mm("c", "Carb.", ml.m.C) + mm("g", "Gord.", ml.m.F) + "</div>";
     const hr = horarioDe(ml.slot, motor);
     const hrHtml = hr ? '<span class="cdp-hr" title="Horário sugerido">' + CDP_RELOGIO + '<span class="sr-only">Horário sugerido: </span><time>' + hr + "</time></span>" : "";
-    return '<section class="cdp-meal" data-slot="' + ml.slot + '"><header class="cdp-mh"><h3>' + cdpIcone(ml.slot) + "<span>" + escapeHtml(ml.name) + "</span>" + hrHtml + '</h3><span class="cdp-mt">' + num2(ml.m.kcal, 0) + " kcal · " + num2(ml.m.P, 0) + ' g prot.</span></header><div class="cdp-share"><div class="cdp-share-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div><span class="cdp-share-txt">' + pct + "% das calorias do dia</span></div>" + rows + dica + "</section>";
+    return '<section class="cdp-meal" data-slot="' + ml.slot + '"><header class="cdp-mh"><h3>' + cdpIcone(ml.slot) + "<span>" + escapeHtml(ml.name) + "</span>" + hrHtml + '</h3><span class="cdp-mt">' + num2(ml.m.kcal, 0) + " kcal · " + num2(ml.m.P, 0) + ' g prot.</span></header><div class="cdp-share"><div class="cdp-share-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div><span class="cdp-share-txt">' + pct + "% das calorias do dia</span></div>" + macrosHtml + rows + dica + "</section>";
   }).join("");
   const compra = shopping(semana);
   const feitos = new Set(e.comprados || []);
@@ -1319,6 +1322,16 @@ function criaCardapio(ctx) {
     });
     troca(el, "restrinfo", escapeTxt(restrResumo(cfg)));
     for (let d = 0; d < 7; d++) liga(el, "dia", String(d), v.ligados.dia === String(d));
+    const hojeIdx = ((/* @__PURE__ */ new Date()).getDay() + 6) % 7;
+    for (let d = 0; d < 7; d++) {
+      const b = botao(el, "dia", String(d));
+      if (!b) continue;
+      const eh = d === hojeIdx;
+      const hv = eh ? "1" : "0";
+      if (b.getAttribute("data-hoje") !== hv) b.setAttribute("data-hoje", hv);
+      const rot = DAYS[d] + (TRAIN[d] ? ", dia de treino" : ", dia de descanso") + (eh ? ", hoje" : "");
+      if (b.getAttribute("aria-label") !== rot) b.setAttribute("aria-label", rot);
+    }
   }
   function abrePopup() {
     if (typeof ctx.abreModal !== "function" || !cdpUltimo) return;
