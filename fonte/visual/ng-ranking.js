@@ -272,7 +272,29 @@ function renderRankingTreino(semBusca){
   const esc = box.querySelector(".rk-escada"); if(esc) esc.addEventListener("toggle", ()=>{ rkEscadaAberta = esc.open; });
   const a = document.getElementById("rk-atualizar"); if(a) a.addEventListener("click", ()=> rkAtualizar(true));
 }
+/* PER-15 · cartão "Ranking e privacidade" no Perfil: mostra a situação e leva ao interruptor (que continua num só lugar, em Configurações) */
+function rkTextoSituacao(idade, adulto){
+  return idade == null ? "Informe sua idade no cartão do Perfil para participar. O ranking é só para maiores de 18 anos."
+    : !adulto ? "O ranking é só para maiores de 18 anos. Seus dados não aparecem para ninguém."
+    : rkOculto() ? "Você está fora do ranking: ninguém vê seus números e você não vê o quadro."
+    : "Você está no ranking: seu apelido, nível, XP, sequência e treinos concluídos aparecem para os outros cadastrados.";
+}
+function renderRankingPerfil(){
+  const st = document.getElementById("perfil-rk-status"); if(!st) return;
+  const idade = rkIdade(), adulto = idade != null && idade >= 18;
+  st.textContent = rkTextoSituacao(idade, adulto);
+  const b = document.getElementById("perfil-rk-gerir");
+  if(b) b.textContent = adulto ? (rkOculto() ? "Voltar ao ranking em Configurações" : "Gerenciar em Configurações") : "Ver em Configurações";
+}
+function rkIrParaPrivacidade(){
+  withTransition(()=>{
+    showTab("config");
+    setTimeout(()=>{ const alvo = document.getElementById("cfg-ranking-card"), chk = document.getElementById("cfg-ranking");
+      if(alvo) alvo.scrollIntoView({block:"center"}); if(chk && !chk.disabled) chk.focus({preventScroll:true}); }, 80);
+  }, {nav:true, dir:null});
+}
 function renderRankingConfig(){
+  renderRankingPerfil();
   const chk = document.getElementById("cfg-ranking"), nota = document.getElementById("cfg-ranking-nota"); if(!chk) return;
   const idade = rkIdade(), adulto = idade != null && idade >= 18;
   chk.disabled = !adulto;
@@ -297,11 +319,9 @@ async function rkDefineVisivel(visivel){
   const chk = document.getElementById("cfg-ranking");
   if(chk) chk.addEventListener("change", ()=> rkDefineVisivel(chk.checked));
   const priv = document.getElementById("rk-priv");
-  if(priv) priv.addEventListener("click", ()=> withTransition(()=>{
-    showTab("config");
-    setTimeout(()=>{ const alvo = document.getElementById("cfg-ranking-card"), chk = document.getElementById("cfg-ranking");
-      if(alvo) alvo.scrollIntoView({block:"center"}); if(chk && !chk.disabled) chk.focus({preventScroll:true}); }, 80);
-  }, {nav:true, dir:null}));
+  if(priv) priv.addEventListener("click", rkIrParaPrivacidade);
+  const gerir = document.getElementById("perfil-rk-gerir");
+  if(gerir) gerir.addEventListener("click", rkIrParaPrivacidade);
   const ver = document.getElementById("rk-h-ver");
   if(ver) ver.addEventListener("click", ()=> withTransition(()=> setSub("treino", "ranking"), {nav:true, dir:null}));
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && rkNuvem() && rkAdulto() && !rkOculto()) rkAtualizar(false); });

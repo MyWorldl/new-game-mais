@@ -3299,12 +3299,37 @@ function computeNivelInfo(){
   return {
     tierIndex, tierName: NIVEL_TIERS[tierIndex].name, xp, xpInTier, tierNeed, isMax, diasNaPatente,
     proximaTier: NIVEL_TIERS[tierIndex+1]?.name || null,
-    ngNivel, xpNoNg, ngNeed: NG_NIVEL_XP, xpBonusSeq,
+    ngNivel, xpNoNg, ngNeed: NG_NIVEL_XP, xpAteTita, xpBonusSeq,
     xpSemana, xpMes, treinosSemana, treinosMes, semanaRef, mesRef,
     treinos, leves, marcos: milestonesHit.size, xpTreinos: xpTreinos - xpBonusSeq, xpLeves: leves*NIVEL_XP_POR_LEVE, xpMarcos: milestonesHit.size*NIVEL_XP_POR_MARCO,
     streakAtual: cur, proximoMarco: STREAK_MILESTONES.find(m=>!milestonesHit.has(m)) || null,
     treinosParaProxima: isMax ? 0 : Math.max(1, Math.ceil((tierNeed-xpInTier)/NIVEL_XP_POR_TREINO)),
   };
+}
+
+/* PER-11 · "Depois do Titã: NG+": explica o fim de jogo, mostra onde a pessoa está e os marcos de título (tudo derivado do XP; nada novo é gravado) */
+const NG_TITULOS = [[10,"Titã Ascendente"],[25,"Titã Imortal"],[50,"Titã Eterno"],[100,"Titã Mítico"]];
+function renderNgCard(info){
+  const body = document.getElementById("ng-body"); if(!body) return;
+  const card = document.getElementById("ng-card"), hint = document.getElementById("ng-card-hint");
+  const ate = info.xpAteTita, pctTita = Math.min(100, Math.round(info.xp/ate*100));
+  const titulo = NG_TITULOS.filter(t=> info.ngNivel >= t[0]).pop();
+  if(hint) hint.textContent = info.isMax ? "NG+ "+info.ngNivel+" · "+num(info.xp)+" XP" : "libera ao fechar o Titã";
+  const estado = info.isMax
+    ? '<div class="ng-estado"><div class="ng-top"><b>NG+ '+info.ngNivel+(titulo ? ' · '+escapeHtml(titulo[1]) : '')+'</b><span>'+num(info.xpNoNg)+' de '+num(info.ngNeed)+' XP</span></div>'+
+      '<div class="ach-bar" aria-hidden="true"><i style="width:'+Math.round(info.xpNoNg/info.ngNeed*100)+'%"></i></div></div>'
+    : '<div class="ng-estado"><div class="ng-top"><b>Rumo ao Titã</b><span>'+num(info.xp)+' de '+num(ate)+' XP</span></div>'+
+      '<div class="ach-bar" aria-hidden="true"><i style="width:'+pctTita+'%"></i></div>'+
+      '<p class="ng-sub">Faltam '+num(Math.max(0, ate-info.xp))+' XP. Depois disso o jogo não acaba: ele recomeça mais forte.</p></div>';
+  const marcos = NG_TITULOS.map(t=>{
+    const feito = info.isMax && info.ngNivel >= t[0], xpAlvo = ate + t[0]*info.ngNeed;
+    return '<li class="ng-marco'+(feito ? ' feito' : '')+'"><span class="ng-m-n">NG+ '+t[0]+'</span><b>'+escapeHtml(t[1])+'</b><span class="ng-m-xp">'+(feito ? 'conquistado' : 'a partir de '+num(xpAlvo)+' XP')+'</span></li>';
+  }).join("");
+  body.innerHTML =
+    '<p class="ng-intro">Ao fechar o Titã ('+num(ate)+' XP) você não chega ao fim: a cada <b>'+num(info.ngNeed)+' XP</b> sobe um nível <b>NG+</b>, sem limite. Treinos com sequência de 7 dias ou mais rendem bônus de XP.</p>'+
+    estado+
+    '<ol class="ng-marcos" aria-label="Títulos do NG+">'+marcos+'</ol>';
+  if(card && info.isMax && !card.dataset.aberto){ card.open = true; card.dataset.aberto = "1"; }   // abre sozinha uma vez, quando a pessoa já está no NG+
 }
 
 /* NG+ — topo e menu lateral (referência Kinora): título da seção + saudação, avatar, card de sequência no menu e
@@ -3916,7 +3941,29 @@ function renderRankingTreino(semBusca){
   const esc = box.querySelector(".rk-escada"); if(esc) esc.addEventListener("toggle", ()=>{ rkEscadaAberta = esc.open; });
   const a = document.getElementById("rk-atualizar"); if(a) a.addEventListener("click", ()=> rkAtualizar(true));
 }
+/* PER-15 · cartão "Ranking e privacidade" no Perfil: mostra a situação e leva ao interruptor (que continua num só lugar, em Configurações) */
+function rkTextoSituacao(idade, adulto){
+  return idade == null ? "Informe sua idade no cartão do Perfil para participar. O ranking é só para maiores de 18 anos."
+    : !adulto ? "O ranking é só para maiores de 18 anos. Seus dados não aparecem para ninguém."
+    : rkOculto() ? "Você está fora do ranking: ninguém vê seus números e você não vê o quadro."
+    : "Você está no ranking: seu apelido, nível, XP, sequência e treinos concluídos aparecem para os outros cadastrados.";
+}
+function renderRankingPerfil(){
+  const st = document.getElementById("perfil-rk-status"); if(!st) return;
+  const idade = rkIdade(), adulto = idade != null && idade >= 18;
+  st.textContent = rkTextoSituacao(idade, adulto);
+  const b = document.getElementById("perfil-rk-gerir");
+  if(b) b.textContent = adulto ? (rkOculto() ? "Voltar ao ranking em Configurações" : "Gerenciar em Configurações") : "Ver em Configurações";
+}
+function rkIrParaPrivacidade(){
+  withTransition(()=>{
+    showTab("config");
+    setTimeout(()=>{ const alvo = document.getElementById("cfg-ranking-card"), chk = document.getElementById("cfg-ranking");
+      if(alvo) alvo.scrollIntoView({block:"center"}); if(chk && !chk.disabled) chk.focus({preventScroll:true}); }, 80);
+  }, {nav:true, dir:null});
+}
 function renderRankingConfig(){
+  renderRankingPerfil();
   const chk = document.getElementById("cfg-ranking"), nota = document.getElementById("cfg-ranking-nota"); if(!chk) return;
   const idade = rkIdade(), adulto = idade != null && idade >= 18;
   chk.disabled = !adulto;
@@ -3941,11 +3988,9 @@ async function rkDefineVisivel(visivel){
   const chk = document.getElementById("cfg-ranking");
   if(chk) chk.addEventListener("change", ()=> rkDefineVisivel(chk.checked));
   const priv = document.getElementById("rk-priv");
-  if(priv) priv.addEventListener("click", ()=> withTransition(()=>{
-    showTab("config");
-    setTimeout(()=>{ const alvo = document.getElementById("cfg-ranking-card"), chk = document.getElementById("cfg-ranking");
-      if(alvo) alvo.scrollIntoView({block:"center"}); if(chk && !chk.disabled) chk.focus({preventScroll:true}); }, 80);
-  }, {nav:true, dir:null}));
+  if(priv) priv.addEventListener("click", rkIrParaPrivacidade);
+  const gerir = document.getElementById("perfil-rk-gerir");
+  if(gerir) gerir.addEventListener("click", rkIrParaPrivacidade);
   const ver = document.getElementById("rk-h-ver");
   if(ver) ver.addEventListener("click", ()=> withTransition(()=> setSub("treino", "ranking"), {nav:true, dir:null}));
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && rkNuvem() && rkAdulto() && !rkOculto()) rkAtualizar(false); });
@@ -4824,12 +4869,14 @@ function renderNivel(){
     const src = document.getElementById("nivel-src");
     if(src){
       src.innerHTML =
+        '<h3 class="nivel-src-t">De onde vem o XP</h3>'+
         '<span>Treinos concluídos <b>'+info.treinos+(info.xpTreinos === info.treinos*NIVEL_XP_POR_TREINO ? ' × '+NIVEL_XP_POR_TREINO+' = ' : ' · ')+num(info.xpTreinos)+' XP</b>'+(info.xpTreinos < info.treinos*NIVEL_XP_POR_TREINO ? ' <small>(exercícios encerrados antes ou pulados valem menos)</small>' : '')+'</span>'+
         (info.xpBonusSeq ? '<span>Bônus de sequência <b>+'+num(info.xpBonusSeq)+' XP</b> <small>(1,5x a partir de 7 dias seguidos, 2x a partir de 14; vale para treinos depois de 30/11/2026)</small></span>' : '')+
         '<span>Marcos de sequência <b>'+info.marcos+' × '+NIVEL_XP_POR_MARCO+' = '+num(info.xpMarcos)+' XP</b></span>'+
         (info.leves ? '<span>Dias leves <b>'+info.leves+' × '+NIVEL_XP_POR_LEVE+' = '+num(info.xpLeves)+' XP</b></span>' : '');
     }
   }
+  renderNgCard(info);
   // Painel — mini-card
   const mini = document.getElementById("nivel-mini");
   if(mini){
@@ -5488,6 +5535,25 @@ function achProgressList(){
 }
 function achProgTxt(p){ return p.cur+" de "+p.max; }
 
+/* PER-14 · categorias das conquistas (derivadas do nome; nada novo é gravado), com um ícone por categoria */
+const ACH_CATS = [
+  {k:"treino", rot:"Treinos", ico:"zap"},
+  {k:"seq", rot:"Sequência", ico:"flame"},
+  {k:"patente", rot:"Patentes", ico:"medal"},
+  {k:"corpo", rot:"Corpo", ico:"ruler"},
+  {k:"jornada", rot:"Hábitos e jornada", ico:"target"}
+];
+const ACH_CAT_DE = {
+  "Primeiro Passo":"treino","Centurião":"treino","Aquecendo":"treino","Pegando Ritmo":"treino","Meio Século":"treino","Maratonista":"treino","Lenda da Academia":"treino",
+  "Recorde Pessoal":"treino","Cargas na Mão":"treino","Explorador de Exercícios":"treino","Regularidade Total":"treino","Mês Perfeito":"treino","Trimestre Impecável":"treino",
+  "Semana de Ferro":"seq","Guerreiro do Mês":"seq","Inabalável":"seq","Congelado no Tempo":"seq","Quinzena Firme":"seq","Dois Meses de Fogo":"seq","Meio Ano de Constância":"seq","Ano Inteiro":"seq",
+  "Patente Resistente":"patente","Patente Titã":"patente","Patente Praticante":"patente","Patente Atleta":"patente","Patente Campeão":"patente",
+  "Primeira Medida":"corpo","Olho no Progresso":"corpo","Registro Visual":"corpo","Álbum do Progresso":"corpo",
+  "Hábitos em Dia":"jornada","Mês de Hábitos":"jornada","Um Mês de Jornada":"jornada","Três Meses de Jornada":"jornada"
+};
+const achCatDe = nome => ACH_CAT_DE[nome] || "treino";
+let achFiltro = "todas";
+
 function abrirConquista(i){
   const a = ACHIEVEMENTS[i]; if(!a) return;
   const p = achProgressList()[a.nome] || {cur:0, max:1, un:"", extra:""};
@@ -5516,6 +5582,8 @@ function renderAchievements(){
   const prog = achProgressList();
   const unlockedCount = flags.filter(Boolean).length;
   if(countEl) countEl.textContent = unlockedCount+" de "+ACHIEVEMENTS.length+" desbloqueadas";
+  if(achFiltro !== "todas" && !ACH_CATS.some(c=> c.k === achFiltro)) achFiltro = "todas";
+  const catIco = n => (ACH_CATS.find(c=> c.k === achCatDe(n)) || ACH_CATS[0]).ico;
   const htmls = ACHIEVEMENTS.map((a,i)=>{
     const unlocked = flags[i];
     const p = prog[a.nome] || {cur:0, max:1, un:""};
@@ -5524,6 +5592,7 @@ function renderAchievements(){
     return '<button type="button" class="badge-item'+(unlocked?'':' locked')+'" data-ach="'+i+'" aria-label="'+escapeHtml(lbl)+'">'+
       '<span class="badge-ic" style="'+(unlocked?('background:color-mix(in srgb, '+color+' 20%, transparent); border-color:color-mix(in srgb, '+color+' 45%, transparent); color:'+color+'; box-shadow:0 0 12px 1px color-mix(in srgb, '+color+' 40%, transparent);'):'')+'">'+
         BADGE_SHIELD_SVG +
+        '<span class="badge-cat" aria-hidden="true">'+ic(catIco(a.nome))+'</span>'+
         (unlocked?'':'<span class="badge-lock">'+BADGE_LOCK_SVG+'</span>')+
       '</span>'+
       '<span class="badge-name">'+escapeHtml(a.nome)+'</span>'+
@@ -5534,11 +5603,24 @@ function renderAchievements(){
   });
   const secao = (titulo, lista, cls, nota)=> lista.length
     ? '<section class="vit-sec"><h3 class="vit-h">'+titulo+' <span>'+lista.length+'</span></h3>'+(nota ? '<p class="vit-nota">'+nota+'</p>' : '')+'<div class="vit-lista '+cls+'">'+lista.join("")+'</div></section>' : '';
-  const ganhas = htmls.filter((_,i)=> flags[i]), faltam = htmls.filter((_,i)=> !flags[i]);
-  el.innerHTML = secao("Na vitrine", ganhas, "vit-shelf") +
-    (ganhas.length ? '' : '<p class="vit-vazia">A vitrine começa vazia: a primeira conquista aparece aqui assim que sair.</p>') +
+  const vis = i=> achFiltro === "todas" || achCatDe(ACHIEVEMENTS[i].nome) === achFiltro;
+  const ganhas = htmls.filter((_,i)=> flags[i] && vis(i)), faltam = htmls.filter((_,i)=> !flags[i] && vis(i));
+  const pctTotal = Math.round(unlockedCount/ACHIEVEMENTS.length*100);
+  const chip = (k, rot, ico, feitas, tot)=>
+    '<button type="button" class="ach-chip" data-ach-f="'+k+'" aria-pressed="'+(achFiltro === k)+'">'+(ico ? ic(ico) : '')+'<span>'+escapeHtml(rot)+'</span><small>'+feitas+'/'+tot+'</small></button>';
+  const filtros =
+    '<div class="ach-total"><div class="ach-total-top"><b>'+unlockedCount+' de '+ACHIEVEMENTS.length+'</b><span>'+pctTotal+'%</span></div>'+
+      '<div class="ach-bar" aria-hidden="true"><i style="width:'+pctTotal+'%"></i></div></div>'+
+    '<div class="ach-filtros" role="group" aria-label="Filtrar conquistas por categoria">'+
+      chip("todas", "Todas", "", unlockedCount, ACHIEVEMENTS.length)+
+      ACH_CATS.map(c=>{ const ids = ACHIEVEMENTS.map((a,i)=> achCatDe(a.nome) === c.k ? i : -1).filter(i=> i >= 0); return chip(c.k, c.rot, c.ico, ids.filter(i=> flags[i]).length, ids.length); }).join("")+
+    '</div>';
+  el.innerHTML = filtros + secao("Na vitrine", ganhas, "vit-shelf") +
+    (ganhas.length || achFiltro !== "todas" ? '' : '<p class="vit-vazia">A vitrine começa vazia: a primeira conquista aparece aqui assim que sair.</p>') +
     secao("Em progresso", faltam, "vit-grid", "Toque para ver o quanto falta.");
   el.onclick = function(ev){
+    const f = ev.target.closest && ev.target.closest("[data-ach-f]");
+    if(f){ achFiltro = f.dataset.achF; renderAchievements(); const novo = el.querySelector('[data-ach-f="'+achFiltro+'"]'); if(novo) novo.focus({preventScroll:true}); return; }
     const b = ev.target.closest && ev.target.closest("[data-ach]");
     if(b) abrirConquista(Number(b.dataset.ach));
   };
@@ -10254,7 +10336,7 @@ function perfilInitials(nome){
   const last = parts.length>1 ? parts[parts.length-1][0] : "";
   return (first+last).toUpperCase();
 }
-/* ---- foto de perfil: reduzida no próprio aparelho (quadrado 256 px, JPEG) e guardada no documento config/perfil (campo fotoPerfil) ---- */
+/* ---- foto de perfil: reduzida no próprio aparelho (quadrado 384 px, JPEG) e guardada no documento config/perfil (campo fotoPerfil) ---- */
 const FOTO_PERFIL_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,200000}$/;
 function fotoPerfilValida(v){ return typeof v === "string" && FOTO_PERFIL_RE.test(v) ? v : null; }
 function fotoPerfilImg(src){
@@ -10280,7 +10362,7 @@ function reduzFotoPerfil(file){
       try{
         const lado = Math.min(img.naturalWidth, img.naturalHeight);
         if(!lado){ throw new Error("vazia"); }
-        const T = 256, cv = document.createElement("canvas"); cv.width = T; cv.height = T;
+        const T = 384, cv = document.createElement("canvas"); cv.width = T; cv.height = T;
         const cx = cv.getContext("2d");
         cx.fillStyle = "#fff"; cx.fillRect(0, 0, T, T);
         cx.drawImage(img, (img.naturalWidth - lado)/2, (img.naturalHeight - lado)/2, lado, lado, 0, 0, T, T);   // recorte quadrado centralizado
@@ -10295,6 +10377,7 @@ function reduzFotoPerfil(file){
   });
 }
 function renderPerfilSummary(){
+  if(typeof renderRankingPerfil === "function") renderRankingPerfil();   // PER-15: cartão "Ranking e privacidade"
   const el = document.getElementById("perfil-summary");
   const header = document.getElementById("perfil-header-name");
   const metaEl = document.getElementById("perfil-hero-meta");

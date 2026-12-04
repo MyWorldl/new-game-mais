@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-107", "data": "04/12/2026",
+    "titulo": "Perfil: depois do Titã, conquistas por categoria e privacidade do ranking",
+    "itens": [
+      { "t": "novo", "x": "Nova seção \"Depois do Titã: NG+\" no Perfil: explica o que acontece depois do nível máximo, mostra em que ponto você está e os títulos do NG+ (Ascendente, Imortal, Eterno e Mítico) com o XP de cada um." },
+      { "t": "novo", "x": "As conquistas ganharam filtro por categoria (Treinos, Sequência, Patentes, Corpo, Hábitos e jornada), um ícone em cada selo e uma barra com o total desbloqueado." },
+      { "t": "novo", "x": "O cartão \"Ranking e privacidade\" agora aparece no Perfil e diz se você está dentro ou fora do ranking, com um botão que leva direto ao interruptor em Configurações." },
+      { "t": "melhoria", "x": "A foto de perfil passou a ser recortada em quadrado de 384 px (antes 256 px), com mais nitidez no avatar, e o detalhamento do XP ganhou o título \"De onde vem o XP\"." }
+    ]
+  },  {
     "v": "ng-modular-106", "data": "04/12/2026",
     "titulo": "Corpo: último peso com média e meta, e observação nas medições",
     "itens": [
