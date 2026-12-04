@@ -1,5 +1,16 @@
 [
   {
+    "v": "ng-modular-100", "data": "03/12/2026",
+    "titulo": "Faixa do treino no topo, logo ao vivo e Perfil na barra",
+    "itens": [
+      { "t": "novo", "x": "Com um treino em andamento, uma faixa logo abaixo do topo mostra o exercício atual, a série (por exemplo, Série 2 de 4), o cronômetro e uma barra de progresso. Durante o descanso ela fica âmbar e conta o tempo que falta. Dentro da aba Treino ela some, porque o próprio Treino já mostra tudo isso." },
+      { "t": "novo", "x": "O logo NG+ do topo ganha um contorno que pulsa enquanto há treino em andamento (parado, se o seu aparelho pede menos movimento)." },
+      { "t": "melhoria", "x": "O Perfil voltou para a barra inferior do celular como quinto destino, ao lado de Hoje, Treino, Dieta e Corpo. O botão + das ações rápidas passou a flutuar por cima da barra, sem tapar nenhum rótulo." },
+      { "t": "melhoria", "x": "O indicador de salvamento agora é só um ícone com quatro formas: check que se desenha quando tudo está salvo, seta que gira ao sincronizar, nuvem cortada sem conexão e alerta quando o salvamento falha. O texto continua disponível para leitor de tela e ao tocar no ícone." },
+      { "t": "novo", "x": "Quando o salvamento falha várias vezes seguidas, ou os dados não carregam, aparece um aviso no alto da tela com o botão Tentar de novo, em qualquer aba." }
+    ]
+  },
+  {
     "v": "ng-modular-99", "data": "03/12/2026",
     "titulo": "Cada série com a sua carga, o seu tipo e o seu lado",
     "itens": [

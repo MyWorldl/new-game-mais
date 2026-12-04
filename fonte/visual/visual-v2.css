@@ -52,6 +52,10 @@
   box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 .brand h1{ font-size:1.5rem; letter-spacing:.06em; }
+/* PR-1 (TOP-02): enquanto há treino em andamento (html.treino-ao-vivo) o logo ganha um contorno que pulsa; com movimento reduzido fica um contorno fixo */
+html.treino-ao-vivo .brand > .mark{ box-shadow:0 0 0 2px var(--accent-fg, var(--accent)), 0 6px 18px -6px color-mix(in srgb, var(--accent) 70%, transparent); }
+@keyframes ng-mark-vivo{ 0%{ box-shadow:0 0 0 2px var(--accent-fg, var(--accent)), 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); } 70%,100%{ box-shadow:0 0 0 2px var(--accent-fg, var(--accent)), 0 0 0 10px transparent; } }
+@media (prefers-reduced-motion: no-preference){ html.treino-ao-vivo .brand > .mark{ animation:ng-mark-vivo 1.8s ease-out infinite; } }
 @media (max-width:640px){ .brand .sub{ display:none; } }
 
 /* ---------- 4. Botões ---------- */
@@ -636,6 +640,11 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
   .app{ padding-block-start:calc(var(--top-h) + 18px); }
   .app > main{ grid-row:auto; }
 }
+/* PR-1: no computador a faixa de treino fica sob o topo fixo; a página desce o tamanho dela para não cobrir o conteúdo */
+@media (min-width:768px){
+  html.tem-faixa-treino:not([data-aba="treino"]) .app{ padding-block-start:calc(var(--top-h) + 18px + 60px); }
+  html.tem-faixa-treino:not([data-aba="treino"]){ scroll-padding-top:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 12px + 72px); }
+}
 
 /* 31. Sub-abas (Treino, Dieta, Corpo, Perfil) numa faixa própria logo abaixo do topo.
    Antes ficavam dentro do .topbar; com o topo fixo do desktop elas não tinham onde caber. A faixa gruda sob o topo e,
@@ -848,13 +857,11 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 .top-avatar.on{ background:var(--accent); color:var(--accent-ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 @media (max-width:767px){
   .bottomnav{ overflow:visible; }
-  .bottomnav #tab-perfil{ display:none; }
-  .bottomnav .tabs{ grid-template-columns:repeat(2,minmax(0,1fr)) 72px repeat(2,minmax(0,1fr)); }
-  .bottomnav #tab-dieta{ grid-column:4; }
-  .bottomnav #tab-corpo{ grid-column:5; }
+  /* PR-1 (TOP-09): cinco destinos iguais (Hoje, Treino, Dieta, Corpo, Perfil); o "+" flutua centrado por cima da barra, sem tapar nenhum rótulo */
+  .bottomnav .tabs{ grid-template-columns:repeat(5,minmax(0,1fr)); }
   .nav-fab{
-    display:grid; place-items:center; position:absolute; left:50%; top:-26px; margin-left:-30px;
-    inline-size:60px; block-size:60px; padding:0; border-radius:50%; cursor:pointer;
+    display:grid; place-items:center; position:absolute; left:50%; top:-50px; margin-left:-28px;
+    inline-size:56px; block-size:56px; padding:0; border-radius:50%; cursor:pointer;
     background:var(--accent); color:var(--accent-ink); border:4px solid var(--bg);
     box-shadow:0 10px 24px -8px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
     transition:transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
@@ -866,7 +873,7 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
   .nav-fab:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; }
   .nav-acoes{
     display:flex; flex-direction:column; gap:4px; position:absolute; inset-inline:0; margin-inline:auto; inline-size:min(344px,100%);
-    bottom:calc(100% + 24px); padding:8px; border-radius:22px;
+    bottom:calc(100% + 60px); padding:8px; border-radius:22px;
     background:color-mix(in srgb, var(--surface) 96%, transparent); border:1px solid var(--line-strong);
     box-shadow:0 22px 48px -16px rgba(0,0,0,.8), 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
     opacity:0; transform:translateY(10px) scale(.98); transform-origin:50% 100%;
@@ -1170,7 +1177,7 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 :root{ --tb-ctl:40px; }
 @media (pointer:coarse){ :root{ --tb-ctl:44px; } }
 .top-icon, .top-avatar{ inline-size:var(--tb-ctl); block-size:var(--tb-ctl); }
-.brand .sync-pill{ block-size:var(--tb-ctl); min-block-size:var(--tb-ctl); min-inline-size:var(--tb-ctl); padding-block:0; padding-inline:14px; display:inline-flex; align-items:center; justify-content:center; gap:7px; border-radius:999px; }
+.brand .sync-pill{ block-size:var(--tb-ctl); min-block-size:var(--tb-ctl); min-inline-size:var(--tb-ctl); inline-size:var(--tb-ctl); padding-block:0; padding-inline:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; border-radius:999px; }
 .brand .sync-pill::after{ inset:0; }
 .brand .cmdk-chip{ block-size:var(--tb-ctl); min-block-size:var(--tb-ctl); }
 .brand{ gap:10px; }

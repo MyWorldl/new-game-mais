@@ -14,11 +14,11 @@ const sel = async (p, id) => p.evaluate(i => document.getElementById(i).getAttri
     const L = '[' + w + '] ';
     await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(800);
     const vis = await p.evaluate(() => [...document.querySelectorAll('#main-tabs .tab-btn')].filter(e => e.offsetParent !== null).map(e => e.dataset.tab));
-    t(L + 'barra: 4 itens visíveis (Hoje, Treino, Dieta, Corpo), sem Perfil', JSON.stringify(vis) === JSON.stringify(['painel', 'treino', 'dieta', 'corpo']), JSON.stringify(vis));
-    const g = await p.evaluate(() => { const f = document.getElementById('nav-fab').getBoundingClientRect(), n = document.getElementById('bottomnav').getBoundingClientRect(); return { cx: f.left + f.width / 2, vw: innerWidth, w: f.width, h: f.height, topo: f.top < n.top, tabs: [...document.querySelectorAll('#main-tabs .tab-btn')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.height)]; }) }; });
+    t(L + 'barra: 5 itens visíveis (Hoje, Treino, Dieta, Corpo, Perfil)', JSON.stringify(vis) === JSON.stringify(['painel', 'treino', 'dieta', 'corpo', 'perfil']), JSON.stringify(vis));
+    const g = await p.evaluate(() => { const f = document.getElementById('nav-fab').getBoundingClientRect(), n = document.getElementById('bottomnav').getBoundingClientRect(); return { cx: f.left + f.width / 2, vw: innerWidth, w: f.width, h: f.height, topo: f.top < n.top, fabBase: Math.round(f.bottom), iconeTopo: Math.min(...[...document.querySelectorAll('#main-tabs .tab-btn svg')].filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().top))), tabs: [...document.querySelectorAll('#main-tabs .tab-btn')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.height)]; }) }; });
     t(L + 'botão central: centralizado e com alvo de toque ≥ 44 px', Math.abs(g.cx - g.vw / 2) <= 1.5 && g.w >= 44 && g.h >= 44, JSON.stringify(g));
     const f = g.tabs; const cx = g.cx;
-    t(L + 'botão central não cobre nenhum item da barra', f.every(([l, r]) => r <= cx - 28 || l >= cx + 28), JSON.stringify(f));
+    t(L + 'botão central flutua por cima da barra e não cobre nenhum ícone nem rótulo', g.topo && g.fabBase <= g.iconeTopo - 2, JSON.stringify([g.fabBase, g.iconeTopo]));
     t(L + 'itens da barra com altura ≥ 44 px', f.every(x => x[2] >= 44));
     t(L + 'sem rolagem horizontal', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     // avatar abre o Perfil

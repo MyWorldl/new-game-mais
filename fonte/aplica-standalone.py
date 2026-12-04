@@ -84,7 +84,9 @@ rep('  const medB = ultimaComBF(p);\n  if(!medB){\n    el.innerHTML = !sexoValid
 
 # B1) indicador de sincronização com a conta (novos estados: syncing e erro) + atualização por evento
 rep('    loading: {ic:"refresh", txt:"Conectando", full:"Conectando para buscar seus dados…"},',
-    '    loading: {ic:"refresh", txt:"Conectando", full:"Conectando para buscar seus dados…"},\n    syncing: {ic:"refresh", txt:"Sincronizando", full:"Sincronizando com a sua conta…"},\n    erro:    {ic:"cloud-off", txt: n===1 ? "1 pendente" : n+" pendentes", full: alt+" ainda não chegaram à nuvem. Estão guardadas neste aparelho e o app tenta de novo sozinho. Toque para tentar agora."},')
+    '    loading: {ic:"refresh", txt:"Conectando", full:"Conectando para buscar seus dados…"},\n    syncing: {ic:"refresh", txt:"Sincronizando", full:"Sincronizando com a sua conta…"},')
+rep('    erro:    {ic:"alert", txt:"Erro ao salvar", full: "Não consegui salvar "+alt+". Ficam guardadas neste aparelho. Toque para tentar de novo."},',
+    '    erro:    {ic:"alert", txt:"Erro ao salvar", full: alt+" ainda não chegaram à nuvem. Estão guardadas neste aparelho e o app tenta de novo sozinho. Toque para tentar agora."},')
 rep('  if(flushing || k === "loading") b.dataset.busy = "1"; else delete b.dataset.busy;',
     '  if(flushing || k === "loading" || k === "syncing") b.dataset.busy = "1"; else delete b.dataset.busy;')
 rep('.sync-pill[data-state="pending"]{--sync-c:var(--warn);}',
