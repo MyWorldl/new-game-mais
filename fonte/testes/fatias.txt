@@ -95,6 +95,7 @@
 4 cargas-seletor
 4 dieta-v3
 4 dieta-formas
+4 cardapio-emoji-grupos
 4 fontes
 4 hoje-v3
 4 login-turnstile

@@ -861,6 +861,8 @@ var ICO_CHEV = svg24('<path d="m6 9 6 6 6-6"/>');
 var CDP_RELOGIO = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 var cdpIcone = (slot) => '<span class="cdp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">' + (CDP_ICO[slot] || CDP_ICO.almoco) + "</svg></span>";
 var CDP_GRUPOS = [["Proteínas", ["prot"]], ["Carboidratos e leguminosas", ["carb", "leg"]], ["Frutas e vegetais", ["fruit", "veg"]], ["Gorduras", ["fat"]]];
+var CDP_EMOJI_GRUPO = { prot: "🍗", carb: "🍚", leg: "🫘", fruit: "🍎", veg: "🥦", fat: "🥑" };
+var cdpEmojiGrupo = (role) => '<span class="cdp-ge" aria-hidden="true">' + (CDP_EMOJI_GRUPO[role] || "") + "</span>";
 var CDP_SEM_META = '<div class="empty-note">Complete seu perfil e registre seu peso para ver o cardápio da sua meta.</div>';
 function normalizaCfg(settings) {
   const c = settings && settings.cardapio || {};
@@ -942,6 +944,7 @@ function montaVisao(e, h) {
   const feitos = new Set(e.comprados || []);
   const listaGrupos = CDP_GRUPOS.map((gd) => ({
     rotulo: gd[0],
+    emoji: cdpEmojiGrupo(gd[1][0]),
     itens: compra.filter((s) => gd[1].indexOf(FOODS[s.id].role) >= 0).sort((a, b) => b.g - a.g).map((s) => ({
       id: s.id,
       nome: nomeLimpo(FOODS[s.id]) + (/\*$/.test(FOODS[s.id].n) ? "*" : ""),
@@ -954,7 +957,7 @@ function montaVisao(e, h) {
   const pctFeitos = compra.length ? Math.round(nFeitos / compra.length * 100) : 0;
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const compraHtml = listaGrupos.map(
-    (g) => '<h4 class="cdp-gh"><span>' + escapeHtml(g.rotulo) + "</span><small>" + g.itens.length + "</small></h4>" + g.itens.map((i) => '<label class="cdp-it cdp-buy' + (i.feito ? " feito" : "") + '"><input type="checkbox" class="cdp-buy-i" data-cdp-buy="' + i.id + '"' + (i.feito ? " checked" : "") + '><span class="cdp-buy-box" aria-hidden="true">' + CHECK + '</span><span class="cdp-n">' + i.html + '</span><span class="cdp-q"><b>' + escapeHtml(i.qtd) + "</b></span></label>").join("")
+    (g) => '<h4 class="cdp-gh"><span>' + g.emoji + escapeHtml(g.rotulo) + "</span><small>" + g.itens.length + "</small></h4>" + g.itens.map((i) => '<label class="cdp-it cdp-buy' + (i.feito ? " feito" : "") + '"><input type="checkbox" class="cdp-buy-i" data-cdp-buy="' + i.id + '"' + (i.feito ? " checked" : "") + '><span class="cdp-buy-box" aria-hidden="true">' + CHECK + '</span><span class="cdp-n">' + i.html + '</span><span class="cdp-q"><b>' + escapeHtml(i.qtd) + "</b></span></label>").join("")
   ).join("");
   const resumoCompra = '<div class="cdp-buy-sum"><span class="cdp-buy-txt" data-buy-txt>' + nFeitos + " de " + compra.length + ' comprados</span><div class="cdp-buy-bar" aria-hidden="true"><i data-buy-bar style="--p:' + pctFeitos / 100 + '"></i></div></div>';
   const temRotulo = compra.some((s) => /\*$/.test(FOODS[s.id].n));
@@ -1066,7 +1069,7 @@ function montaPopupMeus(e, h) {
       const fav = favs.indexOf(id) >= 0;
       return '<span class="cdp-chipfav">' + chip + '<button type="button" class="cdp-star' + (fav ? " on" : "") + '" data-meus="fav" data-v="' + id + '" aria-pressed="' + fav + '" aria-label="Favorito: ' + nomeHtml(id) + '"><svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9L3.5 9.7l5.9-.8z"/></svg></button></span>';
     }).join("");
-    return '<div class="cdp-pop-sec"><span class="cdp-lbl">' + g[0] + " <small>(" + n + " de " + ids.length + ')</small></span><div class="cdp-chips" role="group" aria-label="' + g[0] + '">' + chips + '</div><div class="cdp-note"><button type="button" class="btn small" data-meus="grupo-todos" data-v="' + g[1] + '">Marcar todos</button> <button type="button" class="btn small" data-meus="grupo-nenhum" data-v="' + g[1] + '">Limpar</button></div></div>';
+    return '<div class="cdp-pop-sec"><span class="cdp-lbl">' + cdpEmojiGrupo(g[1]) + g[0] + " <small>(" + n + " de " + ids.length + ')</small></span><div class="cdp-chips" role="group" aria-label="' + g[0] + '">' + chips + '</div><div class="cdp-note"><button type="button" class="btn small" data-meus="grupo-todos" data-v="' + g[1] + '">Marcar todos</button> <button type="button" class="btn small" data-meus="grupo-nenhum" data-v="' + g[1] + '">Limpar</button></div></div>';
   }).join("");
   const avisos = marcados.length ? validaRestricoes(Object.assign({}, motor, { meus: marcados.length === disp.length ? null : marcados })).avisos : [];
   return {
@@ -1089,7 +1092,7 @@ function montaFormulario(e, h, draft) {
     const ids = disp.filter((id) => FOODS[id].role === g[1]);
     if (!ids.length) return "";
     const n = ids.filter((id) => marcados.indexOf(id) >= 0).length;
-    return '<div class="cdp-pop-sec"><span class="cdp-lbl">' + g[0] + " <small>(" + n + " de " + ids.length + ')</small></span><div class="cdp-chips" role="group" aria-label="' + g[0] + '">' + ids.map((id) => {
+    return '<div class="cdp-pop-sec"><span class="cdp-lbl">' + cdpEmojiGrupo(g[1]) + g[0] + " <small>(" + n + " de " + ids.length + ')</small></span><div class="cdp-chips" role="group" aria-label="' + g[0] + '">' + ids.map((id) => {
       const on = marcados.indexOf(id) >= 0;
       return '<button type="button" class="cdp-chip' + (on ? " on" : "") + '" data-form="alimento" data-v="' + id + '" aria-pressed="' + on + '">' + nomeHtml(id) + "</button>";
     }).join("") + "</div></div>";
