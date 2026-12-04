@@ -3747,14 +3747,23 @@ function rkLimpaFixa(){
   if(rkFixaObs){ rkFixaObs.disconnect(); rkFixaObs = null; }
   document.querySelectorAll("body > #rk-fixa").forEach(e=> e.remove());
 }
+/* MOV-18 · a barra "Sua posição" entra e sai com um deslize curto; sem movimento (ou ao trocar de tela) some na hora */
+function rkFixaMostra(fixa, mostrar, imediato){
+  clearTimeout(fixa._saida); fixa.classList.remove("saindo");
+  if(mostrar){ fixa.hidden = false; return; }
+  if(fixa.hidden) return;
+  if(imediato || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)){ fixa.hidden = true; return; }
+  fixa.classList.add("saindo");
+  fixa._saida = setTimeout(()=>{ fixa.classList.remove("saindo"); fixa.hidden = true; }, 200);
+}
 function rkLigaFixa(box){
   rkLimpaFixa();
   const fixa = box.querySelector("#rk-fixa"), alvo = box.querySelector(".rk-resumo");
   if(!fixa || !alvo || !window.IntersectionObserver) return;
   document.body.appendChild(fixa);   // fora das telas: um ancestral com transform (animação de troca de tela) prenderia o "fixed" dentro dele
   rkFixaObs = new IntersectionObserver(es=>{
-    const e = es[es.length - 1];
-    fixa.hidden = !!e.isIntersecting || box.offsetParent === null;
+    const e = es[es.length - 1], fora = box.offsetParent === null;
+    rkFixaMostra(fixa, !(e.isIntersecting || fora), fora);
   }, {rootMargin:"-72px 0px 0px 0px"});
   rkFixaObs.observe(alvo);
 }

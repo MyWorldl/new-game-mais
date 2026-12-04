@@ -40,6 +40,7 @@
 2 corpo-registrar-ultimo
 2 perfil-ng-conquistas
 2 ranking-podio-series
+2 movimento-ranking-hero
 2 paletas
 2 politica
 2 ranking-amigos

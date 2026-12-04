@@ -111,7 +111,7 @@ async function instalaFalsa(p, xpEu) {
     t(L + 'Treino › Ranking: alvos de toque com 44 px ou mais', tg.every(h => h >= 44), tg.join());
     t(L + 'Treino › Ranking: sem rolagem lateral', await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
     // ---- redesenho: título "Ranking", resumo, pódio em degraus, barras, colunas e escada de patentes
-    await p.evaluate(() => document.querySelector('[data-rk="xp"]').click()); await p.waitForTimeout(250);
+    await p.evaluate(() => document.querySelector('[data-rk="xp"]').click()); await p.waitForTimeout(1000);  // PR-9: os degraus do pódio sobem em ~0,8 s; mede-se a altura depois
     const rd = await p.evaluate(() => {
       const h = id => (document.getElementById(id) || {}).textContent;
       const pod = [...document.querySelectorAll('#rk-t-corpo .rk-pd')].map(e => ({ nome: e.querySelector('.rk-pd-nome').textContent.replace(/^\d+º lugar: /, '').trim(), h: Math.round(e.querySelector('.rk-pd-deg').getBoundingClientRect().height), x: Math.round(e.getBoundingClientRect().left) }));

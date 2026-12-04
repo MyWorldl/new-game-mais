@@ -2458,3 +2458,43 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .rk-sm-r{ font-size:var(--fs-xs,12px); color:var(--ink-soft); }
 .rk-series-f{ margin:10px 0 0; overflow-wrap:anywhere; }
 .rk-item.rk-eu .rk-extra{ color:var(--ink-soft); }
+
+/* PR-9 · Movimento: pódio, setas, barra "Sua posição", anel de XP, brilho e borda do Quest, tremor de aviso, entrada escalonada.
+   Tudo dentro de prefers-reduced-motion:no-preference (com movimento reduzido nada se mexe). Animações curtas, só transform/translate/--xp,
+   sem esconder texto (opacidade fica de fora dos textos para não atrapalhar leitores de contraste). */
+@property --xp{ syntax:"<number>"; inherits:true; initial-value:0; }
+@property --ng-ang{ syntax:"<angle>"; inherits:false; initial-value:0deg; }
+@keyframes rk-pd-sobe{ from{ transform:scaleY(.06); } }
+@keyframes rk-pd-brilho{ 50%{ box-shadow:0 0 22px color-mix(in srgb, #f5c542 75%, transparent); } }
+@keyframes rk-coroa-pop{ from{ transform:translateY(-8px) scale(.3) rotate(-14deg); opacity:0; } 70%{ transform:scale(1.18) rotate(4deg); } }
+@keyframes rk-seta-sobe{ 50%{ transform:translateY(-3px); } }
+@keyframes rk-seta-desce{ 50%{ transform:translateY(3px); } }
+@keyframes rk-fixa-entra{ from{ opacity:0; transform:translateY(-10px); } }
+@keyframes rk-fixa-sai{ to{ opacity:0; transform:translateY(-10px); } }
+@keyframes ng-sobe{ from{ transform:translateY(10px); } }
+@keyframes ng-xp-enche{ from{ --xp:0; } }
+@keyframes ng-brilho-varre{ 0%{ transform:translateX(-120%) skewX(-18deg); } 60%,100%{ transform:translateX(320%) skewX(-18deg); } }
+@keyframes ng-borda-gira{ to{ --ng-ang:360deg; } }
+@keyframes ng-nudge{ 0%,100%{ translate:0; } 20%{ translate:-5px; } 40%{ translate:5px; } 60%{ translate:-3px; } 80%{ translate:3px; } }
+@media (prefers-reduced-motion:no-preference){
+  .rk-pd-deg{ transform-origin:50% 100%; animation:rk-pd-sobe .55s var(--ease-out) backwards; }
+  .rk-pd2 .rk-pd-deg{ animation-delay:.04s; } .rk-pd3 .rk-pd-deg{ animation-delay:.1s; }
+  .rk-pd1 .rk-pd-deg{ animation:rk-pd-sobe .6s var(--ease-out) .16s backwards, rk-pd-brilho 2.6s ease-in-out .9s 2; }
+  .rk-coroa{ transform-origin:50% 100%; animation:rk-coroa-pop .5s cubic-bezier(.34,1.56,.64,1) .5s backwards; }
+  .rk-var-up > [aria-hidden="true"]{ display:inline-block; animation:rk-seta-sobe .9s ease-in-out .3s 3; }
+  .rk-var-dn > [aria-hidden="true"]{ display:inline-block; animation:rk-seta-desce .9s ease-in-out .3s 3; }
+  .rk-fixa:not([hidden]){ animation:rk-fixa-entra .24s var(--ease-out) backwards; }
+  .rk-fixa.saindo{ animation:rk-fixa-sai .2s ease-in forwards; }
+  .rk-lista > .rk-item{ animation:ng-sobe .32s var(--ease-out) backwards; }
+  .rk-lista > .rk-item:nth-child(2){ animation-delay:.04s; } .rk-lista > .rk-item:nth-child(3){ animation-delay:.08s; } .rk-lista > .rk-item:nth-child(4){ animation-delay:.12s; }
+  .rk-lista > .rk-item:nth-child(5){ animation-delay:.16s; } .rk-lista > .rk-item:nth-child(n+6){ animation-delay:.2s; }
+  .pa-xp, .top-avatar[data-moldura]::after{ animation:ng-xp-enche .9s var(--ease-out) backwards; transition:--xp .7s var(--ease-out); }
+  .today-hero:not(.is-done)::after{ content:""; position:absolute; inset-block:0; inset-inline-start:0; inline-size:34%; pointer-events:none;
+    background:linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent) 22%, transparent), transparent); animation:ng-brilho-varre 5.5s ease-in-out 1.2s 2 both; }
+  .today-hero:not(.is-done)::before{ content:""; position:absolute; inset:0; border-radius:inherit; padding:1.5px; pointer-events:none;
+    background:conic-gradient(from var(--ng-ang), transparent 0 70%, var(--accent) 88%, transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+    animation:ng-borda-gira 6s linear 1s 2; }
+  input[aria-invalid="true"]{ animation:ng-nudge .38s ease-in-out; }
+  .rest-ring.fim{ animation:rest-pulso var(--dur-slow) var(--ease-out) both, ng-nudge .4s ease-in-out .15s; }
+}

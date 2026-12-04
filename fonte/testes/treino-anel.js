@@ -66,7 +66,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
     t('reta final: faltando >5 s não pulsa', r && !r.fim && r.off > 80, JSON.stringify(r));
     await p.clock.runFor(4000); await p.waitForTimeout(100);
     const f = await ring(p);
-    t('reta final: nos últimos 5 s o anel pulsa (classe + animação)', f && f.fim && f.anim === 'rest-pulso' && f.off > 90, JSON.stringify(f));
+    t('reta final: nos últimos 5 s o anel pulsa (classe + animação)', f && f.fim && f.anim.split(',').map(s => s.trim()).includes('rest-pulso') && f.off > 90, JSON.stringify(f));
     await p.clock.runFor(5000); await p.waitForTimeout(150);
     t('fim: anel sai, aparece aviso e o seletor volta', await p.evaluate(() => !document.querySelector('.rest-ring') && /Descanso concluído/.test(document.body.innerText) && !!document.querySelector('[data-restsel="0"]')));
     await c.close();

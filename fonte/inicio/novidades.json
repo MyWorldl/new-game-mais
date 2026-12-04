@@ -1,5 +1,16 @@
 [
   {
+    "v": "ng-modular-109", "data": "04/12/2026",
+    "titulo": "Movimento: pódio que sobe, anel de XP que enche e avisos que se mexem",
+    "itens": [
+      { "t": "novo", "x": "No ranking, os degraus do pódio sobem ao abrir, o 1º lugar brilha e a coroa dá um pulo. As setas de subida e descida balançam por alguns segundos, e a linha de cada pessoa entra uma depois da outra." },
+      { "t": "novo", "x": "A barra \"Sua posição\" agora entra e sai deslizando, em vez de aparecer de repente. Os anéis de XP do avatar e do Perfil começam vazios e se preenchem até o seu valor." },
+      { "t": "novo", "x": "O cartão do treino de hoje ganhou um brilho que passa de vez em quando e uma borda de luz que gira. Os dois somem quando o treino do dia está concluído." },
+      { "t": "melhoria", "x": "O campo com erro e o anel do descanso, quando termina, dão um pequeno tremor para chamar a atenção." },
+      { "t": "melhoria", "x": "Com \"reduzir movimento\" ligado no celular, nenhuma dessas animações roda, e a barra \"Sua posição\" some na hora." }
+    ]
+  },
+  {
     "v": "ng-modular-108", "data": "04/12/2026",
     "titulo": "Ranking: pódio com coroa e avatares, e o bloco Suas séries",
     "itens": [
