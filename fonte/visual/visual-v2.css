@@ -89,6 +89,9 @@ html.treino-ao-vivo .brand > .mark{ box-shadow:0 0 0 2px var(--accent-fg, var(--
     box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 18px -2px color-mix(in srgb, var(--accent) 45%, transparent);
   }
   body{ padding-block-end:calc(96px + env(safe-area-inset-bottom,0px)); }
+  /* PR-2: o botão + flutuante avança 50 px acima da barra; no fim da Hoje o último botão (Organizar a Hoje) não pode ficar por baixo dele.
+     Só na Hoje: aumentar a folga do body inteiro faz o WebKit mexer na rolagem da Dieta (rolagem-dieta-webkit). */
+  #view-painel{ padding-block-end:56px; }
   .toast{ bottom:calc(98px + env(safe-area-inset-bottom,0px)); }
   html{ scroll-padding-bottom:calc(var(--bn-h, 0px) + 28px); }
 }
@@ -2339,3 +2342,6 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .ho-rodape{ display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; }
 .ho-rodape .btn{ min-block-size:44px; }
 .fc-card .sl-leg{ display:none; }
+
+/* PR-2: botão Salvar dos Registros de hoje (alvo de toque 44 px; sem camada para vencer .btn.small da camada features) */
+#hoje-registros #rh-salvar{min-block-size:44px; min-inline-size:96px;}

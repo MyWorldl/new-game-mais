@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.e10cc37e0f.css">
+<link rel="stylesheet" href="app.32d1524a5f.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -98,6 +98,7 @@
     </div>
 
     <section class="card perdido-card" id="hoje-perdido" aria-label="Avisos" hidden></section>
+    <p class="td-dia" id="hoje-tudo-em-dia" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Tudo em dia por aqui</p>
 
     <section class="humor-row" id="hoje-humor" aria-label="Como você está hoje" hidden>
       <span class="humor-q" id="humor-q">Como você está hoje?</span>
@@ -154,7 +155,6 @@
     <div class="narrator-card" id="narrator-card" hidden>
       <div class="narrator-avatar" id="narrator-avatar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bot"/></svg></div>
       <div class="narrator-bubble">
-        <div class="narrator-name">Ferro</div>
         <div class="narrator-msg" id="narrator-msg">—</div>
       </div>
     </div>
@@ -190,6 +190,7 @@
       <div class="card week-progress">
         <div class="wk-head"><div class="eyebrow">Esta semana</div><span class="wk-range" id="wk-range"></span></div>
         <div class="dots" id="week-dots"></div>
+        <div class="wk-legenda" id="wk-legenda" role="group" aria-label="Legenda da semana"><span><i class="lg-done" aria-hidden="true">✓</i>feito</span><span><i class="lg-frozen" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-snow"/></svg></i>protegido</span><span><i class="lg-lost" aria-hidden="true">✕</i>ficou para depois</span><span><i aria-hidden="true">○</i>próximo</span><span><i class="lg-hoje" aria-hidden="true"> </i>hoje</span></div>
         <div class="wk-next" id="wk-next" hidden></div>
         <div class="rings-row">
           <div class="rings-wrap">
@@ -222,6 +223,22 @@
       </div>
     </div>
 
+    </section>
+
+    <section class="card ritmo-card" id="hoje-ritmo" aria-labelledby="ritmo-t" hidden>
+      <div class="card-head"><h2 id="ritmo-t">Seu ritmo</h2><span class="hint">só você contra você</span></div>
+      <div class="ritmo-grid" id="ritmo-grid"></div>
+      <p class="ritmo-frase" id="ritmo-frase"></p>
+    </section>
+
+    <section class="card registros-card" id="hoje-registros" aria-labelledby="reg-t">
+      <div class="card-head"><h2 id="reg-t">Registros de hoje</h2><span class="hint">opcional · não conta XP</span></div>
+      <div class="reg-campos">
+        <label class="reg-c" for="rh-sono"><span>Sono</span><span class="reg-in"><input id="rh-sono" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7,5" enterkeyhint="next"><small>h</small></span></label>
+        <label class="reg-c" for="rh-passos"><span>Passos</span><span class="reg-in"><input id="rh-passos" type="number" inputmode="numeric" step="100" min="0" max="100000" placeholder="8000" enterkeyhint="next"></span></label>
+        <label class="reg-c" for="rh-cardio"><span>Cárdio</span><span class="reg-in"><input id="rh-cardio" type="number" inputmode="numeric" step="5" min="0" max="600" placeholder="30" enterkeyhint="done"><small>min</small></span></label>
+      </div>
+      <div class="reg-rodape"><span class="hint" id="rh-msg" role="status"></span><button type="button" class="btn small primary" id="rh-salvar">Salvar</button></div>
     </section>
 
     <div class="grid grid-4" id="quick-stats"></div>
@@ -1096,6 +1113,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.ff8221314b.js"></script>
+<script defer src="app.2f8610fc76.js"></script>
 
 </body></html>

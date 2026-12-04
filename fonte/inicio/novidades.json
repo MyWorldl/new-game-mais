@@ -1,5 +1,17 @@
 [
   {
+    "v": "ng-modular-101", "data": "03/12/2026",
+    "titulo": "Hoje mais clara: semana legível, seu ritmo e registros rápidos",
+    "itens": [
+      { "t": "melhoria", "x": "Na faixa da semana, cada dia agora diz o que aconteceu: ✓ feito, ✕ ficou para depois, ○ próximo e o dia de hoje destacado. Uma legenda logo abaixo explica cada símbolo, sem depender só de cor." },
+      { "t": "novo", "x": "Novo cartão Seu ritmo: treinos desta semana, da semana passada e a média recente, sempre só você comparado com você mesmo, com uma frase curta do que falta para igualar a semana passada." },
+      { "t": "novo", "x": "Novo cartão Registros de hoje: anote sono, passos e cárdio direto na Hoje, com opção de desfazer. É o mesmo registro de Corpo, Hábitos, e não mexe no seu XP nem conclui o treino." },
+      { "t": "melhoria", "x": "Quando não há nenhum aviso, a Hoje mostra só a linha Tudo em dia por aqui, em vez de um cartão vazio." },
+      { "t": "correcao", "x": "No celular, o último botão da Hoje (Organizar a Hoje) podia ficar escondido atrás do botão + da barra inferior quando você rolava até o fim. Agora a página termina com folga suficiente." },
+      { "t": "correcao", "x": "Tirei o rótulo Ferro do cartão do narrador, que não explicava nada para quem abria o app." }
+    ]
+  },
+  {
     "v": "ng-modular-100", "data": "03/12/2026",
     "titulo": "Faixa do treino no topo, logo ao vivo e Perfil na barra",
     "itens": [
