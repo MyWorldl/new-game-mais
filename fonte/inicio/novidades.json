@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-115", "data": "04/12/2026",
+    "titulo": "Teclado numérico próprio para carga, repetições e medidas",
+    "itens": [
+      { "t": "novo", "x": "No celular e no tablet, carga, repetições, medidas e dados de saúde abrem um teclado do app, com teclas grandes (0 a 9, vírgula, apagar), botões − e + no passo do campo, Próximo e Concluir." },
+      { "t": "melhoria", "x": "O teclado respeita o mínimo e o máximo de cada campo, deixa a vírgula só onde cabe decimal e sobe com uma animação curta; com Reduzir movimento ligado ele aparece sem animar." },
+      { "t": "melhoria", "x": "Quem prefere o teclado do sistema desliga em Configurações, Personalização, Teclado numérico do app. No computador nada muda." }
+    ]
+  },
+  {
     "v": "ng-modular-114", "data": "04/12/2026",
     "titulo": "Cardápio: um painel só para trocar alimentos e escolher o que você come",
     "itens": [
