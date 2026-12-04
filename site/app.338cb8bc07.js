@@ -1803,6 +1803,7 @@ function persistPending(){
 function queueWrite(path, op, data){
   pendingWrites[path] = {op, data: data || null};
   persistPending();
+  try{ atualizaAvisoSerie(); }catch(e){}   // PR-4b: a série registrada agora já mostra "ainda não foi salva", sem esperar a próxima tentativa
   scheduleFlush(false);
 }
 function scheduleFlush(immediate){
@@ -1881,6 +1882,7 @@ function updateSyncPill(){
   b.setAttribute("aria-label", L.full);
   b.title = L.full;
   bannerDaGravacao(k, n);
+  try{ atualizaAvisoSerie(); }catch(e){}
   const live = document.getElementById("sync-live");
   if(live && updateSyncPill._k !== undefined && updateSyncPill._k !== "loading" && updateSyncPill._k !== k) live.textContent = L.full;
   updateSyncPill._k = k;
@@ -7060,11 +7062,13 @@ document.getElementById("btn-desfazer-dia").addEventListener("click", ()=>{
   desfazerCheckin(iso, prev);
 });
 const FORMATOS_SEMANA = [
+  {t:3, r:4, nome:"Mínimo eficaz", d:"Ex.: corpo inteiro 3× (A/B/A), com um dia de descanso entre as sessões. Bom para retomar o ritmo ou com agenda muito cheia."},
   {t:4, r:3, nome:"Mais descanso", d:"Ex.: Superior/Inferior, 2× cada. Sessões mais longas e mais recuperação entre elas — bom para começar ou com agenda apertada."},
   {t:5, r:2, nome:"Equilíbrio", d:"Ex.: Peito-Costas-Pernas (PPL) + Superior/Inferior. Frequência de 2× por músculo com 2 dias livres — ponto de partida versátil."},
   {t:6, r:1, nome:"Alta frequência", d:"Ex.: PPL 2× (padrão deste app). Sessões mais curtas, mais disciplina e atenção à fadiga e ao sono."}
 ];
 const FORMATO_SUGESTAO = {
+  3:["seg","qua","sex"],
   4:["seg","ter","qui","sex"],
   5:["seg","ter","qua","qui","sex"],
   6:["seg","ter","qua","qui","sex","sab"]
@@ -8243,6 +8247,51 @@ function deltaHtml(d, unLong){
   const t = d > 0 ? "+"+d : d < 0 ? "−"+Math.abs(d) : "=";
   return '<em class="sl-d '+(d > 0 ? 'up' : d < 0 ? 'down' : 'eq')+'" title="'+(d > 0 ? 'a mais' : d < 0 ? 'a menos' : 'igual')+' que a mesma série do último treino">'+t+'</em>';
 }
+/* PR-4b (TRE-26 / MOV-17): ao fechar o treino na Lista, uma linha "Somando as séries…" por ~1 s e então o resumo "O que mudou desde a última vez".
+   Com movimento reduzido o resumo aparece direto. */
+let somaFim = null;
+function iniciaSomaFim(iso){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  somaFim = {iso, ate: Date.now()+1100};
+  setTimeout(()=>{ somaFim = null; if(document.getElementById("week-trail-detail")) renderWeekTrailDetail(); }, 1150);
+}
+function fimBlocoHtml(iso, day, checkin, done){
+  if(!done) return "";
+  if(somaFim && somaFim.iso === iso && Date.now() < somaFim.ate) return '<div class="fim-soma" role="status"><span class="fim-soma-pt" aria-hidden="true"><i></i><i></i><i></i></span>Somando as séries…</div>';
+  return mudouHtml(resumoMudouDesdeUltima(iso, day, checkin), "tr");
+}
+/* PR-4b (TRE-31): aviso na série quando o registro de hoje ainda não chegou ao servidor (pendente, sem conexão ou erro), com "Tentar de novo".
+   Vai por DOM (atualizaAvisoSerie) para não redesenhar a tela com um campo em foco. */
+function avisoSerieEstado(){
+  const {k: e, n} = syncEstado();   // o mesmo estado da pílula "Salvo": vale para a fila local e para a sincronização com a conta
+  if(!(n > 0) || (e !== "pending" && e !== "erro" && e !== "offline")) return null;
+  return e;
+}
+function avisoSerieHtml(){
+  const e = avisoSerieEstado();
+  if(!e) return '';
+  const tx = e === "erro" ? "Não consegui salvar seus registros, inclusive esta série. Eles ficam guardados neste aparelho e eu continuo tentando."
+    : e === "offline" ? "Sem conexão: seus registros, inclusive esta série, estão guardados neste aparelho e serão enviados quando a internet voltar."
+    : "Seus registros, inclusive esta série, ainda não foram salvos. Estou tentando de novo.";
+  return '<div class="sl-sync" data-estado="'+e+'" role="status"><span class="sl-sync-tx">'+tx+'</span>'+(e === "offline" ? '' : '<button type="button" class="btn small" data-slsync-retry>Tentar de novo</button>')+'</div>';
+}
+function atualizaAvisoSerie(){
+  const caixas = document.querySelectorAll("#week-trail-detail .sl, .live-workout .sl");
+  if(!caixas.length) return;
+  const novo = avisoSerieHtml();
+  caixas.forEach(box=>{
+    const atual = box.querySelector(":scope > .sl-sync");
+    if(!novo){ if(atual) atual.remove(); return; }
+    const tmp = document.createElement("div"); tmp.innerHTML = novo;
+    const el = tmp.firstElementChild;
+    if(atual){ if(atual.dataset.estado !== el.dataset.estado) atual.replaceWith(el); }
+    else box.insertBefore(el, box.firstChild);
+  });
+}
+document.addEventListener("click", (ev)=>{
+  if(!(ev.target.closest && ev.target.closest("[data-slsync-retry]"))) return;
+  const pil = document.getElementById("sync-pill"); if(pil) pil.click();   // mesma ação da pílula: tenta salvar/sincronizar agora e avisa
+});
 /* PR-4a (TRE-23/25): próximo exercício do dia que ainda não foi resolvido (depois do atual; dá a volta); -1 quando não há */
 function proximoExPendente(iso, i){
   const day = state.rotina && state.rotina[treinoKey(iso)], exs = (day && day.exercicios) || [];
@@ -8285,7 +8334,7 @@ function serieLogHtml(i, ex, c, pfx, opc){
       '<span class="sl-chip-n">'+(k+1)+'ª</span><b>'+s.r+un+'</b>'+(kgS ? '<small class="sl-kg">'+fmtKg(kgS)+' kg</small>' : '')+(rf ? '<small aria-hidden="true">'+rf.s+'</small>' : '')+
       (s.t ? '<i class="sl-t sl-t-'+s.t+'" aria-hidden="true">'+TIPOS_SERIE[s.t].s+'</i>' : '')+(s.l ? '<i class="sl-l" aria-hidden="true">'+LADOS_SERIE[s.l].s+'</i>' : '')+deltaHtml(dl, unLong)+'</button></li>';
   }).join("");
-  let h = '<div class="sl" data-sl="'+i+'" data-pfx="'+pfx+'">'+
+  let h = '<div class="sl" data-sl="'+i+'" data-pfx="'+pfx+'">'+avisoSerieHtml()+
     '<div class="sl-top"><span class="sl-count" tabindex="-1"><b>'+e.n+'</b> de '+e.prev+' série'+(e.prev===1?'':'s')+(e.aquec ? ' · '+e.aquec+' de aquecimento' : '')+'</span>'+(faixaTxt ? '<span class="sl-faixa">'+faixaTxt+'</span>' : '')+'</div>'+
     '<div class="sl-segs" aria-hidden="true" style="--n:'+Math.max(1,e.prev)+';">'+Array.from({length:Math.max(1,e.prev)},(_,k)=>'<i class="'+(k<e.n?'on':(k===e.n?'next':''))+'"></i>').join("")+'</div>'+
     (lado ? '<div class="sl-lado">Conte as repetições de '+({perna:'uma perna', "braço":'um braço', lado:'um lado'})[lado]+' por vez; o total do exercício soma '+({perna:'as duas', "braço":'os dois', lado:'os dois lados'})[lado]+'.'+
@@ -8320,7 +8369,9 @@ function serieLogHtml(i, ex, c, pfx, opc){
         '<button type="button" class="sl-step" data-slstep="1" aria-label="Uma a mais">+</button>'+
       '</div>'+
       '<div class="sl-ext">'+
-        '<label class="sl-kgl" for="sl-kg-'+pfx+i+'"><span>Carga desta série (kg)</span><input id="sl-kg-'+pfx+i+'" class="sl-kg-in" data-slkg type="text" inputmode="decimal" autocomplete="off" placeholder="sem carga" value="'+escapeHtml(draftKg)+'"></label>'+
+        (opc && opc.foco
+          ? '<div class="sl-kgl sl-kgl-foco"><label for="sl-kg-'+pfx+i+'"><span>Carga desta série (kg)</span></label><div class="sl-kgrow"><button type="button" class="sl-step" data-slkgstep="-2.5" aria-label="2,5 quilos a menos">−</button><input id="sl-kg-'+pfx+i+'" class="sl-kg-in" data-slkg type="text" inputmode="decimal" autocomplete="off" placeholder="sem carga" value="'+escapeHtml(draftKg)+'"><button type="button" class="sl-step" data-slkgstep="2.5" aria-label="2,5 quilos a mais">+</button></div></div>'
+          : '<label class="sl-kgl" for="sl-kg-'+pfx+i+'"><span>Carga desta série (kg)</span><input id="sl-kg-'+pfx+i+'" class="sl-kg-in" data-slkg type="text" inputmode="decimal" autocomplete="off" placeholder="sem carga" value="'+escapeHtml(draftKg)+'"></label>')+
         '<div class="sl-tipos" role="group" aria-label="Tipo da série">'+Object.keys(TIPOS_SERIE).map(t=>'<button type="button" class="sl-tp'+(tipoSel===t?' on':'')+'" data-sltipo="'+t+'" aria-pressed="'+(tipoSel===t)+'"><b aria-hidden="true">'+TIPOS_SERIE[t].s+'</b>'+TIPOS_SERIE[t].t+'</button>').join("")+'</div>'+
         (lado ? '<div class="sl-lados" role="group" aria-label="Lado desta série">'+Object.keys(LADOS_SERIE).map(l=>'<button type="button" class="sl-ld'+(ladoSel===l?' on':'')+'" data-sllado="'+l+'" aria-pressed="'+(ladoSel===l)+'">'+LADOS_SERIE[l].t+'</button>').join("")+'</div>' : '')+
         (tipoSel === "a" ? '<p class="sl-dica">Aquecimento não conta nas séries do exercício, no volume nem nas comparações.</p>' : '')+
@@ -8371,6 +8422,7 @@ function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   else if(tipo === "pular"){ encerrarExercicio(iso, key, idx, "pulado"); cancelRestTimer(idx); }
   else if(tipo === "retomar") retomarExercicio(iso, key, idx);
   else if(tipo === "motivo") definirMotivo(iso, key, idx, arg);
+  if(!wasConcluido && state.checkins[iso] && state.checkins[iso].concluido) iniciaSomaFim(iso);
   if(tipo !== "motivo"){ hapticPulse(10); playSound("tick"); }
   atualizaPaineisTreino();
   if(rerender) rerender();
@@ -8440,6 +8492,12 @@ function bindSerieLog(root, pfx, iso, key, rerender, tick){
       kgInp.addEventListener("input", ()=>{ setDraftKg[i] = kgInp.value; });
       kgInp.addEventListener("keydown", (ev)=>{ if(ev.key === "Enter"){ ev.preventDefault(); const ok1 = box.querySelector("[data-slok]"); if(ok1) ok1.click(); } });
     }
+    box.querySelectorAll("[data-slkgstep]").forEach(b=> b.addEventListener("click", ()=>{
+      if(!kgInp) return;
+      const cur = lerKg(), base = (cur.ok && cur.v != null) ? cur.v : 0;
+      const novo = Math.max(0, Math.min(1000, Math.round((base + Number(b.dataset.slkgstep)) * 100) / 100));
+      kgInp.value = novo > 0 ? String(novo).replace(".", ",") : ""; setDraftKg[i] = kgInp.value; hapticPulse(6);
+    }));
     const ok = box.querySelector("[data-slok]");
     if(ok) ok.addEventListener("click", ()=>{
       const n = lerValor();
@@ -8545,7 +8603,8 @@ function focoNavHtml(day, iso, checkin, fi){
   }).join("");
   const ex = exDoDia(day.exercicios[fi], iso, fi), e = estadoEx(checkin, fi, ex);
   const rep = (e.status !== "parcial" && e.status !== "pulado" && e.status !== "ok" && e.n > 0 && e.n < e.prev) ? '<button type="button" class="btn small ghost" data-fcrep="'+fi+'">Repetir '+e.sets[e.n-1].r+(faixaDeReps(ex.reps).unid==="s"?' s':' reps')+'</button>' : '';
-  return '<nav class="fc-nav" aria-label="Exercícios do treino"><div class="fc-dots">'+chips+'</div>'+
+  const pos = 'Exercício '+(fi+1)+' de '+n+' · '+(e.status === "ok" ? 'completo' : e.status === "pulado" ? 'pulado' : e.status === "parcial" ? 'encerrado antes' : 'série '+Math.min(e.n+1, e.prev)+' de '+e.prev);
+  return '<nav class="fc-nav" aria-label="Exercícios do treino"><p class="fc-pos" id="fc-pos">'+pos+'</p><div class="fc-dots">'+chips+'</div>'+
     '<div class="fc-pager"><button type="button" class="btn small" data-fcgo="'+(fi-1)+'"'+(fi<=0?' disabled':'')+'>← Anterior</button>'+rep+
     '<button type="button" class="btn small'+(e.status==="ok"?' primary':'')+'" data-fcgo="'+(fi+1)+'"'+(fi>=n-1?' disabled':'')+'>Próximo →</button></div></nav>';
 }
@@ -8810,12 +8869,13 @@ function resumoMudouDesdeUltima(iso, day, checkin){
   if(!linhas.length) return null;
   return {linhas, volume: somaHoje, pct: somaAntes > 0 ? (somaHoje - somaAntes)/somaAntes*100 : 0, recordes: linhas.filter(l=> l.st === "Recorde").length};
 }
-function mudouHtml(r){
+function mudouHtml(r, pre){
   if(!r) return "";
+  pre = pre || "lw";
   const sinal = r.pct > 0 ? "+" : (r.pct < 0 ? "−" : "");
   const pct = sinal+num(Math.abs(r.pct), 1).replace(".", ",")+"%";
   const rec = r.recordes ? " · "+r.recordes+" recorde"+(r.recordes === 1 ? "" : "s") : "";
-  return '<section class="lw-mudou" aria-labelledby="lw-mudou-t"><h3 id="lw-mudou-t">O que mudou desde a última vez</h3>'+
+  return '<section class="lw-mudou" aria-labelledby="'+pre+'-mudou-t"><h3 id="'+pre+'-mudou-t">O que mudou desde a última vez</h3>'+
     '<p class="lw-mudou-tot"><b>'+Math.round(r.volume).toLocaleString("pt-BR")+' kg</b> de volume · '+pct+' sobre a vez anterior'+rec+'</p>'+
     '<ul class="lw-mudou-lista">'+r.linhas.map(l=> '<li><span class="lw-m-n">'+escapeHtml(l.nome)+'</span><span class="lw-m-s st-'+l.st.replace(/\s/g,"-").toLowerCase()+'">'+l.st+'</span></li>').join("")+'</ul></section>';
 }
@@ -9183,6 +9243,7 @@ function renderWeekTrailDetail(){
     bodyHtml = '<div class="wtd-actions qc-dayhead"><button class="btn small '+(done?'':'primary')+'" data-checkin="'+todayKey+'">'+(done?'✓ Concluído hoje':'Concluir treino inteiro')+'</button>'+
         (resDia.total ? '<span class="qc-daycount"><b>'+resDia.ok+'</b> de <b>'+resDia.total+'</b> completos'+(resDia.parcial ? ' · '+resDia.parcial+' encerrado'+(resDia.parcial===1?'':'s')+' antes' : '')+(resDia.pulado ? ' · '+resDia.pulado+' pulado'+(resDia.pulado===1?'':'s') : '')+'</span>' : '')+
       '</div>'+
+      fimBlocoHtml(iso, day, checkin, done)+
       (done ? '' : liveCardHtml())+
       '<div class="seg seg-slide fc-seg" role="group" aria-label="Como ver o treino"><button type="button" data-vista="lista" class="'+(emFoco?'':'active')+'" aria-pressed="'+(!emFoco)+'">Lista</button><button type="button" data-vista="foco" class="'+(emFoco?'active':'')+'" aria-pressed="'+emFoco+'">Foco</button></div>'+
       (emFoco ? focoNavHtml(day, iso, checkin, fi) : '')+
