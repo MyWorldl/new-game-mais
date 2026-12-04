@@ -2515,3 +2515,25 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 html[data-aba="dieta"]{ scroll-padding-top:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 12px + 76px); }
 .cdp-days{ position:sticky; inset-block-start:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 6px); z-index:6; padding-block:6px; margin-block:-6px 0;
   background:color-mix(in srgb, var(--surface) 97%, transparent); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+
+/* HOJ-17 (ng-modular-111): cápsulas da semana tocáveis + painel do dia */
+.week-progress .dots button.dot{ font:inherit; cursor:pointer; min-block-size:max(52px, var(--touch-min,44px)); -webkit-tap-highlight-color:transparent; }
+.week-progress .dots button.dot.sel{ box-shadow:inset 0 -3px 0 var(--accent-fg, var(--accent)); }
+.week-progress .dots button.dot:focus-visible{ outline:2px solid var(--accent-fg, var(--accent)); outline-offset:2px; }
+.wk-dia{ border:1px solid var(--line); border-radius:var(--r-md, 14px); background:var(--surface-2); padding:12px 14px; display:flex; flex-direction:column; gap:8px; min-inline-size:0; }
+.wk-dia[hidden]{ display:none; }
+.wkd-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.wkd-title{ font-weight:700; overflow-wrap:anywhere; }
+.wkd-sub{ font-size:var(--fs-xs); color:var(--muted); overflow-wrap:anywhere; }
+.wkd-txt{ font-size:var(--fs-sm); color:var(--ink-2, var(--ink)); }
+.wkd-chip{ display:inline-flex; align-items:center; gap:4px; font-size:var(--fs-xs); font-weight:700; padding:4px 10px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; }
+.wkd-chip.done{ border-color:var(--good); color:var(--good); }
+.wkd-chip.lost{ border-color:var(--warn); color:var(--warn); }
+.wkd-chip.frozen{ border-color:var(--accent); color:var(--accent-fg, var(--accent)); }
+.wkd-act .btn{ min-block-size:var(--touch-min,44px); }
+@keyframes dpa{ from{ transform:translateY(-8px); } to{ transform:none; } }
+@keyframes dpb{ from{ transform:translateY(-8px); } to{ transform:none; } }
+@media (prefers-reduced-motion:no-preference){
+  .wk-dia.dpa{ animation:dpa .22s cubic-bezier(.2,.8,.2,1); }
+  .wk-dia.dpb{ animation:dpb .22s cubic-bezier(.2,.8,.2,1); }
+}
