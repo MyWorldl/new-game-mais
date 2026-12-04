@@ -2632,6 +2632,8 @@ function renderPerdidoCard(){
     linhas.push({t: "Esta semana foi reorganizada", h: '<div class="hp-row"><div class="hp-body"><b>Esta semana foi reorganizada</b><span>'+escapeHtml(hojeTxt)+(livre ? '' : ' O treino de hoje já foi feito; dá para desfazer só os próximos dias.')+'</span></div>'+
       '<div class="hp-act"><button type="button" class="btn small" data-reagdesf="1">'+(livre ? 'Voltar à rotina normal' : 'Desfazer os próximos dias')+'</button></div></div>'});
   }
+  const td = document.getElementById("hoje-tudo-em-dia");
+  if(td) td.hidden = !!linhas.length || !state.perfil;   // PR-2: sem avisos, uma linha curta no lugar do cartão
   if(!linhas.length){ el.hidden = true; el.innerHTML = ""; return; }
   // Avisos em uma linha: "N avisos" + prévia do primeiro; tocar abre os detalhes e os botões (recolhido sai da ordem do Tab). A escolha fica guardada no aparelho.
   const aberto = avisosAbertos(), n = linhas.length;
@@ -6277,6 +6279,61 @@ function renderProximoTreino(){
   el.innerHTML = '<span class="wk-next-l">'+rot+'</span><b>'+DAY_FULL[wd]+' — '+escapeHtml(achou.dia.nome || "")+'</b><small>'+nEx+' exercício'+(nEx === 1 ? '' : 's')+'</small>';
   el.hidden = false;
 }
+/* PR-2: "Seu ritmo" (semana atual x semana passada x média das últimas semanas, sempre só com você mesmo) */
+function renderHojeRitmo(){
+  const el = document.getElementById("hoje-ritmo");
+  if(!el) return;
+  const seg = mondayOfISO(todayISO());
+  const cur = statsSemana(seg), ant = statsSemana(addDaysISO(seg, -7));
+  let soma = 0, n = 0;
+  for(let i = 1; i <= 4; i++){ const s = statsSemana(addDaysISO(seg, -7*i)); if(s.cap > 0){ soma += s.feitos; n++; } }
+  if(cur.cap === 0 && !n){ el.hidden = true; return; }
+  const num = x=> (Math.round(x*10)/10).toString().replace(".", ",");
+  const tile = (rot, val, sub, atual)=> '<div class="ritmo-t'+(atual ? ' atual' : '')+'"><span>'+rot+'</span><b>'+val+'</b><small>'+sub+'</small></div>';
+  document.getElementById("ritmo-grid").innerHTML =
+    tile("Esta semana", cur.feitos+" de "+cur.cap, cur.cap === 0 ? "sem treino previsto" : "treinos até agora", true)+
+    tile("Semana passada", ant.cap ? ant.feitos+" de "+ant.cap : "—", ant.cap ? "treinos" : "sem treino previsto", false)+
+    tile("Média recente", n ? num(soma/n) : "—", n ? "treinos por semana (últimas "+n+")" : "ainda sem semanas fechadas", false);
+  let frase = "";
+  if(ant.cap > 0 && cur.cap > 0){
+    const d = cur.feitos - ant.feitos;
+    frase = d > 0 ? "Você já fez "+d+(d === 1 ? " treino a mais" : " treinos a mais")+" que na semana passada." : d === 0 ? "Você igualou a semana passada." : "Faltam "+(-d)+(d === -1 ? " treino" : " treinos")+" para igualar a semana passada.";
+  }
+  const fr = document.getElementById("ritmo-frase"); fr.textContent = frase; fr.hidden = !frase;
+  el.hidden = false;
+}
+/* PR-2: registro rápido de hábitos na Hoje (mesmo dado de Corpo › Hábitos: checkins/<dia>.hab; sem XP) */
+function renderHojeRegistros(){
+  const h = habDe(todayISO()) || {};
+  [["rh-sono", h.sono], ["rh-passos", h.passos], ["rh-cardio", h.cardio]].forEach(([id, v])=>{
+    const e = document.getElementById(id);
+    if(e && document.activeElement !== e && e.dataset.sujo !== "1") e.value = v == null ? "" : String(v);
+  });
+}
+function salvarRegistrosHoje(){
+  const iso = todayISO(), msg = (t)=>{ const m = document.getElementById("rh-msg"); if(m) m.textContent = t || ""; };
+  const rd = (id)=>{ const e = document.getElementById(id); const t = e ? e.value.trim().replace(",", ".") : ""; return t === "" ? null : Number(t); };
+  const sono = rd("rh-sono"), passos = rd("rh-passos"), cardio = rd("rh-cardio");
+  if(sono != null && !(sono >= 0 && sono <= 16)){ msg("Sono: informe entre 0 e 16 horas."); return; }
+  if(passos != null && !(passos >= 0 && passos <= 100000)){ msg("Passos: informe entre 0 e 100.000."); return; }
+  if(cardio != null && !(cardio >= 0 && cardio <= 600)){ msg("Cárdio: informe entre 0 e 600 minutos."); return; }
+  if(sono == null && passos == null && cardio == null){ msg("Preencha ao menos um campo para salvar."); return; }
+  const cur = state.checkins[iso] || {};
+  const hab = Object.assign({}, cur.hab || {});   // mantém o que já estava (ex.: água) e só troca o que foi preenchido
+  if(sono != null){ hab.sono = Math.round(sono*2)/2; }
+  if(passos != null){ hab.passos = Math.round(passos); }
+  if(cardio != null){ hab.cardio = Math.round(cardio); }
+  msg("");
+  const antes = state.checkins[iso] ? JSON.parse(JSON.stringify(state.checkins[iso])) : null;
+  const data = Object.assign({}, cur, {data:iso, dia:treinoKey(iso), hab});
+  state.checkins[iso] = data;
+  saveDoc("checkins/"+iso, data);
+  ["rh-sono", "rh-passos", "rh-cardio"].forEach(id=>{ const e = document.getElementById(id); if(e) delete e.dataset.sujo; });
+  render();
+  showToast("Registros de hoje salvos.", {action:{label:"Desfazer", fn:()=> restaurarCheckin(iso, antes)}});
+}
+document.addEventListener("input", (e)=>{ if(e.target && /^rh-(sono|passos|cardio)$/.test(e.target.id)) e.target.dataset.sujo = "1"; });
+document.addEventListener("click", (e)=>{ if(e.target.closest && e.target.closest("#rh-salvar")) salvarRegistrosHoje(); });
 function renderWeekDots(){
   const days = weekRange(todayISO());
   const wrap = document.getElementById("week-dots");
@@ -6293,11 +6350,12 @@ function renderWeekDots(){
     const isFrozen = freezeUsedSet.has(iso);
     if(ativo){ total++; if(isDone) done++; }
     const el = document.createElement("div");
-    el.className = "dot" + (isDone?" done":"") + (isDone && state.checkins[iso].leve ? " leve" : "") + (!ativo?" rest":"") + (isToday?" today":"") + (isFrozen?" frozen":"");
+    const perdido = ativo && !isDone && !isFrozen && iso < todayISO();   // PR-2: dia de treino que passou sem concluir ("ficou para depois")
+    el.className = "dot" + (isDone?" done":"") + (isDone && state.checkins[iso].leve ? " leve" : "") + (!ativo?" rest":"") + (isToday?" today":"") + (isFrozen?" frozen":"") + (perdido?" lost":"");
     const wd = dayKeyFromISO(iso);
-    const glifo = isFrozen ? ic("snow") : (isDone ? "✓" : (ativo ? "·" : ""));
+    const glifo = isFrozen ? ic("snow") : (isDone ? "✓" : (perdido ? "✕" : (ativo ? "○" : "")));
     el.innerHTML = '<span class="d-n">'+DAY_LABEL[wd]+'</span><span class="d-s" aria-hidden="true">'+glifo+'</span>';
-    el.title = DAY_FULL[wd] + (isFrozen ? " — protegido por congelamento" : (ativo ? (isDone ? (state.checkins[iso].leve ? " — dia leve" : " — concluído") : " — pendente") : (antes ? " — antes do seu cadastro" : " — descanso")));
+    el.title = DAY_FULL[wd] + (isFrozen ? " — protegido por congelamento" : (ativo ? (isDone ? (state.checkins[iso].leve ? " — dia leve" : " — concluído") : (perdido ? " — ficou para depois" : (isToday ? " — hoje" : " — próximo"))) : (antes ? " — antes do seu cadastro" : " — descanso")));
     wrap.appendChild(el);
   });
   const wl = document.getElementById("week-label");
@@ -6333,6 +6391,7 @@ function renderWeekDots(){
   const bm = document.getElementById("wk-bar-m"); if(bm) bm.style.setProperty("--p", mpct/100);
   const rg = document.getElementById("wk-range"); if(rg) rg.textContent = fmtDateBR(days[0])+" – "+fmtDateBR(days[6]);
   renderProximoTreino();
+  renderHojeRitmo(); renderHojeRegistros();
 
   // mensagem de status da semana (preenche o rodapé do card)
   const statusEl = document.getElementById("week-status");
@@ -12475,7 +12534,7 @@ const GLOSSARIO = {
     {termo:"Congelamento (freeze)", def:"Uma proteção que evita que sua sequência zere se você perder um dia de treino — uso limitado, pra não virar desculpa."},
     {termo:"XP e Nível/Patente", def:"XP é a pontuação ganha ao concluir treinos; acumular XP sobe seu nível e sua patente, de Novato até Titã."},
     {termo:"Conquistas", def:"Medalhas permanentes por marcos específicos (primeiro treino, 7 dias seguidos, primeiro PR...) — uma vez desbloqueada, fica pra sempre."},
-    {termo:"Semana perfeita", def:"Completar 100% dos treinos agendados numa semana — reconhecido pelo narrador \"Ferro\" e nas Recomendações."},
+    {termo:"Semana perfeita", def:"Completar 100% dos treinos agendados numa semana — reconhecido pelo narrador do app e nas Recomendações."},
     {termo:"PR (recorde pessoal)", def:"A maior carga que você já registrou num exercício. Superar o PR é o sinal mais direto de que o treino está funcionando."},
   ],
 };
@@ -12928,5 +12987,5 @@ function resumoParaTreinador(){
   desenha(null);
 })();
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
-try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro}; }catch(e){}
+try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro}; }catch(e){}
 })();

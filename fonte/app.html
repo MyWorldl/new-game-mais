@@ -579,6 +579,36 @@ button{font-family:inherit;}
 .dot.rest{background:transparent; border-style:dashed;}
 .dot.today{outline:2px solid var(--focus); outline-offset:1px;}
 .dot.frozen{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-fg,var(--accent)); font-size:var(--fs-xs);}
+.dot.lost{border-color:var(--warn); color:var(--warn);}
+/* PR-2: legenda da semana (glifo + texto, nunca só cor) */
+.wk-legenda{display:flex; flex-wrap:wrap; gap:6px 14px; margin-block:-4px 2px; font-size:var(--fs-xs); color:var(--ink-soft, var(--muted));}
+.wk-legenda span{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+.wk-legenda i{font-style:normal; font-weight:700; display:inline-grid; place-items:center; min-inline-size:20px; block-size:20px; border-radius:6px; border:1px solid var(--line); font-size:var(--fs-2xs);}
+.wk-legenda .lg-done{background:var(--good); border-color:var(--good); color:var(--on-color);}
+.wk-legenda .lg-frozen{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-fg,var(--accent));}
+.wk-legenda .lg-frozen .ic{font-size:12px;}
+.wk-legenda .lg-lost{border-color:var(--warn); color:var(--warn);}
+.wk-legenda .lg-hoje{outline:2px solid var(--focus); outline-offset:1px;}
+/* PR-2: "Tudo em dia por aqui", "Seu ritmo" e "Registros de hoje" */
+.td-dia{display:flex; align-items:center; gap:8px; margin:0; padding:2px 4px; font-size:var(--fs-sm); color:var(--ink-soft, var(--muted));}
+.td-dia[hidden]{display:none;}
+.td-dia .ic{color:var(--good); font-size:var(--fs-md);}
+.ritmo-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+.ritmo-t{display:flex; flex-direction:column; gap:2px; padding:10px; border-radius:var(--r-md,14px); background:var(--surface-2); border:1px solid var(--line); min-inline-size:0;}
+.ritmo-t.atual{border-color:var(--accent);}
+.ritmo-t span{font-size:var(--fs-xs); color:var(--muted);}
+.ritmo-t b{font-size:var(--fs-lg, 1.25rem); font-variant-numeric:tabular-nums; line-height:1.15;}
+.ritmo-t small{font-size:var(--fs-xs); color:var(--ink-soft, var(--muted));}
+.ritmo-frase{margin:10px 0 0; font-size:var(--fs-sm); color:var(--ink-soft, var(--muted));}
+.reg-campos{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+.reg-c{display:flex; flex-direction:column; gap:4px; min-inline-size:0; font-size:var(--fs-xs); color:var(--muted);}
+.reg-in{display:flex; align-items:center; gap:6px; min-block-size:44px; padding-inline:10px; border-radius:var(--r-md,14px); background:var(--surface-2); border:1px solid var(--line-strong, var(--line));}
+.reg-in:focus-within{border-color:var(--accent); outline:2px solid var(--focus, var(--accent)); outline-offset:1px;}
+.reg-in input{flex:1; min-inline-size:0; inline-size:100%; min-block-size:40px; border:0; background:transparent; color:var(--ink); font:inherit; font-size:var(--fs-md); font-variant-numeric:tabular-nums; outline:none;}
+.reg-in small{color:var(--muted);}
+.reg-rodape{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap;}
+.reg-rodape .hint{flex:1 1 140px; min-inline-size:0;}
+@media (max-width:420px){ .reg-campos, .ritmo-grid{grid-template-columns:1fr;} }
 
 /* anéis de progresso (semana/mês) */
 .rings-row{display:flex; align-items:center; gap:22px;}
@@ -1271,7 +1301,6 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
   font-size:var(--fs-md); background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .narrator-bubble{flex:1; min-width:0;}
-.narrator-name{font-size:var(--fs-2xs); font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-fg,var(--accent)); margin-bottom:2px;}
 .narrator-msg{font-size:var(--fs-sm); line-height:1.4; color:var(--ink-soft);}
 :root[data-game="on"] .narrator-avatar{box-shadow:0 0 10px 1px color-mix(in srgb, var(--accent) 45%, transparent);}
 
@@ -2982,6 +3011,7 @@ html.kb-open .sessao-faixa{ display:none; }
     </div>
 
     <section class="card perdido-card" id="hoje-perdido" aria-label="Avisos" hidden></section>
+    <p class="td-dia" id="hoje-tudo-em-dia" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Tudo em dia por aqui</p>
 
     <section class="humor-row" id="hoje-humor" aria-label="Como você está hoje" hidden>
       <span class="humor-q" id="humor-q">Como você está hoje?</span>
@@ -3029,7 +3059,6 @@ html.kb-open .sessao-faixa{ display:none; }
     <div class="narrator-card" id="narrator-card" hidden>
       <div class="narrator-avatar" id="narrator-avatar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bot"/></svg></div>
       <div class="narrator-bubble">
-        <div class="narrator-name">Ferro</div>
         <div class="narrator-msg" id="narrator-msg">—</div>
       </div>
     </div>
@@ -3065,6 +3094,7 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="card week-progress">
         <div class="wk-head"><div class="eyebrow">Esta semana</div><span class="wk-range" id="wk-range"></span></div>
         <div class="dots" id="week-dots"></div>
+        <div class="wk-legenda" id="wk-legenda" role="group" aria-label="Legenda da semana"><span><i class="lg-done" aria-hidden="true">✓</i>feito</span><span><i class="lg-frozen" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-snow"/></svg></i>protegido</span><span><i class="lg-lost" aria-hidden="true">✕</i>ficou para depois</span><span><i aria-hidden="true">○</i>próximo</span><span><i class="lg-hoje" aria-hidden="true"> </i>hoje</span></div>
         <div class="wk-next" id="wk-next" hidden></div>
         <div class="rings-row">
           <div class="rings-wrap">
@@ -3097,6 +3127,22 @@ html.kb-open .sessao-faixa{ display:none; }
       </div>
     </div>
 
+    </section>
+
+    <section class="card ritmo-card" id="hoje-ritmo" aria-labelledby="ritmo-t" hidden>
+      <div class="card-head"><h2 id="ritmo-t">Seu ritmo</h2><span class="hint">só você contra você</span></div>
+      <div class="ritmo-grid" id="ritmo-grid"></div>
+      <p class="ritmo-frase" id="ritmo-frase"></p>
+    </section>
+
+    <section class="card registros-card" id="hoje-registros" aria-labelledby="reg-t">
+      <div class="card-head"><h2 id="reg-t">Registros de hoje</h2><span class="hint">opcional · não conta XP</span></div>
+      <div class="reg-campos">
+        <label class="reg-c" for="rh-sono"><span>Sono</span><span class="reg-in"><input id="rh-sono" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7,5" enterkeyhint="next"><small>h</small></span></label>
+        <label class="reg-c" for="rh-passos"><span>Passos</span><span class="reg-in"><input id="rh-passos" type="number" inputmode="numeric" step="100" min="0" max="100000" placeholder="8000" enterkeyhint="next"></span></label>
+        <label class="reg-c" for="rh-cardio"><span>Cárdio</span><span class="reg-in"><input id="rh-cardio" type="number" inputmode="numeric" step="5" min="0" max="600" placeholder="30" enterkeyhint="done"><small>min</small></span></label>
+      </div>
+      <div class="reg-rodape"><span class="hint" id="rh-msg" role="status"></span><button type="button" class="btn small primary" id="rh-salvar">Salvar</button></div>
     </section>
 
     <div class="grid grid-4" id="quick-stats"></div>
@@ -6481,6 +6527,8 @@ function renderPerdidoCard(){
     linhas.push({t: "Esta semana foi reorganizada", h: '<div class="hp-row"><div class="hp-body"><b>Esta semana foi reorganizada</b><span>'+escapeHtml(hojeTxt)+(livre ? '' : ' O treino de hoje já foi feito; dá para desfazer só os próximos dias.')+'</span></div>'+
       '<div class="hp-act"><button type="button" class="btn small" data-reagdesf="1">'+(livre ? 'Voltar à rotina normal' : 'Desfazer os próximos dias')+'</button></div></div>'});
   }
+  const td = document.getElementById("hoje-tudo-em-dia");
+  if(td) td.hidden = !!linhas.length || !state.perfil;   // PR-2: sem avisos, uma linha curta no lugar do cartão
   if(!linhas.length){ el.hidden = true; el.innerHTML = ""; return; }
   // Avisos em uma linha: "N avisos" + prévia do primeiro; tocar abre os detalhes e os botões (recolhido sai da ordem do Tab). A escolha fica guardada no aparelho.
   const aberto = avisosAbertos(), n = linhas.length;
@@ -8334,6 +8382,61 @@ function renderProximoTreino(){
   el.innerHTML = '<span class="wk-next-l">'+rot+'</span><b>'+DAY_FULL[wd]+' — '+escapeHtml(achou.dia.nome || "")+'</b><small>'+nEx+' exercício'+(nEx === 1 ? '' : 's')+'</small>';
   el.hidden = false;
 }
+/* PR-2: "Seu ritmo" (semana atual x semana passada x média das últimas semanas, sempre só com você mesmo) */
+function renderHojeRitmo(){
+  const el = document.getElementById("hoje-ritmo");
+  if(!el) return;
+  const seg = mondayOfISO(todayISO());
+  const cur = statsSemana(seg), ant = statsSemana(addDaysISO(seg, -7));
+  let soma = 0, n = 0;
+  for(let i = 1; i <= 4; i++){ const s = statsSemana(addDaysISO(seg, -7*i)); if(s.cap > 0){ soma += s.feitos; n++; } }
+  if(cur.cap === 0 && !n){ el.hidden = true; return; }
+  const num = x=> (Math.round(x*10)/10).toString().replace(".", ",");
+  const tile = (rot, val, sub, atual)=> '<div class="ritmo-t'+(atual ? ' atual' : '')+'"><span>'+rot+'</span><b>'+val+'</b><small>'+sub+'</small></div>';
+  document.getElementById("ritmo-grid").innerHTML =
+    tile("Esta semana", cur.feitos+" de "+cur.cap, cur.cap === 0 ? "sem treino previsto" : "treinos até agora", true)+
+    tile("Semana passada", ant.cap ? ant.feitos+" de "+ant.cap : "—", ant.cap ? "treinos" : "sem treino previsto", false)+
+    tile("Média recente", n ? num(soma/n) : "—", n ? "treinos por semana (últimas "+n+")" : "ainda sem semanas fechadas", false);
+  let frase = "";
+  if(ant.cap > 0 && cur.cap > 0){
+    const d = cur.feitos - ant.feitos;
+    frase = d > 0 ? "Você já fez "+d+(d === 1 ? " treino a mais" : " treinos a mais")+" que na semana passada." : d === 0 ? "Você igualou a semana passada." : "Faltam "+(-d)+(d === -1 ? " treino" : " treinos")+" para igualar a semana passada.";
+  }
+  const fr = document.getElementById("ritmo-frase"); fr.textContent = frase; fr.hidden = !frase;
+  el.hidden = false;
+}
+/* PR-2: registro rápido de hábitos na Hoje (mesmo dado de Corpo › Hábitos: checkins/<dia>.hab; sem XP) */
+function renderHojeRegistros(){
+  const h = habDe(todayISO()) || {};
+  [["rh-sono", h.sono], ["rh-passos", h.passos], ["rh-cardio", h.cardio]].forEach(([id, v])=>{
+    const e = document.getElementById(id);
+    if(e && document.activeElement !== e && e.dataset.sujo !== "1") e.value = v == null ? "" : String(v);
+  });
+}
+function salvarRegistrosHoje(){
+  const iso = todayISO(), msg = (t)=>{ const m = document.getElementById("rh-msg"); if(m) m.textContent = t || ""; };
+  const rd = (id)=>{ const e = document.getElementById(id); const t = e ? e.value.trim().replace(",", ".") : ""; return t === "" ? null : Number(t); };
+  const sono = rd("rh-sono"), passos = rd("rh-passos"), cardio = rd("rh-cardio");
+  if(sono != null && !(sono >= 0 && sono <= 16)){ msg("Sono: informe entre 0 e 16 horas."); return; }
+  if(passos != null && !(passos >= 0 && passos <= 100000)){ msg("Passos: informe entre 0 e 100.000."); return; }
+  if(cardio != null && !(cardio >= 0 && cardio <= 600)){ msg("Cárdio: informe entre 0 e 600 minutos."); return; }
+  if(sono == null && passos == null && cardio == null){ msg("Preencha ao menos um campo para salvar."); return; }
+  const cur = state.checkins[iso] || {};
+  const hab = Object.assign({}, cur.hab || {});   // mantém o que já estava (ex.: água) e só troca o que foi preenchido
+  if(sono != null){ hab.sono = Math.round(sono*2)/2; }
+  if(passos != null){ hab.passos = Math.round(passos); }
+  if(cardio != null){ hab.cardio = Math.round(cardio); }
+  msg("");
+  const antes = state.checkins[iso] ? JSON.parse(JSON.stringify(state.checkins[iso])) : null;
+  const data = Object.assign({}, cur, {data:iso, dia:treinoKey(iso), hab});
+  state.checkins[iso] = data;
+  saveDoc("checkins/"+iso, data);
+  ["rh-sono", "rh-passos", "rh-cardio"].forEach(id=>{ const e = document.getElementById(id); if(e) delete e.dataset.sujo; });
+  render();
+  showToast("Registros de hoje salvos.", {action:{label:"Desfazer", fn:()=> restaurarCheckin(iso, antes)}});
+}
+document.addEventListener("input", (e)=>{ if(e.target && /^rh-(sono|passos|cardio)$/.test(e.target.id)) e.target.dataset.sujo = "1"; });
+document.addEventListener("click", (e)=>{ if(e.target.closest && e.target.closest("#rh-salvar")) salvarRegistrosHoje(); });
 function renderWeekDots(){
   const days = weekRange(todayISO());
   const wrap = document.getElementById("week-dots");
@@ -8350,11 +8453,12 @@ function renderWeekDots(){
     const isFrozen = freezeUsedSet.has(iso);
     if(ativo){ total++; if(isDone) done++; }
     const el = document.createElement("div");
-    el.className = "dot" + (isDone?" done":"") + (isDone && state.checkins[iso].leve ? " leve" : "") + (!ativo?" rest":"") + (isToday?" today":"") + (isFrozen?" frozen":"");
+    const perdido = ativo && !isDone && !isFrozen && iso < todayISO();   // PR-2: dia de treino que passou sem concluir ("ficou para depois")
+    el.className = "dot" + (isDone?" done":"") + (isDone && state.checkins[iso].leve ? " leve" : "") + (!ativo?" rest":"") + (isToday?" today":"") + (isFrozen?" frozen":"") + (perdido?" lost":"");
     const wd = dayKeyFromISO(iso);
-    const glifo = isFrozen ? ic("snow") : (isDone ? "✓" : (ativo ? "·" : ""));
+    const glifo = isFrozen ? ic("snow") : (isDone ? "✓" : (perdido ? "✕" : (ativo ? "○" : "")));
     el.innerHTML = '<span class="d-n">'+DAY_LABEL[wd]+'</span><span class="d-s" aria-hidden="true">'+glifo+'</span>';
-    el.title = DAY_FULL[wd] + (isFrozen ? " — protegido por congelamento" : (ativo ? (isDone ? (state.checkins[iso].leve ? " — dia leve" : " — concluído") : " — pendente") : (antes ? " — antes do seu cadastro" : " — descanso")));
+    el.title = DAY_FULL[wd] + (isFrozen ? " — protegido por congelamento" : (ativo ? (isDone ? (state.checkins[iso].leve ? " — dia leve" : " — concluído") : (perdido ? " — ficou para depois" : (isToday ? " — hoje" : " — próximo"))) : (antes ? " — antes do seu cadastro" : " — descanso")));
     wrap.appendChild(el);
   });
   const wl = document.getElementById("week-label");
@@ -8390,6 +8494,7 @@ function renderWeekDots(){
   const bm = document.getElementById("wk-bar-m"); if(bm) bm.style.setProperty("--p", mpct/100);
   const rg = document.getElementById("wk-range"); if(rg) rg.textContent = fmtDateBR(days[0])+" – "+fmtDateBR(days[6]);
   renderProximoTreino();
+  renderHojeRitmo(); renderHojeRegistros();
 
   // mensagem de status da semana (preenche o rodapé do card)
   const statusEl = document.getElementById("week-status");
@@ -14400,7 +14505,7 @@ const GLOSSARIO = {
     {termo:"Congelamento (freeze)", def:"Uma proteção que evita que sua sequência zere se você perder um dia de treino — uso limitado, pra não virar desculpa."},
     {termo:"XP e Nível/Patente", def:"XP é a pontuação ganha ao concluir treinos; acumular XP sobe seu nível e sua patente, de Novato até Titã."},
     {termo:"Conquistas", def:"Medalhas permanentes por marcos específicos (primeiro treino, 7 dias seguidos, primeiro PR...) — uma vez desbloqueada, fica pra sempre."},
-    {termo:"Semana perfeita", def:"Completar 100% dos treinos agendados numa semana — reconhecido pelo narrador \"Ferro\" e nas Recomendações."},
+    {termo:"Semana perfeita", def:"Completar 100% dos treinos agendados numa semana — reconhecido pelo narrador do app e nas Recomendações."},
     {termo:"PR (recorde pessoal)", def:"A maior carga que você já registrou num exercício. Superar o PR é o sinal mais direto de que o treino está funcionando."},
   ],
 };
@@ -14853,7 +14958,7 @@ function resumoParaTreinador(){
   desenha(null);
 })();
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
-try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro}; }catch(e){}
+try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro}; }catch(e){}
 })();
 </script>
 

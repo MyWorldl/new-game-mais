@@ -579,6 +579,36 @@ button{font-family:inherit;}
 .dot.rest{background:transparent; border-style:dashed;}
 .dot.today{outline:2px solid var(--focus); outline-offset:1px;}
 .dot.frozen{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-fg,var(--accent)); font-size:var(--fs-xs);}
+.dot.lost{border-color:var(--warn); color:var(--warn);}
+/* PR-2: legenda da semana (glifo + texto, nunca só cor) */
+.wk-legenda{display:flex; flex-wrap:wrap; gap:6px 14px; margin-block:-4px 2px; font-size:var(--fs-xs); color:var(--ink-soft, var(--muted));}
+.wk-legenda span{display:inline-flex; align-items:center; gap:5px; white-space:nowrap;}
+.wk-legenda i{font-style:normal; font-weight:700; display:inline-grid; place-items:center; min-inline-size:20px; block-size:20px; border-radius:6px; border:1px solid var(--line); font-size:var(--fs-2xs);}
+.wk-legenda .lg-done{background:var(--good); border-color:var(--good); color:var(--on-color);}
+.wk-legenda .lg-frozen{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-fg,var(--accent));}
+.wk-legenda .lg-frozen .ic{font-size:12px;}
+.wk-legenda .lg-lost{border-color:var(--warn); color:var(--warn);}
+.wk-legenda .lg-hoje{outline:2px solid var(--focus); outline-offset:1px;}
+/* PR-2: "Tudo em dia por aqui", "Seu ritmo" e "Registros de hoje" */
+.td-dia{display:flex; align-items:center; gap:8px; margin:0; padding:2px 4px; font-size:var(--fs-sm); color:var(--ink-soft, var(--muted));}
+.td-dia[hidden]{display:none;}
+.td-dia .ic{color:var(--good); font-size:var(--fs-md);}
+.ritmo-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+.ritmo-t{display:flex; flex-direction:column; gap:2px; padding:10px; border-radius:var(--r-md,14px); background:var(--surface-2); border:1px solid var(--line); min-inline-size:0;}
+.ritmo-t.atual{border-color:var(--accent);}
+.ritmo-t span{font-size:var(--fs-xs); color:var(--muted);}
+.ritmo-t b{font-size:var(--fs-lg, 1.25rem); font-variant-numeric:tabular-nums; line-height:1.15;}
+.ritmo-t small{font-size:var(--fs-xs); color:var(--ink-soft, var(--muted));}
+.ritmo-frase{margin:10px 0 0; font-size:var(--fs-sm); color:var(--ink-soft, var(--muted));}
+.reg-campos{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
+.reg-c{display:flex; flex-direction:column; gap:4px; min-inline-size:0; font-size:var(--fs-xs); color:var(--muted);}
+.reg-in{display:flex; align-items:center; gap:6px; min-block-size:44px; padding-inline:10px; border-radius:var(--r-md,14px); background:var(--surface-2); border:1px solid var(--line-strong, var(--line));}
+.reg-in:focus-within{border-color:var(--accent); outline:2px solid var(--focus, var(--accent)); outline-offset:1px;}
+.reg-in input{flex:1; min-inline-size:0; inline-size:100%; min-block-size:40px; border:0; background:transparent; color:var(--ink); font:inherit; font-size:var(--fs-md); font-variant-numeric:tabular-nums; outline:none;}
+.reg-in small{color:var(--muted);}
+.reg-rodape{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap;}
+.reg-rodape .hint{flex:1 1 140px; min-inline-size:0;}
+@media (max-width:420px){ .reg-campos, .ritmo-grid{grid-template-columns:1fr;} }
 
 /* anéis de progresso (semana/mês) */
 .rings-row{display:flex; align-items:center; gap:22px;}
@@ -1271,7 +1301,6 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
   font-size:var(--fs-md); background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .narrator-bubble{flex:1; min-width:0;}
-.narrator-name{font-size:var(--fs-2xs); font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-fg,var(--accent)); margin-bottom:2px;}
 .narrator-msg{font-size:var(--fs-sm); line-height:1.4; color:var(--ink-soft);}
 :root[data-game="on"] .narrator-avatar{box-shadow:0 0 10px 1px color-mix(in srgb, var(--accent) 45%, transparent);}
 
@@ -2990,6 +3019,9 @@ html.treino-ao-vivo .brand > .mark{ box-shadow:0 0 0 2px var(--accent-fg, var(--
     box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 18px -2px color-mix(in srgb, var(--accent) 45%, transparent);
   }
   body{ padding-block-end:calc(96px + env(safe-area-inset-bottom,0px)); }
+  /* PR-2: o botão + flutuante avança 50 px acima da barra; no fim da Hoje o último botão (Organizar a Hoje) não pode ficar por baixo dele.
+     Só na Hoje: aumentar a folga do body inteiro faz o WebKit mexer na rolagem da Dieta (rolagem-dieta-webkit). */
+  #view-painel{ padding-block-end:56px; }
   .toast{ bottom:calc(98px + env(safe-area-inset-bottom,0px)); }
   html{ scroll-padding-bottom:calc(var(--bn-h, 0px) + 28px); }
 }
@@ -5240,3 +5272,6 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .ho-rodape{ display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; }
 .ho-rodape .btn{ min-block-size:44px; }
 .fc-card .sl-leg{ display:none; }
+
+/* PR-2: botão Salvar dos Registros de hoje (alvo de toque 44 px; sem camada para vencer .btn.small da camada features) */
+#hoje-registros #rh-salvar{min-block-size:44px; min-inline-size:96px;}
