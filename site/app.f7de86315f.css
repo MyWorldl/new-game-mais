@@ -644,13 +644,7 @@ button{font-family:inherit;}
 .btn.small{padding:6px 10px; font-size:var(--fs-sm); border-radius:var(--r-sm); box-shadow:0 2px 0 0 var(--line-strong);}
 .btn.small:active{transform:translateY(1px) scale(.96); box-shadow:0 1px 0 0 var(--line-strong); transition:transform .05s ease-out;}
 
-/* micro-recompensa — pulso de brilho rápido em ações menores (salvar medição,
-   salvar rotina), pra reforçar que a ação "contou" sem precisar de confete */
-@keyframes microPulseGlow{
-  0%{box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);}
-  100%{box-shadow:0 0 0 16px transparent;}
-}
-.micro-pulse{animation:microPulseGlow .6s ease-out;}
+/* micro-recompensa: o pulso de brilho agora é o componente "pulso-anel" (visual-v2.css, MOV-04) */
 .btn.block{width:100%; justify-content:center;}
 .btn:disabled{opacity:.5; cursor:default; box-shadow:none; transform:none;}
 .btn svg{width:15px;height:15px;}
@@ -5466,4 +5460,34 @@ html[data-aba="dieta"]{ scroll-padding-top:calc(var(--tb-h, 0px) + var(--sn-h, 0
 @media (prefers-reduced-motion:no-preference){
   .wk-dia.dpa{ animation:dpa .22s cubic-bezier(.2,.8,.2,1); }
   .wk-dia.dpb{ animation:dpb .22s cubic-bezier(.2,.8,.2,1); }
+}
+
+/* ===== PR-12 · Movimento (ng-modular-112): burst, pop, pulso e gráfico que se desenha ===== */
+/* MOV-04 · pulso: componente único (anel de luz). Cor, alcance e repetições vêm de variáveis. */
+@keyframes pulso-anel{
+  0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--pulso-cor, var(--accent)) 55%, transparent); }
+  100%{ box-shadow:0 0 0 var(--pulso-raio, 16px) transparent; }
+}
+/* MOV-05 · pop: entrada com mola para selos e botões de confirmação */
+@keyframes pop{
+  0%{ transform:scale(.72); }
+  55%{ transform:scale(1.14); }
+  100%{ transform:scale(1); }
+}
+/* MOV-20 · burst: pontos que saem do botão ao concluir */
+.burst-dot{ position:fixed; z-index:260; inline-size:7px; block-size:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; pointer-events:none; }
+@keyframes burst{
+  0%{ transform:translate(0,0) scale(1); opacity:1; }
+  100%{ transform:translate(var(--bx,0), var(--by,0)) scale(.25); opacity:0; }
+}
+/* MOV-24 · o gráfico grande se desenha */
+@keyframes grafico-desenha{ from{ stroke-dashoffset:1.01; } to{ stroke-dashoffset:0; } }
+@keyframes grafico-area{ from{ opacity:0; } to{ opacity:1; } }
+@media (prefers-reduced-motion:no-preference){
+  .micro-pulse, .pulso-anel{ animation:pulso-anel .6s ease-out var(--pulso-vezes, 1); }
+  .badge-item.pop .badge-ic, .wk-dia.dpa .wkd-chip, .wk-dia.dpb .wkd-chip, .celeb-card .celeb-icon:not(.chest-shake):not(.chest-reveal):not(.boss-pop), .celeb-actions .btn.primary{ animation:pop .4s cubic-bezier(.34,1.56,.64,1) both; }
+  .celeb-actions .btn.primary{ animation-delay:.18s; }
+  .burst-dot{ animation:burst .7s cubic-bezier(.2,.8,.3,1) forwards; }
+  svg.chart[data-desenha="1"] .chart-linha:not(.tracejada){ stroke-dasharray:1 2; animation:grafico-desenha .9s var(--ease-out, ease-out) both; }
+  svg.chart[data-desenha="1"] .chart-area{ animation:grafico-area .7s ease-out .35s both; }
 }

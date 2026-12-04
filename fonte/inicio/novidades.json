@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-112", "data": "04/12/2026",
+    "titulo": "Movimento: explosão de pontos ao concluir, selos que pulam e gráfico que se desenha",
+    "itens": [
+      { "t": "novo", "x": "Ao concluir o treino de hoje, uma explosão curta de pontos coloridos sai do botão e do cartão de hoje." },
+      { "t": "novo", "x": "O gráfico grande (peso, cargas e evolução) agora desenha a linha quando os dados mudam, sem repetir a animação a cada vez que a tela é redesenhada." },
+      { "t": "melhoria", "x": "Selo recém-desbloqueado e botão de confirmação ganham uma entrada com mola, e o pulso de luz virou um componente único. Com \"Reduzir movimento\" ligado no aparelho, nada disso anima." }
+    ]
+  },
+  {
     "v": "ng-modular-111", "data": "04/12/2026",
     "titulo": "Hoje: toque num dia da semana para ver o que aconteceu nele",
     "itens": [

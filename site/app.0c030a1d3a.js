@@ -3116,7 +3116,7 @@ function registrarDiaLeve(){
   render();
   playSound("checkin");
   const anchor = document.getElementById("today-hero");
-  const celebrated = celebrateProgress(before, anchor, {xp:Math.max(0, computeNivelInfo().xp - before.xp)});
+  const celebrated = celebrateProgress(before, anchor, {xp:Math.max(0, computeNivelInfo().xp - before.xp), burst:true});
   if(!celebrated) toastCheckinDesfazer("Dia leve registrado — sequência mantida. Descansar também é treinar.", iso, prevSnap);
 }
 
@@ -3193,7 +3193,7 @@ function abrirSessaoRapida(){
       closeModal();
       render();
       playSound("checkin");
-      const celebrated = celebrateProgress(before, document.getElementById("today-hero"), {xp:Math.max(0, computeNivelInfo().xp - before.xp)});
+      const celebrated = celebrateProgress(before, document.getElementById("today-hero"), {xp:Math.max(0, computeNivelInfo().xp - before.xp), burst:true});
       if(!celebrated) toastCheckinDesfazer("Sessão rápida registrada — treino de hoje concluído.", iso, prevSnap);
     });
     atualiza();
@@ -5639,13 +5639,16 @@ function renderAchievements(){
   const unlockedCount = flags.filter(Boolean).length;
   if(countEl) countEl.textContent = unlockedCount+" de "+ACHIEVEMENTS.length+" desbloqueadas";
   if(achFiltro !== "todas" && !ACH_CATS.some(c=> c.k === achFiltro)) achFiltro = "todas";
+  const vistas = renderAchievements._f;   // MOV-05: só o selo que acabou de abrir "pula"; ao redesenhar nada se repete
+  renderAchievements._f = flags;
   const catIco = n => (ACH_CATS.find(c=> c.k === achCatDe(n)) || ACH_CATS[0]).ico;
   const htmls = ACHIEVEMENTS.map((a,i)=>{
     const unlocked = flags[i];
     const p = prog[a.nome] || {cur:0, max:1, un:""};
     const color = ACHIEVEMENT_COLORS[i % ACHIEVEMENT_COLORS.length];
     const lbl = a.nome+": "+(unlocked ? "desbloqueada" : "bloqueada, "+achProgTxt(p)+" "+p.un)+". Toque para ver detalhes.";
-    return '<button type="button" class="badge-item'+(unlocked?'':' locked')+'" data-ach="'+i+'" aria-label="'+escapeHtml(lbl)+'">'+
+    const novo = !!(vistas && unlocked && !vistas[i]);
+    return '<button type="button" class="badge-item'+(unlocked?'':' locked')+(novo?' pop':'')+'" data-ach="'+i+'" aria-label="'+escapeHtml(lbl)+'">'+
       '<span class="badge-ic" style="'+(unlocked?('background:color-mix(in srgb, '+color+' 20%, transparent); border-color:color-mix(in srgb, '+color+' 45%, transparent); color:'+color+'; box-shadow:0 0 12px 1px color-mix(in srgb, '+color+' 40%, transparent);'):'')+'">'+
         BADGE_SHIELD_SVG +
         '<span class="badge-cat" aria-hidden="true">'+ic(catIco(a.nome))+'</span>'+
@@ -5882,6 +5885,26 @@ function showFloatingXP(anchorEl, amount){
   document.body.appendChild(el);
   setTimeout(()=> el.remove(), 1300);
 }
+/* MOV-20 (burst): ao concluir, uma explosão curta de pontos sai do botão (e do cartão de hoje). Sem "Reduzir movimento" no aparelho, nem nasce. */
+function spawnBurst(anchorEl, n){
+  if(!anchorEl || !anchorEl.getBoundingClientRect) return;
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = anchorEl.getBoundingClientRect();
+  if(!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return;
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  n = n || 12;
+  for(let i=0;i<n;i++){
+    const d = document.createElement("i");
+    d.className = "burst-dot"; d.setAttribute("aria-hidden", "true");
+    const ang = (Math.PI*2*i/n) + (i%2 ? .18 : -.18), dist = 34 + (i%3)*14;
+    d.style.left = cx+"px"; d.style.top = cy+"px";
+    d.style.setProperty("--bx", (Math.cos(ang)*dist).toFixed(1)+"px");
+    d.style.setProperty("--by", (Math.sin(ang)*dist).toFixed(1)+"px");
+    d.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    document.body.appendChild(d);
+    setTimeout(()=> d.remove(), 900);
+  }
+}
 const CONFETTI_COLORS = ["var(--s-blue)","var(--s-orange)","var(--s-aqua)","var(--s-yellow)","var(--s-magenta)","var(--s-violet)","var(--good)"];
 function spawnConfetti(container, count){
   count = count || 26;
@@ -6092,6 +6115,11 @@ function showCelebration(opts){
 function celebrateProgress(before, anchorEl, opts){
   opts = opts || {};
   if(opts.xp) showFloatingXP(anchorEl, opts.xp);
+  if(opts.burst){
+    spawnBurst(anchorEl, 12);
+    const hero = document.getElementById("today-hero");
+    if(hero && hero !== anchorEl && !hero.contains(anchorEl)) spawnBurst(hero, 8);
+  }
   const afterTier = computeNivelInfo().tierIndex;
   if(afterTier > before.tierIndex){
     showCelebration({icon:"star", title:"Subiu de patente!", sub:"Você alcançou a patente "+NIVEL_TIERS[afterTier].name+" — e desbloqueou uma nova cor de destaque!", sound:"tierup", chest:true});
@@ -7017,7 +7045,7 @@ function drawLineChart(svg, series, unit, opts){
         '<stop offset="0%" stop-color="'+series[0].color+'" stop-opacity="0.35"/>'+
         '<stop offset="100%" stop-color="'+series[0].color+'" stop-opacity="0"/>'+
         '</linearGradient></defs>';
-      svgHtml += '<path d="'+areaPath+'" fill="url(#'+gradId+')" stroke="none"/>';
+      svgHtml += '<path class="chart-area" d="'+areaPath+'" fill="url(#'+gradId+')" stroke="none"/>';
     }
   }
 
@@ -7025,7 +7053,7 @@ function drawLineChart(svg, series, unit, opts){
   series.forEach(s=>{
     const pts = s.points.filter(p=>p.y!=null);
     const path = pts.map((p,i)=> (i===0?"M":"L")+xPix(p.x).toFixed(1)+","+yPix(p.y).toFixed(1)).join(" ");
-    svgHtml += '<path d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="'+(2*k).toFixed(1)+'" stroke-linecap="round" stroke-linejoin="round"'+(s.dash ? ' stroke-dasharray="'+s.dash.split(" ").map(n=>(parseFloat(n)*k).toFixed(1)).join(" ")+'"' : '')+'/>';
+    svgHtml += '<path class="chart-linha'+(s.dash ? ' tracejada' : '')+'"'+(s.dash ? '' : ' pathLength="1"')+' d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="'+(2*k).toFixed(1)+'" stroke-linecap="round" stroke-linejoin="round"'+(s.dash ? ' stroke-dasharray="'+s.dash.split(" ").map(n=>(parseFloat(n)*k).toFixed(1)).join(" ")+'"' : '')+'/>';
     pts.forEach(p=>{
       const hi = !!p.highlight;
       svgHtml += '<circle cx="'+xPix(p.x).toFixed(1)+'" cy="'+yPix(p.y).toFixed(1)+'" r="'+((hi?4.5:3)*k).toFixed(1)+'" fill="'+(hi?"var(--good)":s.color)+'" stroke="var(--surface)" stroke-width="1.5"/>';
@@ -7050,6 +7078,10 @@ function drawLineChart(svg, series, unit, opts){
   svgHtml += '<rect class="cx-capture" x="'+padL+'" y="0" width="'+plotW+'" height="'+H+'" fill="transparent" tabindex="0" role="img" aria-label="Gráfico de '+series.map(s=>s.label).join(" e ")+'. Use as setas do teclado para navegar pelos pontos; Home e End vão ao primeiro e ao último."/>';
 
   svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  // MOV-24: a linha se desenha só quando os dados mudam (não a cada novo desenho da tela)
+  const sigGrafico = series.map(s=> s.points.map(p=> p.x+":"+p.y).join(",")).join("|");
+  svg.dataset.desenha = (svg.dataset.sig !== sigGrafico) ? "1" : "0";
+  svg.dataset.sig = sigGrafico;
   svg.innerHTML = svgHtml;
 
   // tooltip HTML (um por chart-wrap, reaproveitado a cada render)
@@ -7415,7 +7447,7 @@ document.getElementById("btn-quick-checkin").addEventListener("click", (e)=>{
   renderNivel();
   renderAchievements();
   if(!wasConcluido){
-    const celebrated = celebrateProgress(before, e.currentTarget, {xp:Math.max(0, computeNivelInfo().xp - before.xp)});
+    const celebrated = celebrateProgress(before, e.currentTarget, {xp:Math.max(0, computeNivelInfo().xp - before.xp), burst:true});
     if(!celebrated) toastCheckinDesfazer("Quest de hoje registrada. Continue assim!", iso, prevSnap);
   } else {
     showToast("Quest de hoje registrada. Continue assim!");
@@ -8639,7 +8671,7 @@ function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   if(!wasConcluido && nowConcluido){
     playSound("checkin");
     const ganho = Math.max(0, computeNivelInfo().xp - before.xp);
-    const celebrated = celebrateProgress(before, anchorEl, {xp:ganho});
+    const celebrated = celebrateProgress(before, anchorEl, {xp:ganho, burst:true});
     if(!celebrated) toastCheckinDesfazer("Treino de hoje concluído"+(ganho ? " (+"+ganho+" XP)" : "")+". Bom trabalho!", iso, prevSnap);
   } else if(tipo === "registrar"){
     if(est.status === "ok"){
@@ -9517,7 +9549,7 @@ function renderWeekTrailDetail(){
       renderAchievements();
       if(!wasConcluido){
         playSound("checkin");
-        const celebrated = celebrateProgress(before, btn, {xp:Math.max(0, computeNivelInfo().xp - before.xp)});
+        const celebrated = celebrateProgress(before, btn, {xp:Math.max(0, computeNivelInfo().xp - before.xp), burst:true});
         if(!celebrated) toastCheckinDesfazer("Quest de hoje marcada como concluída.", iso, prevSnap);
       } else {
         showToast("Quest de hoje marcada como concluída.");
@@ -13356,5 +13388,5 @@ function resumoParaTreinador(){
   desenha(null);
 })();
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
-try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro}; }catch(e){}
+try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart}; }catch(e){}
 })();

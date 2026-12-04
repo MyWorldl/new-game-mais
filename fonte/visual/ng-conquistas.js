@@ -79,13 +79,16 @@ function renderAchievements(){
   const unlockedCount = flags.filter(Boolean).length;
   if(countEl) countEl.textContent = unlockedCount+" de "+ACHIEVEMENTS.length+" desbloqueadas";
   if(achFiltro !== "todas" && !ACH_CATS.some(c=> c.k === achFiltro)) achFiltro = "todas";
+  const vistas = renderAchievements._f;   // MOV-05: só o selo que acabou de abrir "pula"; ao redesenhar nada se repete
+  renderAchievements._f = flags;
   const catIco = n => (ACH_CATS.find(c=> c.k === achCatDe(n)) || ACH_CATS[0]).ico;
   const htmls = ACHIEVEMENTS.map((a,i)=>{
     const unlocked = flags[i];
     const p = prog[a.nome] || {cur:0, max:1, un:""};
     const color = ACHIEVEMENT_COLORS[i % ACHIEVEMENT_COLORS.length];
     const lbl = a.nome+": "+(unlocked ? "desbloqueada" : "bloqueada, "+achProgTxt(p)+" "+p.un)+". Toque para ver detalhes.";
-    return '<button type="button" class="badge-item'+(unlocked?'':' locked')+'" data-ach="'+i+'" aria-label="'+escapeHtml(lbl)+'">'+
+    const novo = !!(vistas && unlocked && !vistas[i]);
+    return '<button type="button" class="badge-item'+(unlocked?'':' locked')+(novo?' pop':'')+'" data-ach="'+i+'" aria-label="'+escapeHtml(lbl)+'">'+
       '<span class="badge-ic" style="'+(unlocked?('background:color-mix(in srgb, '+color+' 20%, transparent); border-color:color-mix(in srgb, '+color+' 45%, transparent); color:'+color+'; box-shadow:0 0 12px 1px color-mix(in srgb, '+color+' 40%, transparent);'):'')+'">'+
         BADGE_SHIELD_SVG +
         '<span class="badge-cat" aria-hidden="true">'+ic(catIco(a.nome))+'</span>'+

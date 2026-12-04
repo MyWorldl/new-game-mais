@@ -63,7 +63,7 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   q = await painel(p);
   t('teclado: Enter na cápsula abre o painel do dia', q.vis && /Ficou para depois/.test(q.txt));
   // sobrevive a um novo desenho da tela e mantém o foco
-  await p.evaluate(() => { try { render(); } catch (e) { } });
+  await p.evaluate(() => { __ngTest.render(); });
   await p.waitForTimeout(300);
   const surv = await p.evaluate(() => ({ vis: !document.getElementById('week-day-panel').hidden, sel: document.querySelectorAll('#week-dots .dot.sel').length, foco: document.activeElement && document.activeElement.dataset && document.activeElement.dataset.iso }));
   t('o painel aberto e o foco sobrevivem a um novo desenho da tela', surv.vis && surv.sel === 1 && surv.foco === '2026-11-10', JSON.stringify(surv));
