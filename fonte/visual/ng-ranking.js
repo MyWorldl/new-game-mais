@@ -161,16 +161,62 @@ function rkLinhaHtml(r, mk, eu, max){
     '<b class="rk-val">'+escapeHtml(rkValor(r, mk))+'</b>'+barra+'</li>';
 }
 /* pódio em degraus: 2º, 1º, 3º. O 1º é o mais alto. */
+/* RNK-05 · pódio com coroa no 1º, avatar com iniciais (a foto, quando é você) e a marca "você". A foto de ninguém mais sai do aparelho: o quadro só traz apelido e números. */
+const RK_COROA = '<svg class="rk-coroa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill="currentColor"/><rect x="5" y="19.5" width="14" height="1.8" rx=".9" fill="currentColor"/></svg>';
+function rkIniciais(apelido){
+  const t = String(apelido || "").replace(/[^\p{L}\p{N}\s._-]/gu, "").trim();
+  if(!t) return "?";
+  const partes = t.split(/[\s._-]+/).filter(Boolean);
+  const ini = partes.length > 1 ? partes[0][0] + partes[partes.length - 1][0] : t.slice(0, 2);
+  return ini.toUpperCase();
+}
 function rkPodioHtml(l, mk, eu){
   const topo = l.slice(0, 3); if(!topo.length) return "";
   const ordem = topo.length >= 3 ? [topo[1], topo[0], topo[2]] : topo.length === 2 ? [topo[1], topo[0]] : [topo[0]];
   return '<ol class="rk-podio" aria-label="Pódio">'+ordem.map(r=>{
     const voce = eu && r.user_id === eu;
     return '<li class="rk-pd rk-pd'+Math.min(r.pos, 3)+(voce ? ' rk-eu' : '')+'">'+
-      '<span class="rk-pd-nome"><span class="sr-only">'+r.pos+'º lugar: </span>'+escapeHtml(r.apelido)+(voce ? ' <small>(você)</small>' : '')+'</span>'+
+      '<span class="rk-pd-avw" aria-hidden="true">'+(r.pos === 1 ? RK_COROA : "")+'<span class="rk-pd-av">'+escapeHtml(rkIniciais(r.apelido))+'</span></span>'+
+      '<span class="rk-pd-nome"><span class="sr-only">'+r.pos+'º lugar: </span>'+escapeHtml(r.apelido)+(voce ? ' <small class="rk-voce-tag">(você)</small>' : '')+'</span>'+
       '<b class="rk-pd-val">'+escapeHtml(rkValor(r, mk))+'</b>'+
       '<span class="rk-pd-deg" aria-hidden="true">'+r.pos+'</span></li>';
   }).join("")+'</ol>';
+}
+/* a foto é minha: só no meu avatar do pódio, e só se existir no perfil deste aparelho */
+function rkPodioFoto(box){
+  const av = box && box.querySelector(".rk-pd.rk-eu .rk-pd-av"); if(!av) return;
+  const p = state.perfil, foto = p ? fotoPerfilValida(p.fotoPerfil) : null;
+  if(foto){ av.classList.add("has-foto"); av.textContent = ""; av.appendChild(fotoPerfilImg(foto)); }
+}
+/* RNK-09 · "Suas séries": medalhas dos últimos 30 dias, calculadas no aparelho com os mesmos registros do Treino (nada novo vai para o servidor) */
+function rkSeriesDados(){
+  const hoje = todayISO(), ini = addDaysISO(hoje, -29);
+  const n = {ouro:0, prata:0, bronze:0, cinza:0}, ouros = {};
+  Object.keys(state.checkins || {}).forEach(iso=>{
+    if(iso < ini || iso > hoje) return;
+    const c = state.checkins[iso]; if(!c) return;
+    const dia = state.rotina[c.dia || treinoKey(iso)];
+    ((dia && dia.exercicios) || []).forEach((ex, i)=>{
+      const sets = setsDe(c, i, ex); if(!sets.length) return;
+      rankSeries(sets).forEach(m=>{ n[m.k]++; if(m.k === "ouro") ouros[ex.nome] = (ouros[ex.nome] || 0) + 1; });
+    });
+  });
+  const total = n.ouro + n.prata + n.bronze + n.cinza;
+  const melhor = Object.keys(ouros).sort((a, b)=> ouros[b] - ouros[a] || (a < b ? -1 : 1))[0] || null;
+  return {n, total, melhor, melhorN: melhor ? ouros[melhor] : 0};
+}
+function renderRankingSeries(){
+  const box = document.getElementById("rk-t-series"); if(!box) return;
+  const d = rkSeriesDados();
+  if(!d.total){
+    box.innerHTML = '<div class="rk-series vazio"><h3 class="rk-series-t">Suas séries</h3><p class="hint">Registre as repetições de cada série no Treino. As melhores do dia ganham ouro, prata e bronze, e elas aparecem aqui.</p></div>';
+    return;
+  }
+  const med = (k, rot)=> '<li class="rk-sm rk-sm-'+k+'"><span class="rk-sm-bola" aria-hidden="true">'+ic("medal")+'</span><b class="rk-sm-n">'+d.n[k]+'</b><span class="rk-sm-r">'+rot+'</span></li>';
+  box.innerHTML = '<div class="rk-series"><h3 class="rk-series-t">Suas séries <small>últimos 30 dias</small></h3>'+
+    '<ul class="rk-sm-lista" aria-label="Medalhas das suas séries nos últimos 30 dias">'+med("ouro", d.n.ouro === 1 ? "ouro" : "ouros")+med("prata", d.n.prata === 1 ? "prata" : "pratas")+med("bronze", d.n.bronze === 1 ? "bronze" : "bronzes")+'</ul>'+
+    '<p class="hint rk-series-f">'+d.total+(d.total === 1 ? " série registrada" : " séries registradas")+'.'+
+    (d.melhor ? ' Mais ouros: <b>'+escapeHtml(d.melhor)+'</b> ('+d.melhorN+').' : '')+' Só você vê isso: não vai para o quadro.</p></div>';
 }
 /* Variação de posição (▲/▼): sem servidor nem rotina agendada. O próprio aparelho guarda a sua posição vista em cada dia (ng_rk_pos) e compara com a
    última vez que você viu o ranking em outro dia. A chave inclui a semana ou o mês, então ao virar o período a comparação recomeça. Só você vê isso. */
@@ -231,6 +277,7 @@ function renderRankingHoje(semBusca){
 }
 function renderRankingTreino(semBusca){
   const box = document.getElementById("rk-t-corpo"); if(!box) return;
+  renderRankingSeries();
   rkLimpaFixa();
   const N = rkNuvem(), idade = rkIdade();
   const sub = document.getElementById("rk-t-sub");
@@ -268,7 +315,7 @@ function renderRankingTreino(semBusca){
     'Atualizado '+rkQuando(rkCache.em)+'. <button type="button" class="link-btn" id="rk-atualizar">Atualizar agora</button></p>';
   box.querySelectorAll("[data-rk]").forEach(b=> b.addEventListener("click", ()=>{ rkMetrica = b.dataset.rk; renderRankingTreino(true); }));
   box.querySelectorAll("[data-rkp]").forEach(b=> b.addEventListener("click", ()=>{ rkPeriodo = b.dataset.rkp; renderRankingTreino(true); }));
-  rkLigaFixa(box);
+  rkLigaFixa(box); rkPodioFoto(box);
   const esc = box.querySelector(".rk-escada"); if(esc) esc.addEventListener("toggle", ()=>{ rkEscadaAberta = esc.open; });
   const a = document.getElementById("rk-atualizar"); if(a) a.addEventListener("click", ()=> rkAtualizar(true));
 }
