@@ -73,6 +73,7 @@
 1 subabas-rolagem
 2 movimento-burst-pop
 1 topo-ao-vivo
+1 editar-rotina-busca
 3 treino-polimento
 3 ranking-abas
 3 voltar-modal

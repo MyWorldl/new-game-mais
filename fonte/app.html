@@ -12076,6 +12076,26 @@ function openRotinaEditor(){
 
   const daysWrap = body.querySelector("#rotina-editor-days");
   const catalogo = catalogoTreinosEditor();
+  /* biblioteca para a busca: exercícios da rotina em edição + os dos modelos, sem repetir nome */
+  let _pool = null;
+  const poolDiasDoDraft = nome => DAYS.filter(k=>{
+    const sec = daysWrap.querySelector('.re-day[data-key="'+k+'"]');
+    if(sec) return [...sec.querySelectorAll(".ex-nome")].some(i=> i.value.trim().toLowerCase() === String(nome).toLowerCase());
+    return ((draft[k] && draft[k].exercicios) || []).some(e=> String(e.nome||"").toLowerCase() === String(nome).toLowerCase());
+  });
+  function poolBiblioteca(){
+    if(_pool) return _pool;
+    const vistos = new Set(); _pool = [];
+    const poe = ex=>{
+      if(!ex || !ex.nome) return; const k = String(ex.nome).trim().toLowerCase(); if(vistos.has(k)) return; vistos.add(k);
+      const prim = (ex.musculos||[])[0];
+      _pool.push({nome:String(ex.nome).trim(), series:Number(ex.series)||3, reps:ex.reps||"", metaReps:Number(ex.metaReps)||0, musculos:(ex.musculos||[]).slice(), nota:ex.nota||"",
+        mus:(ex.musculos||[]).map(m=> MUSCLE_LANDMARKS[m] ? MUSCLE_LANDMARKS[m].label : m).join(", "), grupo:(prim && MUSCLE_CATEGORY[prim]) || ""});
+    };
+    DAYS.forEach(k=> ((draft[k] && draft[k].exercicios) || []).forEach(poe));
+    catalogo.forEach(gr=> gr.itens.forEach(it=> (it.exercicios||[]).forEach(poe)));
+    return _pool;
+  }
 
   function buildDaySection(key, d){
     const section = document.createElement("div");
@@ -12103,6 +12123,12 @@ function openRotinaEditor(){
         '<div class="re-resumo" aria-live="polite"></div>'+
       '</div>'+
       '<div class="ex-rows u-col8"></div>'+
+      '<div class="re-busca">'+
+        '<label class="re-busca-l" for="re-q-'+key+'">Buscar na biblioteca e adicionar a este dia</label>'+
+        '<input type="search" id="re-q-'+key+'" class="re-q" placeholder="Nome ou músculo, ex.: supino, costas" autocomplete="off" enterkeyhint="search">'+
+        '<div class="re-res" role="status" aria-live="polite"></div>'+
+        '<ul class="re-lista" hidden></ul>'+
+      '</div>'+
       '<button class="btn small ghost add-ex" type="button">+ Adicionar exercício</button>';
     section.querySelector(".d-ativo").addEventListener("change", e=> section.classList.toggle("off", !e.target.checked));
     daysWrap.appendChild(section);
@@ -12168,6 +12194,51 @@ function openRotinaEditor(){
     }
     (d.exercicios||[]).forEach(addExRow);
     section.querySelector(".add-ex").addEventListener("click", ()=>{ addExRow(); const ult = rowsWrap.lastElementChild; if(ult) ult.querySelector(".ex-nome").focus(); });
+    /* busca: acha o exercício na biblioteca (rotina atual + modelos), mostra em que dias ele já aparece e adiciona a este dia com músculos, séries e repetições já preenchidos */
+    (function buscaNaBiblioteca(){
+      const q = section.querySelector(".re-q"), lista = section.querySelector(".re-lista"), msg = section.querySelector(".re-res");
+      let achados = [];
+      const nomesDoDia = ()=> new Set([...rowsWrap.querySelectorAll(".ex-nome")].map(i=> i.value.trim().toLowerCase()));
+      function desenha(){
+        const tk = tokensBusca(q.value);
+        if(!tk.length){ lista.hidden = true; lista.innerHTML = ""; msg.textContent = ""; achados = []; return; }
+        const ja = nomesDoDia();
+        const todos = poolBiblioteca().filter(ex=> achaTodos(ex.nome+" "+ex.mus+" "+ex.grupo, tk));
+        const livres = todos.filter(ex=> !ja.has(ex.nome.toLowerCase()));
+        achados = livres.slice(0, 8);
+        lista.innerHTML = achados.map((ex, i)=>{
+          const dias = poolDiasDoDraft(ex.nome).filter(k=> k !== key).map(k=> DAY_ABBR[k]);
+          return '<li><button type="button" class="re-item" data-i="'+i+'">'+
+            '<span class="re-item-n">'+escapeHtml(ex.nome)+'</span>'+
+            '<span class="re-item-m">'+escapeHtml(ex.mus || ex.grupo)+' · '+ex.series+'×'+escapeHtml(String(ex.reps || "—"))+(dias.length ? ' · já em '+dias.join(", ") : '')+'</span>'+
+            '<span class="re-item-add" aria-hidden="true">+</span></button></li>';
+        }).join("");
+        lista.hidden = !achados.length;
+        const fora = todos.length - livres.length;
+        msg.textContent = achados.length
+          ? livres.length+" exercício"+(livres.length>1?"s":"")+" encontrado"+(livres.length>1?"s":"")+(livres.length>8 ? " (mostrando os 8 primeiros; digite mais para afinar)" : "")+"."
+          : (fora ? "O que você buscou já está neste dia." : "Nada com “"+q.value.trim()+"”. Tente o nome do músculo (ex.: “peito”) ou uma palavra mais curta.");
+      }
+      function adiciona(ex){
+        addExRow({nome:ex.nome, series:ex.series, reps:ex.reps, metaReps:ex.metaReps, musculos:(ex.musculos||[]).slice(), nota:ex.nota||""});
+        atualizaResumo();
+        q.value = ""; desenha();
+        msg.textContent = "Adicionado: "+ex.nome+". "+resumo.textContent;
+        q.focus();
+      }
+      q.addEventListener("input", desenha);
+      lista.addEventListener("click", e=>{ const b = e.target.closest(".re-item"); if(b && achados[Number(b.dataset.i)]) adiciona(achados[Number(b.dataset.i)]); });
+      q.addEventListener("keydown", e=>{
+        if(e.key === "Enter"){ e.preventDefault(); if(achados[0]) adiciona(achados[0]); }
+        else if(e.key === "Escape" && q.value){ e.preventDefault(); e.stopPropagation(); q.value = ""; desenha(); }
+        else if(e.key === "ArrowDown" && !lista.hidden){ e.preventDefault(); const f = lista.querySelector(".re-item"); if(f) f.focus(); }
+      });
+      lista.addEventListener("keydown", e=>{
+        const its = [...lista.querySelectorAll(".re-item")], i = its.indexOf(document.activeElement);
+        if(e.key === "ArrowDown" && i >= 0){ e.preventDefault(); (its[i+1] || its[0]).focus(); }
+        else if(e.key === "ArrowUp" && i >= 0){ e.preventDefault(); (i === 0 ? q : its[i-1]).focus(); }
+      });
+    })();
 
     /* seletor do treino do dia */
     let pend = null;   // escolha aguardando confirmação (quando o dia já tem exercícios)
