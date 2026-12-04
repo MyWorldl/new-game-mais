@@ -2574,3 +2574,12 @@ html[data-aba="dieta"]{ scroll-padding-top:calc(var(--tb-h, 0px) + var(--sn-h, 0
 .cdp-ativa-t{ display:flex; flex-direction:column; gap:2px; min-inline-size:0; flex:1 1 12rem; overflow-wrap:anywhere; font-size:var(--fs-sm); }
 .cdp-ativa-t small{ color:var(--muted); font-size:var(--fs-xs); }
 .cdp-ativa .btn.small{ min-block-size:var(--touch-min,44px); flex:none; }
+
+/* DCA-07 (ng-modular-114): painel único "Alimentos" com duas abas */
+.cdp-abas{ display:flex; gap:4px; padding:4px; margin-block:8px 12px; border:1px solid var(--line); border-radius:var(--r-md,14px); background:var(--surface-2); }
+.cdp-aba{ flex:1 1 0; min-inline-size:0; min-block-size:var(--touch-min,44px); font:inherit; font-size:var(--fs-sm); font-weight:700; color:var(--muted); background:transparent; border:0; border-radius:calc(var(--r-md,14px) - 4px); padding:6px 8px; cursor:pointer; overflow-wrap:anywhere; }
+.cdp-aba.on{ background:var(--accent-soft); color:var(--accent-fg, var(--accent)); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.cdp-aba:focus-visible{ outline:2px solid var(--accent-fg, var(--accent)); outline-offset:2px; }
+.cdp-pan[hidden]{ display:none; }
+.cdp-pan-acoes{ display:flex; gap:8px; flex-wrap:wrap; margin-block:10px 4px; }
+.cdp-pan-acoes .btn{ min-block-size:var(--touch-min,44px); }

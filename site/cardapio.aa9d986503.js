@@ -1011,7 +1011,7 @@ function montaVisao(e, h) {
     )
   };
 }
-function montaPopup(e, h, sel) {
+function montaPopup(e, h, sel, painel) {
   const { num: num2, escapeHtml } = h;
   const { cfg } = e;
   const motor = motorDe(e);
@@ -1076,11 +1076,11 @@ function montaPopup(e, h, sel) {
   const escopoHtml = [["dia", "Só em " + DAYS[dia]], ["todos", "Todos os dias em que aparece"]].map((o) => '<button type="button" class="cdp-chip' + (escopo === o[0] ? " on" : "") + '" data-pop="escopo" data-v="' + o[0] + '" aria-pressed="' + (escopo === o[0]) + '">' + escapeHtml(o[1]) + "</button>").join("");
   return {
     sel: { slot: refeicao.slot, itemId: item.id, escopo },
-    html: '<h2>Trocar alimentos</h2><div class="sub">' + escapeHtml(DAYS[dia]) + " (" + (cur.train ? "dia de treino" : "dia de descanso") + '). Escolha a refeição, toque no alimento e depois na alternativa. A porção se ajusta para manter sua meta.</div><div class="cdp-total" aria-label="Total do dia">' + total + '</div><div class="cdp-pop-sec"><span class="cdp-lbl">1. Refeição</span><div class="cdp-chips" role="group" aria-label="Refeição">' + chipsRef + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">2. Alimento que quer trocar</span><div class="cdp-pop-list" role="group" aria-label="Alimentos da refeição">' + itens + "</div>" + sugerido + '</div><div class="cdp-pop-sec"><span class="cdp-lbl">3. Trocar por</span><div class="cdp-pop-list" role="group" aria-label="Alternativas para ' + escapeHtml(nomeLimpo(FOODS[item.id])) + '">' + (altHtml || '<div class="cdp-note">Não há outra alternativa para este alimento com os seus filtros.</div>') + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">Vale para</span><div class="cdp-chips" role="group" aria-label="Alcance da troca">' + escopoHtml + "</div></div>" + ativasHtml + '<div class="cdp-pop-sec"><span class="cdp-lbl">Não quer mais?</span><div class="cdp-note"><button type="button" class="btn small" data-pop="naoquero" data-v="' + item.id + '">Não quero mais este</button> Tira <b>' + nomeHtml(item.id) + '</b> do cardápio, das trocas e da lista de compras. Para voltar, marque o alimento em Meus alimentos.</div></div><div class="cdp-note cdp-pop-msg" role="status" aria-live="polite" data-pop-msg></div><div class="modal-actions">' + (nTodas ? '<button type="button" class="btn" data-pop="restaurar">Restaurar todas (' + nTodas + ")</button>" : "") + '<button type="button" class="btn primary" data-pop="fechar">Pronto</button></div>'
+    html: (painel ? "" : "<h2>Trocar alimentos</h2>") + '<div class="sub">' + escapeHtml(DAYS[dia]) + " (" + (cur.train ? "dia de treino" : "dia de descanso") + '). Escolha a refeição, toque no alimento e depois na alternativa. A porção se ajusta para manter sua meta.</div><div class="cdp-total" aria-label="Total do dia">' + total + '</div><div class="cdp-pop-sec"><span class="cdp-lbl">1. Refeição</span><div class="cdp-chips" role="group" aria-label="Refeição">' + chipsRef + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">2. Alimento que quer trocar</span><div class="cdp-pop-list" role="group" aria-label="Alimentos da refeição">' + itens + "</div>" + sugerido + '</div><div class="cdp-pop-sec"><span class="cdp-lbl">3. Trocar por</span><div class="cdp-pop-list" role="group" aria-label="Alternativas para ' + escapeHtml(nomeLimpo(FOODS[item.id])) + '">' + (altHtml || '<div class="cdp-note">Não há outra alternativa para este alimento com os seus filtros.</div>') + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">Vale para</span><div class="cdp-chips" role="group" aria-label="Alcance da troca">' + escopoHtml + "</div></div>" + ativasHtml + '<div class="cdp-pop-sec"><span class="cdp-lbl">Não quer mais?</span><div class="cdp-note"><button type="button" class="btn small" data-pop="naoquero" data-v="' + item.id + '">Não quero mais este</button> Tira <b>' + nomeHtml(item.id) + '</b> do cardápio, das trocas e da lista de compras. Para voltar, marque o alimento em Meus alimentos.</div></div><div class="cdp-note cdp-pop-msg" role="status" aria-live="polite" data-pop-msg></div>' + (painel ? nTodas ? '<div class="cdp-pan-acoes"><button type="button" class="btn" data-pop="restaurar">Restaurar todas (' + nTodas + ")</button></div>" : "" : '<div class="modal-actions">' + (nTodas ? '<button type="button" class="btn" data-pop="restaurar">Restaurar todas (' + nTodas + ")</button>" : "") + '<button type="button" class="btn primary" data-pop="fechar">Pronto</button></div>')
   };
 }
 var CDP_GRUPOS_MEUS = [["Proteínas", "prot"], ["Carboidratos", "carb"], ["Leguminosas", "leg"], ["Frutas", "fruit"], ["Vegetais", "veg"], ["Gorduras", "fat"]];
-function montaPopupMeus(e, h) {
+function montaPopupMeus(e, h, painel) {
   const { escapeHtml } = h;
   const motor = motorDe(e);
   const disp = alimentosDisponiveis(motor);
@@ -1104,7 +1104,20 @@ function montaPopupMeus(e, h) {
   return {
     marcados: marcados.length,
     total: disp.length,
-    html: '<h2>Meus alimentos</h2><div class="sub">Marque só o que você come. O cardápio e a lista de compras usam apenas esses alimentos; o que ficar desmarcado não aparece. Os filtros de jeito de comer e restrições continuam valendo. A estrela marca favoritos: eles aparecem primeiro na ordem do cardápio e das trocas, sem tirar a variedade.</div><div class="cdp-note" role="status" aria-live="polite" data-meus-msg>' + marcados.length + " de " + disp.length + " alimentos marcados.</div>" + avisos.map((a) => '<div class="cdp-note cdp-warn">' + escapeHtml(a) + "</div>").join("") + grupos + '<div class="modal-actions"><button type="button" class="btn" data-meus="auto">Voltar ao automático</button><button type="button" class="btn primary" data-meus="fechar">Pronto</button></div>'
+    html: (painel ? "" : "<h2>Meus alimentos</h2>") + '<div class="sub">Marque só o que você come. O cardápio e a lista de compras usam apenas esses alimentos; o que ficar desmarcado não aparece. Os filtros de jeito de comer e restrições continuam valendo. A estrela marca favoritos: eles aparecem primeiro na ordem do cardápio e das trocas, sem tirar a variedade.</div><div class="cdp-note" role="status" aria-live="polite" data-meus-msg>' + marcados.length + " de " + disp.length + " alimentos marcados.</div>" + avisos.map((a) => '<div class="cdp-note cdp-warn">' + escapeHtml(a) + "</div>").join("") + grupos + (painel ? '<div class="cdp-pan-acoes"><button type="button" class="btn" data-meus="auto">Voltar ao automático</button></div>' : '<div class="modal-actions"><button type="button" class="btn" data-meus="auto">Voltar ao automático</button><button type="button" class="btn primary" data-meus="fechar">Pronto</button></div>')
+  };
+}
+function montaPainel(e, h, est) {
+  const aba = est && est.aba === "meus" ? "meus" : "trocar";
+  const r = aba === "meus" ? montaPopupMeus(e, h, true) : montaPopup(e, h, est && est.sel, true);
+  const tab = (k, rot) => '<button type="button" role="tab" class="cdp-aba' + (aba === k ? " on" : "") + '" id="cdp-aba-' + k + '" data-painel="aba" data-v="' + k + '" aria-selected="' + (aba === k) + '" aria-controls="cdp-pan-' + k + '" tabindex="' + (aba === k ? "0" : "-1") + '">' + rot + "</button>";
+  const pan = (k) => '<div role="tabpanel" class="cdp-pan" id="cdp-pan-' + k + '" aria-labelledby="cdp-aba-' + k + '"' + (aba === k ? "" : " hidden") + ">" + (aba === k ? r.html : "") + "</div>";
+  return {
+    aba,
+    sel: r.sel,
+    marcados: r.marcados,
+    total: r.total,
+    html: '<h2>Alimentos</h2><div class="cdp-abas" role="tablist" aria-label="Alimentos do cardápio">' + tab("trocar", "Trocar um item") + tab("meus", "O que eu como") + "</div>" + pan("trocar") + pan("meus") + '<div class="modal-actions"><button type="button" class="btn primary" ' + (aba === "meus" ? 'data-meus="fechar"' : 'data-pop="fechar"') + ">Pronto</button></div>"
   };
 }
 function montaFormulario(e, h, draft) {
@@ -1359,23 +1372,50 @@ function criaCardapio(ctx) {
       if (b.getAttribute("aria-label") !== rot) b.setAttribute("aria-label", rot);
     }
   }
-  function abrePopup() {
+  function abrePainel(abaIni) {
     if (typeof ctx.abreModal !== "function" || !cdpUltimo) return;
     const corpo = document.createElement("div");
     const sel = { slot: null, itemId: null, escopo: "dia" };
+    let aba = abaIni === "meus" ? "meus" : "trocar";
     const contexto = () => ({ kcalAlvo: cdpUltimo.k, macros: cdpUltimo.m, cfg: normalizaCfg(ctx.estado().settings), perfil: ctx.estado().perfil, objetivo: ctx.objetivo(), dia: cdpDia });
     const nome = (id) => nomeLimpo(FOODS[id]);
-    function desenha(foco, msg) {
-      const r = montaPopup(contexto(), h, sel);
-      Object.assign(sel, r.sel);
+    function desenha(foco, msg, trocouAba) {
+      const y = trocouAba ? 0 : corpo.scrollTop;
+      const r = montaPainel(contexto(), h, { aba, sel });
+      if (r.sel) Object.assign(sel, r.sel);
       corpo.innerHTML = r.html;
-      const m = corpo.querySelector("[data-pop-msg]");
-      if (m && msg) m.textContent = msg;
+      if (msg) {
+        const m = corpo.querySelector(aba === "meus" ? "[data-meus-msg]" : "[data-pop-msg]");
+        if (m) m.textContent = aba === "meus" ? msg + " " + r.marcados + " de " + r.total + " alimentos marcados." : msg;
+      }
       if (foco) {
-        const b = corpo.querySelector('[data-pop="' + foco[0] + '"][data-v="' + foco[1] + '"]') || corpo.querySelector('[data-pop="fechar"]');
+        const at = aba === "meus" ? "data-meus" : "data-pop";
+        const b = corpo.querySelector("[" + at + '="' + foco[0] + '"][data-v="' + foco[1] + '"]') || corpo.querySelector("[" + at + '="fechar"]');
         if (b) b.focus({ preventScroll: true });
       }
+      corpo.scrollTop = y;
     }
+    function trocaAba(nova) {
+      if (nova === aba) return;
+      aba = nova;
+      desenha(null, "", true);
+      const t = corpo.querySelector("#cdp-aba-" + aba);
+      if (t) t.focus({ preventScroll: true });
+    }
+    corpo.addEventListener("click", (ev) => {
+      const t = ev.target.closest('[data-painel="aba"]');
+      if (!t) return;
+      ctx.tocaSom("tick");
+      trocaAba(t.dataset.v === "meus" ? "meus" : "trocar");
+    });
+    corpo.addEventListener("keydown", (ev) => {
+      const t = ev.target.closest && ev.target.closest('[data-painel="aba"]');
+      if (!t) return;
+      const k = ev.key;
+      if (k !== "ArrowLeft" && k !== "ArrowRight" && k !== "Home" && k !== "End") return;
+      ev.preventDefault();
+      trocaAba(k === "ArrowLeft" || k === "Home" ? "trocar" : "meus");
+    });
     function grava(trocas) {
       const cfg = normalizaCfg(ctx.estado().settings);
       cfg.trocas = trocas;
@@ -1451,26 +1491,7 @@ function criaCardapio(ctx) {
         desenha(novo ? ["alimento", novo.id] : null, "Tirei " + nome(de) + " de Meus alimentos." + (novo ? " Agora aparece " + nome(novo.id) + "." : ""));
       }
     });
-    ctx.abreModal(corpo);
-    desenha();
-  }
-  function abrePopupMeus() {
-    if (typeof ctx.abreModal !== "function" || !cdpUltimo) return;
-    const corpo = document.createElement("div");
-    const contexto = () => ({ kcalAlvo: cdpUltimo.k, macros: cdpUltimo.m, cfg: normalizaCfg(ctx.estado().settings), perfil: ctx.estado().perfil, objetivo: ctx.objetivo(), dia: cdpDia });
-    function desenha(foco, msg) {
-      const y = corpo.scrollTop;
-      const r = montaPopupMeus(contexto(), h);
-      corpo.innerHTML = r.html;
-      const m = corpo.querySelector("[data-meus-msg]");
-      if (m && msg) m.textContent = msg + " " + r.marcados + " de " + r.total + " alimentos marcados.";
-      if (foco) {
-        const b = corpo.querySelector('[data-meus="' + foco[0] + '"][data-v="' + foco[1] + '"]') || corpo.querySelector('[data-meus="fechar"]');
-        if (b) b.focus({ preventScroll: true });
-      }
-      corpo.scrollTop = y;
-    }
-    function grava(lista, disp) {
+    function gravaMeus(lista, disp) {
       const cfg = normalizaCfg(ctx.estado().settings);
       cfg.meus = lista.length === disp.length ? null : lista;
       cdpSalvar(cfg);
@@ -1489,7 +1510,7 @@ function criaCardapio(ctx) {
       let marcados = cfg.meus ? disp.filter((id) => cfg.meus.indexOf(id) >= 0) : disp.slice();
       ctx.tocaSom("tick");
       if (act === "auto") {
-        grava(disp, disp);
+        gravaMeus(disp, disp);
         desenha(["auto", ""], "Voltou ao automático.");
         return;
       }
@@ -1517,7 +1538,7 @@ function criaCardapio(ctx) {
         desenha([act, v || ""], aviso2);
         return;
       }
-      grava(marcados, disp);
+      gravaMeus(marcados, disp);
       desenha([act, v || ""], "");
     });
     ctx.abreModal(corpo);
@@ -1626,11 +1647,11 @@ function criaCardapio(ctx) {
       const b = ev.target.closest("[data-cdp]");
       if (!b) return;
       if (b.dataset.cdp === "editar") {
-        abrePopup();
+        abrePainel("trocar");
         return;
       }
       if (b.dataset.cdp === "meus") {
-        abrePopupMeus();
+        abrePainel("meus");
         return;
       }
       if (b.dataset.cdp === "montar") {
@@ -1690,6 +1711,7 @@ function criaCardapio(ctx) {
 export {
   criaCardapio,
   montaFormulario,
+  montaPainel,
   montaPopup,
   montaPopupMeus,
   montaVisao,

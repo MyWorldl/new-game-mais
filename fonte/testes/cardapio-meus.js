@@ -32,7 +32,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
 
     await p.click('[data-cdp="meus"]'); await p.waitForTimeout(300);
     const pop = p.locator('.modal'); 
-    t(L + 'abre o pop-up com os grupos e tudo marcado', /Meus alimentos/.test(await p.locator('.modal h2').first().innerText()) && await p.locator('[data-meus="alimento"][aria-pressed="false"]').count() === 0 && await p.locator('[data-meus="alimento"]').count() > 40);
+    t(L + 'abre o pop-up com os grupos e tudo marcado', /^Alimentos$/.test(await p.locator('.modal h2').first().innerText()) && /O que eu como/.test(await p.locator('#cdp-aba-meus[aria-selected="true"]').innerText()) && await p.locator('[data-meus="alimento"][aria-pressed="false"]').count() === 0 && await p.locator('[data-meus="alimento"]').count() > 40);
     if (axeSrc) { await p.evaluate(axeSrc); const v = await p.evaluate(async () => (await axe.run('.modal', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); t(L + 'axe: pop-up sem violações', v.length === 0, v.join(',')); }
 
     // desmarca os dois iogurtes
