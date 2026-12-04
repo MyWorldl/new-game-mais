@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-114", "data": "04/12/2026",
+    "titulo": "Cardápio: um painel só para trocar alimentos e escolher o que você come",
+    "itens": [
+      { "t": "novo", "x": "Trocar alimentos e Meus alimentos agora abrem o mesmo painel, chamado Alimentos, com duas abas: Trocar um item e O que eu como." },
+      { "t": "melhoria", "x": "Dá para mudar de aba sem fechar nada: desmarque um alimento em O que eu como e ele já some das alternativas em Trocar um item, e a refeição que você escolheu continua selecionada." },
+      { "t": "melhoria", "x": "As abas funcionam com as setas do teclado, têm alvo de toque de 44 px e cabem na tela com a fonte a 130 %." }
+    ]
+  },
+  {
     "v": "ng-modular-113", "data": "04/12/2026",
     "titulo": "Cardápio: veja todas as trocas ativas e remova uma por uma",
     "itens": [

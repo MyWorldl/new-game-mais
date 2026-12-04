@@ -51,7 +51,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.evaluate(() => document.querySelector('[data-cdp="editar"]').scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(150);
     const y0 = await p.evaluate(() => scrollY);
     await btn.evaluate(b => { b.focus({ preventScroll: true }); b.click(); }); await p.waitForTimeout(400); // clique via DOM: o click() do Playwright rola a página por conta própria e mascara a medição
-    t(L + 'pop-up abre como diálogo', await p.locator('#modal-root .modal[role="dialog"]').count() === 1 && /Trocar alimentos/.test(await p.locator('#modal-root h2').innerText()));
+    t(L + 'pop-up abre como diálogo', await p.locator('#modal-root .modal[role="dialog"]').count() === 1 && /^Alimentos$/.test(await p.locator('#modal-root h2').innerText()) && /Trocar um item/.test(await p.locator('#cdp-aba-trocar[aria-selected="true"]').innerText()));
     t(L + 'app fica inerte atrás do pop-up', await p.evaluate(() => document.querySelector('.app').inert === true));
     t(L + 'tem 5 refeições (marmita), lista de alimentos e alternativas', await p.locator('[data-pop="refeicao"]').count() === 5 && await p.locator('[data-pop="alimento"]').count() >= 3 && await p.locator('[data-pop="para"]').count() >= 2);
     t(L + 'sem rolagem horizontal com o pop-up aberto', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
