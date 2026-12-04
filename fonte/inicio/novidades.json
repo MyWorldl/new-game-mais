@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-110", "data": "04/12/2026",
+    "titulo": "Cardápio: dia de hoje marcado, seletor fixo, macros por refeição e total do dia com barras",
+    "itens": [
+      { "t": "novo", "x": "No Cardápio, o dia de hoje fica marcado com um traço e o seletor dos sete dias passa a ficar fixo no alto da tela enquanto você rola as refeições." },
+      { "t": "novo", "x": "Cada refeição mostra proteína, carboidrato e gordura em gramas, cada um com a sua forma (círculo, quadrado e triângulo), e os alimentos que você trocou ganham a marca \"trocado\"." },
+      { "t": "melhoria", "x": "O total do dia agora diz o dia e se é de treino ou de descanso, e cada número tem uma barra: calorias e proteína contra a meta, carboidrato e gordura como parte das calorias." }
+    ]
+  },
+  {
     "v": "ng-modular-109", "data": "04/12/2026",
     "titulo": "Movimento: pódio que sobe, anel de XP que enche e avisos que se mexem",
     "itens": [
