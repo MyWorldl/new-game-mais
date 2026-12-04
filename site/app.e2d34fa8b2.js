@@ -117,6 +117,7 @@ try{ const ua = navigator.userAgent; if(/AppleWebKit/.test(ua) && !/Chrome|Chrom
 /* ÍCONES (v88): fonte única para o sprite SVG (<use>) e para o cartão em canvas (Path2D).
    Traço de 24×24 no estilo Lucide (ISC). Troca os emojis, que mudam de aparência a cada sistema. */
 const ICONS = {
+  note:     ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z","M8 9h8","M8 13h5"],   // PR-7: observação da medição
   bulb:     ["M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5","M9 18h6","M10 22h4"],
   snow:     ["M12 2v20","M4.93 7l14.14 10","M4.93 17 19.07 7","M9 4l3 2 3-2","M9 20l3-2 3 2"],
   flame:    ["M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"],
@@ -2484,6 +2485,7 @@ function irParaMedidas(){
 }
 document.addEventListener("click", e=>{ if(e.target.closest && e.target.closest("[data-goto-medidas], #btn-medidas-agora")) irParaMedidas(); });
 function renderAtalhoMedidas(){
+  renderMedUltimo();   // PR-7 (COR-03): último peso, média de 7 dias e meta, no mesmo ciclo do cartão Registrar
   const el = document.getElementById("medidas-atalho"); if(!el) return;
   el.hidden = !(state.perfil && latestMedicao() && faltaMedidasCorpo());
 }
@@ -10608,6 +10610,9 @@ document.getElementById("form-medicao").addEventListener("submit", (e)=>{
   if(isFinite(cintura)) data.cinturaCm = cintura;
   if(isFinite(quadril)) data.quadrilCm = quadril;
   if(isFinite(pescoco)) data.pescocoCm = pescoco;
+  const notaEl = document.getElementById("m-nota");   // PR-7 (COR-06): observação opcional da medição (até 140 caracteres)
+  const notaTxt = notaEl ? notaEl.value.replace(/\s+/g, " ").trim().slice(0, 140) : "";
+  if(notaTxt) data.nota = notaTxt;
   const antesMed = state.medicoes[iso] ? JSON.parse(JSON.stringify(state.medicoes[iso])) : null;
   const medAnterior = sortedMedicoes().filter(m=> m.iso < iso).pop();
   state.medicoes[iso] = data;
@@ -10712,6 +10717,28 @@ function renderMedResumo(linhas){
   box.innerHTML = html;
   box.hidden = !html;
 }
+/* PR-7 (COR-03): no cartão Registrar, o último peso com a variação, a média dos últimos 7 dias e a meta de peso (com atalho para editar no Perfil). */
+function renderMedUltimo(){
+  const el = document.getElementById("med-ultimo");
+  if(!el) return;
+  const arr = sortedMedicoes().filter(m=> m.pesoKg != null && isFinite(m.pesoKg));
+  if(!arr.length){ el.hidden = true; el.innerHTML = ""; return; }
+  const ult = arr[arr.length-1], ant = arr.length > 1 ? arr[arr.length-2] : null;
+  const d = ant ? ult.pesoKg - ant.pesoKg : null;
+  const varTxt = d == null ? "" : (Math.abs(d) < 0.05 ? ' <span class="hist-delta flat">igual a '+fmtDateBR(ant.iso)+'</span>' : ' <span class="hist-delta '+(d<0?'down':'up')+'">'+(d<0?'▼':'▲')+num(Math.abs(d),1)+' kg desde '+fmtDateBR(ant.iso)+'</span>');
+  const corte = addDaysISO(todayISO(), -6);
+  const sem = arr.filter(m=> m.iso >= corte);
+  const mediaTxt = sem.length >= 2 ? '<div class="mu-lin">Média dos últimos 7 dias: <b>'+num(sem.reduce((t,m)=> t+m.pesoKg, 0)/sem.length, 1)+' kg</b> <span class="mu-n">('+sem.length+' medições)</span></div>' : '';
+  const meta = state.perfil && state.perfil.pesoMetaKg > 0 ? Number(state.perfil.pesoMetaKg) : null;
+  const falta = meta != null ? Math.abs(ult.pesoKg - meta) : null;
+  const metaTxt = meta != null
+    ? '<div class="mu-lin mu-meta">'+ic("target")+'<span>Meta: <b>'+num(meta,1)+' kg</b>'+(falta != null && falta >= 0.05 ? ' · faltam '+num(falta,1)+' kg' : ' · meta atingida')+'</span> <button type="button" class="link-btn" data-med-meta>editar</button></div>'
+    : '<div class="mu-lin mu-meta">'+ic("target")+'<span>Sem meta de peso.</span> <button type="button" class="link-btn" data-med-meta>Definir meta</button></div>';
+  el.innerHTML = '<div class="mu-lin">Último peso: <b>'+num(ult.pesoKg,1)+' kg</b> em '+fmtDateBR(ult.iso)+varTxt+'</div>'+mediaTxt+metaTxt;
+  el.hidden = false;
+}
+document.getElementById("med-ultimo").addEventListener("click", (ev)=>{ if(ev.target.closest("[data-med-meta]")) openPerfilEditor(); });
+
 function renderTabelaMedicoes(){
   const tbody = document.querySelector("#tabela-medicoes tbody");
   const empty = document.getElementById("tabela-empty");
@@ -10785,7 +10812,7 @@ function renderTabelaMedicoes(){
     const flag = (l.diff != null && Math.abs(l.diff) >= 3 && l.gap != null && l.gap <= 14) ? '<span class="hist-flag" tabindex="0" role="img" aria-label="Variação grande desde a medição anterior; confira se digitou certo" title="Variação grande desde a medição anterior. Confira se digitou certo.">!</span>' : '';
     const td = (k, html) => '<td class="num'+(col===k?' is-sorted':'')+'">'+html+'</td>';
     const ano = l.iso.slice(0,4) !== anoAtual ? '/'+l.iso.slice(2,4) : '';   // ordenando por valor, linhas de anos diferentes se misturam
-    return '<tr data-iso="'+l.iso+'"'+(medVtNames?' style="view-transition-name:mrow-'+l.iso+'"':'')+'><td'+(col==="data"?' class="is-sorted"':'')+'>'+fmtDateBR(l.iso)+ano+'</td>'+
+    return '<tr data-iso="'+l.iso+'"'+(medVtNames?' style="view-transition-name:mrow-'+l.iso+'"':'')+'><td'+(col==="data"?' class="is-sorted"':'')+'>'+fmtDateBR(l.iso)+ano+(l.m && l.m.nota ? '<span class="hist-nota" tabindex="0" role="img" aria-label="Observação: '+escapeHtml(l.m.nota)+'" title="'+escapeHtml(l.m.nota)+'">'+ic("note")+'</span>' : '')+'</td>'+
       td("peso", num(l.peso,1)+delta+flag)+td("cintura", num(l.cintura,1)+mini(l.dC,1))+td("quadril", num(l.quadril,1)+mini(l.dQ,1,true))+
       td("imc", l.imc?num(l.imc,1):"—")+td("rcq", num(l.rcq,2))+td("bf", l.bf!=null?num(l.bf,1)+"%"+mini(l.dB,1):"—")+'</tr>';
   }).join("");

@@ -1,5 +1,13 @@
 [
   {
+    "v": "ng-modular-106", "data": "04/12/2026",
+    "titulo": "Corpo: último peso com média e meta, e observação nas medições",
+    "itens": [
+      { "t": "novo", "x": "No cartão Registrar (Medição) aparece o último peso com a variação desde a medição anterior, a média dos últimos 7 dias e a sua meta de peso, com atalho para editar a meta no Perfil." },
+      { "t": "novo", "x": "A medição ganhou um campo opcional de observação (por exemplo, em jejum ou depois do treino). Quando existe, um ícone ao lado da data no histórico mostra o texto." },
+      { "t": "melhoria", "x": "O X para remover uma foto de progresso ficou mais fácil de acertar com o dedo (área de toque de 44 px), e o Desfazer continua disponível depois de remover." }
+    ]
+  },  {
     "v": "ng-modular-105", "data": "04/12/2026",
     "titulo": "Cardápio: um emoji para cada grupo de alimento",
     "itens": [

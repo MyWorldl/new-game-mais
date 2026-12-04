@@ -37,6 +37,7 @@
 2 modelos-rotina
 2 treino-lista-fluxo
 2 treino-foco-fim-sync
+2 corpo-registrar-ultimo
 2 paletas
 2 politica
 2 ranking-amigos
@@ -95,7 +96,7 @@
 4 cargas-seletor
 4 dieta-v3
 4 dieta-formas
-4 cardapio-emoji-grupos
+2 cardapio-emoji-grupos
 4 fontes
 4 hoje-v3
 4 login-turnstile
