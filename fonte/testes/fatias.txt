@@ -60,6 +60,7 @@
 3 cardapio-pdf
 3 cardapio-sim
 3 cardapio-trocas
+3 cardapio-trocas-ativas
 3 config-grupos
 3 corpo-v3
 3 corpo-polimento

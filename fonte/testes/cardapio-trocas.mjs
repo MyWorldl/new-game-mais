@@ -143,5 +143,29 @@ t('varredura: desvio de calorias do dia nunca passa de 25%', piorKcal <= 0.25, (
   t('orçamento enxuto: alternativa cara recebe aviso no pop-up', /fora do orçamento enxuto/.test(montaPopup(mk({ jeito: 'omni', rotina: 'budget', restricoes: {}, trocas: [] }), h, { slot: 'almoco', itemId: 'acem', escopo: 'dia' }).html));
 }
 
+// 8) DCA-09: remover UMA troca (e as que dependiam dela) + lista de trocas ativas no pop-up
+{
+  const L = [{ d: 0, s: 'almoco', de: 'patinho', para: 'frango' }, { d: 0, s: 'almoco', de: 'frango', para: 'sardinha' }, { d: 3, s: 'cafe', de: 'ovo', para: 'queijo' }, { d: -1, s: 'jantar', de: 'frango', para: 'patinho' }];
+  const r0 = E.removeTroca(L, 0);
+  t('removeTroca: tirar "A por B" leva junto o "B por C" do mesmo dia', r0.removidas === 2 && r0.trocas.length === 2 && r0.trocas.every((x) => x.de !== 'frango' || x.s === 'jantar'), JSON.stringify(r0));
+  const r1 = E.removeTroca(L, 2);
+  t('removeTroca: troca isolada sai sozinha', r1.removidas === 1 && r1.trocas.length === 3);
+  const r2 = E.removeTroca(L, 1);
+  t('removeTroca: tirar a última da cadeia não mexe na primeira', r2.removidas === 1 && r2.trocas.some((x) => x.para === 'frango' && x.s === 'almoco'));
+  const G = [{ d: -1, s: 'cafe', de: 'ovo', para: 'queijo' }, { d: 2, s: 'cafe', de: 'queijo', para: 'iogurte' }, { d: 5, s: 'cafe', de: 'queijo', para: 'tofu' }];
+  t('removeTroca: troca "todos os dias" leva as dependentes de qualquer dia', E.removeTroca(G, 0).removidas === 3);
+  const D = [{ d: 2, s: 'cafe', de: 'ovo', para: 'queijo' }, { d: -1, s: 'cafe', de: 'queijo', para: 'iogurte' }];
+  t('removeTroca: troca "só neste dia" preserva a "todos os dias" que veio depois', E.removeTroca(D, 0).removidas === 1);
+  t('removeTroca: índice inválido não remove nada e não muda a lista original', E.removeTroca(L, 9).removidas === 0 && E.removeTroca(L, -1).removidas === 0 && L.length === 4);
+  const h2 = { num: (v, d) => Number(v).toFixed(d || 0), escapeHtml: (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), menorDeIdade: (i) => i < 18 };
+  const mk2 = (trocas) => ({ kcalAlvo: 3043, macros: { proteina: { g: 134, gkg: 1.8 } }, cfg: normalizaCfg({ cardapio: { jeito: 'omni', rotina: 'marmita', restricoes: {}, trocas } }), perfil: { idade: 30 }, objetivo: 'superavit', dia: 0 });
+  const pv = montaPopup(mk2([{ d: 0, s: 'almoco', de: 'patinho', para: 'frango' }, { d: -1, s: 'cafe', de: 'ovo', para: 'queijo' }]), h2, { slot: 'almoco', itemId: 'frango', escopo: 'dia' });
+  t('pop-up lista "Trocas ativas (2)" com um "Remover" por troca', /Trocas ativas <small>\(2\)/.test(pv.html) && (pv.html.match(/data-pop="remover"/g) || []).length === 2);
+  t('cada troca diz refeição, de → por e o alcance ("Todos os dias" / "Só em Seg")', /Almoço<\/b> · Patinho[^<]*<span[^>]*>→/.test(pv.html) && /Todos os dias/.test(pv.html) && /Só em Seg/.test(pv.html));
+  t('o botão "Remover" tem nome completo para leitor de tela', /aria-label="Remover a troca de [^"]+ por [^"]+ \(Almoço, só em seg\)"/i.test(pv.html));
+  const pz = montaPopup(mk2([]), h2, { slot: 'almoco', itemId: 'frango', escopo: 'dia' });
+  t('sem trocas não aparece a lista de trocas ativas', pz.html.indexOf('Trocas ativas') < 0 && pz.html.indexOf('data-pop="remover"') < 0);
+}
+
 console.log(ok + ' ok, ' + falhas + ' falhas');
 process.exit(falhas ? 1 : 0);

@@ -238,6 +238,17 @@ export function montaPopup(e, h, sel){
   const sugerido = item.troca ? '<div class="cdp-note">Sugestão original: <b>'+nomeHtml(item.orig)+'</b>. <button type="button" class="btn small" data-pop="voltar">Voltar ao sugerido</button></div>' : "";
   const nTodas = motor.trocas.length;
   const total = ['kcal','Prot.'].map((l,i)=> '<span class="cdp-tchip '+((i ? pOk : kOk) ? 'ok' : 'warn')+'"><b>'+l+'</b><strong>'+num(i ? cur.tot.P : cur.tot.kcal,0)+(i ? '<small>g</small>' : '')+'</strong><i>meta '+num(i ? cur.target.P : cur.target.kcal,0)+(i ? ' g' : '')+'</i></span>').join("");
+  /* DCA-09: todas as trocas guardadas, de todos os dias, cada uma com o botão "Remover" */
+  const ativas = motor.trocas.map((t, i)=> ({t, i})).filter(x=> CDPE.SLOT[x.t.s] && CDPE.FOODS[x.t.de] && CDPE.FOODS[x.t.para]);
+  const ativasHtml = ativas.length
+    ? '<div class="cdp-pop-sec"><span class="cdp-lbl">Trocas ativas <small>('+ativas.length+')</small></span><ul class="cdp-ativas">'+
+      ativas.map(x=>{
+        const t = x.t, de = nomeLimpo(CDPE.FOODS[t.de]), para = nomeLimpo(CDPE.FOODS[t.para]);
+        const alc = t.d === -1 ? "Todos os dias" : "Só em "+CDPE.DAYS[t.d];
+        return '<li class="cdp-ativa"><span class="cdp-ativa-t"><b>'+escapeHtml(CDPE.SLOT[t.s].n)+'</b> · '+escapeHtml(de)+' <span aria-hidden="true">→</span><span class="sr-only"> por </span> '+escapeHtml(para)+'<small>'+escapeHtml(alc)+'</small></span>'+
+          '<button type="button" class="btn small" data-pop="remover" data-v="'+x.i+'" aria-label="Remover a troca de '+escapeHtml(de)+' por '+escapeHtml(para)+' ('+escapeHtml(CDPE.SLOT[t.s].n)+', '+escapeHtml(alc.toLowerCase())+')">Remover</button></li>';
+      }).join("")+'</ul></div>'
+    : '';
   const escopoHtml = [["dia","Só em "+CDPE.DAYS[dia]],["todos","Todos os dias em que aparece"]].map(o=>
     '<button type="button" class="cdp-chip'+(escopo === o[0] ? ' on' : '')+'" data-pop="escopo" data-v="'+o[0]+'" aria-pressed="'+(escopo === o[0])+'">'+escapeHtml(o[1])+'</button>').join("");
 
@@ -251,6 +262,7 @@ export function montaPopup(e, h, sel){
       '<div class="cdp-pop-sec"><span class="cdp-lbl">2. Alimento que quer trocar</span><div class="cdp-pop-list" role="group" aria-label="Alimentos da refeição">'+itens+'</div>'+sugerido+'</div>'+
       '<div class="cdp-pop-sec"><span class="cdp-lbl">3. Trocar por</span><div class="cdp-pop-list" role="group" aria-label="Alternativas para '+escapeHtml(nomeLimpo(CDPE.FOODS[item.id]))+'">'+(altHtml || '<div class="cdp-note">Não há outra alternativa para este alimento com os seus filtros.</div>')+'</div></div>'+
       '<div class="cdp-pop-sec"><span class="cdp-lbl">Vale para</span><div class="cdp-chips" role="group" aria-label="Alcance da troca">'+escopoHtml+'</div></div>'+
+      ativasHtml+
       '<div class="cdp-pop-sec"><span class="cdp-lbl">Não quer mais?</span><div class="cdp-note"><button type="button" class="btn small" data-pop="naoquero" data-v="'+item.id+'">Não quero mais este</button> Tira <b>'+nomeHtml(item.id)+'</b> do cardápio, das trocas e da lista de compras. Para voltar, marque o alimento em Meus alimentos.</div></div>'+
       '<div class="cdp-note cdp-pop-msg" role="status" aria-live="polite" data-pop-msg></div>'+
       '<div class="modal-actions">'+(nTodas ? '<button type="button" class="btn" data-pop="restaurar">Restaurar todas ('+nTodas+')</button>' : '')+'<button type="button" class="btn primary" data-pop="fechar">Pronto</button></div>'
@@ -555,6 +567,16 @@ export function criaCardapio(ctx){
         const msg = "Voltou ao sugerido: "+nome(r.id)+(r.escopo.todos ? " (a troca valia para todos os dias)." : ".");
         sel.itemId = r.id;
         desenha(["alimento", r.id], msg);
+      }
+      else if(act === "remover"){
+        const r = CDPE.removeTroca(cfg.trocas, Number(v));
+        if(!r.removidas){ desenha(["remover", v]); return; }
+        const t0 = cfg.trocas[Number(v)];
+        grava(r.trocas);
+        const msg = "Troca removida: "+nome(t0.para)+" volta a ser "+nome(t0.de)+(r.removidas > 1 ? " (e mais "+(r.removidas-1)+" que dependia"+(r.removidas > 2 ? "m" : "")+" dela)." : ".");
+        sel.itemId = null;
+        desenha(null, msg);
+        const prox = corpo.querySelector('[data-pop="remover"]') || corpo.querySelector('[data-pop="fechar"]'); if(prox) prox.focus({preventScroll:true});
       }
       else if(act === "restaurar"){
         grava([]); sel.itemId = null;

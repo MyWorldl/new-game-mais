@@ -2567,3 +2567,10 @@ html[data-aba="dieta"]{ scroll-padding-top:calc(var(--tb-h, 0px) + var(--sn-h, 0
   svg.chart[data-desenha="1"] .chart-linha:not(.tracejada){ stroke-dasharray:1 2; animation:grafico-desenha .9s var(--ease-out, ease-out) both; }
   svg.chart[data-desenha="1"] .chart-area{ animation:grafico-area .7s ease-out .35s both; }
 }
+
+/* DCA-09 (ng-modular-113): trocas ativas do Cardápio, cada uma com "Remover" */
+.cdp-ativas{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.cdp-ativa{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; border:1px solid var(--line); border-radius:var(--r-sm,10px); background:var(--surface-2); min-inline-size:0; }
+.cdp-ativa-t{ display:flex; flex-direction:column; gap:2px; min-inline-size:0; flex:1 1 12rem; overflow-wrap:anywhere; font-size:var(--fs-sm); }
+.cdp-ativa-t small{ color:var(--muted); font-size:var(--fs-xs); }
+.cdp-ativa .btn.small{ min-block-size:var(--touch-min,44px); flex:none; }

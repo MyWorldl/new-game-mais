@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-113", "data": "04/12/2026",
+    "titulo": "Cardápio: veja todas as trocas ativas e remova uma por uma",
+    "itens": [
+      { "t": "novo", "x": "No pop-up Trocar alimentos, a nova lista \"Trocas ativas\" mostra todas as trocas que você fez, com a refeição, o alimento trocado e se vale só num dia ou em todos." },
+      { "t": "novo", "x": "Cada troca tem o botão Remover: o alimento sugerido volta ao cardápio e a lista de compras se ajusta. Se outra troca dependia dela, ela sai junto e o aviso diz quantas." },
+      { "t": "melhoria", "x": "O foco do teclado segue para a próxima troca depois de remover, e a lista cabe na tela mesmo com a fonte a 130 %." }
+    ]
+  },
+  {
     "v": "ng-modular-112", "data": "04/12/2026",
     "titulo": "Movimento: explosão de pontos ao concluir, selos que pulam e gráfico que se desenha",
     "itens": [
