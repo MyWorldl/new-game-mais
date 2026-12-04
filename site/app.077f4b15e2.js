@@ -8243,7 +8243,19 @@ function deltaHtml(d, unLong){
   const t = d > 0 ? "+"+d : d < 0 ? "−"+Math.abs(d) : "=";
   return '<em class="sl-d '+(d > 0 ? 'up' : d < 0 ? 'down' : 'eq')+'" title="'+(d > 0 ? 'a mais' : d < 0 ? 'a menos' : 'igual')+' que a mesma série do último treino">'+t+'</em>';
 }
-function serieLogHtml(i, ex, c, pfx){
+/* PR-4a (TRE-23/25): próximo exercício do dia que ainda não foi resolvido (depois do atual; dá a volta); -1 quando não há */
+function proximoExPendente(iso, i){
+  const day = state.rotina && state.rotina[treinoKey(iso)], exs = (day && day.exercicios) || [];
+  const c = state.checkins && state.checkins[iso];
+  for(let d = 1; d < exs.length; d++){
+    const k = (i + d) % exs.length;
+    if(!estadoEx(c, k, exDoDia(exs[k], iso, k)).resolvido) return k;
+  }
+  return -1;
+}
+const rpeAberto = {};   // idx -> true quando a pessoa abriu a pergunta de esforço (na Lista ela fica recolhida)
+function serieLogHtml(i, ex, c, pfx, opc){
+  const compacto = pfx === "qc" && !(opc && opc.foco);   // Lista: exercício concluído mostra o esforço recolhido e o botão "Próximo exercício"
   const e = estadoEx(c, i, ex), f = faixaDeReps(ex.reps);
   const lado = ladoDe(ex.nome), porLado = lado ? " por "+lado : "";
   const un = f.unid === "s" ? " s" : "", unLong = (f.unid === "s" ? "segundos" : "repetições")+porLado;
@@ -8288,8 +8300,17 @@ function serieLogHtml(i, ex, c, pfx){
       '<div class="sl-motivos" role="group" aria-label="Motivo (opcional)"><span class="sl-mlab">Motivo (opcional):</span>'+
       Object.keys(MOTIVOS_ENCERRAR).map(k=>'<button type="button" class="sl-mot'+(m===k?' on':'')+'" data-slmot="'+k+'" aria-pressed="'+(m===k)+'">'+MOTIVOS_ENCERRAR[k]+'</button>').join("")+'</div>';
   } else if(e.n >= e.prev && editK == null && !setExtra[i]){
-    h += rpePerguntaHtml(i, c, e);
-    h += '<div class="sl-acoes"><button type="button" class="btn small ghost" data-slextra>+ Série extra</button></div>';
+    if(compacto){
+      const atualRpe = (c && c.rpe && c.rpe[i] != null);
+      if(!atualRpe && !rpeSkip[i] && !rpeAberto[i]) h += '<div class="sl-rpe-fecha"><button type="button" class="btn small" data-slrpe-abre aria-expanded="false">Como foi? Anotar o esforço (RPE)</button></div>';
+      else h += rpePerguntaHtml(i, c, e);
+      const prox = proximoExPendente((c && c.data) || todayISO(), i);
+      if(prox >= 0){
+        const dayP = state.rotina[treinoKey((c && c.data) || todayISO())], nomeP = exDoDia(dayP.exercicios[prox], (c && c.data) || todayISO(), prox).nome;
+        h += '<button type="button" class="btn primary sl-prox" data-slproximo="'+prox+'">Próximo exercício · '+escapeHtml(nomeP)+'</button>';
+      }
+    } else h += rpePerguntaHtml(i, c, e);
+    h += '<div class="sl-acoes"><button type="button" class="btn small ghost" data-slextra>+ Série extra</button>'+(compacto && todas.length ? '<button type="button" class="btn small ghost" data-slmenos aria-label="Remover a última série registrada">− série</button>' : '')+'</div>';
   } else {
     const rotulo = editK != null ? 'Editando a série '+(editK+1) : (e.n >= e.prev ? 'Série extra (a '+(e.n+1)+'ª)' : 'Série '+(e.n+1)+' de '+e.prev);
     h += '<div class="sl-row"><label class="sl-lab" for="sl-in-'+pfx+i+'">'+rotulo+' · '+unLong+' feitas</label>'+
@@ -8313,7 +8334,10 @@ function serieLogHtml(i, ex, c, pfx){
     if(editK == null && e.n >= e.prev){
       h += '<div class="sl-acoes"><button type="button" class="btn small ghost" data-slextraoff>Fechar série extra</button></div>';
     } else if(editK == null){
+      const ant = (editK == null) ? todas[todas.length-1] : null;
       h += '<div class="sl-acoes">'+
+        (compacto && ant ? '<button type="button" class="btn small ghost" data-slusar aria-label="Usar a série anterior: '+ant.r+' '+unLong+(cargaDaSerie(c, ex.nome, ant) ? ', '+fmtKg(cargaDaSerie(c, ex.nome, ant))+' quilos' : '')+'">Usar a anterior ('+ant.r+(cargaDaSerie(c, ex.nome, ant) ? ' × '+fmtKg(cargaDaSerie(c, ex.nome, ant))+' kg' : '')+')</button>' : '')+
+        (compacto && todas.length ? '<button type="button" class="btn small ghost" data-slmenos aria-label="Remover a última série registrada">− série</button>' : '')+
         (e.n > 0 && e.n < e.prev ? '<button type="button" class="btn small ghost" data-slend>Encerrar aqui</button>' : '')+
         (e.n === 0 ? '<button type="button" class="btn small ghost" data-slskip>Pular exercício</button>' : '')+
       '</div>';
@@ -8324,6 +8348,15 @@ function serieLogHtml(i, ex, c, pfx){
 function atualizaPaineisTreino(){
   renderWeekGrid(); renderTodayCard(); renderStreak(); renderWeekDots(); renderHeatmap();
 }
+/* PR-4a (TRE-23): rola a Lista até o exercício k e leva o foco para o contador de séries dele (sem abrir o teclado) */
+function irParaExercicio(k, pfx){
+  const li = document.querySelector('#week-trail-detail .qc[data-qi="'+k+'"]');
+  if(!li) return;
+  const reduz = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  try{ li.scrollIntoView({block:"start", behavior: reduz ? "auto" : "smooth"}); }catch(e){ li.scrollIntoView(); }
+  focoPendente = {pfx: pfx || "qc", i: k, sel: ".sl-count", ate: Date.now()+1500};
+  aplicaFocoPendente();
+}
 function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   const dayObj = state.rotina[key];
   if(!dayObj || !dayObj.exercicios || !dayObj.exercicios[idx]) return;
@@ -8331,7 +8364,7 @@ function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   const prevSnap = snapCheckin(iso);
   const before = captureCelebrationBaseline();
   let desfazerMsg = null;
-  if(tipo === "registrar") registrarSerie(iso, key, idx, arg);
+  if(tipo === "registrar"){ if(!wasConcluido && iso === todayISO()) iniciaSessaoTreino(); registrarSerie(iso, key, idx, arg); }   // 1ª série do dia na Lista: o cronômetro do treino começa aqui
   else if(tipo === "editar") editarSerie(iso, key, idx, arg.k, arg.r, arg);
   else if(tipo === "remover"){ removerSerie(iso, key, idx, arg); desfazerMsg = "Série removida."; }
   else if(tipo === "encerrar"){ encerrarExercicio(iso, key, idx, "parcial"); cancelRestTimer(idx); }
@@ -8343,6 +8376,7 @@ function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   if(rerender) rerender();
   const agora = state.checkins[iso];
   const nowConcluido = !!(agora && agora.concluido);
+  if(!wasConcluido && nowConcluido) encerraSessaoTreino();   // o treino fechou: a faixa e o cronômetro saem
   if(wasConcluido || nowConcluido){ renderNivel(); renderAchievements(); }
   const ex = exDoDia(dayObj.exercicios[idx], iso, idx);
   const est = estadoEx(agora, idx, ex);
@@ -8352,7 +8386,11 @@ function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
     const celebrated = celebrateProgress(before, anchorEl, {xp:ganho});
     if(!celebrated) toastCheckinDesfazer("Treino de hoje concluído"+(ganho ? " (+"+ganho+" XP)" : "")+". Bom trabalho!", iso, prevSnap);
   } else if(tipo === "registrar"){
-    if(est.status === "ok"){ cancelRestTimer(idx); showToast("Exercício completo: "+est.n+" série"+(est.n===1?"":"s")+" registrada"+(est.n===1?"":"s")+"."); }
+    if(est.status === "ok"){
+      cancelRestTimer(idx); showToast("Exercício completo: "+est.n+" série"+(est.n===1?"":"s")+" registrada"+(est.n===1?"":"s")+".");
+      const prox = (!rerender && vistaTreino() !== "foco") ? proximoExPendente(iso, idx) : -1;   // Lista: o próximo exercício entra na tela sozinho
+      if(prox >= 0) irParaExercicio(prox, "qc");
+    }
     else if(restAutoOn() && !restTimers[idx]){ const secs = restPref(); startRestTimer(idx, secs, tick); showToast("Série "+est.n+" registrada — descanso de "+secs+" s."); }
   } else if(desfazerMsg){
     showToast(desfazerMsg, {action:{label:"Desfazer", fn:()=> restaurarCheckin(iso, prevSnap)}});
@@ -8444,8 +8482,26 @@ function bindSerieLog(root, pfx, iso, key, rerender, tick){
       refresh(); focaApos("[data-slrpe-edit]");
       showToast("Esforço anotado: RPE "+v+" ("+RPE_HINTS[v]+").");
     }));
-    const rpeSk = box.querySelector("[data-slrpe-skip]"); if(rpeSk) rpeSk.addEventListener("click", ()=>{ rpeSkip[i] = true; rpeMarcaIntro(); refresh(); focaApos(".sl-count"); });
-    const rpeEd = box.querySelector("[data-slrpe-edit]"); if(rpeEd) rpeEd.addEventListener("click", ()=>{ delete rpeSkip[i]; saveRPE(iso, i, null); refresh(); focaApos("[data-slrpe]"); });
+    const rpeSk = box.querySelector("[data-slrpe-skip]"); if(rpeSk) rpeSk.addEventListener("click", ()=>{ rpeSkip[i] = true; delete rpeAberto[i]; rpeMarcaIntro(); refresh(); focaApos(".sl-count"); });
+    const rpeEd = box.querySelector("[data-slrpe-edit]"); if(rpeEd) rpeEd.addEventListener("click", ()=>{ delete rpeSkip[i]; rpeAberto[i] = true; saveRPE(iso, i, null); refresh(); focaApos("[data-slrpe]"); });
+    const rpeAb = box.querySelector("[data-slrpe-abre]"); if(rpeAb) rpeAb.addEventListener("click", ()=>{ rpeAberto[i] = true; hapticPulse(6); refresh(); focaApos("[data-slrpe]"); });
+    /* PR-4a: "Usar a anterior" copia repetições, carga e tipo (menos aquecimento) da última série para os campos; não registra nada sozinho */
+    const usa = box.querySelector("[data-slusar]"); if(usa) usa.addEventListener("click", ()=>{
+      const eAtual = estadoEx(state.checkins[iso], i, ex), ant = eAtual.todas[eAtual.todas.length-1];
+      if(!ant) return;
+      setDraft[i] = String(ant.r);
+      const kgA = cargaDaSerie(state.checkins[iso], ex.nome, ant);
+      setDraftKg[i] = kgA != null ? String(kgA).replace(".", ",") : "";
+      setDraftTipo[i] = (ant.t && ant.t !== "a") ? ant.t : "";
+      hapticPulse(6); refresh(); focaApos("[data-slin]");
+    });
+    const menos = box.querySelector("[data-slmenos]"); if(menos) menos.addEventListener("click", ()=>{
+      const eAtual = estadoEx(state.checkins[iso], i, ex);
+      if(!eAtual.todas.length) return;
+      delete setEdit[i]; limpaRascunho(i); delete rpeAberto[i];
+      act("remover", eAtual.todas.length-1, menos);
+    });
+    const prox = box.querySelector("[data-slproximo]"); if(prox) prox.addEventListener("click", ()=> irParaExercicio(Number(prox.dataset.slproximo), pfx));
     const fim = box.querySelector("[data-slend]"); if(fim) fim.addEventListener("click", ()=> act("encerrar", null, fim));
     const pula = box.querySelector("[data-slskip]"); if(pula) pula.addEventListener("click", ()=> act("pular", null, pula));
     const ret = box.querySelector("[data-slresume]"); if(ret) ret.addEventListener("click", ()=> act("retomar", null, ret));
@@ -8632,19 +8688,40 @@ function resumoSessaoAoVivo(){
   const exs = (day && day.ativo && day.exercicios) || [];
   if(!exs.length) return null;
   const c = state.checkins && state.checkins[iso];
-  let feitas = 0, total = 0, atual = -1, nome = "", n = 0, prev = 0;
+  let feitas = 0, total = 0, registradas = 0, atual = -1, nome = "", n = 0, prev = 0;
   exs.forEach((exBase, k)=>{
     const ex = exDoDia(exBase, iso, k), e = estadoEx(c, k, ex);
-    total += e.prev; feitas += e.resolvido ? e.prev : Math.min(e.n, e.prev);
+    total += e.prev; registradas += Math.min(e.n, e.prev); feitas += e.resolvido ? e.prev : Math.min(e.n, e.prev);
     if(atual < 0 && !e.resolvido){ atual = k; nome = ex.nome; n = e.n; prev = e.prev; }
   });
   let descanso = null;
   Object.keys(restTimers).forEach(k=>{ const t = restTimers[k]; if(t && t.remaining > 0 && (!descanso || Number(k) === atual)) descanso = t.remaining; });
-  return {atual, nome, serie: Math.min(n + 1, prev || 1), de: prev, pct: total ? Math.round(feitas / total * 100) : 0, completo: atual < 0, descanso, exercicios: exs.length, feitas, total};
+  return {atual, nome, serie: Math.min(n + 1, prev || 1), de: prev, pct: total ? Math.round(feitas / total * 100) : 0, completo: atual < 0, descanso, exercicios: exs.length, feitas, total, registradas};
+}
+/* PR-4a (TRE-02): linha ao vivo no cartão do treino de hoje (Lista): "X de Y séries" e, com o treino em andamento, o tempo decorrido */
+function liveCardHtml(){
+  const r = resumoSessaoAoVivo();
+  if(!r || !r.total) return "";
+  const s = sessaoTreino();
+  return '<p class="qc-live" id="qc-live"><span class="qc-live-s" id="ql-series">'+textoSeriesLive(r)+'</span>'+
+    (s ? '<span class="qc-live-t" id="ql-tempo" title="Tempo desde que o treino começou">'+textoTempoSessao(s.t0)+'</span>' : '')+'</p>';
+}
+function textoSeriesLive(r){ return r.registradas+' de '+r.total+' série'+(r.total === 1 ? '' : 's'); }
+function atualizaLiveCard(){
+  const box = document.getElementById("qc-live"); if(!box) return;
+  const r = resumoSessaoAoVivo(), s = sessaoTreino();
+  if(!r){ return; }
+  const sr = document.getElementById("ql-series"); if(sr){ const tx = textoSeriesLive(r); if(sr.textContent !== tx) sr.textContent = tx; }
+  let tp = document.getElementById("ql-tempo");
+  if(s){
+    if(!tp){ tp = document.createElement("span"); tp.className = "qc-live-t"; tp.id = "ql-tempo"; tp.title = "Tempo desde que o treino começou"; box.appendChild(tp); }
+    const tx = textoTempoSessao(s.t0); if(tp.textContent !== tx) tp.textContent = tx;
+  } else if(tp) tp.remove();
 }
 function atualizaFaixaSessao(){
   const el = document.getElementById("sessao-faixa");
   if(!el) return;
+  atualizaLiveCard();
   const s = sessaoTreino();
   const modalAberto = !!document.querySelector("#modal-root .modal");
   const root = document.documentElement;
@@ -9090,7 +9167,7 @@ function renderWeekTrailDetail(){
           '<div class="qc-title"><span class="qc-name" title="'+escapeHtml(ex.nome)+'">'+escapeHtml(ex.nome)+'</span><span class="qc-sub">'+subParts.map(x=>'<span class="qc-sp">'+x+'</span>').join('')+'</span></div>'+
           '<span class="qc-count" title="séries registradas"><b>'+est.n+'</b>/'+est.prev+'</span>'+
         '</div>'+
-        (foco ? serieLogHtml(i, ex, checkin, 'qc').replace('✓ Registrar série','✓ Série feita') : serieLogHtml(i, ex, checkin, 'qc'))+
+        (foco ? serieLogHtml(i, ex, checkin, 'qc', {foco:true}).replace('✓ Registrar série','✓ Série feita') : serieLogHtml(i, ex, checkin, 'qc'))+
         '<div class="qc-foot">'+
           '<div class="qc-pills">'+pills.join("")+'</div>'+
           '<div class="qc-actions">'+
@@ -9106,6 +9183,7 @@ function renderWeekTrailDetail(){
     bodyHtml = '<div class="wtd-actions qc-dayhead"><button class="btn small '+(done?'':'primary')+'" data-checkin="'+todayKey+'">'+(done?'✓ Concluído hoje':'Concluir treino inteiro')+'</button>'+
         (resDia.total ? '<span class="qc-daycount"><b>'+resDia.ok+'</b> de <b>'+resDia.total+'</b> completos'+(resDia.parcial ? ' · '+resDia.parcial+' encerrado'+(resDia.parcial===1?'':'s')+' antes' : '')+(resDia.pulado ? ' · '+resDia.pulado+' pulado'+(resDia.pulado===1?'':'s') : '')+'</span>' : '')+
       '</div>'+
+      (done ? '' : liveCardHtml())+
       '<div class="seg seg-slide fc-seg" role="group" aria-label="Como ver o treino"><button type="button" data-vista="lista" class="'+(emFoco?'':'active')+'" aria-pressed="'+(!emFoco)+'">Lista</button><button type="button" data-vista="foco" class="'+(emFoco?'active':'')+'" aria-pressed="'+emFoco+'">Foco</button></div>'+
       (emFoco ? focoNavHtml(day, iso, checkin, fi) : '')+
       '<ul class="quest-list'+(emFoco?' fc-lista':'')+'">'+questItems+'</ul>'+

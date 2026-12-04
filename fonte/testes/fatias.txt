@@ -35,6 +35,7 @@
 2 missoes-hoje
 2 login-sem-app
 2 modelos-rotina
+2 treino-lista-fluxo
 2 paletas
 2 politica
 2 ranking-amigos
