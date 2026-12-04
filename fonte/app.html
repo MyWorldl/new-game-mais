@@ -3621,6 +3621,14 @@ html.kb-open .sessao-faixa{ display:none; }
         <div class="nivel-src" id="nivel-src"></div>
       </div>
     </div>
+    <details class="card sec-card" id="ng-card">
+      <summary class="card-head">
+        <h2>Depois do Titã: NG+</h2>
+        <span class="hint" id="ng-card-hint">o jogo continua</span>
+        <svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div id="ng-body"></div>
+    </details>
     <details class="card sec-card" id="ficha-card" open>
       <summary class="card-head">
         <h2>Ficha de personagem</h2>
@@ -3637,6 +3645,14 @@ html.kb-open .sessao-faixa{ display:none; }
       </summary>
       <div class="badge-grid" id="achievements-grid"></div>
     </details>
+    <div class="card" id="perfil-rk-card">
+      <div class="card-head">
+        <h2>Ranking e privacidade</h2>
+        <span class="hint">só para maiores de 18 anos</span>
+      </div>
+      <p class="hint" id="perfil-rk-status" role="status"></p>
+      <button type="button" class="btn small" id="perfil-rk-gerir">Gerenciar em Configurações</button>
+    </div>
     <div class="callout">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
       <div>Peso, cintura, quadril e pescoço ficam na aba <strong>Corpo</strong>, onde você registra novas medições ao longo do tempo e acompanha sua evolução.</div>
@@ -7113,12 +7129,37 @@ function computeNivelInfo(){
   return {
     tierIndex, tierName: NIVEL_TIERS[tierIndex].name, xp, xpInTier, tierNeed, isMax, diasNaPatente,
     proximaTier: NIVEL_TIERS[tierIndex+1]?.name || null,
-    ngNivel, xpNoNg, ngNeed: NG_NIVEL_XP, xpBonusSeq,
+    ngNivel, xpNoNg, ngNeed: NG_NIVEL_XP, xpAteTita, xpBonusSeq,
     xpSemana, xpMes, treinosSemana, treinosMes, semanaRef, mesRef,
     treinos, leves, marcos: milestonesHit.size, xpTreinos: xpTreinos - xpBonusSeq, xpLeves: leves*NIVEL_XP_POR_LEVE, xpMarcos: milestonesHit.size*NIVEL_XP_POR_MARCO,
     streakAtual: cur, proximoMarco: STREAK_MILESTONES.find(m=>!milestonesHit.has(m)) || null,
     treinosParaProxima: isMax ? 0 : Math.max(1, Math.ceil((tierNeed-xpInTier)/NIVEL_XP_POR_TREINO)),
   };
+}
+
+/* PER-11 · "Depois do Titã: NG+": explica o fim de jogo, mostra onde a pessoa está e os marcos de título (tudo derivado do XP; nada novo é gravado) */
+const NG_TITULOS = [[10,"Titã Ascendente"],[25,"Titã Imortal"],[50,"Titã Eterno"],[100,"Titã Mítico"]];
+function renderNgCard(info){
+  const body = document.getElementById("ng-body"); if(!body) return;
+  const card = document.getElementById("ng-card"), hint = document.getElementById("ng-card-hint");
+  const ate = info.xpAteTita, pctTita = Math.min(100, Math.round(info.xp/ate*100));
+  const titulo = NG_TITULOS.filter(t=> info.ngNivel >= t[0]).pop();
+  if(hint) hint.textContent = info.isMax ? "NG+ "+info.ngNivel+" · "+num(info.xp)+" XP" : "libera ao fechar o Titã";
+  const estado = info.isMax
+    ? '<div class="ng-estado"><div class="ng-top"><b>NG+ '+info.ngNivel+(titulo ? ' · '+escapeHtml(titulo[1]) : '')+'</b><span>'+num(info.xpNoNg)+' de '+num(info.ngNeed)+' XP</span></div>'+
+      '<div class="ach-bar" aria-hidden="true"><i style="width:'+Math.round(info.xpNoNg/info.ngNeed*100)+'%"></i></div></div>'
+    : '<div class="ng-estado"><div class="ng-top"><b>Rumo ao Titã</b><span>'+num(info.xp)+' de '+num(ate)+' XP</span></div>'+
+      '<div class="ach-bar" aria-hidden="true"><i style="width:'+pctTita+'%"></i></div>'+
+      '<p class="ng-sub">Faltam '+num(Math.max(0, ate-info.xp))+' XP. Depois disso o jogo não acaba: ele recomeça mais forte.</p></div>';
+  const marcos = NG_TITULOS.map(t=>{
+    const feito = info.isMax && info.ngNivel >= t[0], xpAlvo = ate + t[0]*info.ngNeed;
+    return '<li class="ng-marco'+(feito ? ' feito' : '')+'"><span class="ng-m-n">NG+ '+t[0]+'</span><b>'+escapeHtml(t[1])+'</b><span class="ng-m-xp">'+(feito ? 'conquistado' : 'a partir de '+num(xpAlvo)+' XP')+'</span></li>';
+  }).join("");
+  body.innerHTML =
+    '<p class="ng-intro">Ao fechar o Titã ('+num(ate)+' XP) você não chega ao fim: a cada <b>'+num(info.ngNeed)+' XP</b> sobe um nível <b>NG+</b>, sem limite. Treinos com sequência de 7 dias ou mais rendem bônus de XP.</p>'+
+    estado+
+    '<ol class="ng-marcos" aria-label="Títulos do NG+">'+marcos+'</ol>';
+  if(card && info.isMax && !card.dataset.aberto){ card.open = true; card.dataset.aberto = "1"; }   // abre sozinha uma vez, quando a pessoa já está no NG+
 }
 
 function renderNivel(){
@@ -7160,12 +7201,14 @@ function renderNivel(){
     const src = document.getElementById("nivel-src");
     if(src){
       src.innerHTML =
+        '<h3 class="nivel-src-t">De onde vem o XP</h3>'+
         '<span>Treinos concluídos <b>'+info.treinos+(info.xpTreinos === info.treinos*NIVEL_XP_POR_TREINO ? ' × '+NIVEL_XP_POR_TREINO+' = ' : ' · ')+num(info.xpTreinos)+' XP</b>'+(info.xpTreinos < info.treinos*NIVEL_XP_POR_TREINO ? ' <small>(exercícios encerrados antes ou pulados valem menos)</small>' : '')+'</span>'+
         (info.xpBonusSeq ? '<span>Bônus de sequência <b>+'+num(info.xpBonusSeq)+' XP</b> <small>(1,5x a partir de 7 dias seguidos, 2x a partir de 14; vale para treinos depois de 30/11/2026)</small></span>' : '')+
         '<span>Marcos de sequência <b>'+info.marcos+' × '+NIVEL_XP_POR_MARCO+' = '+num(info.xpMarcos)+' XP</b></span>'+
         (info.leves ? '<span>Dias leves <b>'+info.leves+' × '+NIVEL_XP_POR_LEVE+' = '+num(info.xpLeves)+' XP</b></span>' : '');
     }
   }
+  renderNgCard(info);
   // Painel — mini-card
   const mini = document.getElementById("nivel-mini");
   if(mini){
@@ -12233,7 +12276,7 @@ function perfilInitials(nome){
   const last = parts.length>1 ? parts[parts.length-1][0] : "";
   return (first+last).toUpperCase();
 }
-/* ---- foto de perfil: reduzida no próprio aparelho (quadrado 256 px, JPEG) e guardada no documento config/perfil (campo fotoPerfil) ---- */
+/* ---- foto de perfil: reduzida no próprio aparelho (quadrado 384 px, JPEG) e guardada no documento config/perfil (campo fotoPerfil) ---- */
 const FOTO_PERFIL_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,200000}$/;
 function fotoPerfilValida(v){ return typeof v === "string" && FOTO_PERFIL_RE.test(v) ? v : null; }
 function fotoPerfilImg(src){
@@ -12259,7 +12302,7 @@ function reduzFotoPerfil(file){
       try{
         const lado = Math.min(img.naturalWidth, img.naturalHeight);
         if(!lado){ throw new Error("vazia"); }
-        const T = 256, cv = document.createElement("canvas"); cv.width = T; cv.height = T;
+        const T = 384, cv = document.createElement("canvas"); cv.width = T; cv.height = T;
         const cx = cv.getContext("2d");
         cx.fillStyle = "#fff"; cx.fillRect(0, 0, T, T);
         cx.drawImage(img, (img.naturalWidth - lado)/2, (img.naturalHeight - lado)/2, lado, lado, 0, 0, T, T);   // recorte quadrado centralizado
@@ -12274,6 +12317,7 @@ function reduzFotoPerfil(file){
   });
 }
 function renderPerfilSummary(){
+  if(typeof renderRankingPerfil === "function") renderRankingPerfil();   // PER-15: cartão "Ranking e privacidade"
   const el = document.getElementById("perfil-summary");
   const header = document.getElementById("perfil-header-name");
   const metaEl = document.getElementById("perfil-hero-meta");

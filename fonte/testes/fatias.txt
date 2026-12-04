@@ -38,6 +38,7 @@
 2 treino-lista-fluxo
 2 treino-foco-fim-sync
 2 corpo-registrar-ultimo
+2 perfil-ng-conquistas
 2 paletas
 2 politica
 2 ranking-amigos
