@@ -141,4 +141,8 @@ rep('function renderNivel(){\n', ngsel+'function renderNivel(){\n')
 ngdate=open(base+'/ng-datepicker.js',encoding='utf8').read()
 rep('function renderNivel(){\n', ngdate+'function renderNivel(){\n')
 
+# ===== Teclado numérico próprio (folha com teclas; só em tela de toque) =====
+ngkb=open(base+'/ng-teclado.js',encoding='utf8').read()
+rep('function renderNivel(){\n', ngkb+'function renderNivel(){\n')
+
 open(sys.argv[2],'w',encoding='utf8').write(src); print("ok",len(src))

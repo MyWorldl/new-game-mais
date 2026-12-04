@@ -67,6 +67,7 @@
 3 corpo-polimento
 3 perfil-polimento
 3 hoje-polimento
+1 teclado-numerico
 3 hoje-ritmo-registros
 2 hoje-painel-dia
 2 movimento-burst-pop
