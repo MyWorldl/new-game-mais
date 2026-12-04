@@ -1,5 +1,15 @@
 [
   {
+    "v": "ng-modular-108", "data": "04/12/2026",
+    "titulo": "Ranking: pódio com coroa e avatares, e o bloco Suas séries",
+    "itens": [
+      { "t": "novo", "x": "O pódio do ranking ganhou coroa para o 1º lugar e um avatar com as iniciais de cada pessoa. No seu lugar aparece a sua foto de perfil, se você tiver uma, junto da marca (você)." },
+      { "t": "novo", "x": "Em Treino › Ranking, o bloco \"Suas séries\" mostra quantas séries de ouro, prata e bronze você fez nos últimos 30 dias e em qual exercício você mais ganhou ouro. Os números vêm dos seus registros no aparelho e não vão para o quadro." },
+      { "t": "melhoria", "x": "O botão do card de ranking em Hoje agora diz \"Ver ranking completo\", para deixar claro que ele abre a lista inteira em Treino." },
+      { "t": "melhoria", "x": "A foto de ninguém além da sua sai do seu aparelho: o ranking continua mostrando só apelido, nível, XP, sequência e treinos." }
+    ]
+  },
+  {
     "v": "ng-modular-107", "data": "04/12/2026",
     "titulo": "Perfil: depois do Titã, conquistas por categoria e privacidade do ranking",
     "itens": [

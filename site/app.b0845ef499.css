@@ -5364,3 +5364,27 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .badge-item.locked .badge-cat .ic{ color:var(--muted); }
 #perfil-rk-card .btn{ min-block-size:var(--touch-min,44px); }
 @media (forced-colors:active){ .ach-chip[aria-pressed="true"]{ outline:2px solid Highlight; } }
+
+/* PR-5 · Ranking: pódio com coroa e avatar; bloco "Suas séries" */
+.rk-pd{ grid-template-rows:auto auto auto 1fr; }
+.rk-pd-avw{ position:relative; display:grid; place-items:center; margin-block-start:14px; margin-block-end:4px; }
+.rk-pd-av{ display:grid; place-items:center; inline-size:40px; block-size:40px; border-radius:50%; overflow:hidden; border:2px solid var(--med);
+  background:color-mix(in srgb, var(--med) 18%, var(--surface-2)); font:800 15px/1 'Barlow Condensed',sans-serif; letter-spacing:.02em; color:var(--ink); }
+.rk-pd-av.has-foto{ padding:0; }
+.rk-pd1 .rk-pd-av{ inline-size:48px; block-size:48px; font-size:18px; }
+.rk-coroa{ position:absolute; inset-block-start:-15px; inline-size:22px; block-size:22px; color:#f5c542; filter:drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+.rk-voce-tag{ color:var(--accent-fg,var(--accent)); font-weight:700; }
+.rk-pd.rk-eu .rk-pd-av{ box-shadow:0 0 0 2px var(--accent); }
+.rk-series{ margin-block-start:16px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--surface-2); }
+.rk-series-t{ margin:0 0 10px; font:700 var(--fs-md,16px)/1.2 'Barlow Condensed',sans-serif; color:var(--ink); }
+.rk-series-t small{ font:500 var(--fs-xs,12px) 'IBM Plex Sans',system-ui,sans-serif; color:var(--muted); margin-inline-start:6px; }
+.rk-series.vazio .hint{ margin:0; }
+.rk-sm-lista{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.rk-sm{ --med:var(--muted); display:grid; justify-items:center; gap:2px; padding:10px 4px; border:1px solid color-mix(in srgb, var(--med) 45%, var(--line)); border-radius:12px; background:color-mix(in srgb, var(--med) 10%, var(--surface)); min-inline-size:0; }
+.rk-sm-ouro{ --med:#f5c542; } .rk-sm-prata{ --med:#c9d1d9; } .rk-sm-bronze{ --med:#d9965b; }
+.rk-sm-bola{ display:grid; place-items:center; inline-size:30px; block-size:30px; border-radius:50%; background:var(--med); color:#1a1300; }
+.rk-sm-bola svg{ inline-size:18px; block-size:18px; }
+.rk-sm-n{ font:800 clamp(22px,6vw,28px)/1 'Barlow Condensed',sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
+.rk-sm-r{ font-size:var(--fs-xs,12px); color:var(--ink-soft); }
+.rk-series-f{ margin:10px 0 0; overflow-wrap:anywhere; }
+.rk-item.rk-eu .rk-extra{ color:var(--ink-soft); }
