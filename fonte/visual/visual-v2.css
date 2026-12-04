@@ -2647,3 +2647,21 @@ html.ngkb-on .toast{ bottom:calc(var(--ngkb-h, 0px) + var(--sp-4)); }
   .subnav-host .subtabs-wrap[data-mais-esq="1"][data-mais-dir="1"]{ -webkit-mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent); mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent); }
   .subnav-host .subtabs-wrap{ scroll-padding-inline:34px; }
 }
+
+/* ===== PR-17 — Editar rotina: busca de exercícios na biblioteca ===== */
+.re-busca{ display:flex; flex-direction:column; gap:var(--sp-2); }
+.re-busca-l{ font-size:var(--fs-xs,12px); color:var(--muted); font-weight:600; }
+.re-q{ inline-size:100%; min-block-size:var(--touch-min,44px); box-sizing:border-box; }
+.re-res{ font-size:var(--fs-xs,12px); color:var(--muted); min-block-size:0; }
+.re-res:empty{ display:none; }
+.re-lista{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-1); }
+.re-lista[hidden]{ display:none; }
+.re-item{ appearance:none; -webkit-appearance:none; font:inherit; color:var(--ink); text-align:start; inline-size:100%; box-sizing:border-box; min-block-size:var(--touch-min,44px);
+  display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"n a" "m a"; align-items:center; column-gap:var(--sp-3); row-gap:2px;
+  padding:var(--sp-2) var(--sp-3); background:var(--surface); border:1px solid var(--line); border-radius:14px; cursor:pointer; }
+.re-item-n{ grid-area:n; font-weight:700; overflow-wrap:anywhere; }
+.re-item-m{ grid-area:m; font-size:var(--fs-xs,12px); color:var(--muted); overflow-wrap:anywhere; }
+.re-item-add{ grid-area:a; display:inline-grid; place-items:center; inline-size:32px; block-size:32px; border-radius:50%; background:var(--accent-soft); color:var(--accent-fg,var(--accent)); font-weight:800; font-size:20px; line-height:1; }
+.re-item:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+@media (hover:hover){ .re-item:hover{ background:var(--surface-3, var(--surface-2)); } }
+.re-item:active{ background:var(--accent-soft); }

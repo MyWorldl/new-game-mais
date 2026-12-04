@@ -1,5 +1,14 @@
 [
   {
+    "v": "ng-modular-117", "data": "04/12/2026",
+    "titulo": "Editar rotina: busque o exercício na biblioteca e adicione ao dia",
+    "itens": [
+      { "t": "novo", "x": "Cada dia do Editar rotina ganhou um campo de busca: digite o nome ou o músculo (sem se preocupar com acento) e toque no resultado para adicionar ao dia, já com músculos, séries e repetições preenchidos." },
+      { "t": "melhoria", "x": "Cada resultado mostra em quais outros dias o exercício já aparece (por exemplo, já em Seg, Qua) e o que já está no dia não é oferecido de novo." },
+      { "t": "melhoria", "x": "Funciona só com o teclado: Enter adiciona o primeiro resultado, seta para baixo percorre a lista e Esc limpa a busca sem fechar a janela." }
+    ]
+  },
+  {
     "v": "ng-modular-116", "data": "04/12/2026",
     "titulo": "Sub-abas que mostram quando há mais para o lado",
     "itens": [
