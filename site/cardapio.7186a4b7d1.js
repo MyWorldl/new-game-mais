@@ -489,6 +489,26 @@ function desfazCadeia(trocas, d, s, idAtual, soDia) {
   }
   return { trocas: out, id: cur, escopo };
 }
+function removeTroca(trocas, i) {
+  if (!Array.isArray(trocas) || i < 0 || i >= trocas.length) return { trocas: Array.isArray(trocas) ? trocas.slice() : [], removidas: 0 };
+  var x = trocas[i], fora = {}, fila = [i], g = 0;
+  fora[i] = true;
+  while (fila.length && g++ < 60) {
+    var a = trocas[fila.shift()];
+    for (var k = 0; k < trocas.length; k++) {
+      var e = trocas[k];
+      if (fora[k] || e.s !== a.s || e.de !== a.para) continue;
+      if (x.d === -1 || e.d === x.d) {
+        fora[k] = true;
+        fila.push(k);
+      }
+    }
+  }
+  var out = trocas.filter(function(_, k2) {
+    return !fora[k2];
+  });
+  return { trocas: out, removidas: trocas.length - out.length };
+}
 function registraTroca(trocas, d, s, atual, para, escopo) {
   if (escopo === "todos") {
     var r = desfazCadeia(trocas, d, s, atual, false);
@@ -1047,10 +1067,16 @@ function montaPopup(e, h, sel) {
   const sugerido = item.troca ? '<div class="cdp-note">Sugestão original: <b>' + nomeHtml(item.orig) + '</b>. <button type="button" class="btn small" data-pop="voltar">Voltar ao sugerido</button></div>' : "";
   const nTodas = motor.trocas.length;
   const total = ["kcal", "Prot."].map((l, i) => '<span class="cdp-tchip ' + ((i ? pOk : kOk) ? "ok" : "warn") + '"><b>' + l + "</b><strong>" + num2(i ? cur.tot.P : cur.tot.kcal, 0) + (i ? "<small>g</small>" : "") + "</strong><i>meta " + num2(i ? cur.target.P : cur.target.kcal, 0) + (i ? " g" : "") + "</i></span>").join("");
+  const ativas = motor.trocas.map((t, i) => ({ t, i })).filter((x) => SLOT[x.t.s] && FOODS[x.t.de] && FOODS[x.t.para]);
+  const ativasHtml = ativas.length ? '<div class="cdp-pop-sec"><span class="cdp-lbl">Trocas ativas <small>(' + ativas.length + ')</small></span><ul class="cdp-ativas">' + ativas.map((x) => {
+    const t = x.t, de = nomeLimpo(FOODS[t.de]), para = nomeLimpo(FOODS[t.para]);
+    const alc = t.d === -1 ? "Todos os dias" : "Só em " + DAYS[t.d];
+    return '<li class="cdp-ativa"><span class="cdp-ativa-t"><b>' + escapeHtml(SLOT[t.s].n) + "</b> · " + escapeHtml(de) + ' <span aria-hidden="true">→</span><span class="sr-only"> por </span> ' + escapeHtml(para) + "<small>" + escapeHtml(alc) + '</small></span><button type="button" class="btn small" data-pop="remover" data-v="' + x.i + '" aria-label="Remover a troca de ' + escapeHtml(de) + " por " + escapeHtml(para) + " (" + escapeHtml(SLOT[t.s].n) + ", " + escapeHtml(alc.toLowerCase()) + ')">Remover</button></li>';
+  }).join("") + "</ul></div>" : "";
   const escopoHtml = [["dia", "Só em " + DAYS[dia]], ["todos", "Todos os dias em que aparece"]].map((o) => '<button type="button" class="cdp-chip' + (escopo === o[0] ? " on" : "") + '" data-pop="escopo" data-v="' + o[0] + '" aria-pressed="' + (escopo === o[0]) + '">' + escapeHtml(o[1]) + "</button>").join("");
   return {
     sel: { slot: refeicao.slot, itemId: item.id, escopo },
-    html: '<h2>Trocar alimentos</h2><div class="sub">' + escapeHtml(DAYS[dia]) + " (" + (cur.train ? "dia de treino" : "dia de descanso") + '). Escolha a refeição, toque no alimento e depois na alternativa. A porção se ajusta para manter sua meta.</div><div class="cdp-total" aria-label="Total do dia">' + total + '</div><div class="cdp-pop-sec"><span class="cdp-lbl">1. Refeição</span><div class="cdp-chips" role="group" aria-label="Refeição">' + chipsRef + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">2. Alimento que quer trocar</span><div class="cdp-pop-list" role="group" aria-label="Alimentos da refeição">' + itens + "</div>" + sugerido + '</div><div class="cdp-pop-sec"><span class="cdp-lbl">3. Trocar por</span><div class="cdp-pop-list" role="group" aria-label="Alternativas para ' + escapeHtml(nomeLimpo(FOODS[item.id])) + '">' + (altHtml || '<div class="cdp-note">Não há outra alternativa para este alimento com os seus filtros.</div>') + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">Vale para</span><div class="cdp-chips" role="group" aria-label="Alcance da troca">' + escopoHtml + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">Não quer mais?</span><div class="cdp-note"><button type="button" class="btn small" data-pop="naoquero" data-v="' + item.id + '">Não quero mais este</button> Tira <b>' + nomeHtml(item.id) + '</b> do cardápio, das trocas e da lista de compras. Para voltar, marque o alimento em Meus alimentos.</div></div><div class="cdp-note cdp-pop-msg" role="status" aria-live="polite" data-pop-msg></div><div class="modal-actions">' + (nTodas ? '<button type="button" class="btn" data-pop="restaurar">Restaurar todas (' + nTodas + ")</button>" : "") + '<button type="button" class="btn primary" data-pop="fechar">Pronto</button></div>'
+    html: '<h2>Trocar alimentos</h2><div class="sub">' + escapeHtml(DAYS[dia]) + " (" + (cur.train ? "dia de treino" : "dia de descanso") + '). Escolha a refeição, toque no alimento e depois na alternativa. A porção se ajusta para manter sua meta.</div><div class="cdp-total" aria-label="Total do dia">' + total + '</div><div class="cdp-pop-sec"><span class="cdp-lbl">1. Refeição</span><div class="cdp-chips" role="group" aria-label="Refeição">' + chipsRef + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">2. Alimento que quer trocar</span><div class="cdp-pop-list" role="group" aria-label="Alimentos da refeição">' + itens + "</div>" + sugerido + '</div><div class="cdp-pop-sec"><span class="cdp-lbl">3. Trocar por</span><div class="cdp-pop-list" role="group" aria-label="Alternativas para ' + escapeHtml(nomeLimpo(FOODS[item.id])) + '">' + (altHtml || '<div class="cdp-note">Não há outra alternativa para este alimento com os seus filtros.</div>') + '</div></div><div class="cdp-pop-sec"><span class="cdp-lbl">Vale para</span><div class="cdp-chips" role="group" aria-label="Alcance da troca">' + escopoHtml + "</div></div>" + ativasHtml + '<div class="cdp-pop-sec"><span class="cdp-lbl">Não quer mais?</span><div class="cdp-note"><button type="button" class="btn small" data-pop="naoquero" data-v="' + item.id + '">Não quero mais este</button> Tira <b>' + nomeHtml(item.id) + '</b> do cardápio, das trocas e da lista de compras. Para voltar, marque o alimento em Meus alimentos.</div></div><div class="cdp-note cdp-pop-msg" role="status" aria-live="polite" data-pop-msg></div><div class="modal-actions">' + (nTodas ? '<button type="button" class="btn" data-pop="restaurar">Restaurar todas (' + nTodas + ")</button>" : "") + '<button type="button" class="btn primary" data-pop="fechar">Pronto</button></div>'
   };
 }
 var CDP_GRUPOS_MEUS = [["Proteínas", "prot"], ["Carboidratos", "carb"], ["Leguminosas", "leg"], ["Frutas", "fruit"], ["Vegetais", "veg"], ["Gorduras", "fat"]];
@@ -1387,6 +1413,19 @@ function criaCardapio(ctx) {
         const msg = "Voltou ao sugerido: " + nome(r.id) + (r.escopo.todos ? " (a troca valia para todos os dias)." : ".");
         sel.itemId = r.id;
         desenha(["alimento", r.id], msg);
+      } else if (act === "remover") {
+        const r = removeTroca(cfg.trocas, Number(v));
+        if (!r.removidas) {
+          desenha(["remover", v]);
+          return;
+        }
+        const t0 = cfg.trocas[Number(v)];
+        grava(r.trocas);
+        const msg = "Troca removida: " + nome(t0.para) + " volta a ser " + nome(t0.de) + (r.removidas > 1 ? " (e mais " + (r.removidas - 1) + " que dependia" + (r.removidas > 2 ? "m" : "") + " dela)." : ".");
+        sel.itemId = null;
+        desenha(null, msg);
+        const prox = corpo.querySelector('[data-pop="remover"]') || corpo.querySelector('[data-pop="fechar"]');
+        if (prox) prox.focus({ preventScroll: true });
       } else if (act === "restaurar") {
         grava([]);
         sel.itemId = null;

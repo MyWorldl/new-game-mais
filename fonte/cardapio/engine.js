@@ -426,6 +426,23 @@ function desfazCadeia(trocas, d, s, idAtual, soDia) {
   }
   return { trocas: out, id: cur, escopo: escopo };
 }
+/* Remove UMA troca da lista (DCA-09) e, junto, as trocas que dependiam dela: se tirar "A por B", o "B por C" do mesmo dia não faz mais sentido.
+   Troca "todos os dias" leva consigo as dependentes de qualquer dia; troca "só neste dia" leva só as do mesmo dia (as "todos os dias" ficam). */
+function removeTroca(trocas, i) {
+  if (!Array.isArray(trocas) || i < 0 || i >= trocas.length) return { trocas: Array.isArray(trocas) ? trocas.slice() : [], removidas: 0 };
+  var x = trocas[i], fora = {}, fila = [i], g = 0;
+  fora[i] = true;
+  while (fila.length && g++ < 60) {
+    var a = trocas[fila.shift()];
+    for (var k = 0; k < trocas.length; k++) {
+      var e = trocas[k];
+      if (fora[k] || e.s !== a.s || e.de !== a.para) continue;
+      if (x.d === -1 || e.d === x.d) { fora[k] = true; fila.push(k); }
+    }
+  }
+  var out = trocas.filter(function (_, k) { return !fora[k]; });
+  return { trocas: out, removidas: trocas.length - out.length };
+}
 /* Registra "trocar o alimento que aparece agora (atual) por `para`" e devolve a nova lista. escopo: 'dia' | 'todos'. */
 function registraTroca(trocas, d, s, atual, para, escopo) {
   if (escopo === 'todos') {
@@ -502,4 +519,4 @@ function fmtQty(it) {
   }
   return it.g + (f.liq ? ' ml' : ' g');
 }
-export { normalizaMeus, retiraAlimento, normalizaFavs, alimentosDisponiveis, FOODS, OBJ, STYLE, ROUT, SLOT, DAYS, TRAIN, MEALS_N, HORARIOS, nRefeicoes, mealsOf, horarioDe, validaRestricoes, targets, dayTargets, buildDay, shopping, fmtQty, allowed, alternativasIds, podeTrocar, normalizaTrocas, desfazCadeia, registraTroca };
+export { normalizaMeus, retiraAlimento, normalizaFavs, alimentosDisponiveis, FOODS, OBJ, STYLE, ROUT, SLOT, DAYS, TRAIN, MEALS_N, HORARIOS, nRefeicoes, mealsOf, horarioDe, validaRestricoes, targets, dayTargets, buildDay, shopping, fmtQty, allowed, alternativasIds, podeTrocar, normalizaTrocas, desfazCadeia, registraTroca, removeTroca };
