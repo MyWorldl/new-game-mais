@@ -1,4 +1,5 @@
 // Topo (ng-modular-74): logo = atalho para a Hoje, card único de XP com o nível no anel do avatar, topo fixo que compacta ao rolar.
+// PR-18: o texto "NG+ · XP" também aparece no celular (360 px), sem estourar a barra.
 // Uso: node topo-xp-card.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
@@ -16,7 +17,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'o logo é um botão que leva à Hoje', r.tag === 'BUTTON' && r.goto === 'painel', JSON.stringify(r));
     t(L + 'XP total no card e nível no anel', /^\d[\d.]* XP$/.test(r.xp) && /^\d+$/.test(r.lv) && r.ring === r.lv, r.xp + ' / ' + r.lv);
     t(L + 'o avatar diz nível e XP para leitor de tela', /Nível \d+ de 10, [\d.]+ XP/.test(r.lab), r.lab);
-    t(L + 'texto do XP só aparece quando cabe (a partir de 480 px)', r.xtShown === (w >= 480), String(r.xtShown));
+    t(L + 'o cartão completo "NG+ · XP" aparece em todas as larguras (PR-18)', r.xtShown === true, String(r.xtShown));
     t(L + 'alvos de 40 px ou mais (logo e avatar)', r.av.w >= 40 && r.av.h >= 40 && r.mark.w >= 40 && r.mark.h >= 40, JSON.stringify([r.av, r.mark]));
     t(L + 'sem rolagem lateral', r.sw <= 0, r.sw);
     await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(500);

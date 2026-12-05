@@ -4858,9 +4858,20 @@ button.mark{ appearance:none; border:0; padding:0; cursor:pointer; font:inherit;
   background:var(--mc,var(--accent)); color:var(--ink-on-light,#000); font:700 0.75rem/1 'Barlow Condensed',system-ui,sans-serif; border:2px solid var(--surface-2); pointer-events:none;
 }
 .top-lv:empty{ display:none; }
+/* PR-18: o cartão completo "NG+ · XP" também no celular (como no protótipo): em tela estreita fica mais justo, com o XP em corpo menor */
 @media (max-width:479px){
+  .brand{ gap:4px; }
+  .top-xu{ gap:6px; padding:3px 4px 3px 8px; margin-inline-start:0; }
+  .top-sec{ font-size:1.25rem; }
+  .top-xt b{ font-size:var(--fs-2xs,11px); letter-spacing:.1em; }
+  .top-xt i{ font-size:var(--fs-xs,13px); letter-spacing:0; }
+}
+/* telas abaixo de 360 px (320, 340): o texto do XP não cabe sem espremer o título; fica só o avatar com o nível, como antes */
+@media (max-width:359px){
+  .brand{ gap:12px; }
   .top-xt{ display:none; }
   .top-xu{ padding:0; gap:0; background:none; border:0; margin-inline-start:0; }
+  .top-sec{ font-size:1.375rem; }
 }
 /* topo fixo e compacto (celular): a saudação some e o título encolhe conforme a página rola; sem movimento reduzido e sem suporte, fica fixo em tamanho cheio */
 @supports (animation-timeline: scroll()){
@@ -5589,3 +5600,30 @@ html.ngkb-on .toast{ bottom:calc(var(--ngkb-h, 0px) + var(--sp-4)); }
 .re-item:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
 @media (hover:hover){ .re-item:hover{ background:var(--surface-3, var(--surface-2)); } }
 .re-item:active{ background:var(--accent-soft); }
+
+
+/* ===== PR-18 · achados da revisão no celular real (S21 FE, fonte 1,3, 360 px) ===== */
+/* Ranking: o nome não quebra no meio da palavra; em tela estreita a métrica desce para baixo do nome em vez de espremer a coluna */
+.rk-nome{ overflow-wrap:break-word; }
+@media (max-width:479px){
+  .rk-item:not(.rk-comb){ grid-template-columns:40px minmax(0,1fr); grid-template-areas:"pos nome" "pos val"; row-gap:2px; align-items:start; }
+  .rk-item:not(.rk-comb) > :is(.rk-pos,.rk-med){ grid-area:pos; align-self:center; }
+  .rk-item:not(.rk-comb) > .rk-nome{ grid-area:nome; }
+  .rk-item:not(.rk-comb) > .rk-val{ grid-area:val; justify-self:start; font-weight:600; color:var(--ink-soft); white-space:normal; }
+  /* a linha com patente e barra (Treino › Ranking): o valor também desce, a barra e a patente seguem embaixo */
+  .rk-item.rk-comb{ grid-template-columns:40px minmax(0,1fr); grid-template-areas:"pos nome" "pos val" "pos pat" ". barra"; }
+  .rk-item.rk-comb > :is(.rk-pos,.rk-med){ align-self:center; }
+  .rk-item.rk-comb > .rk-val{ justify-self:start; font-weight:600; color:var(--ink-soft); white-space:normal; }
+}
+/* Ranking: Participantes / Sua posição / Sua patente — três colunas só quando cabem; senão 2 + 1, com a última em largura cheia */
+.rk-resumo{ grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr)); }
+.rk-resumo > .rk-res-c:last-child:nth-child(odd){ grid-column:1 / -1; }
+.rk-res-c{ overflow-wrap:break-word; }
+.rk-res-r, .rk-res-c small{ overflow-wrap:break-word; hyphens:none; }
+/* Cardápio: "Refazer formulário" quebra só entre palavras */
+.cdp-edit-btn span{ overflow-wrap:break-word; }
+/* Treino › Foco: o nome do exercício aparece inteiro; "sem carga" cabe no campo; o seletor de descanso não vira "9…" */
+.fc-card .qc-name{ display:block; -webkit-line-clamp:unset; overflow:visible; overflow-wrap:break-word; }
+.fc-card .sl-kgrow{ gap:6px; }
+.sl-kgrow .sl-kg-in::placeholder{ font-size:.6875rem; font-weight:600; letter-spacing:0; }
+.ngs:has(> .quest-rest-select){ min-inline-size:6rem; }

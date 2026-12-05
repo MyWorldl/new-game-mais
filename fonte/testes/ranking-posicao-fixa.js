@@ -51,7 +51,7 @@ async function instala(p, l) {
     t(L + 'quem lidera vê "Você está na frente"', !f3.hidden && /^1º de 25 Você está na frente$/.test(f3.txt), f3.txt);
     // trocar de tela esconde
     await go('#tab-painel');
-    t(L + 'em outra tela a barra não aparece', await p.evaluate(() => { const e = document.getElementById('rk-fixa'); return !e || e.hidden || e.offsetParent === null; }));
+    t(L + 'em outra tela a barra não aparece', await p.evaluate(() => { const e = document.getElementById('rk-fixa'); return !e || e.hidden || e.getBoundingClientRect().height === 0; }));   // (offsetParent é sempre null em elemento fixo: não prova nada)
     t(L + 'sem erros de JS', p.errs.length === 0, p.errs.join('|'));
     await c.close();
   }

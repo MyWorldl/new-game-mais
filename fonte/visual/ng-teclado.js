@@ -25,6 +25,8 @@
   const elegivel = el => el instanceof HTMLInputElement && el.matches(SEL) && !el.disabled && !el.readOnly && (el.type === "number" || el.type === "text");
   const num = s => { const t = String(s == null ? "" : s).replace(",", ".").trim(); if(t === "" || t === "." ) return NaN; const n = Number(t); return isFinite(n) ? n : NaN; };
   const arred = n => Math.round(n * 100) / 100;
+  /* o tipo original do campo (o teclado troca number por text enquanto está ligado) */
+  const tipoNum = inp => (inp.dataset.ngkbType || inp.type) === "number";
 
   function rotuloDe(inp){
     let t = inp.getAttribute("aria-label") || "";
@@ -100,7 +102,7 @@
     const inp = est.inp;
     est.txt = s;
     let v = s;
-    if(inp.type === "number"){ v = s.replace(/,$/, "").replace(",", "."); }
+    if(tipoNum(inp)){ v = s.replace(/,$/, "").replace(",", "."); }
     est.interno = true;
     try{
       if(inp.value !== v){ inp.value = v; inp.dispatchEvent(new Event("input", {bubbles:true})); }
@@ -222,11 +224,21 @@
   function prepara(inp){
     if(!(inp instanceof HTMLInputElement) || !inp.matches(SEL)) return;
     if(ativo()){
-      if(inp.dataset.ngkbIm == null) inp.dataset.ngkbIm = inp.getAttribute("inputmode") || "";
+      if(inp.dataset.ngkbIm == null){
+        let im = inp.getAttribute("inputmode") || "";
+        /* o app põe o inputmode dos type=number depois (afina): como agora o campo é preparado já ao nascer, guarda o mesmo valor que ele poria */
+        if(!im && inp.type === "number"){ const st = inp.getAttribute("step"); im = (!st || /^\d+$/.test(st)) ? "numeric" : "decimal"; }
+        inp.dataset.ngkbIm = im;
+      }
       if(inp.getAttribute("inputmode") !== "none") inp.setAttribute("inputmode", "none");
-    } else if(inp.dataset.ngkbIm != null){
-      if(inp.dataset.ngkbIm) inp.setAttribute("inputmode", inp.dataset.ngkbIm); else inp.removeAttribute("inputmode");
-      delete inp.dataset.ngkbIm;
+      /* Chrome e o teclado Samsung ignoram inputmode="none" em type="number" (S21 FE, Android 16): com type="text" o teclado do sistema não abre */
+      if(inp.type === "number"){ inp.dataset.ngkbType = "number"; inp.type = "text"; }
+    } else {
+      if(inp.dataset.ngkbIm != null){
+        if(inp.dataset.ngkbIm) inp.setAttribute("inputmode", inp.dataset.ngkbIm); else inp.removeAttribute("inputmode");
+        delete inp.dataset.ngkbIm;
+      }
+      if(inp.dataset.ngkbType){ inp.type = inp.dataset.ngkbType; delete inp.dataset.ngkbType; }
     }
   }
 
@@ -253,7 +265,14 @@
   addEventListener("resize", ()=>{ if(est) medeFolha(); }, {passive:true});
   // o app repinta telas inteiras: se o campo sumiu do DOM, a folha não fica órfã
   if(window.MutationObserver){
-    new MutationObserver(()=>{ if(est && !est.inp.isConnected){ const e = est; setTimeout(()=>{ if(est === e && !e.inp.isConnected) fecha(false, false); }, 250); } })
+    new MutationObserver(muts=>{
+      /* campos que o app desenha depois já nascem sem teclado do sistema, antes do primeiro toque */
+      if(ativo()) for(const m of muts) for(const n of m.addedNodes){
+        if(n.nodeType !== 1) continue;
+        if(n.matches && n.matches(SEL)) prepara(n);
+        if(n.querySelectorAll) n.querySelectorAll(SEL).forEach(prepara);
+      }
+      if(est && !est.inp.isConnected){ const e = est; setTimeout(()=>{ if(est === e && !e.inp.isConnected) fecha(false, false); }, 250); } })
       .observe(document.body, {childList:true, subtree:true});
   }
 
