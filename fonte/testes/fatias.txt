@@ -68,6 +68,7 @@
 3 perfil-polimento
 3 hoje-polimento
 1 teclado-numerico
+2 revisao-celular-pr18
 3 hoje-ritmo-registros
 2 hoje-painel-dia
 1 subabas-rolagem

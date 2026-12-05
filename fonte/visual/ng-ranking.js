@@ -64,7 +64,7 @@ function rkProxima(l, meu, mk){
   return {falta:f, alvo, alvoPos, mine, txt: "faltam "+f.toLocaleString("pt-BR", {maximumFractionDigits:1})+" "+un+" para o "+alvoPos+"º lugar"};
 }
 /* barra "Sua posição": só aparece fixa abaixo do topo quando o resumo saiu da tela (rolando a lista) */
-let rkFixaObs = null;
+let rkFixaObs = null, rkFixaRo = null;
 function rkFixaHtml(l, meu, mk){
   if(!meu) return "";
   const pr = rkProxima(l, meu, mk);
@@ -76,6 +76,7 @@ function rkFixaHtml(l, meu, mk){
 }
 function rkLimpaFixa(){
   if(rkFixaObs){ rkFixaObs.disconnect(); rkFixaObs = null; }
+  if(rkFixaRo){ rkFixaRo.disconnect(); rkFixaRo = null; }
   document.querySelectorAll("body > #rk-fixa").forEach(e=> e.remove());
 }
 /* MOV-18 · a barra "Sua posição" entra e sai com um deslize curto; sem movimento (ou ao trocar de tela) some na hora */
@@ -92,11 +93,18 @@ function rkLigaFixa(box){
   const fixa = box.querySelector("#rk-fixa"), alvo = box.querySelector(".rk-resumo");
   if(!fixa || !alvo || !window.IntersectionObserver) return;
   document.body.appendChild(fixa);   // fora das telas: um ancestral com transform (animação de troca de tela) prenderia o "fixed" dentro dele
-  rkFixaObs = new IntersectionObserver(es=>{
-    const e = es[es.length - 1], fora = box.offsetParent === null;
-    rkFixaMostra(fixa, !(e.isIntersecting || fora), fora);
-  }, {rootMargin:"-72px 0px 0px 0px"});
+  /* o IntersectionObserver não avisa quando a tela some (display:none) com o resumo já fora da vista: a barra ficava sobre Hoje, Dieta e Perfil.
+     Quem avisa é o ResizeObserver (a caixa passa a ter tamanho zero, e volta a ter ao reabrir); os dois usam a mesma conta. */
+  const confere = () => {
+    const fora = box.offsetParent === null;
+    if(fora){ rkFixaMostra(fixa, false, true); return; }
+    const r = alvo.getBoundingClientRect();
+    const visivel = r.bottom > 72 && r.top < (window.innerHeight || document.documentElement.clientHeight);
+    rkFixaMostra(fixa, !visivel, false);
+  };
+  rkFixaObs = new IntersectionObserver(confere, {rootMargin:"-72px 0px 0px 0px"});
   rkFixaObs.observe(alvo);
+  if(window.ResizeObserver){ rkFixaRo = new ResizeObserver(confere); rkFixaRo.observe(box); }
 }
 function rkQuando(em){ const m = Math.round((Date.now() - em) / 60000); return m < 1 ? "agora há pouco" : "há " + m + " min"; }
 async function rkSessaoId(){

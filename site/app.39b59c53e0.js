@@ -3764,7 +3764,7 @@ function rkProxima(l, meu, mk){
   return {falta:f, alvo, alvoPos, mine, txt: "faltam "+f.toLocaleString("pt-BR", {maximumFractionDigits:1})+" "+un+" para o "+alvoPos+"º lugar"};
 }
 /* barra "Sua posição": só aparece fixa abaixo do topo quando o resumo saiu da tela (rolando a lista) */
-let rkFixaObs = null;
+let rkFixaObs = null, rkFixaRo = null;
 function rkFixaHtml(l, meu, mk){
   if(!meu) return "";
   const pr = rkProxima(l, meu, mk);
@@ -3776,6 +3776,7 @@ function rkFixaHtml(l, meu, mk){
 }
 function rkLimpaFixa(){
   if(rkFixaObs){ rkFixaObs.disconnect(); rkFixaObs = null; }
+  if(rkFixaRo){ rkFixaRo.disconnect(); rkFixaRo = null; }
   document.querySelectorAll("body > #rk-fixa").forEach(e=> e.remove());
 }
 /* MOV-18 · a barra "Sua posição" entra e sai com um deslize curto; sem movimento (ou ao trocar de tela) some na hora */
@@ -3792,11 +3793,18 @@ function rkLigaFixa(box){
   const fixa = box.querySelector("#rk-fixa"), alvo = box.querySelector(".rk-resumo");
   if(!fixa || !alvo || !window.IntersectionObserver) return;
   document.body.appendChild(fixa);   // fora das telas: um ancestral com transform (animação de troca de tela) prenderia o "fixed" dentro dele
-  rkFixaObs = new IntersectionObserver(es=>{
-    const e = es[es.length - 1], fora = box.offsetParent === null;
-    rkFixaMostra(fixa, !(e.isIntersecting || fora), fora);
-  }, {rootMargin:"-72px 0px 0px 0px"});
+  /* o IntersectionObserver não avisa quando a tela some (display:none) com o resumo já fora da vista: a barra ficava sobre Hoje, Dieta e Perfil.
+     Quem avisa é o ResizeObserver (a caixa passa a ter tamanho zero, e volta a ter ao reabrir); os dois usam a mesma conta. */
+  const confere = () => {
+    const fora = box.offsetParent === null;
+    if(fora){ rkFixaMostra(fixa, false, true); return; }
+    const r = alvo.getBoundingClientRect();
+    const visivel = r.bottom > 72 && r.top < (window.innerHeight || document.documentElement.clientHeight);
+    rkFixaMostra(fixa, !visivel, false);
+  };
+  rkFixaObs = new IntersectionObserver(confere, {rootMargin:"-72px 0px 0px 0px"});
   rkFixaObs.observe(alvo);
+  if(window.ResizeObserver){ rkFixaRo = new ResizeObserver(confere); rkFixaRo.observe(box); }
 }
 function rkQuando(em){ const m = Math.round((Date.now() - em) / 60000); return m < 1 ? "agora há pouco" : "há " + m + " min"; }
 async function rkSessaoId(){
@@ -4944,6 +4952,8 @@ function renderDietaAnel(kcalAlvo, macros){
   const elegivel = el => el instanceof HTMLInputElement && el.matches(SEL) && !el.disabled && !el.readOnly && (el.type === "number" || el.type === "text");
   const num = s => { const t = String(s == null ? "" : s).replace(",", ".").trim(); if(t === "" || t === "." ) return NaN; const n = Number(t); return isFinite(n) ? n : NaN; };
   const arred = n => Math.round(n * 100) / 100;
+  /* o tipo original do campo (o teclado troca number por text enquanto está ligado) */
+  const tipoNum = inp => (inp.dataset.ngkbType || inp.type) === "number";
 
   function rotuloDe(inp){
     let t = inp.getAttribute("aria-label") || "";
@@ -5019,7 +5029,7 @@ function renderDietaAnel(kcalAlvo, macros){
     const inp = est.inp;
     est.txt = s;
     let v = s;
-    if(inp.type === "number"){ v = s.replace(/,$/, "").replace(",", "."); }
+    if(tipoNum(inp)){ v = s.replace(/,$/, "").replace(",", "."); }
     est.interno = true;
     try{
       if(inp.value !== v){ inp.value = v; inp.dispatchEvent(new Event("input", {bubbles:true})); }
@@ -5141,11 +5151,21 @@ function renderDietaAnel(kcalAlvo, macros){
   function prepara(inp){
     if(!(inp instanceof HTMLInputElement) || !inp.matches(SEL)) return;
     if(ativo()){
-      if(inp.dataset.ngkbIm == null) inp.dataset.ngkbIm = inp.getAttribute("inputmode") || "";
+      if(inp.dataset.ngkbIm == null){
+        let im = inp.getAttribute("inputmode") || "";
+        /* o app põe o inputmode dos type=number depois (afina): como agora o campo é preparado já ao nascer, guarda o mesmo valor que ele poria */
+        if(!im && inp.type === "number"){ const st = inp.getAttribute("step"); im = (!st || /^\d+$/.test(st)) ? "numeric" : "decimal"; }
+        inp.dataset.ngkbIm = im;
+      }
       if(inp.getAttribute("inputmode") !== "none") inp.setAttribute("inputmode", "none");
-    } else if(inp.dataset.ngkbIm != null){
-      if(inp.dataset.ngkbIm) inp.setAttribute("inputmode", inp.dataset.ngkbIm); else inp.removeAttribute("inputmode");
-      delete inp.dataset.ngkbIm;
+      /* Chrome e o teclado Samsung ignoram inputmode="none" em type="number" (S21 FE, Android 16): com type="text" o teclado do sistema não abre */
+      if(inp.type === "number"){ inp.dataset.ngkbType = "number"; inp.type = "text"; }
+    } else {
+      if(inp.dataset.ngkbIm != null){
+        if(inp.dataset.ngkbIm) inp.setAttribute("inputmode", inp.dataset.ngkbIm); else inp.removeAttribute("inputmode");
+        delete inp.dataset.ngkbIm;
+      }
+      if(inp.dataset.ngkbType){ inp.type = inp.dataset.ngkbType; delete inp.dataset.ngkbType; }
     }
   }
 
@@ -5172,7 +5192,14 @@ function renderDietaAnel(kcalAlvo, macros){
   addEventListener("resize", ()=>{ if(est) medeFolha(); }, {passive:true});
   // o app repinta telas inteiras: se o campo sumiu do DOM, a folha não fica órfã
   if(window.MutationObserver){
-    new MutationObserver(()=>{ if(est && !est.inp.isConnected){ const e = est; setTimeout(()=>{ if(est === e && !e.inp.isConnected) fecha(false, false); }, 250); } })
+    new MutationObserver(muts=>{
+      /* campos que o app desenha depois já nascem sem teclado do sistema, antes do primeiro toque */
+      if(ativo()) for(const m of muts) for(const n of m.addedNodes){
+        if(n.nodeType !== 1) continue;
+        if(n.matches && n.matches(SEL)) prepara(n);
+        if(n.querySelectorAll) n.querySelectorAll(SEL).forEach(prepara);
+      }
+      if(est && !est.inp.isConnected){ const e = est; setTimeout(()=>{ if(est === e && !e.inp.isConnected) fecha(false, false); }, 250); } })
       .observe(document.body, {childList:true, subtree:true});
   }
 
@@ -8911,7 +8938,7 @@ function serieLogHtml(i, ex, c, pfx, opc){
       '</div>'+
       '<div class="sl-ext">'+
         (opc && opc.foco
-          ? '<div class="sl-kgl sl-kgl-foco"><label for="sl-kg-'+pfx+i+'"><span>Carga desta série (kg)</span></label><div class="sl-kgrow"><button type="button" class="sl-step" data-slkgstep="-2.5" aria-label="2,5 quilos a menos">−</button><input id="sl-kg-'+pfx+i+'" class="sl-kg-in" data-slkg type="text" inputmode="decimal" autocomplete="off" placeholder="sem carga" value="'+escapeHtml(draftKg)+'"><button type="button" class="sl-step" data-slkgstep="2.5" aria-label="2,5 quilos a mais">+</button></div></div>'
+          ? '<div class="sl-kgl sl-kgl-foco"><label for="sl-kg-'+pfx+i+'"><span>Carga desta série (kg)</span></label><div class="sl-kgrow"><button type="button" class="sl-step" data-slkgstep="-2.5" aria-label="2,5 quilos a menos">−</button><input id="sl-kg-'+pfx+i+'" class="sl-kg-in" data-slkg type="text" inputmode="decimal" autocomplete="off" placeholder="kg" value="'+escapeHtml(draftKg)+'"><button type="button" class="sl-step" data-slkgstep="2.5" aria-label="2,5 quilos a mais">+</button></div></div>'
           : '<label class="sl-kgl" for="sl-kg-'+pfx+i+'"><span>Carga desta série (kg)</span><input id="sl-kg-'+pfx+i+'" class="sl-kg-in" data-slkg type="text" inputmode="decimal" autocomplete="off" placeholder="sem carga" value="'+escapeHtml(draftKg)+'"></label>')+
         '<div class="sl-tipos" role="group" aria-label="Tipo da série">'+Object.keys(TIPOS_SERIE).map(t=>'<button type="button" class="sl-tp'+(tipoSel===t?' on':'')+'" data-sltipo="'+t+'" aria-pressed="'+(tipoSel===t)+'"><b aria-hidden="true">'+TIPOS_SERIE[t].s+'</b>'+TIPOS_SERIE[t].t+'</button>').join("")+'</div>'+
         (lado ? '<div class="sl-lados" role="group" aria-label="Lado desta série">'+Object.keys(LADOS_SERIE).map(l=>'<button type="button" class="sl-ld'+(ladoSel===l?' on':'')+'" data-sllado="'+l+'" aria-pressed="'+(ladoSel===l)+'">'+LADOS_SERIE[l].t+'</button>').join("")+'</div>' : '')+

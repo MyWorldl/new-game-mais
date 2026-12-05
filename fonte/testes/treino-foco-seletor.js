@@ -1,6 +1,7 @@
 // Foco (treino ao vivo): seletor dos exercícios do dia, teclado numérico em carga e repetições, ajuste − / +.
 // Uso: SP=... node treino-foco-seletor.js http://localhost:8791
 const { chromium } = require('playwright'); const fs = require('fs');
+// PR-18: com o teclado do app ligado o campo vira type="text" + inputmode="none" (guarda o original em data-ngkb-*); o teste lê o original
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 320) : '')); };
 const axeSrc = process.env.SP ? fs.readFileSync(process.env.SP + '/axe/node_modules/axe-core/axe.min.js', 'utf8') : null;
@@ -34,7 +35,7 @@ const checkin = { data: HOJE, dia: 'qua', status: { 0: 'pulado' }, sets: { 1: [{
     t(w + ' px: botões do seletor com 44 x 44 px ou mais', sel.dims.every((d) => d[0] >= 44 && d[1] >= 44), JSON.stringify(sel.dims));
     t(w + ' px: estados corretos (pulado, concluído, em andamento, pendente) e dito no rótulo de acessibilidade', sel.st.join(',') === 'pulado,ok,andamento,pendente,pendente' && /pulado/.test(sel.lab[0]) && /concluído/.test(sel.lab[1]) && /em andamento/.test(sel.lab[2]) && /atual, pulado/.test(sel.lab[0]), JSON.stringify([sel.st, sel.lab[0]]));
     if (w === 360) {
-      const inp = await p.evaluate(() => ({ carga: document.getElementById('lw-carga-input').getAttribute('inputmode'), tipo: document.getElementById('lw-carga-input').type, reps: [...document.querySelectorAll('.live-workout input[data-slin]')].map((x) => x.getAttribute('inputmode')) }));
+      const inp = await p.evaluate(() => { const orig = (x) => ({ im: x.dataset.ngkbIm != null ? x.dataset.ngkbIm : x.getAttribute('inputmode'), tp: x.dataset.ngkbType || x.type }); return ({ carga: orig(document.getElementById('lw-carga-input')).im, tipo: orig(document.getElementById('lw-carga-input')).tp, reps: [...document.querySelectorAll('.live-workout input[data-slin]')].map((x) => orig(x).im) }); });
       t('teclado numérico: a carga é um campo numérico com inputmode decimal', inp.carga === 'decimal' && inp.tipo === 'number', JSON.stringify(inp));
       await p.fill('#lw-carga-input', '57.5'); await p.locator('#lw-carga-input').blur(); await p.waitForTimeout(500);
       const v1 = await p.inputValue('#lw-carga-input');
@@ -45,7 +46,7 @@ const checkin = { data: HOJE, dia: 'qua', status: { 0: 'pulado' }, sets: { 1: [{
     }
     await p.click('.live-workout .lw-sel[data-lwgo="3"]'); await p.waitForTimeout(500);
     const j = await p.evaluate(() => ({ head: document.querySelector('.lw-head').textContent, nome: document.querySelector('.lw-name').textContent, atual: [...document.querySelectorAll('.live-workout .lw-sel')].filter((x) => x.getAttribute('aria-current') === 'step').map((x) => x.textContent) }));
-    if (w === 360) { const reps = await p.evaluate(() => [...document.querySelectorAll('.live-workout input[data-slin]')].map((x) => [x.getAttribute('inputmode'), x.type])); t('teclado numérico: as repetições são campo numérico com inputmode numeric (e − / + de 1 em 1)', reps.length === 1 && reps[0][0] === 'numeric' && reps[0][1] === 'number' && (await p.locator('.live-workout [data-slstep]').count()) === 2, JSON.stringify(reps)); }
+    if (w === 360) { const reps = await p.evaluate(() => { const orig = (x) => ({ im: x.dataset.ngkbIm != null ? x.dataset.ngkbIm : x.getAttribute('inputmode'), tp: x.dataset.ngkbType || x.type }); return [...document.querySelectorAll('.live-workout input[data-slin]')].map((x) => [orig(x).im, orig(x).tp]); }); t('teclado numérico: as repetições são campo numérico com inputmode numeric (e − / + de 1 em 1)', reps.length === 1 && reps[0][0] === 'numeric' && reps[0][1] === 'number' && (await p.locator('.live-workout [data-slstep]').count()) === 2, JSON.stringify(reps)); }
     t(w + ' px: tocar no 4 leva ao exercício 4 ("Exercício 4 de 5")', /Exercício 4 de 5/.test(j.head) && j.nome === 'Ex 4' && j.atual[0] === '4', JSON.stringify(j));
     await p.click('[data-lwprev]'); await p.waitForTimeout(400);
     t(w + ' px: Anterior continua funcionando depois de pular pelo seletor', /Exercício 3 de 5/.test(await p.locator('.lw-head').textContent()));

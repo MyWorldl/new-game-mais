@@ -1,5 +1,15 @@
 [
   {
+    "v": "ng-modular-118", "data": "05/12/2026",
+    "titulo": "Ajustes depois do teste no celular: teclado, topo e Ranking",
+    "itens": [
+      { "t": "correcao", "x": "O teclado numérico do app agora abre sozinho em aparelhos Samsung, sem o teclado do sistema aparecendo por cima: o campo passa a ser de texto enquanto o teclado do app está ligado, e a vírgula continua valendo." },
+      { "t": "novo", "x": "O topo mostra o cartão completo \"NG+ · XP\" ao lado do avatar também no celular, como no protótipo, sem tirar a busca nem o ícone de salvamento." },
+      { "t": "correcao", "x": "A barra \"Sua posição\" do Ranking não fica mais sobre a Hoje, a Dieta e o Perfil depois de rolar o Ranking e trocar de tela." },
+      { "t": "melhoria", "x": "Com a fonte do sistema maior, o nome no Ranking não quebra no meio da palavra, os cartões Participantes, Sua posição e Sua patente se reorganizam, \"Refazer formulário\" cabe inteiro e o Foco do Treino mostra o nome do exercício, o campo de carga e o descanso por completo." }
+    ]
+  },
+  {
     "v": "ng-modular-117", "data": "04/12/2026",
     "titulo": "Editar rotina: busque o exercício na biblioteca e adicione ao dia",
     "itens": [
