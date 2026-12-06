@@ -28,21 +28,14 @@ const sel = (p, id) => p.evaluate(i => document.getElementById(i).getAttribute('
     t(L + 'anel duplo: descrição em texto para leitor de tela (hoje e semana)', an.role === 'img' && new RegExp('hoje: ' + N_HOJE + ' de ' + N_HOJE + ' exercícios', 'i').test(an.aria) && new RegExp('semana: ' + SEM_FEITOS + ' de 5 treinos', 'i').test(an.aria), an.aria);
     // ---- carrossel ----
     const cards = p.locator('#hm-trilho .hm-card');
-    t(L + 'carrossel: 2 cartões (Treinos da semana, Hábitos de hoje); sequência e peso não se repetem aqui', (await cards.count()) === 2 && JSON.stringify((await cards.locator('.eyebrow').allInnerTexts()).map(s => s.trim().toLowerCase())) === JSON.stringify(['treinos da semana', 'hábitos de hoje']), (await cards.locator('.eyebrow').allInnerTexts()).join('|'));
+    t(L + 'cartões de meta: 2 cartões (Treinos da semana, Hábitos de hoje); sequência e peso não se repetem aqui', (await cards.count()) === 2 && JSON.stringify((await cards.locator('.eyebrow').allInnerTexts()).map(s => s.trim().toLowerCase())) === JSON.stringify(['treinos da semana', 'hábitos de hoje']), (await cards.locator('.eyebrow').allInnerTexts()).join('|'));
     const txt = (await cards.allInnerTexts()).map(s => s.replace(/\s+/g, ' '));
-    t(L + 'carrossel: valores reais (treinos da semana, hábitos 3/3)', new RegExp(SEM_FEITOS + '/5').test(txt[0]) && /3\/3/.test(txt[1]), JSON.stringify(txt));
-    t(L + 'carrossel: cada cartão descreve nome, valor e detalhe para leitor de tela', await cards.evaluateAll(es => es.every(e => /^\d de 2: /.test(e.getAttribute('aria-label')))));
-    const g = await p.evaluate(() => { const tr = document.getElementById('hm-trilho'), cs = [...tr.querySelectorAll('.hm-card')], s = getComputedStyle(tr); return { sw: tr.scrollWidth, cw: tr.clientWidth, snap: s.scrollSnapType, disp: s.display, dots: getComputedStyle(document.getElementById('hm-dots')).display, h: cs.map(e => Math.round(e.getBoundingClientRect().height)), page: document.documentElement.scrollWidth <= innerWidth + 1 }; });
-    if (w < 768) {
-      t(L + 'carrossel (celular): rola de lado com encaixe e sem estourar a página', g.sw > g.cw && /x/.test(g.snap) && g.page, JSON.stringify(g));
-      t(L + 'carrossel (celular): 2 pontos, o 1º marcado', (await p.locator('#hm-dots .hm-dot').count()) === 2 && (await p.locator('#hm-dots .hm-dot.on').count()) === 1 && await p.evaluate(() => document.querySelector('#hm-dots .hm-dot').classList.contains('on')));
-      await p.evaluate(() => { const tr = document.getElementById('hm-trilho'); tr.scrollTo({ left: tr.scrollWidth, behavior: 'instant' }); }); await p.waitForTimeout(500);
-      t(L + 'carrossel (celular): ao chegar ao fim o último ponto fica marcado', await p.evaluate(() => { const d = [...document.querySelectorAll('#hm-dots .hm-dot')]; return d[1].classList.contains('on') && !d[0].classList.contains('on'); }));
-      await p.evaluate(() => { document.getElementById('hm-trilho').scrollTo({ left: 0, behavior: 'instant' }); });
-    } else {
-      t(L + 'carrossel (desktop): vira grade de 2 colunas, sem pontos e sem rolagem lateral', g.disp === 'grid' && g.sw <= g.cw + 1 && g.dots === 'none', JSON.stringify(g));
-    }
-    t(L + 'carrossel: cartões com alvo de toque ≥ 44 px', g.h.every(h => h >= 44), JSON.stringify(g.h));
+    t(L + 'cartões de meta: valores reais (treinos da semana, hábitos 3/3)', new RegExp(SEM_FEITOS + '/5').test(txt[0]) && /3\/3/.test(txt[1]), JSON.stringify(txt));
+    t(L + 'cartões de meta: cada cartão descreve nome, valor e detalhe para leitor de tela', await cards.evaluateAll(es => es.every(e => /^\d de 2: /.test(e.getAttribute('aria-label')))));
+    // PR-22: igual ao protótipo, os dois cartões ficam empilhados (sem carrossel e sem pontos)
+    const g = await p.evaluate(() => { const tr = document.getElementById('hm-trilho'), cs = [...tr.querySelectorAll('.hm-card')], s = getComputedStyle(tr), r = cs.map(e => e.getBoundingClientRect()); return { disp: s.display, dir: s.flexDirection, sw: tr.scrollWidth <= tr.clientWidth + 1, dots: !!document.getElementById('hm-dots'), h: r.map(x => Math.round(x.height)), empilhados: r.length === 2 && r[1].top >= r[0].bottom - 1 && Math.abs(r[0].left - r[1].left) < 2, page: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    t(L + 'cartões de meta: empilhados (um embaixo do outro), sem rolagem lateral, sem pontos de carrossel', g.disp === 'flex' && g.dir === 'column' && g.empilhados && g.sw && g.page && !g.dots, JSON.stringify(g));
+    t(L + 'cartões de meta: cartões com alvo de toque ≥ 44 px', g.h.every(h => h >= 44), JSON.stringify(g.h));
     // ---- missões ----
     const mi = p.locator('#hoje-missoes .hmi-item');
     t(L + 'missões: 3 missões e contador "2 de 3 feitas"', (await mi.count()) === 3 && /2 de 3 feitas/.test(await p.locator('#hmi-count').innerText()), await p.locator('#hmi-count').innerText());

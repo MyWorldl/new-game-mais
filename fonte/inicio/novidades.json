@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-122",
+    "data": "06/12/2026",
+    "titulo": "Tela Hoje idêntica ao protótipo: Quest, humor, avisos, patente, Missões e metas empilhadas",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O cartão \"Quest de hoje\" ficou como no protótipo: anel azul grande com o progresso, nome do treino em fonte grande (encolhe se o nome for longo), \"dia · exercícios, séries\", botão \"Começar treino\" liso de 60 px e links simples abaixo."
+      },
+      {
+        "t": "melhoria",
+        "x": "\"Como você está hoje?\" vem logo abaixo, com o botão escolhido preenchido; os avisos têm ícone de sino, \"N avisos\" e a prévia numa linha; a patente mostra nome, nível, barra de XP e o próximo nível."
+      },
+      {
+        "t": "melhoria",
+        "x": "As Missões (Hoje, Esta semana e Este mês) usam as mesmas linhas, com o estado \"Em aberto\" ou \"Feita\" e o botão de ação; \"Treinos da semana\" e \"Hábitos de hoje\" viraram dois cartões empilhados, sem carrossel."
+      },
+      {
+        "t": "novo",
+        "x": "Os cartões que o app tem a mais (por que este plano, foco corporal, ranking e recado do dia) saíram do meio da tela e ficam logo antes do \"Ver mais\"; nada foi removido."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-121",
     "data": "06/12/2026",
     "titulo": "Treino idêntico ao protótipo: tabela de séries, Foco compacto e trilha em grade",

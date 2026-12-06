@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.d62d69078d.css">
+<link rel="stylesheet" href="app.57e3d45010.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -85,7 +85,7 @@
       </div>
       <div class="today-actions">
         <button class="btn primary" id="btn-treino-ao-vivo" type="button" data-acao="treino">
-          <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg>
           <span id="today-primary-label">Começar treino</span>
         </button>
         <div class="today-links">
@@ -97,12 +97,9 @@
       </div>
     </div>
 
-    <section class="card perdido-card" id="hoje-perdido" aria-label="Avisos" hidden></section>
-    <p class="td-dia" id="hoje-tudo-em-dia" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>Tudo em dia por aqui</p>
-
     <section class="humor-row" id="hoje-humor" aria-label="Como você está hoje" hidden>
       <span class="humor-q" id="humor-q">Como você está hoje?</span>
-      <div class="seg seg-slide humor-seg" id="humor-seg" role="group" aria-labelledby="humor-q">
+      <div class="seg seg-slide seg-fill humor-seg" id="humor-seg" role="group" aria-labelledby="humor-q">
         <button type="button" data-humor="0" aria-pressed="false"><span class="humor-em" aria-hidden="true">😴</span> Cansado</button>
         <button type="button" data-humor="1" aria-pressed="false"><span class="humor-em" aria-hidden="true">🙂</span> Normal</button>
         <button type="button" data-humor="2" aria-pressed="false"><span class="humor-em" aria-hidden="true">⚡</span> Animado</button>
@@ -111,53 +108,42 @@
       <button type="button" class="link-btn" id="humor-leve" hidden>Registrar dia leve</button>
     </section>
 
+    <section class="card perdido-card" id="hoje-perdido" aria-label="Avisos" hidden></section>
+    <p class="td-dia" id="hoje-tudo-em-dia" hidden><svg class="td-ill" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M13 11.5c9-1 20-.6 31 0 2.200.1 3.200 1.200 3.300 3.400.4 12 .3 26 0 38-.1 2-1.100 3-3.300 3.100-11 .6-22 .5-31 0-2.100-.1-3.100-1.200-3.200-3.200-.5-12-.4-26 0-38 .1-2.100 1.200-3.200 3.200-3.300z" stroke="var(--line-strong)" stroke-width="2" stroke-linejoin="round"/><path d="M10.500 20h-3.500M10.500 30h-3.500M10.500 40h-3.500M10.500 50h-3.500" stroke="var(--line-strong)" stroke-width="2" stroke-linecap="round"/><path d="M19 21c4-1.400 7.500 1 11.500-.4s5.500.4 8 0" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/><path d="M19 30c5-1 7.500 1.300 12 .3" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/><path d="M19 39c3-.8 5.500.7 8.500 0" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/><g transform="rotate(38 46 36)"><rect x="42" y="15" width="8" height="28" rx="1.500" stroke="var(--accent)" stroke-width="2"/><path d="M42 43l4 8 4-8" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><path d="M42 21h8" stroke="var(--accent)" stroke-width="2"/></g></svg><span class="td-tx"><b>Tudo em dia por aqui</b><span>A semana segue na ordem.</span></span></p>
+
     <button type="button" class="nivel-mini" id="nivel-mini" data-goto="perfil" style="--tier-color: var(--t1);" aria-label="Ver sua patente no Perfil">
-      <span class="nivel-shield">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/></svg>
-        <b id="nivel-mini-num">1</b>
+      <span class="nm-head">
+        <span class="nivel-shield">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z"/></svg>
+          <b id="nivel-mini-num">1</b>
+        </span>
+        <span class="nm-id"><strong id="nivel-mini-name">Novato</strong><span class="eyebrow" id="nivel-mini-nivel">Nível 1</span></span>
+        <span class="nivel-mini-streak" id="nivel-mini-streak"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5 2c.3 2.7-.6 4-2 5.6C8.9 9.4 7 11 7 14a5 5 0 0 0 10 0c0-1.4-.5-2.3-1.2-3.2-.2.9-.7 1.6-1.4 1.6-1 0-1.4-.9-1.1-1.9.5-1.7 1.7-3 1.7-5.4 0-1.4-.7-2.4-2.5-3.1Z"/></svg><b id="nivel-mini-streak-n">0</b><small>dias</small></span>
+        <span class="nivel-mini-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span>
       </span>
-      <span class="nivel-mini-body">
-        <span class="nivel-mini-top"><strong id="nivel-mini-name">Novato</strong><span id="nivel-mini-xp">0 XP</span></span>
-        <span class="nivel-xp-track"><span class="nivel-xp-fill" id="nivel-mini-fill" style="display:block; --p:0"></span></span>
-        <span class="nivel-mini-sub" id="nivel-mini-sub">—</span>
-      </span>
-      <span class="nivel-mini-streak" id="nivel-mini-streak"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5 2c.3 2.7-.6 4-2 5.6C8.9 9.4 7 11 7 14a5 5 0 0 0 10 0c0-1.4-.5-2.3-1.2-3.2-.2.9-.7 1.6-1.4 1.6-1 0-1.4-.9-1.1-1.9.5-1.7 1.7-3 1.7-5.4 0-1.4-.7-2.4-2.5-3.1Z"/></svg><b id="nivel-mini-streak-n">0</b><small>dias</small></span>
-      <span class="nivel-mini-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span>
+      <span class="nivel-xp-track"><span class="nivel-xp-fill" id="nivel-mini-fill" style="display:block; --p:0"></span></span>
+      <span class="nm-foot"><span class="eyebrow" id="nivel-mini-xp">0 XP</span><span class="eyebrow" id="nivel-mini-prox"></span></span>
+      <span class="nivel-mini-sub" id="nivel-mini-sub">—</span>
     </button>
 
     <section class="card" id="cc-missoes" aria-labelledby="missoes-t">
       <div class="card-head"><h2 id="missoes-t">Missões</h2><span class="cnt" id="hmi-count"></span><span class="cnt" id="challenges-count" hidden>0 de 6 concluídos</span></div>
       <div class="pgb" id="chal-pgb" role="img" aria-label="Progresso das missões" hidden><i></i></div>
-      <div class="seg seg-slide chal-tabs" id="chal-tabs" role="group" aria-label="Período das missões">
+      <div class="seg seg-slide seg-fill chal-tabs" id="chal-tabs" role="group" aria-label="Período das missões">
         <button type="button" data-scope="hoje" class="active" aria-pressed="true">Hoje</button>
         <button type="button" data-scope="semana" aria-pressed="false">Esta semana</button>
         <button type="button" data-scope="mes" aria-pressed="false">Este mês</button>
       </div>
       <div class="hoje-missoes" id="hoje-missoes"><ul class="hmi-lista" id="hmi-lista"></ul></div>
-      <div class="chal-card-grid" id="chal-grid" hidden></div>
+      <div id="chal-grid" hidden></div>
     </section>
 
-    <section class="card plano-porque" id="plano-porque-hoje" aria-labelledby="ppq-hoje-t" hidden></section>
+
 
     <section class="hoje-metricas" id="hoje-metricas" aria-labelledby="hm-t">
       <h2 class="sr-only" id="hm-t">Resumo de hoje</h2>
-      <div class="hm-trilho" id="hm-trilho" role="group" aria-roledescription="carrossel" aria-label="Métricas de hoje"></div>
-      <div class="hm-dots" id="hm-dots" aria-hidden="true"></div>
+      <div class="hm-trilho" id="hm-trilho" role="group" aria-label="Métricas de hoje"></div>
     </section>
-
-
-    <section class="card rk-hoje" id="hoje-ranking" aria-labelledby="rk-h-t" hidden>
-      <div class="card-head"><h2 id="rk-h-t">Ranking</h2><span class="hint" id="rk-h-sub"></span></div>
-      <ol class="rk-lista" id="rk-h-lista"></ol>
-      <div class="rk-rodape"><span id="rk-h-voce"></span><button type="button" class="btn small ghost" id="rk-h-ver">Ver ranking completo</button></div>
-    </section>
-
-    <div class="narrator-card" id="narrator-card" hidden>
-      <div class="narrator-avatar" id="narrator-avatar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bot"/></svg></div>
-      <div class="narrator-bubble">
-        <div class="narrator-msg" id="narrator-msg">—</div>
-      </div>
-    </div>
 
     <section class="card cc-fixo cc-semana-card" id="cc-semana" aria-labelledby="semana-t">
       <div class="card-head cc-fixo-head"><h2 id="semana-t">Sua semana</h2><span class="hint" id="semana-resumo">sequência, meta e anéis</span></div>
@@ -244,6 +230,21 @@
 
     <div class="grid grid-4" id="quick-stats"></div>
 
+
+    <section class="card plano-porque" id="plano-porque-hoje" aria-labelledby="ppq-hoje-t" hidden></section>
+
+    <section class="card rk-hoje" id="hoje-ranking" aria-labelledby="rk-h-t" hidden>
+      <div class="card-head"><h2 id="rk-h-t">Ranking</h2><span class="hint" id="rk-h-sub"></span></div>
+      <ol class="rk-lista" id="rk-h-lista"></ol>
+      <div class="rk-rodape"><span id="rk-h-voce"></span><button type="button" class="btn small ghost" id="rk-h-ver">Ver ranking completo</button></div>
+    </section>
+
+    <div class="narrator-card" id="narrator-card" hidden>
+      <div class="narrator-avatar" id="narrator-avatar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bot"/></svg></div>
+      <div class="narrator-bubble">
+        <div class="narrator-msg" id="narrator-msg">—</div>
+      </div>
+    </div>
 
     <details class="cc cc-group" id="cc-vermais" data-cc="vermais">
       <summary class="card card-head"><h2>Ver mais</h2><span class="hint">peso, resumo e recordes</span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1140,6 +1141,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.d7a884fae8.js"></script>
+<script defer src="app.2af34a3046.js"></script>
 
 </body></html>

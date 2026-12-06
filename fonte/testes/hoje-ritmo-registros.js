@@ -92,7 +92,7 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   const dB = await dots(p);
   t('terça feita: nenhum dia "ficou para depois"', dB.every(d => !/lost/.test(d.cls)) && /done/.test(dB[1].cls), JSON.stringify(dB.map(d => d.cls)));
   const td = await p.evaluate(() => { const e = document.getElementById('hoje-tudo-em-dia'), r = e.getBoundingClientRect(); return { vis: !e.hidden && r.height > 0, txt: e.innerText.trim(), perdido: !document.getElementById('hoje-perdido').hidden }; });
-  t('sem avisos: aparece a linha curta "Tudo em dia por aqui" e o cartão de avisos some', td.vis && td.txt === 'Tudo em dia por aqui' && !td.perdido, JSON.stringify(td));
+  t('sem avisos: aparece o cartão "Tudo em dia por aqui / A semana segue na ordem." (igual ao protótipo) e o cartão de avisos some', td.vis && td.txt.replace(/\s+/g, ' ') === 'Tudo em dia por aqui A semana segue na ordem.' && !td.perdido, JSON.stringify(td));
   t('"Seu ritmo": esta semana 2 de 5 e frase "Faltam 1 treino para igualar a semana passada."', await p.evaluate(() => /2 de 5/.test(document.querySelectorAll('.ritmo-t')[0].innerText) && /Faltam 1 treino para igualar a semana passada\./.test(document.getElementById('ritmo-frase').innerText)));
   t('sem erros de página (B)', p.errs.length === 0, p.errs.join(' | '));
   await c.close();

@@ -8,7 +8,7 @@ function hojeAtualizaAnelSemana(cur, total){
   const frac = alvo ? Math.max(0, Math.min(1, s.feitos / alvo)) : 0, c = 2*Math.PI*25;
   r.setAttribute("stroke-dasharray", c.toFixed(1));
   r.setAttribute("stroke-dashoffset", (c*(1-frac)).toFixed(1));
-  if(box) box.setAttribute("aria-label", "Anel de fora, hoje: "+(total > 0 ? cur+" de "+total+" exercícios" : "dia sem treino")+". Anel de dentro, semana: "+(alvo ? s.feitos+" de "+alvo+" treinos da meta" : "sem treinos agendados")+".");
+  if(box) box.setAttribute("aria-label", "Hoje: "+(total > 0 ? cur+" de "+total+" exercícios" : "dia sem treino")+". Semana: "+(alvo ? s.feitos+" de "+alvo+" treinos da meta" : "sem treinos agendados")+".");
 }
 function hojeIrHabitos(){
   Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=>{ const i = document.getElementById("h-sono"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }, 60));
@@ -42,7 +42,7 @@ function hojeMetricas(){
   return out;
 }
 function renderHojeMetricas(){
-  const tr = document.getElementById("hm-trilho"), dots = document.getElementById("hm-dots");
+  const tr = document.getElementById("hm-trilho");
   if(!tr) return;
   const ms = hojeMetricas();
   tr.innerHTML = ms.map((m, i)=>
@@ -53,7 +53,6 @@ function renderHojeMetricas(){
       (m.barra != null ? '<span class="hm-bar" aria-hidden="true"><i data-w="'+m.barra+'"></i></span>' : '')+
     '</button>').join("");
   tr.querySelectorAll(".hm-bar i").forEach(i=>{ i.style.setProperty("--p", i.dataset.w/100); });
-  if(dots) dots.innerHTML = ms.map((m, i)=> '<span class="hm-dot'+(i === 0 ? ' on' : '')+'"></span>').join("");
 }
 function hojeMissoes(){
   const hoje = todayISO(), day = state.rotina[treinoKey(hoje)], c = state.checkins[hoje];
@@ -108,16 +107,17 @@ function renderHojeMissoes(){
   const ms = hojeMissoes(), feitas = ms.filter(m=> m.feita).length;
   if(cnt) cnt.textContent = feitas+" de "+ms.length+" feitas";
   pgbMissoes();
-  ul.innerHTML = ms.map(m=>
-    '<li class="hmi-item'+(m.feita ? ' feita' : '')+'" data-hmi="'+m.id+'">'+
+  const fo = ms.findIndex(m=> !m.feita);
+  ul.innerHTML = ms.map((m, i)=>
+    '<li class="hmi-item'+(m.feita ? ' feita' : '')+(i === fo ? ' hl' : '')+'" data-hmi="'+m.id+'">'+
       '<span class="hmi-st" aria-hidden="true">'+(m.descanso ? HOJE_IC_LUA : m.feita ? HOJE_IC_OK : '')+'</span>'+
       '<span class="hmi-tx"><b>'+escapeHtml(m.txt)+'</b><small>'+escapeHtml(m.sub)+'</small></span>'+
       '<span class="hmi-estado">'+(m.descanso ? 'Descanso' : m.feita ? 'Feita' : 'Em aberto')+'</span>'+
-      (m.acao ? '<button type="button" class="btn small ghost hmi-go" data-hmi-go="'+m.id+'">'+m.acao+'</button>' : '')+
+      (m.acao ? '<button type="button" class="btn hmi-go" data-hmi-go="'+m.id+'">'+m.acao+'</button>' : '')+
     '</li>').join("");
 }
 (function setupHoje(){
-  const tr = document.getElementById("hm-trilho"), dots = document.getElementById("hm-dots"), mis = document.getElementById("hoje-missoes");
+  const tr = document.getElementById("hm-trilho"), mis = document.getElementById("hoje-missoes");
   if(tr){
     tr.addEventListener("click", (e)=>{
       const b = e.target.closest(".hm-card"); if(!b) return;
@@ -127,18 +127,6 @@ function renderHojeMissoes(){
       else if(id === "sem") showTab("treino");
       else { const s = document.getElementById("cc-semana"); if(s) s.scrollIntoView({block:"start"}); }
     });
-    let raf = 0;
-    tr.addEventListener("scroll", ()=>{
-      if(raf) return;
-      raf = requestAnimationFrame(()=>{
-        raf = 0;
-        const cards = tr.querySelectorAll(".hm-card"); if(!cards.length || !dots) return;
-        const w = cards[0].getBoundingClientRect().width + 10;
-        const fim = tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 2;
-        const i = fim ? cards.length - 1 : Math.min(cards.length - 1, Math.round(tr.scrollLeft / w));
-        dots.querySelectorAll(".hm-dot").forEach((d, k)=> d.classList.toggle("on", k === i));
-      });
-    }, {passive:true});
   }
   const hum = document.getElementById("hoje-humor");
   if(hum) hum.addEventListener("click", (e)=>{

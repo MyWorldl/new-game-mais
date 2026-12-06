@@ -2627,14 +2627,14 @@ function renderPerdidoCard(){
     const hojeKey = plano.orig[0];
     const nota = treinoAtivoKey(hojeKey) ? "O treino de hoje ("+rotuloTreino(hojeKey)+") vai para amanhã e a semana segue na ordem." : "Hoje seria descanso: dá para repor sem mexer no resto.";
     const tit = quando+' ficou sem treino: '+p.nome;
-    linhas.push({t: tit, h: '<div class="hp-row"><div class="hp-body"><b id="hp-t">'+escapeHtml(tit)+'</b><span>Imprevistos acontecem. Quer fazer esse treino hoje? '+escapeHtml(nota)+'</span></div>'+
+    linhas.push({t: tit, h: '<div class="hp-row"><span class="hp-ic hp-ic-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span><div class="hp-body"><b id="hp-t">'+escapeHtml(tit)+'</b><span>Imprevistos acontecem. Quer fazer esse treino hoje? '+escapeHtml(nota)+'</span></div>'+
       '<div class="hp-act"><button type="button" class="btn small primary" data-hp="fazer" data-iso="'+p.iso+'">Fazer hoje</button>'+
       '<button type="button" class="link-btn" data-hp="dispensar" data-iso="'+p.iso+'">Agora não</button></div></div>'});
   }
   if(reagendaAtiva()){
     const k = treinoKey(hoje);
     const hojeTxt = (k !== dayKeyFromISO(hoje) && treinoAtivoKey(k)) ? "Hoje: "+rotuloTreino(k)+" (treino de "+DAY_FULL[k]+")." : (treinoAtivoKey(k) ? "Hoje: "+rotuloTreino(k)+"." : "Hoje é descanso.");
-    linhas.push({t: "Esta semana foi reorganizada", h: '<div class="hp-row"><div class="hp-body"><b>Esta semana foi reorganizada</b><span>'+escapeHtml(hojeTxt)+(livre ? '' : ' O treino de hoje já foi feito; dá para desfazer só os próximos dias.')+'</span></div>'+
+    linhas.push({t: "Esta semana foi reorganizada", h: '<div class="hp-row"><span class="hp-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></span><div class="hp-body"><b>Esta semana foi reorganizada</b><span>'+escapeHtml(hojeTxt)+(livre ? '' : ' O treino de hoje já foi feito; dá para desfazer só os próximos dias.')+'</span></div>'+
       '<div class="hp-act"><button type="button" class="btn small" data-reagdesf="1">'+(livre ? 'Voltar à rotina normal' : 'Desfazer os próximos dias')+'</button></div></div>'});
   }
   const td = document.getElementById("hoje-tudo-em-dia");
@@ -2643,7 +2643,7 @@ function renderPerdidoCard(){
   // Avisos em uma linha: "N avisos" + prévia do primeiro; tocar abre os detalhes e os botões (recolhido sai da ordem do Tab). A escolha fica guardada no aparelho.
   const aberto = avisosAbertos(), n = linhas.length;
   el.innerHTML = '<button type="button" class="hp-resumo" id="hp-resumo" aria-expanded="'+aberto+'" aria-controls="hp-lista">'+
-    '<span class="hp-n">'+n+' aviso'+(n === 1 ? '' : 's')+'</span><span class="hp-previa">'+escapeHtml(linhas[0].t)+(n > 1 ? ' e mais '+(n-1) : '')+'</span>'+
+    '<span class="hp-ic hp-ic-av" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span class="hp-tx"><span class="hp-n">'+n+' aviso'+(n === 1 ? '' : 's')+'</span><span class="hp-previa">'+escapeHtml(linhas[0].t)+(n > 1 ? ' e mais '+(n-1) : '')+'</span></span>'+
     '<svg class="hp-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'+
     '<div class="hp-lista" id="hp-lista"'+(aberto ? '' : ' hidden')+'>'+linhas.map(l=> l.h).join('')+'</div>';
   el.hidden = false;
@@ -3577,7 +3577,7 @@ function hojeAtualizaAnelSemana(cur, total){
   const frac = alvo ? Math.max(0, Math.min(1, s.feitos / alvo)) : 0, c = 2*Math.PI*25;
   r.setAttribute("stroke-dasharray", c.toFixed(1));
   r.setAttribute("stroke-dashoffset", (c*(1-frac)).toFixed(1));
-  if(box) box.setAttribute("aria-label", "Anel de fora, hoje: "+(total > 0 ? cur+" de "+total+" exercícios" : "dia sem treino")+". Anel de dentro, semana: "+(alvo ? s.feitos+" de "+alvo+" treinos da meta" : "sem treinos agendados")+".");
+  if(box) box.setAttribute("aria-label", "Hoje: "+(total > 0 ? cur+" de "+total+" exercícios" : "dia sem treino")+". Semana: "+(alvo ? s.feitos+" de "+alvo+" treinos da meta" : "sem treinos agendados")+".");
 }
 function hojeIrHabitos(){
   Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=>{ const i = document.getElementById("h-sono"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }, 60));
@@ -3611,7 +3611,7 @@ function hojeMetricas(){
   return out;
 }
 function renderHojeMetricas(){
-  const tr = document.getElementById("hm-trilho"), dots = document.getElementById("hm-dots");
+  const tr = document.getElementById("hm-trilho");
   if(!tr) return;
   const ms = hojeMetricas();
   tr.innerHTML = ms.map((m, i)=>
@@ -3622,7 +3622,6 @@ function renderHojeMetricas(){
       (m.barra != null ? '<span class="hm-bar" aria-hidden="true"><i data-w="'+m.barra+'"></i></span>' : '')+
     '</button>').join("");
   tr.querySelectorAll(".hm-bar i").forEach(i=>{ i.style.setProperty("--p", i.dataset.w/100); });
-  if(dots) dots.innerHTML = ms.map((m, i)=> '<span class="hm-dot'+(i === 0 ? ' on' : '')+'"></span>').join("");
 }
 function hojeMissoes(){
   const hoje = todayISO(), day = state.rotina[treinoKey(hoje)], c = state.checkins[hoje];
@@ -3677,16 +3676,17 @@ function renderHojeMissoes(){
   const ms = hojeMissoes(), feitas = ms.filter(m=> m.feita).length;
   if(cnt) cnt.textContent = feitas+" de "+ms.length+" feitas";
   pgbMissoes();
-  ul.innerHTML = ms.map(m=>
-    '<li class="hmi-item'+(m.feita ? ' feita' : '')+'" data-hmi="'+m.id+'">'+
+  const fo = ms.findIndex(m=> !m.feita);
+  ul.innerHTML = ms.map((m, i)=>
+    '<li class="hmi-item'+(m.feita ? ' feita' : '')+(i === fo ? ' hl' : '')+'" data-hmi="'+m.id+'">'+
       '<span class="hmi-st" aria-hidden="true">'+(m.descanso ? HOJE_IC_LUA : m.feita ? HOJE_IC_OK : '')+'</span>'+
       '<span class="hmi-tx"><b>'+escapeHtml(m.txt)+'</b><small>'+escapeHtml(m.sub)+'</small></span>'+
       '<span class="hmi-estado">'+(m.descanso ? 'Descanso' : m.feita ? 'Feita' : 'Em aberto')+'</span>'+
-      (m.acao ? '<button type="button" class="btn small ghost hmi-go" data-hmi-go="'+m.id+'">'+m.acao+'</button>' : '')+
+      (m.acao ? '<button type="button" class="btn hmi-go" data-hmi-go="'+m.id+'">'+m.acao+'</button>' : '')+
     '</li>').join("");
 }
 (function setupHoje(){
-  const tr = document.getElementById("hm-trilho"), dots = document.getElementById("hm-dots"), mis = document.getElementById("hoje-missoes");
+  const tr = document.getElementById("hm-trilho"), mis = document.getElementById("hoje-missoes");
   if(tr){
     tr.addEventListener("click", (e)=>{
       const b = e.target.closest(".hm-card"); if(!b) return;
@@ -3696,18 +3696,6 @@ function renderHojeMissoes(){
       else if(id === "sem") showTab("treino");
       else { const s = document.getElementById("cc-semana"); if(s) s.scrollIntoView({block:"start"}); }
     });
-    let raf = 0;
-    tr.addEventListener("scroll", ()=>{
-      if(raf) return;
-      raf = requestAnimationFrame(()=>{
-        raf = 0;
-        const cards = tr.querySelectorAll(".hm-card"); if(!cards.length || !dots) return;
-        const w = cards[0].getBoundingClientRect().width + 10;
-        const fim = tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 2;
-        const i = fim ? cards.length - 1 : Math.min(cards.length - 1, Math.round(tr.scrollLeft / w));
-        dots.querySelectorAll(".hm-dot").forEach((d, k)=> d.classList.toggle("on", k === i));
-      });
-    }, {passive:true});
   }
   const hum = document.getElementById("hoje-humor");
   if(hum) hum.addEventListener("click", (e)=>{
@@ -5297,6 +5285,8 @@ function renderNivel(){
     setTxt("nivel-mini-num", n);
     setTxt("nivel-mini-name", info.tierName);
     setTxt("nivel-mini-xp", info.isMax ? num(info.xp)+" XP" : num(info.xpInTier)+" / "+num(info.tierNeed)+" XP");
+    setTxt("nivel-mini-nivel", "Nível "+n+(info.isMax && info.ngNivel ? " · NG+ "+info.ngNivel : ""));
+    setTxt("nivel-mini-prox", info.isMax ? "patente máxima" : info.proximaTier ? "próximo: "+info.proximaTier : "faltam "+num(Math.max(0, info.tierNeed - info.xpInTier))+" XP");
     document.getElementById("nivel-mini-fill").style.setProperty("--p", pct/100);
     setTxt("nivel-mini-sub", info.isMax ? "Patente máxima"+(info.ngNivel ? " · NG+ "+info.ngNivel : "") : !info.proximaTier ? "Faltam "+num(Math.max(0, info.tierNeed - info.xpInTier))+" XP para concluir a patente "+info.tierName : info.treinosParaProxima+" treino"+(info.treinosParaProxima===1?"":"s")+" para "+info.proximaTier);
   }
@@ -6644,27 +6634,18 @@ function computeMonthlyChallenges(){
   ];
 }
 
-const CHAL_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>';
-function chalRingHtml(pct, done){
-  const r = 26, c = 2*Math.PI*r;
-  const off = c*(1-pct/100);
-  return '<div class="chal-ring"><svg viewBox="0 0 64 64">'+
-      '<circle class="chal-ring-track" cx="32" cy="32" r="'+r+'"/>'+
-      '<circle class="chal-ring-fill" cx="32" cy="32" r="'+r+'" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/>'+
-    '</svg><div class="chal-ring-label">'+(done?CHAL_CHECK_SVG:pct+'%')+'</div></div>';
-}
+const CHAL_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+/* Esta semana / Este mês: as mesmas linhas das missões de Hoje (círculo, título, subtítulo, estado), na mesma ordem do protótipo */
 function renderChallengeGrid(elId, items){
   const el = document.getElementById(elId);
   if(!el) return;
-  el.innerHTML = items.map(it=>{
-    const pct = it.total>0 ? Math.min(100, Math.round((it.progress/it.total)*100)) : 0;
-    const metaLabel = it.metaLabel || (it.total>1 ? it.progress+"/"+it.total : (it.done?"Concluído":"Pendente"));
-    return '<div class="chal-card'+(it.done?' done':'')+'">'+
-      '<div class="chal-card-top">'+
-        chalRingHtml(pct, it.done) +
-        '<div class="chal-card-txt"><div class="chal-card-name">'+escapeHtml(it.nome)+'</div><div class="chal-card-meta">'+metaLabel+'</div></div>'+
-      '</div>'+
-      '<div class="chal-desc">'+escapeHtml(it.desc)+'</div>'+
+  const fo = items.findIndex(it=> !it.done);
+  el.innerHTML = items.map((it, i)=>{
+    const estado = it.done ? "Feita" : (it.total > 1 ? it.progress+"/"+it.total : "Em aberto");
+    return '<div class="hmi-item'+(it.done?' feita':'')+(i === fo ? ' hl' : '')+'">'+
+      '<span class="hmi-st" aria-hidden="true">'+(it.done ? CHAL_CHECK_SVG : '')+'</span>'+
+      '<span class="hmi-tx"><b>'+escapeHtml(it.nome)+'</b><small>'+escapeHtml(it.desc)+'</small></span>'+
+      '<span class="hmi-estado">'+estado+'</span>'+
     '</div>';
   }).join("");
 }
@@ -7569,7 +7550,7 @@ function setTodayRing(cur, total, done){
   hojeAtualizaAnelSemana(cur, total);
 }
 /* v98 Fase 4: UM botão principal que muda com o estado do dia; o resto vira link de texto */
-const ICON_HOJE_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>';
+const ICON_HOJE_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg>';
 const ICON_HOJE_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const ICON_HOJE_PESO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9a4 4 0 0 1 8 0M12 9l2-2"/></svg>';
 function pesoRecente(){
@@ -7601,6 +7582,8 @@ function renderSemanaResumo(){
   const base = lab ? lab.textContent.replace(" concluídos","").replace(" concluído","") : "";
   el.textContent = base;   /* PR C (P3.1): a sequência já aparece logo abaixo, no cartão grande */
 }
+/* o título do cartão Quest encolhe conforme o tamanho do nome do treino (40, 30 ou 24 px), como no protótipo */
+function hojeFonteTitulo(nome){ const n = String(nome || "").length; return n > 34 ? "1.5rem" : n > 22 ? "1.875rem" : "2.5rem"; }
 function renderTodayCard(){
   try{ renderPerdidoCard(); }catch(e){ ngReporta(e,"cartao-perdido"); }
   const iso = todayISO();
@@ -7609,7 +7592,7 @@ function renderTodayCard(){
   const hint = document.getElementById("today-hint");
   const title = document.getElementById("today-title");
   if(!day || !day.ativo || !(day.exercicios||[]).length){
-    if(title) title.textContent = "Dia de descanso";
+    if(title){ title.textContent = "Dia de descanso"; title.style.fontSize = hojeFonteTitulo("Dia de descanso"); }
     hint.textContent = DAY_FULL[dayKeyFromISO(iso)]+" — recupere: sono, proteína e uma caminhada leve contam.";
     aplicaAcaoHoje(state.perfil ? "descanso" : "cadastro", 0, 0, false);
     renderTodayDots(null, null);
@@ -7619,8 +7602,9 @@ function renderTodayCard(){
   }
   const checkin = state.checkins[iso];
   const done = !!checkin?.concluido;
-  if(title) title.textContent = day.nome;
-  hint.textContent = DAY_FULL[dayKeyFromISO(iso)]+" — "+day.exercicios.length+" exercícios"+(key !== dayKeyFromISO(iso) ? " · treino de "+DAY_FULL[key]+" (remanejado)" : "")+(checkin && checkin.leve ? " · dia leve: sequência mantida" : (checkin && checkin.rapido ? " · sessão rápida" : ""));
+  if(title){ title.textContent = day.nome; title.style.fontSize = hojeFonteTitulo(day.nome); }
+  const nEx = day.exercicios.length, nSer = day.exercicios.reduce((a, ex)=> a + (Number(ex.series) || 0), 0);
+  hint.textContent = DAY_FULL[dayKeyFromISO(iso)]+" · "+nEx+" exercício"+(nEx === 1 ? "" : "s")+(nSer ? ", "+nSer+" série"+(nSer === 1 ? "" : "s") : "")+(key !== dayKeyFromISO(iso) ? " · treino de "+DAY_FULL[key]+" (remanejado)" : "")+(checkin && checkin.leve ? " · dia leve: sequência mantida" : (checkin && checkin.rapido ? " · sessão rápida" : ""));
   renderTodayDots(day, checkin);
   const rd = resumoDia(checkin, day);
   let nDone = rd.resolvidos, algum = rd.algumRegistro;

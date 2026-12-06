@@ -18,6 +18,7 @@ rep('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="pre
     "@font-face{font-family:'Work Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/work-sans-latin-wght-normal.woff2) format('woff2');}\n"
     "@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');}\n"
     "@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');}\n"
+    "@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}\n"
     '</style>')
 
 # 2) foto: URL vem do adaptador
