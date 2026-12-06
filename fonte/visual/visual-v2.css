@@ -3089,3 +3089,90 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #hoje-metricas .hm-val small, #hoje-metricas .hm-sub{ font-size:0.8125rem; color:var(--ink-soft); }
 #hoje-metricas .hm-bar{ block-size:6px; background:var(--line); margin-block-start:0; }
 #hoje-metricas .hm-card[data-hm="hab"] .hm-bar i{ background:var(--s-blue); }
+
+/* ===== PR-23 · Sua semana igual ao protótipo (Main.dc.html #semana) ===== */
+#cc-semana{ padding:20px; gap:16px; }
+#cc-semana > .cc-fixo-head{ gap:12px; }
+#cc-semana > .hero{ display:flex; flex-direction:column; gap:16px; align-items:stretch; }
+#cc-semana .week-progress{ background:none; border:0; box-shadow:none; padding:0; border-radius:0; gap:14px; min-inline-size:0; }
+@media (min-width:900px){
+  #cc-semana > .hero{ flex-direction:row; }
+  #cc-semana .streak-card{ flex:0 0 340px; max-inline-size:100%; }
+  #cc-semana .week-progress{ flex:1; }
+}
+/* painel da sequência: cantos chanfrados de 22 px, borda de 1 px, brilho no canto */
+#cc-semana .streak-card{ background:var(--line-strong); border:0; box-shadow:none; padding:19px; gap:12px; clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px)); border-radius:0; position:relative; overflow:hidden; animation:none; }
+#cc-semana .streak-card::before{ content:""; position:absolute; inset:1px; z-index:0; pointer-events:none; background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, var(--surface)) 0%, var(--bg) 100%); clip-path:polygon(0 0,calc(100% - 21px) 0,100% 21px,100% 100%,21px 100%,0 calc(100% - 21px)); }
+#cc-semana .streak-card::after{ display:block; content:""; position:absolute; inset:auto; right:-40px; top:-50px; inline-size:200px; block-size:200px; z-index:0; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%); pointer-events:none; }
+#cc-semana .streak-card > *{ position:relative; z-index:1; }
+#cc-semana .streak-card .eyebrow{ font-size:.75rem; letter-spacing:.08em; color:var(--muted); }
+#cc-semana .streak-card .row{ align-items:flex-start; }
+#cc-semana .streak-card .value{ align-items:baseline; gap:8px; font:800 5.25rem/.88 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; letter-spacing:0; color:var(--accent-fg,var(--accent)); text-shadow:0 0 28px color-mix(in srgb, var(--accent) 45%, transparent); }
+#cc-semana .streak-card.zero .value, #cc-semana .streak-card.zero .value .num-big{ font-size:5.25rem; }
+#cc-semana .streak-card .value .num-big{ font:inherit; }
+#cc-semana .streak-card .value small{ font:400 .9375rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); margin:0; text-shadow:none; }
+#cc-semana .flame-badge{ inline-size:44px; block-size:44px; background:color-mix(in srgb, var(--warn) 10%, var(--bg)); border:1.5px solid color-mix(in srgb, var(--warn) 55%, var(--bg)); box-shadow:none; color:var(--warn); }
+#cc-semana .flame-badge .flame{ inline-size:22px; block-size:22px; color:var(--warn); opacity:1; }
+#cc-semana .streak-card .foot-note{ font-size:.8125rem; line-height:1.5; color:var(--ink-soft) !important; margin:0 !important; }
+#cc-semana .streak-bonus{ margin:0; min-block-size:30px; padding:0 12px 0 10px; gap:8px; font-size:.75rem; opacity:1; color:var(--warn); border:1px solid color-mix(in srgb, var(--warn) 45%, var(--bg)); background:color-mix(in srgb, var(--warn) 9%, var(--bg)); }
+#cc-semana .streak-bonus:not(.on){ color:var(--muted); border-color:var(--line-strong); background:transparent; }
+#cc-semana .streak-bonus b{ font:700 1rem/1 'Barlow Condensed',system-ui,sans-serif; }
+#cc-semana .streak-milestone{ margin:0; }
+#cc-semana .streak-milestone-top{ font-size:.75rem; font-weight:400; opacity:1; color:var(--ink-soft); margin-bottom:6px; }
+#cc-semana .streak-milestone-top span:last-child{ font:400 .75rem 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.08em; color:var(--muted); }
+#cc-semana .streak-milestone-track{ block-size:6px; border-radius:6px; background:var(--line); }
+#cc-semana .streak-milestone-fill{ background:var(--warn); border-radius:6px; }
+#cc-semana .streak-stats{ gap:6px; }
+#cc-semana .streak-stat{ background:color-mix(in srgb, var(--ink) 4%, transparent); border:1px solid var(--line); border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:2px; position:relative; }
+#cc-semana .streak-stat b{ font:700 1.5rem/1 'Barlow Condensed',system-ui,sans-serif; }
+#cc-semana .streak-stat span{ font-size:.75rem; letter-spacing:0; text-transform:none; opacity:1; color:var(--muted); }
+#cc-semana .streak-stat .info-tip{ position:absolute; inset-inline-end:2px; inset-block-start:2px; }
+#cc-semana #btn-share-streak{ margin:0 !important; min-block-size:44px; }
+/* esta semana: sete cápsulas de 76 px com ícone */
+#cc-semana .wk-head{ align-items:center; }
+#cc-semana .wk-head .eyebrow, #cc-semana .wk-range{ font:400 .75rem 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+#cc-semana .week-progress .dots{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+#cc-semana .week-progress .dots button.dot{ min-block-size:76px; padding:6px 0; gap:8px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface-2); box-shadow:none; outline:0; color:var(--muted); transition:transform .2s ease, background .2s, box-shadow .25s; }
+#cc-semana .dot .d-n{ font:400 .75rem 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:inherit; }
+@media (max-width:420px){ #cc-semana .dot .d-n{ letter-spacing:.01em; } }
+#cc-semana .dot .d-s{ min-block-size:18px; justify-content:center; }
+#cc-semana .dot .d-s svg{ inline-size:18px; block-size:18px; }
+#cc-semana .dot.done{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+:root:not([data-game="on"]) #cc-semana .dot.done{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+#cc-semana .dot.today{ border-color:var(--accent-fg,var(--accent)); color:var(--ink); }
+#cc-semana .dot.frozen{ border-color:var(--accent-fg,var(--accent)); color:var(--ink); }
+#cc-semana .dot.rest{ background:transparent; opacity:.8; }
+#cc-semana .dot .d-hoje{ inline-size:16px; block-size:16px; border-radius:50%; border:2px solid var(--accent-fg,var(--accent)); display:block; animation:pr23-pulse 2s ease-out infinite; }
+#cc-semana .dot .d-fut{ inline-size:5px; block-size:5px; border-radius:50%; background:var(--muted); display:block; opacity:.7; }
+@keyframes pr23-pulse{ 0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 70%,100%{ box-shadow:0 0 0 8px transparent; } }
+@media (prefers-reduced-motion:reduce){ #cc-semana .dot .d-hoje{ animation:none; } }
+#cc-semana .week-progress .dots button.dot.sel{ transform:translateY(-3px); box-shadow:0 8px 18px -10px var(--accent); }
+/* legenda: o protótipo não tem; fica só para leitores de tela */
+#cc-semana .wk-legenda{ position:absolute; inline-size:1px; block-size:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#cc-semana .wk-next{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb, var(--bg) 75%, var(--surface)); }
+#cc-semana .wk-next-l{ font:400 .75rem 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.08em; color:var(--muted); }
+#cc-semana .wk-next b{ font-size:.8125rem; font-weight:600; flex:1; min-inline-size:160px; }
+#cc-semana .wk-next small{ margin:0; font:400 .75rem 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+/* anel da semana + barras */
+#cc-semana .rings-row{ gap:18px; align-items:center; }
+#cc-semana .week-progress .rings-wrap{ inline-size:max(104px,6.5rem); block-size:max(104px,6.5rem); flex:none; }
+#cc-semana .week-progress .rings-label b{ font:700 1.5rem/1 'Barlow Condensed',system-ui,sans-serif; }
+#cc-semana .rings-label span{ font:400 .75rem 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); }
+#cc-semana .week-progress .rings-legend{ flex:1 1 200px; gap:12px; }
+#cc-semana .wk-li{ gap:8px; font-size:.8125rem; color:var(--ink-soft); }
+#cc-semana .wk-li .sw{ inline-size:8px; block-size:8px; border-radius:2px; margin-top:5px; }
+/* meta da semana */
+#cc-semana .week-goal{ border-top:1px solid var(--line); padding-top:16px; gap:12px; display:flex; flex-direction:column; }
+#cc-semana .wg-top{ gap:12px; flex-wrap:wrap; }
+#cc-semana .wg-title{ display:flex; align-items:center; gap:10px; font-size:.9375rem; font-weight:600; }
+#cc-semana .wg-count{ margin:0; font:700 1.25rem/1 'Barlow Condensed',system-ui,sans-serif; color:var(--good); }
+#cc-semana .wg-title .info-tip{ inline-size:44px; block-size:44px; border:0; background:none; color:var(--muted); font-weight:600; }
+#cc-semana .wg-step{ display:flex; align-items:center; gap:4px; background:var(--surface-2); border:1px solid var(--line-strong); border-radius:12px; }
+#cc-semana .wg-step button{ inline-size:44px; block-size:44px; border:0; background:none; border-radius:12px; }
+#cc-semana .wg-step b{ font:700 1.5rem/1 'Barlow Condensed',system-ui,sans-serif; min-inline-size:0; }
+#cc-semana .wg-step small{ font-size:.75rem; color:var(--muted); margin-inline:5px; }
+#cc-semana .wg-pips{ gap:6px; }
+#cc-semana .wg-pip{ block-size:8px; border-radius:6px; }
+#cc-semana .wg-seq, #cc-semana .week-status{ font-size:.8125rem; margin:0; }
+#cc-semana .wg-seq{ color:var(--muted); }
+#cc-semana .week-status{ color:var(--ink-soft); }

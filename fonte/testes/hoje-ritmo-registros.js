@@ -29,19 +29,19 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
     return { c, p };
   };
   const sobrou = p => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-  const dots = p => p.evaluate(() => [...document.querySelectorAll('#week-dots .dot')].map(d => ({ cls: d.className.replace('dot', '').trim(), g: d.textContent.trim(), tt: d.title || d.getAttribute('aria-label') || '' })));
+  const dots = p => p.evaluate(() => [...document.querySelectorAll('#week-dots .dot')].map(d => ({ cls: d.className.replace('dot', '').trim(), g: d.textContent.trim(), gl: d.querySelector('.d-s').innerHTML, tt: d.title || d.getAttribute('aria-label') || '' })));
   const semana = { [SEG]: feito(SEG, 'seg'), ['2026-11-02']: feito('2026-11-02', 'seg'), ['2026-11-03']: feito('2026-11-03', 'ter'), ['2026-11-04']: feito('2026-11-04', 'qua') };
 
   // ---------- A) terça perdida ----------
   let { c, p } = await mk({ checkins: semana });
   t('sem o rótulo "Ferro" na Hoje (nem no HTML do narrador)', await p.evaluate(() => !/\bFerro\b/.test(document.getElementById('tab-painel').innerText) && !document.querySelector('.narrator-name')));
   const dA = await dots(p);
-  t('semana: 7 dias; segunda "✓ feito"', dA.length === 7 && /done/.test(dA[0].cls) && dA[0].g.includes('✓'), JSON.stringify(dA[0]));
-  t('semana: terça sem treino vira "✕ ficou para depois" (glifo + texto, não só cor)', /lost/.test(dA[1].cls) && dA[1].g.includes('✕') && /ficou para depois/.test(dA[1].tt), JSON.stringify(dA[1]));
-  t('semana: hoje e quinta ainda são "○" (pendentes), com hoje destacado', /today/.test(dA[2].cls) && dA[2].g.includes('○') && dA[3].g.includes('○') && !/lost/.test(dA[2].cls + dA[3].cls), JSON.stringify([dA[2], dA[3]]));
+  t('semana: 7 dias; segunda "✓ feito"', dA.length === 7 && /done/.test(dA[0].cls) && dA[0].gl.includes('M20 6 9 17'), JSON.stringify(dA[0]));
+  t('semana: terça sem treino vira "✕ ficou para depois" (glifo + texto, não só cor)', /lost/.test(dA[1].cls) && dA[1].gl.includes('M18 6 6 18') && /ficou para depois/.test(dA[1].tt), JSON.stringify(dA[1]));
+  t('semana: hoje tem o anel pulsando e quinta (pendente) um ponto, com hoje destacado', /today/.test(dA[2].cls) && dA[2].gl.includes('d-hoje') && dA[3].gl.includes('d-fut') && !/lost/.test(dA[2].cls + dA[3].cls), JSON.stringify([dA[2], dA[3]]));
   t('semana: sexta (descanso) fica vazia', /rest/.test(dA[4].cls) && dA[4].g === 'Sex', JSON.stringify(dA[4]));
-  const lg = await p.evaluate(() => { const e = document.getElementById('wk-legenda'); const r = e.getBoundingClientRect(); return { vis: r.width > 0 && r.height > 0, txt: e.innerText.replace(/\s+/g, ' '), dir: r.right <= innerWidth + 0.5 }; });
-  t('legenda da semana visível, com os 5 estados escritos', lg.vis && lg.dir && /feito/.test(lg.txt) && /protegido/.test(lg.txt) && /ficou para depois/.test(lg.txt) && /próximo/.test(lg.txt) && /hoje/.test(lg.txt), lg.txt);
+  const lg = await p.evaluate(() => { const e = document.getElementById('wk-legenda'); const r = e.getBoundingClientRect(); return { vis: r.width > 2 || r.height > 2, txt: e.textContent.replace(/\s+/g, ' '), dir: r.right <= innerWidth + 0.5 }; });
+  t('legenda da semana fora da tela (o protótipo não tem), mas com os 5 estados escritos para leitores de tela', !lg.vis && lg.dir && /feito/.test(lg.txt) && /protegido/.test(lg.txt) && /ficou para depois/.test(lg.txt) && /próximo/.test(lg.txt) && /hoje/.test(lg.txt), lg.txt);
   t('com aviso de dia perdido, a linha "Tudo em dia" NÃO aparece', await p.evaluate(() => { const td = document.getElementById('hoje-tudo-em-dia'); return td.hidden || td.getBoundingClientRect().height === 0; }));
 
   // ---------- Seu ritmo ----------
