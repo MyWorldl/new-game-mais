@@ -40,3 +40,12 @@ module.exports.abre = async (b, w = 400, modo='dark', toque=false) => {
   await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
   return { c, p };
 };
+
+/* PR-20: a lista de exercícios do Plano é uma sanfona (só o 1º pendente abre sozinho); testes que mexem em vários exercícios abrem todos antes. */
+module.exports.abreSanfona = async (p) => {
+  for (let k = 0; k < 12; k++) {
+    const ab = p.locator('#week-trail-detail [data-qacc][aria-expanded="false"]');
+    if (!(await ab.count())) break;
+    await ab.first().click(); await p.waitForTimeout(120);
+  }
+};

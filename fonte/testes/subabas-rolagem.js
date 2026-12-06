@@ -4,7 +4,7 @@ const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };
 (async () => {
   const b = await chromium.launch();
-  const mk = async ({ w = 360, h = 780, px = 20.8, rm = 'no-preference' } = {}) => {
+  const mk = async ({ w = 360, h = 780, px = 30, rm = 'no-preference' } = {}) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 600, isMobile: w < 600, reducedMotion: rm });
     await c.addInitScript(() => { try { localStorage.setItem('ng_dev_semnuvem', '1'); localStorage.setItem('ng_recup_pulo', '9999-12-31'); localStorage.setItem('bff_rest_auto', '0'); } catch (e) { } });
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push('PE ' + e.message));
@@ -20,7 +20,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
 
   let { c, p } = await mk();
   let e = await est(p);
-  t('a 130% em 360 px as sub-abas do Treino não cabem (há rolagem horizontal)', e.max > 8, JSON.stringify(e));
+  t('a 190% em 360 px (grade igual ao protótipo já cabe a 130%) as sub-abas do Treino não cabem (há rolagem horizontal)', e.max > 8, JSON.stringify(e));
   t('no início: esmaecido só à direita (data-mais-dir=1, data-mais-esq=0) e a máscara existe', e.dir === '1' && e.esq === '0' && /gradient/.test(e.mask), JSON.stringify(e));
   await p.evaluate(() => { const n = document.querySelector('#treino-subnav'); n.scrollLeft = n.scrollWidth; }); await p.waitForTimeout(250);
   e = await est(p);

@@ -50,7 +50,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
   await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
   const rt = await p.evaluate(() => ({ r: JSON.stringify(window.__ngTest.state().rotina[['dom','seg','ter','qua','qui','sex','sab'][new Date().getDay()]].exercicios.map(e => e.nome + ':' + e.reps + ':' + e.metaReps)) }));
   t('rotina salva sem "por perna" foi corrigida ao carregar', /Avanço \(afundo\) com halteres:10-12 por perna:44/.test(rt.r) && /Supino reto:8-12:20/.test(rt.r), rt.r);
-  await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(800);
+  await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(800); await require('./telas-dados-seed.js').abreSanfona(p);
   const dia = await p.evaluate(() => { const sl = document.querySelector('#week-trail-detail .sl[data-sl="0"]'); return sl ? { lado: (sl.querySelector('.sl-lado') || {}).textContent, faixa: (sl.querySelector('.sl-faixa') || {}).textContent, rot: (sl.querySelector('.sl-lab') || {}).textContent } : null; });
   t('registro do avanço diz "por perna" (meta, rótulo e dica)', dia && /por perna/.test(dia.faixa) && /por perna/.test(dia.rot) && /uma perna/.test(dia.lado) && /soma as duas/.test(dia.lado), JSON.stringify(dia));
   const dia2 = await p.evaluate(() => { const sl = document.querySelector('#week-trail-detail .sl[data-sl="1"]'); return sl ? { lado: !!sl.querySelector('.sl-lado'), rot: (sl.querySelector('.sl-lab') || {}).textContent } : null; });

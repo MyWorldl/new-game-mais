@@ -70,6 +70,7 @@
 1 teclado-numerico
 2 revisao-celular-pr18
 2 revisao-celular-pr19
+3 treino-prototipo-pr20
 3 hoje-ritmo-registros
 2 hoje-painel-dia
 1 subabas-rolagem

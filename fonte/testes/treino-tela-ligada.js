@@ -66,7 +66,23 @@ const MOCK = () => {
   // 4) fechar o treino solta
   await p.keyboard.press('Escape'); await p.waitForTimeout(400);
   s = await wl(p);
-  t('fechar o treino solta a tela', s.ativos === 0 && s.rel >= 2 && (await p.evaluate(() => !document.querySelector('#modal-root .modal'))), JSON.stringify(s));
+  t('fechar o treino solta a tela (na aba Hoje)', s.ativos === 0 && s.rel >= 2 && (await p.evaluate(() => !document.querySelector('#modal-root .modal'))), JSON.stringify(s));
+  // 4b) PR-20: com a sessão em andamento, a aba Treino (cartão do Plano) também mantém a tela ligada, e o cartão tem o botão para desligar
+  await p.evaluate(() => { document.getElementById('tab-treino').click(); }); await p.waitForTimeout(700);
+  s = await wl(p);
+  t('sessão em andamento + aba Treino: pede a tela ligada de novo', s.ativos === 1 && s.req === 4, JSON.stringify(s));
+  const tb = await p.evaluate(() => { const b = document.getElementById('th-tela'); return b && { pr: b.getAttribute('aria-pressed'), tx: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height) }; });
+  t('cartão do Treino de hoje mostra "Desligar" (aria-pressed=true, ≥ 44 px)', tb && tb.pr === 'true' && /Desligar/.test(tb.tx) && tb.h >= 44, JSON.stringify(tb));
+  await p.click('#th-tela'); await p.waitForTimeout(300);
+  s = await wl(p);
+  t('Desligar no cartão solta a tela e vira "Manter ligada"', s.ativos === 0 && (await p.evaluate(() => /Manter ligada/.test(document.getElementById('th-tela').textContent)) ), JSON.stringify(s));
+  await p.click('#th-tela'); await p.waitForTimeout(300);
+  s = await wl(p);
+  t('Manter ligada pede de novo', s.ativos === 1, JSON.stringify(s));
+  await p.evaluate(() => { document.getElementById('tab-painel').click(); }); await p.waitForTimeout(500);
+  s = await wl(p);
+  t('sair da aba Treino solta a tela', s.ativos === 0, JSON.stringify(s));
+  await p.evaluate(() => { localStorage.removeItem('bff_treino_sessao'); document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(300);
   t('sem erros de JavaScript', p.errs.length === 0, p.errs.join(' | ')); await c.close();
 
   // 5) terminar o treino solta a tela (tela de treino concluído)

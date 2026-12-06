@@ -65,7 +65,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       const pequenos = alvos.filter(e => { const r = e.getBoundingClientRect(); return (r.width < 40 || r.height < 40) && e.type !== 'checkbox' && !e.classList.contains('info-tip'); }).map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
       const sw = sh.querySelector('input[data-restauto]');
       return {
-        descansoApp: !!sh.querySelector('.ngs [data-restsel], .ngs.quest-rest-select, .ngs-nativo[data-restsel]'),
+        descansoApp: !!sh.querySelector('.rest-pres [data-restpre]'),
         botao: (sh.querySelector('.quest-rest-btn') || {}).textContent,
         interruptor: !!sw, rotuloAuto: !!sh.querySelector('.rest-auto-t small'),
         pequenos, sw: document.documentElement.scrollWidth - innerWidth

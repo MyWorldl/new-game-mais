@@ -52,13 +52,13 @@ const HOJE = '2026-11-11', SEG = '2026-11-09', TER = '2026-11-10';
   // trilha: quinta mostra C (remanejado), sexta D, sábado E
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(700);
   await p.click('.week-trail-node[data-day=qui]'); await p.waitForTimeout(300);
-  let det = (await p.locator('#week-trail-detail').innerText()).replace(/\s+/g, ' ');
+  let det = (await p.locator('#week-trail-pane').textContent()).replace(/\s+/g, ' ');
   t('trilha: quinta aparece como Treino C remanejado', /Treino C/.test(det) && /remanejado/.test(det), det.slice(0, 160));
   await p.click('.week-trail-node[data-day=sex]'); await p.waitForTimeout(300);
-  det = (await p.locator('#week-trail-detail').innerText()).replace(/\s+/g, ' ');
+  det = (await p.locator('#week-trail-pane').textContent()).replace(/\s+/g, ' ');
   t('trilha: sexta (era descanso) agora é Treino D', /Treino D/.test(det) && !/Descanso/.test(det.slice(0, 60)), det.slice(0, 160));
   await p.click('.week-trail-node[data-day=ter]'); await p.waitForTimeout(300);
-  det = (await p.locator('#week-trail-detail').innerText()).replace(/\s+/g, ' ');
+  det = (await p.locator('#week-trail-pane').innerText()).replace(/\s+/g, ' ');
   t('trilha: terça segue como dia perdido, sem botão de repor de novo', /Treino B/.test(det) && (await p.locator('[data-recup]').count()) === 0, det.slice(0, 160));
   // concluir o treino de hoje (B) → checkin guarda dia=ter e conta hoje
   await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(500);

@@ -88,7 +88,8 @@ const exs = [{ nome: 'Supino reto', series: 2, reps: '8-12', metaReps: 20, muscu
   await sinc('pending'); await p.waitForTimeout(300);
   const sy = await p.evaluate(() => { const e = document.querySelector('#week-trail-detail .sl[data-sl="0"] .sl-sync'); return e && { estado: e.dataset.estado, tx: e.innerText.replace(/\s+/g, ' '), btn: !!e.querySelector('[data-slsync-retry]'), h: Math.round((e.querySelector('button') || e).getBoundingClientRect().height), role: e.getAttribute('role') }; });
   t('registros pendentes mostram o aviso na série, com "Tentar de novo" (≥ 44 px) e role=status', sy && sy.estado === 'pending' && /ainda não foram salvos/.test(sy.tx) && sy.btn && sy.h >= 44 && sy.role === 'status', JSON.stringify(sy));
-  t('o aviso aparece em todos os exercícios da tela (o registro do dia é um só)', (await p.locator('#week-trail-detail .sl-sync').count()) === 2);
+  for (let k = 0; k < 6; k++) { const ab = p.locator('#week-trail-detail [data-qacc][aria-expanded="false"]'); if (!(await ab.count())) break; await ab.first().click(); await p.waitForTimeout(150); }   // PR-20: a sanfona só mostra as séries dos exercícios abertos
+  t('o aviso aparece em todos os exercícios abertos da tela (o registro do dia é um só)', (await p.locator('#week-trail-detail .sl-sync').count()) === 2);
   t('sem rolagem lateral com o aviso (360 px)', !(await sobrou(p)));
   await sinc('erro'); await p.waitForTimeout(300);
   t('erro de gravação troca o texto ("Não consegui salvar…") e mantém o botão', await p.evaluate(() => { const e = document.querySelector('#week-trail-detail .sl-sync'); return e && e.dataset.estado === 'erro' && /Não consegui salvar/.test(e.innerText) && !!e.querySelector('[data-slsync-retry]'); }));

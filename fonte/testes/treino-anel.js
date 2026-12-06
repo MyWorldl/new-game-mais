@@ -30,7 +30,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
   };
   const comeca = async (p, secs) => {
     await p.evaluate(() => document.getElementById('btn-treino-ao-vivo').click()); await p.waitForTimeout(800);
-    await p.evaluate(s => { const sel = document.querySelector('[data-restsel="0"]'); sel.value = String(s); sel.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-rest="0"]').click(); }, secs);
+    await p.evaluate(s => { const pre = document.querySelector('[data-restpre="' + s + '"]'); pre.click(); document.querySelector('[data-rest="0"]').click(); }, secs);   // PR-20: durações são botões (60 s, 90 s, 2 min, 3 min)
     await p.waitForTimeout(300);
   };
   const ring = p => p.evaluate(() => { const r = document.querySelector('.rest-ring'); if (!r) return null; const a = r.querySelector('.rr-arco'); const bx = r.getBoundingClientRect(); return { off: Number(a.getAttribute('stroke-dashoffset')), label: r.getAttribute('aria-label'), role: r.getAttribute('role'), w: bx.width, h: bx.height, txt: document.querySelector('.quest-rest-display').textContent.trim(), fim: r.classList.contains('fim'), anim: getComputedStyle(r).animationName, cancelH: document.querySelector('[data-restcancel]').getBoundingClientRect().height, esc: document.documentElement.scrollWidth <= innerWidth }; });
@@ -52,7 +52,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
       await p.screenshot({ path: '/tmp/sp/f5-390.png' });
     }
     await p.evaluate(() => document.querySelector('[data-restcancel]').click()); await p.waitForTimeout(300);
-    t(w + ': cancelar remove o anel e volta o seletor', await p.evaluate(() => !document.querySelector('.rest-ring') && !!document.querySelector('[data-restsel="0"]')));
+    t(w + ': cancelar remove o anel e voltam as durações', await p.evaluate(() => !document.querySelector('.rest-ring') && !!document.querySelector('[data-restpre]')));
     t(w + ': sem erro de console', p.errs.length === 0, p.errs.join(' | '));
     await c.close();
   }
@@ -68,7 +68,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
     const f = await ring(p);
     t('reta final: nos últimos 5 s o anel pulsa (classe + animação)', f && f.fim && f.anim.split(',').map(s => s.trim()).includes('rest-pulso') && f.off > 90, JSON.stringify(f));
     await p.clock.runFor(5000); await p.waitForTimeout(150);
-    t('fim: anel sai, aparece aviso e o seletor volta', await p.evaluate(() => !document.querySelector('.rest-ring') && /Descanso concluído/.test(document.body.innerText) && !!document.querySelector('[data-restsel="0"]')));
+    t('fim: anel sai, aparece aviso e o durações voltam', await p.evaluate(() => !document.querySelector('.rest-ring') && /Descanso concluído/.test(document.body.innerText) && !!document.querySelector('[data-restpre]')));
     await c.close();
   }
   // movimento reduzido: sem pulso

@@ -33,24 +33,24 @@ const exs = [{ nome: 'Supino reto', series: 2, reps: '8-12', metaReps: 20, muscu
 
   // ---------- A) fluxo completo na Lista ----------
   let { c, p } = await mk();
-  const l0 = await p.evaluate(() => { const e = document.getElementById('qc-live'); return e && { tx: e.innerText.replace(/\s+/g, ' ').trim(), tempo: !!document.getElementById('ql-tempo') }; });
+  const l0 = await p.evaluate(() => { const e = document.getElementById('ql-series'); return e && { tx: e.textContent.replace(/\s+/g, ' ').trim(), tempo: !!document.getElementById('ql-tempo') }; });
   t('linha ao vivo no cartão: "0 de 6 séries" e ainda sem cronômetro', l0 && /^0 de 6 séries$/.test(l0.tx) && !l0.tempo, JSON.stringify(l0));
   t('antes da 1ª série: sem "Usar a anterior" nem "− série"', (await p.locator('[data-slusar]').count()) === 0 && (await p.locator('[data-slmenos]').count()) === 0);
   await serie(p, 0, 10, 50);
-  const l1 = await p.evaluate(() => ({ tx: document.getElementById('qc-live').innerText.replace(/\s+/g, ' ').trim(), tempo: (document.getElementById('ql-tempo') || {}).textContent, ses: !!localStorage.getItem('bff_treino_sessao') }));
+  const l1 = await p.evaluate(() => ({ tx: document.getElementById('ql-series').textContent.replace(/\s+/g, ' ').trim(), tempo: (document.getElementById('ql-tempo') || {}).textContent, ses: !!localStorage.getItem('bff_treino_sessao') }));
   t('1ª série na Lista: contador "1 de 6 séries" e o cronômetro começa (m:ss)', /^1 de 6 séries/.test(l1.tx) && /^\d+:\d\d$/.test(l1.tempo || '') && l1.ses, JSON.stringify(l1));
   const usar = box(p, 0).locator('[data-slusar]');
   t('"Usar a anterior (10 × 50 kg)" aparece depois da 1ª série', (await usar.count()) === 1 && /10 × 50 kg/.test(await usar.innerText()), await usar.count() ? await usar.innerText() : '');
   await box(p, 0).locator('[data-slin]').fill('7'); await box(p, 0).locator('[data-slkg]').fill('20');
   await usar.click(); await p.waitForTimeout(300);
-  t('"Usar a anterior" copia repetições e carga para os campos (sem registrar)', (await box(p, 0).locator('[data-slin]').inputValue()) === '10' && (await box(p, 0).locator('[data-slkg]').inputValue()) === '50' && /^1 de 6/.test(await p.locator('#qc-live').innerText()));
+  t('"Usar a anterior" copia repetições e carga para os campos (sem registrar)', (await box(p, 0).locator('[data-slin]').inputValue()) === '10' && (await box(p, 0).locator('[data-slkg]').inputValue()) === '50' && /^1 de 6/.test(await p.locator('#ql-series').textContent()));
   const foc = await ativoEm(p);
   t('foco volta para o campo de repetições depois de "Usar a anterior"', foc.sl === '0' && /sl-in/.test(foc.cls || ''), JSON.stringify(foc));
   // − série + desfazer
   await box(p, 0).locator('[data-slmenos]').click(); await p.waitForTimeout(400);
   let ck = await dump(p);
   t('"− série" remove a última série registrada', !ck || !ck.sets || !ck.sets[0] || ck.sets[0].length === 0, JSON.stringify(ck && ck.sets));
-  t('contador volta a "0 de 6 séries"', /^0 de 6/.test(await p.locator('#qc-live').innerText()));
+  t('contador volta a "0 de 6 séries"', /^0 de 6/.test(await p.locator('#ql-series').textContent()));
   await p.locator('#toast').getByRole('button', { name: 'Desfazer' }).click(); await p.waitForTimeout(400);
   ck = await dump(p);
   t('Desfazer devolve a série (10 reps, 50 kg)', ck && ck.sets && ck.sets[0] && ck.sets[0].length === 1 && ck.sets[0][0].r === 10 && ck.sets[0][0].kg === 50, JSON.stringify(ck && ck.sets));
@@ -82,7 +82,7 @@ const exs = [{ nome: 'Supino reto', series: 2, reps: '8-12', metaReps: 20, muscu
   t('fechando o 2º exercício, o foco vai para o 3º', f3.sl === '2', JSON.stringify(f3));
   await serie(p, 2, 10, 30); await serie(p, 2, 10, 30); await p.waitForTimeout(500);
   ck = await dump(p);
-  const fim = await p.evaluate(() => ({ live: !!document.getElementById('qc-live'), ses: !!localStorage.getItem('bff_treino_sessao') }));
+  const fim = await p.evaluate(() => ({ live: !!document.getElementById('ql-series'), ses: !!localStorage.getItem('bff_treino_sessao') }));
   t('último exercício fecha o treino do dia e encerra a sessão (sem linha ao vivo)', ck && ck.concluido === true && !fim.live && !fim.ses, JSON.stringify([ck && ck.concluido, fim]));
   t('sem erros de página (Lista)', p.errs.length === 0, p.errs.join(' | '));
   await c.close();

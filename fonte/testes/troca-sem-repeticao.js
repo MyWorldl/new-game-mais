@@ -24,6 +24,8 @@ async function prepara(b, w, exercicios) {
 const chips = async (p, idx) => {
   await p.evaluate(i => { document.querySelectorAll('.qc-btn[aria-expanded="true"]').forEach(b => { if (b.dataset.qtoggle !== String(i)) b.click(); }); }, idx);
   await p.waitForTimeout(300);
+  await p.evaluate(i => { const h = document.querySelector('[data-qacc="' + i + '"]'); if (h && h.getAttribute('aria-expanded') !== 'true') h.click(); }, idx);   // PR-20: abre o exercício na sanfona
+  await p.waitForTimeout(300);
   await p.evaluate(i => { const b = document.querySelector('.qc-btn[data-qtoggle="' + i + '"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }, idx);
   await p.waitForTimeout(500);
   return p.evaluate(i => [...document.querySelectorAll('[data-qswap="' + i + '"]')].map(e => e.dataset.qalt), idx);
