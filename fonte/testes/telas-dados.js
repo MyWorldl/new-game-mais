@@ -76,10 +76,10 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
       const ap = (tm) => p.evaluate(([a, m]) => { const r = document.documentElement; if (a === 'game') { r.setAttribute('data-game', 'on'); r.removeAttribute('data-tema'); r.removeAttribute('data-modo'); } else { r.setAttribute('data-game', 'off'); r.setAttribute('data-tema', a); r.setAttribute('data-modo', m); } }, tm);
       const alvos = [['tab-treino', '.carga-cat'], ['tab-corpo', '#hab-grade'], ['tab-corpo', '#med-resumo'], ['tab-perfil', '#attrs-radar'], ['tab-config', '#cfg-conta'], ['tab-painel', '.week-progress']];
       for (const tm of temas) {
-        await ap(tm); await p.waitForTimeout(120);
+        await ap(tm); await p.waitForTimeout(450);
         const vs = [];
         for (const [tab, sel] of alvos) {
-          await ir(tab);
+          await ir(tab); await p.waitForTimeout(250);   // espera as transições de cor terminarem (axe mede o contraste no meio da animação)
           const v = await p.evaluate(async (s) => (await axe.run(document.querySelector(s), { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length + ' ' + x.nodes[0].html.slice(0, 70) + ' ' + ((x.nodes[0].any[0] || {}).message || '').slice(0, 90)), sel);
           if (v.length) vs.push(sel + '=' + v.join(','));
         }

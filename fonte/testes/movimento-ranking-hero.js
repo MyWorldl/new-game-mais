@@ -51,7 +51,7 @@ const anim = (p, sel, pseudo) => p.evaluate(([s, ps]) => { const e = document.qu
     // ---- Quest de hoje: brilho e borda (somem quando o treino está concluído)
     await go('#tab-painel');
     const q = { brilho: await anim(p, '#today-hero', '::after'), borda: await anim(p, '#today-hero', '::before') };
-    t(L + 'Quest: brilho que varre e borda que gira', esp(q.brilho, 'ng-brilho-varre') && esp(q.borda, 'ng-borda-gira'), JSON.stringify(q));
+    t(L + 'Quest (igual ao protótipo): só a linha de 2 px no topo corre; não há brilho varrendo', q.brilho === 'none' && esp(q.borda, 'hj-edge'), JSON.stringify(q));
     await p.evaluate(() => document.getElementById('today-hero').classList.add('is-done'));
     const qd = { brilho: await anim(p, '#today-hero', '::after'), borda: await anim(p, '#today-hero', '::before') };
     t(L + 'Quest concluído: sem brilho nem borda animada', qd.brilho === 'none' && qd.borda === 'none', JSON.stringify(qd));
