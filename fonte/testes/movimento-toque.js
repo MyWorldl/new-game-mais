@@ -100,11 +100,11 @@ const varre = (sel) => {
     const { c, p } = await abre(b, w, 'dark');
     await irAba(p, 'treino'); await p.waitForTimeout(900);
     const r = await p.evaluate(() => {
-      const wrap = document.querySelector('.week-trail-wrap'), wr = wrap.getBoundingClientRect();
+      const wrap = document.querySelector('#week-trail'), wr = wrap.closest('.card').getBoundingClientRect();
       const folga = [...document.querySelectorAll('.week-trail-node')].map(n => { const ci = n.querySelector('.week-trail-circle').getBoundingClientRect(); return Math.min(ci.left - wr.left, wr.right - ci.right, ci.top - wr.top); });
       return { excesso: wrap.scrollWidth - wrap.clientWidth, folga: Math.min(...folga) };
     });
-    t(w + ' px: trilha sem excesso lateral e com folga ≥ 6 px para o anel de foco', r.excesso <= 0 && r.folga >= 6, JSON.stringify(r));
+    t(w + ' px: trilha sem excesso lateral e com folga ≥ 6 px (até a borda do cartão) para o anel de foco', r.excesso <= 0 && r.folga >= 6, JSON.stringify(r));
     await c.close();
   }
 

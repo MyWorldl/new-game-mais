@@ -51,10 +51,11 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
   const rt = await p.evaluate(() => ({ r: JSON.stringify(window.__ngTest.state().rotina[['dom','seg','ter','qua','qui','sex','sab'][new Date().getDay()]].exercicios.map(e => e.nome + ':' + e.reps + ':' + e.metaReps)) }));
   t('rotina salva sem "por perna" foi corrigida ao carregar', /Avanço \(afundo\) com halteres:10-12 por perna:44/.test(rt.r) && /Supino reto:8-12:20/.test(rt.r), rt.r);
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(800); await require('./telas-dados-seed.js').abreSanfona(p);
-  const dia = await p.evaluate(() => { const sl = document.querySelector('#week-trail-detail .sl[data-sl="0"]'); return sl ? { lado: (sl.querySelector('.sl-lado') || {}).textContent, faixa: (sl.querySelector('.sl-faixa') || {}).textContent, rot: (sl.querySelector('.sl-lab') || {}).textContent } : null; });
-  t('registro do avanço diz "por perna" (meta, rótulo e dica)', dia && /por perna/.test(dia.faixa) && /por perna/.test(dia.rot) && /uma perna/.test(dia.lado) && /soma as duas/.test(dia.lado), JSON.stringify(dia));
-  const dia2 = await p.evaluate(() => { const sl = document.querySelector('#week-trail-detail .sl[data-sl="1"]'); return sl ? { lado: !!sl.querySelector('.sl-lado'), rot: (sl.querySelector('.sl-lab') || {}).textContent } : null; });
-  t('supino (bilateral) continua sem "por perna" nem dica', dia2 && !dia2.lado && !/por (perna|lado|braço)/.test(dia2.rot), JSON.stringify(dia2));
+  const dia = await p.evaluate(() => { const q = document.querySelector('#week-trail-detail .qc[data-qi="0"]'); return q ? { meta: (q.querySelector('.tr-meta') || {}).textContent, tag: (q.querySelector('.tr-tag') || {}).textContent, lados: q.querySelectorAll('[data-trlado]').length } : null; });
+  t('registro do avanço diz "por perna" (meta), marca "Unilateral" e tem D/E em cada linha', dia && /por perna/.test(dia.meta) && /Unilateral/.test(dia.tag) && dia.lados >= 2, JSON.stringify(dia));
+  await p.evaluate(() => { const h = document.querySelector('#week-trail-detail .qc[data-qi="1"] [data-qacc]'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); }); await p.waitForTimeout(300);
+  const dia2 = await p.evaluate(() => { const q = document.querySelector('#week-trail-detail .qc[data-qi="1"]'); return q ? { tag: !!q.querySelector('.tr-tag'), lados: q.querySelectorAll('[data-trlado]').length, meta: (q.querySelector('.tr-meta') || {}).textContent, linhas: q.querySelectorAll('.tr-row').length } : null; });
+  t('supino (bilateral) continua sem "por perna", sem "Unilateral" e sem D/E', dia2 && !dia2.tag && dia2.lados === 0 && dia2.linhas > 0 && !/por (perna|lado|braço)/.test(dia2.meta), JSON.stringify(dia2));
   t('sem erros de página', p.errs.length === 0, p.errs.join(' | '));
   await b.close();
   console.log('\n' + ok + ' ok, ' + bad + ' falhas'); process.exit(bad ? 1 : 0);

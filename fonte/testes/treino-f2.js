@@ -29,32 +29,25 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
   };
   const dump = (p, path) => p.evaluate(async (path) => { const db = await window.claude.use('db'); const d = await db.doc(path).get(); return d.exists ? d.data() : null; }, path);
   const box = (p, i) => p.locator('#week-trail-detail .sl[data-sl="' + i + '"]');
-  const fecha = async (p, i, reps) => { for (const r of reps) { await box(p, i).locator('[data-slin]').fill(String(r)); await box(p, i).locator('[data-slok]').click(); await p.waitForTimeout(200); } };
-
-  const abre = async (p, i) => { const b = box(p, i).locator('[data-slrpe-abre]'); if (await b.count()) { await b.click(); await p.waitForTimeout(300); } };
+  const fecha = async (p, i, reps) => { for (const r of reps) { const ag = p.locator('#week-trail-detail .qc[data-qi="' + i + '"] .tr-row.agora'); await ag.locator('[data-slin]').fill(String(r)); await ag.locator('[data-slok]').click(); await p.waitForTimeout(200); } };
+  const abre = async (p, i) => { await p.locator('#week-trail-detail .qc[data-qi="' + i + '"] [data-qacc]').evaluate(e => e.getAttribute('aria-expanded') === 'false' && e.click()); await p.waitForTimeout(300); };
   // ---- A) adulto intermediário
   let { c, p } = await mk({});
   await fecha(p, 0, [10, 9, 8]);
-  t('PR-4a: na Lista a pergunta de esforço fica recolhida (botão "Como foi?")', (await box(p, 0).locator('.sl-rpe').count()) === 0 && (await box(p, 0).locator('[data-slrpe-abre]').count()) === 1);
+  t('exercício concluído fecha e o próximo abre; o 1º reabre com o esforço (RPE) visível', (await box(p, 0).locator('[data-trrpe]').count()) === 0);
   await abre(p, 0);
-  t('exercício completo mostra a pergunta "Como foi esse exercício?"', (await box(p, 0).locator('.sl-rpe').count()) === 1);
-  t('intro com analogia do combustível na 1ª vez', /combust/i.test(await box(p, 0).locator('.sl-rpe-intro').innerText()));
-  t('adulto intermediário vê as 4 opções (inclui Falha)', (await box(p, 0).locator('[data-slrpe]').count()) === 4);
-  t('exercício incompleto (outro) não mostra a pergunta', (await box(p, 1).locator('.sl-rpe').count()) === 0);
-  await box(p, 0).locator('[data-slrpe="8"]').click(); await p.waitForTimeout(400);
+  t('exercício aberto mostra a escala de esforço 6–10 (5 botões, nenhum marcado)', (await box(p, 0).locator('[data-trrpe]').count()) === 5 && (await box(p, 0).locator('[data-trrpe][aria-pressed="true"]').count()) === 0 && (await box(p, 0).locator('[data-trrpe-esc]').innerText()).includes('6–10'));
+  await box(p, 0).locator('[data-trrpe="8"]').click(); await p.waitForTimeout(400);
   let c0 = await dump(p, 'checkins/' + hoje);
-  t('"Bom" grava RPE 8', c0.rpe && Number(c0.rpe[0]) === 8, JSON.stringify(c0.rpe));
-  t('pergunta some e aparece resumo "RPE 8" com Alterar', (await box(p, 0).locator('.sl-rpe').count()) === 0 && /RPE 8/.test(await box(p, 0).locator('.sl-rpe-done').innerText()));
-  t('foco vai para o botão Alterar', await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-slrpe-edit')));
-  await box(p, 0).locator('[data-slrpe-edit]').click(); await p.waitForTimeout(300);
+  t('tocar no 8 grava RPE 8 e marca o botão', c0.rpe && Number(c0.rpe[0]) === 8 && (await box(p, 0).locator('[data-trrpe="8"]').getAttribute('aria-pressed')) === 'true', JSON.stringify(c0.rpe));
+  t('o foco continua no botão do esforço', await p.evaluate(() => document.activeElement && document.activeElement.dataset.trrpe === '8'));
+  await box(p, 0).locator('[data-trrpe="8"]').click(); await p.waitForTimeout(300);
   c0 = await dump(p, 'checkins/' + hoje);
-  t('Alterar apaga o RPE e reabre a pergunta', !(c0.rpe && c0.rpe[0] != null) && (await box(p, 0).locator('.sl-rpe').count()) === 1);
-  t('intro não reaparece depois da 1ª resposta', (await box(p, 0).locator('.sl-rpe-intro').count()) === 0);
-  await box(p, 0).locator('[data-slrpe-skip]').click(); await p.waitForTimeout(250);
-  c0 = await dump(p, 'checkins/' + hoje);
-  t('"Agora não" não grava nada e esconde a pergunta', !(c0.rpe && c0.rpe[0] != null) && (await box(p, 0).locator('.sl-rpe').count()) === 0);
-  await p.locator('#week-trail-detail [data-qtoggle="0"]').first().click(); await p.waitForTimeout(400);
-  t('seletor 6–10 do painel continua disponível (adulto: 5 valores)', await p.evaluate(() => document.querySelectorAll('.quest-rpe-seg button').length === 5));
+  t('tocar de novo no mesmo valor apaga o RPE', !(c0.rpe && c0.rpe[0] != null));
+  await box(p, 0).locator('[data-trrpe-esc]').click(); await p.waitForTimeout(300);
+  t('"Escala 6–10 · trocar" passa para 1–10 (10 botões)', (await box(p, 0).locator('[data-trrpe]').count()) === 10 && (await box(p, 0).locator('[data-trrpe-esc]').innerText()).includes('1–10'));
+  await box(p, 0).locator('[data-trrpe-esc]').click(); await p.waitForTimeout(300);
+  t('e volta para 6–10 (5 botões)', (await box(p, 0).locator('[data-trrpe]').count()) === 5);
   t('glossário/TIPS explicam RPE com exemplo numérico', await p.evaluate(() => /10 repetições e conseguiria mais 2/.test(__ngTest.TIPS.rpe.d) && __ngTest.GLOSSARIO["Treino"].some(x => /RPE/.test(x.termo) && /conseguiria mais 2/.test(x.def) && x.url)));
 
   // ---- B) sugestão de progressão (dupla progressão)
@@ -94,11 +87,10 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
   await c.close();
 
   // ---- C) menor de idade e iniciante
-  for (const [nome, perfil] of [['menor de 18', { idade: 16 }], ['iniciante', { experiencia: 'iniciante' }]]) {
+  for (const [nome, perfil] of [['menor de 18', { idade: 16 }]]) {
     ({ c, p } = await mk(perfil));
     await fecha(p, 0, [10, 9, 8]); await abre(p, 0);
-    t(nome + ': pergunta NÃO oferece "Falha" (3 opções)', (await box(p, 0).locator('[data-slrpe]').count()) === 3 && (await box(p, 0).locator('[data-slrpe="10"]').count()) === 0);
-    if (nome === 'menor de 18') { await p.locator('#week-trail-detail [data-qtoggle="0"]').first().click(); await p.waitForTimeout(400); t('menor: seletor manual tem 6–9 e não tem o 10', await p.evaluate(() => { const v = [...document.querySelectorAll('.quest-rpe-seg button')].map(b => b.dataset.rpeval); return v.length === 4 && !v.includes('10'); })); }
+    t(nome + ': a escala do esforço não oferece o 10 (6–9, 4 botões)', (await box(p, 0).locator('[data-trrpe]').count()) === 4 && (await box(p, 0).locator('[data-trrpe="10"]').count()) === 0);
     await c.close();
   }
   console.log(`\n${ok} ok / ${bad} falhas`);

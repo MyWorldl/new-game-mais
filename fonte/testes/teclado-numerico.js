@@ -82,13 +82,13 @@ const exs = [
   t('o valor ficou no campo depois de fechar', regs === '14,5', regs);
   // registrar a série com o que o teclado digitou
   await box(p, 0).locator('[data-slok]').click(); await p.waitForTimeout(500);
-  t('registrar a série usa o valor digitado (999 reps, 14,5 kg) sem erro', /1 de 3 séries|série 2|Série 2/i.test((await box(p, 0).innerText()).replace(/\s+/g, ' ')) && p.errs.length === 0, p.errs.join(' | ') + ' :: ' + (await box(p, 0).innerText()).replace(/\s+/g, ' ').slice(0, 200));
+  t('registrar a série usa o valor digitado (999 reps, 14,5 kg) sem erro', (await box(p, 0).locator('.tr-row.feito').count()) === 1 && /999/.test(await box(p, 0).locator('.tr-row.feito [data-trin="r"]').inputValue()) && p.errs.length === 0, p.errs.join(' | ') + ' :: ' + (await box(p, 0).innerText()).replace(/\s+/g, ' ').slice(0, 200));
   // Esc e toque fora
-  await box(p, 1).locator('[data-slin]').tap(); await p.waitForTimeout(350);
+  await box(p, 0).locator('[data-slin]').tap(); await p.waitForTimeout(350);
   t('reabrir em outro exercício funciona', (await sheet(p).count()) === 1);
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   t('Esc fecha só a folha do teclado', (await sheet(p).count()) === 0);
-  await box(p, 1).locator('[data-slin]').tap(); await p.waitForTimeout(300);
+  await box(p, 0).locator('[data-slin]').tap(); await p.waitForTimeout(300);
   await p.locator('h1, .topbar, #today-hero').first().tap({ force: true }).catch(() => { }); await p.waitForTimeout(250);
   t('tocar fora da folha e do campo fecha o teclado', (await sheet(p).count()) === 0);
   // dentro de um modal nativo (o resto da página fica inert)
@@ -103,7 +103,7 @@ const exs = [
   t('no último campo o botão "Próximo" some', await p.evaluate(() => getComputedStyle(document.querySelector('.ngkb [data-k="prox"]')).display === 'none'));
   await p.keyboard.press('Escape'); await p.evaluate(() => document.getElementById('tdlg').close());
   // MOV-15
-  await box(p, 1).locator('[data-slin]').tap(); await p.waitForTimeout(20);
+  await box(p, 0).locator('[data-slin]').tap(); await p.waitForTimeout(20);
   const an = await p.evaluate(() => getComputedStyle(document.querySelector('.ngkb')).animationName);
   t('MOV-15: a folha sobe com animação (ngkb-sobe) com movimento normal', an === 'ngkb-sobe', an);
   await p.locator('.ngkb [data-k="4"]').click();

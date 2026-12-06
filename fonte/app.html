@@ -703,38 +703,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--focus); outline-
 .metaring-sub{font-size:var(--fs-sm); color:var(--ink-soft); margin-top:2px;}
 .metaring-eta{font-size:var(--fs-2xs); color:var(--muted); margin-top:var(--sp-2);}
 
-/* rotina — trilha de progresso semanal (mapa de fases sinuoso, ao estilo
-   learning path — nós posicionados via JS (trailNodeCenter) numa onda,
-   conectores são divs retos rotacionados entre os centros dos círculos) */
-.week-trail-wrap{
-  width:100%; overflow-x:auto; padding:6px 6px var(--sp-4); /* 6 px laterais: a caixa do último dia passa 4 px da trilha e o anel de foco precisa de 6 px */
-  scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent;
-  -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;
-}
-.week-trail-wrap::-webkit-scrollbar{height:6px;}
-.week-trail-wrap::-webkit-scrollbar-track{background:transparent;}
-.week-trail-wrap::-webkit-scrollbar-thumb{background:var(--line-strong); border-radius:var(--r-pill);}
-@media (hover:hover){ .week-trail-wrap::-webkit-scrollbar-thumb:hover{background:var(--muted);} }
-.week-trail{position:relative; min-width:240px; margin:0 auto;}
-.week-trail-node{position:absolute; display:flex; flex-direction:column; align-items:center; gap:7px; width:60px; cursor:pointer; -webkit-tap-highlight-color:transparent; transition:top .3s ease;}
-.week-trail-node:active .week-trail-circle{transform:scale(.88);}
-.week-trail-circle{width:var(--tc,40px); height:var(--tc,40px); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid var(--line-strong); background:var(--surface); color:var(--muted); transition:background .2s, border-color .2s, color .2s, box-shadow .2s, transform .1s ease; flex:none;}
-.week-trail-circle svg{width:17px; height:17px;}
-.week-trail-node.done .week-trail-circle{background:var(--good); border-color:var(--good); color:var(--on-color);}
-.week-trail-node.frozen .week-trail-circle{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-fg,var(--accent)); font-size:var(--fs-16);}
-.week-trail-node.lost .week-trail-circle{background:var(--surface); border-color:var(--warn); color:var(--warn);}
-.week-trail-node.today .week-trail-circle{border-color:var(--accent); color:var(--accent-fg,var(--accent)); box-shadow:0 0 0 4px var(--accent-soft);}
-.week-trail-node.rest .week-trail-circle{background:var(--rest); border-style:dashed; border-color:var(--muted);}
-.week-trail-node.rest.past .week-trail-circle{background:var(--teal-soft); border-color:var(--teal); color:var(--teal);}
-.week-trail-node.future .week-trail-circle{opacity:.5;}
-.week-trail-node.selected .week-trail-circle{outline:2px solid var(--ink); outline-offset:2px;}
-.week-trail-lbl{font-size:var(--fs-2xs); font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em;}
-.week-trail-node.selected .week-trail-lbl{color:var(--ink);}
-.week-trail-connector{position:absolute; height:3px; background:var(--line-strong); border-radius:2px; transform-origin:0 50%; transition:background .3s ease, top .3s ease;}
-.week-trail-connector.lit{background:var(--good);}
-.week-trail-connector.rest-lit{background-image:repeating-linear-gradient(to right, var(--muted) 0, var(--muted) 5px, transparent 5px, transparent 10px); background-color:transparent;}
-.week-trail-connector.rest-lit-past{background-image:repeating-linear-gradient(to right, var(--teal) 0, var(--teal) 5px, transparent 5px, transparent 10px); background-color:transparent;}
-
 .week-trail-detail{border:1px solid var(--line); border-radius:var(--r-md); padding:14px; background:var(--surface-2); margin-top:14px;}
 .wtd-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:var(--sp-1); flex-wrap:wrap;}
 .wtd-title{font-family:'Barlow Condensed'; font-weight:700; font-size:var(--fs-md); line-height:1.2;}
@@ -3195,10 +3163,9 @@ html.kb-open .sessao-faixa{ display:none; }
         <span class="hint" id="trilha-datas"></span>
       </div>
       <div class="wk-sum" id="wk-sum"></div>
-      <div class="week-trail-wrap">
-        <div class="week-trail" id="week-trail"></div>
-      </div>
+      <div class="week-trail" id="week-trail" role="group" aria-label="Dias da semana"></div>
       <div class="wk-pane" id="week-trail-pane" role="status" aria-live="polite"></div>
+      <div class="wk-leg" aria-hidden="true"><span>✓ feito</span><span>🛡️ sequência protegida</span><span>✕ ficou para depois</span><span>○ próximo</span></div>
     </div>
 
     <div class="card formato-card" id="formato-card" data-sub="plano">
@@ -9318,7 +9285,7 @@ function renderFormatoCard(){
   if(!box) return;
   const n = diasAtivos().length;
   const cur = FORMATOS_SEMANA.find(f=> f.t === n);
-  if(now) now.textContent = "Hoje: "+n+"×"+(7-n);
+  if(now) now.textContent = n+(n === 1 ? " treino" : " treinos");
   const vz = document.getElementById("formato-vazios");
   if(vz){
     const vazios = diasLigadosVazios();
@@ -9330,7 +9297,7 @@ function renderFormatoCard(){
   const seg = document.getElementById("fmt-seg");
   if(seg) seg.innerHTML = FORMATOS_SEMANA.map(f=>
     '<button type="button" class="fmt-b" data-formato="'+f.t+'" aria-pressed="'+(cur===f)+'" aria-label="'+f.t+' treinos e '+f.r+' de descanso por semana'+(cur===f?', formato atual':'')+'">'+
-      '<b>'+f.t+'×'+f.r+'</b><small>'+f.t+' treinos</small></button>').join("");
+      '<b>'+f.t+'×</b><small>A–'+String.fromCharCode(64+f.t)+'</small></button>').join("");
   box.innerHTML = FORMATOS_SEMANA.map(f=>
     '<div class="formato-opt'+(cur===f?" on":"")+'" role="listitem">'+
       '<div class="fx">'+f.t+'×'+f.r+'<small>'+f.t+' treino · '+f.r+' descanso</small></div>'+
@@ -10653,13 +10620,12 @@ function atualizaPaineisTreino(){
 }
 /* PR-4a (TRE-23): rola a Lista até o exercício k e leva o foco para o contador de séries dele (sem abrir o teclado) */
 function irParaExercicio(k, pfx){
-  if((pfx || "qc") === "qc" && !qcAbertos.has(k) && vistaTreino() !== "foco"){ qcAbertos.add(k); renderWeekTrailDetail(); }   // PR-20: a sanfona abre o exercício de destino
+  if((pfx || "qc") === "qc" && !qcAbertos.has(k) && vistaTreino() !== "foco"){ qcAbertos.clear(); qcAbertos.add(k); renderWeekTrailDetail(); }   // a sanfona abre só o exercício de destino
   const li = document.querySelector('#week-trail-detail .qc[data-qi="'+k+'"]');
   if(!li) return;
   const reduz = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   try{ li.scrollIntoView({block:"start", behavior: reduz ? "auto" : "smooth"}); }catch(e){ li.scrollIntoView(); }
-  focoPendente = {pfx: pfx || "qc", i: k, sel: ".sl-count", ate: Date.now()+1500};
-  aplicaFocoPendente();
+  const hb = li.querySelector(".qc-head"); if(hb){ try{ hb.focus({preventScroll:true}); }catch(e){} focoPendente = {abs:true, sel:'.qc[data-qi="'+k+'"] .qc-head', ate: Date.now()+1500}; }   // um redesenho logo depois não pode tirar o foco
 }
 function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   const dayObj = state.rotina[key];
@@ -10668,7 +10634,12 @@ function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   const prevSnap = snapCheckin(iso);
   const before = captureCelebrationBaseline();
   let desfazerMsg = null;
-  if(tipo === "registrar"){ if(!wasConcluido && iso === todayISO()) iniciaSessaoTreino(); registrarSerie(iso, key, idx, arg); }   // 1ª série do dia na Lista: o cronômetro do treino começa aqui
+  if(tipo === "registrar"){
+    if(!wasConcluido && iso === todayISO()) iniciaSessaoTreino();
+    const antes = estadoEx(state.checkins[iso], idx, exDoDia(dayObj.exercicios[idx], iso, idx)).status;
+    registrarSerie(iso, key, idx, arg);
+    if(antes !== "ok" && vistaTreino() === "foco" && estadoEx(state.checkins[iso], idx, exDoDia(dayObj.exercicios[idx], iso, idx)).status === "ok") trRq[idx] = true;   // Foco: ao concluir o exercício abre a pergunta de esforço
+  }   // 1ª série do dia na Lista: o cronômetro do treino começa aqui
   else if(tipo === "editar") editarSerie(iso, key, idx, arg.k, arg.r, arg);
   else if(tipo === "remover"){ removerSerie(iso, key, idx, arg); desfazerMsg = "Série removida."; }
   else if(tipo === "encerrar"){ encerrarExercicio(iso, key, idx, "parcial"); cancelRestTimer(idx); }
@@ -10710,7 +10681,7 @@ let focoPendente = null;
 function aplicaFocoPendente(){
   const f = focoPendente; if(!f) return;
   if(Date.now() > f.ate){ focoPendente = null; return; }
-  const el = document.querySelector('.sl[data-pfx="'+f.pfx+'"][data-sl="'+f.i+'"] '+f.sel);
+  const el = document.querySelector((f.abs ? '#week-trail-detail ' : f.foco ? '.tr-foco ' : '.sl[data-pfx="'+f.pfx+'"][data-sl="'+f.i+'"] ')+f.sel);
   if(el && document.activeElement !== el){ try{ el.focus({preventScroll:true}); }catch(e){} }
 }
 function bindSerieLog(root, pfx, iso, key, rerender, tick){
@@ -10847,22 +10818,7 @@ function focoIndice(day, iso, checkin){
   }
   return focoIdx;
 }
-function focoNavHtml(day, iso, checkin, fi){
-  const n = day.exercicios.length;
-  const chips = day.exercicios.map((b,k)=>{
-    const ex = exDoDia(b, iso, k), st = estadoEx(checkin, k, ex).status;
-    const cls = (k===fi?' on':'')+(st==="ok"?' ok':st==="parcial"?' part':st==="pulado"?' skip':'');
-    return '<button type="button" class="fc-dot'+cls+'" data-fcgo="'+k+'" aria-label="Exercício '+(k+1)+' de '+n+': '+escapeHtml(ex.nome)+(st==="ok"?', completo':st==="pulado"?', pulado':st==="parcial"?', encerrado antes':'')+'"'+(k===fi?' aria-current="step"':'')+'>'+(st==="ok"?ICON_CHECK:(k+1))+'</button>';
-  }).join("");
-  const ex = exDoDia(day.exercicios[fi], iso, fi), e = estadoEx(checkin, fi, ex);
-  const rep = (e.status !== "parcial" && e.status !== "pulado" && e.status !== "ok" && e.n > 0 && e.n < e.prev) ? '<button type="button" class="btn small ghost" data-fcrep="'+fi+'">Repetir '+e.sets[e.n-1].r+(faixaDeReps(ex.reps).unid==="s"?' s':' reps')+'</button>' : '';
-  const pos = 'Exercício '+(fi+1)+' de '+n+' · '+(e.status === "ok" ? 'completo' : e.status === "pulado" ? 'pulado' : e.status === "parcial" ? 'encerrado antes' : 'série '+Math.min(e.n+1, e.prev)+' de '+e.prev);
-  return '<nav class="fc-nav" aria-label="Exercícios do treino"><p class="fc-pos" id="fc-pos">'+pos+'</p><div class="fc-dots">'+chips+'</div>'+
-    (rep ? '<div class="fc-pager">'+rep+'</div>' : '')+'</nav>';
-}
-let sheetFresh = -1;   // v94 C4: índice do exercício cuja folha acabou de abrir (anima só nessa vez)
-const modoFolha = ()=> !!(window.matchMedia && matchMedia("(max-width:767px)").matches && typeof HTMLElement.prototype.showPopover === "function");
-const REST_PRESETS = [60, 90, 120, 180];
+const REST_PRESETS = [60, 90, 120];   // PR-21: 60, 90 e 120 s, como no protótipo
 /* v87 (I3): preferências de descanso — por aparelho (localStorage), com try/catch porque o navegador pode bloquear */
 function restPref(){ try{ const n = Number(localStorage.getItem("bff_rest_secs")); return REST_PRESETS.includes(n) ? n : 90; }catch(e){ return 90; } }
 function restAutoOn(){ try{ return localStorage.getItem("bff_rest_auto") !== "0"; }catch(e){ return true; } }
@@ -11300,15 +11256,6 @@ const TRAIL_ICONS = {
 
 let selectedTrailDay = null;
 
-/* mapa de fases — geometria da trilha sinuosa (coordenadas de design fixas,
-   independentes do zoom/tela; o wrapper rola horizontalmente se precisar) */
-const TRAIL_MARGIN_X = 26, TRAIL_AMP = 15, TRAIL_CENTER_Y = 46, TRAIL_CIRCLE_D = 40, TRAIL_MIN_W = 240;
-function trailNodeCenter(i, n, trailW){
-  const x = TRAIL_MARGIN_X + (i/(n-1)) * (trailW - TRAIL_MARGIN_X*2);
-  const y = TRAIL_CENTER_Y - Math.sin((i/(n-1)) * Math.PI*2) * TRAIL_AMP;
-  return {x, y};
-}
-
 function trailDayStatus(key, todayKey, iso, freezeUsedSet){
   const dateForKey = isoWeekDateForKey(key);
   const day = state.rotina[treinoKey(dateForKey)] || {nome:"—", ativo:false, exercicios:[]};
@@ -11330,67 +11277,31 @@ function trailDayStatus(key, todayKey, iso, freezeUsedSet){
 function renderWeekTrail(){
   const wrap = document.getElementById("week-trail");
   if(!wrap) return;
-  const outerWrap = wrap.parentElement; // .week-trail-wrap — largura real disponível no card
   const iso = todayISO();
   const todayKey = dayKeyFromISO(iso);
   if(!selectedTrailDay) selectedTrailDay = todayKey;
   const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
-  const iconByStatus = {done:TRAIL_ICONS.check, frozen:ic("snow"), lost:TRAIL_ICONS.x, rest:TRAIL_ICONS.moon, today:TRAIL_ICONS.dumbbell, future:TRAIL_ICONS.dumbbell};
-
-  const n = DAYS.length;
-  // a trilha preenche toda a largura disponível do card (nunca fica "encolhida" num canto);
-  // só usa uma largura mínima de design (e passa a rolar horizontalmente) em telas bem estreitas
-  const owCs = outerWrap ? getComputedStyle(outerWrap) : null;
-  const availableW = outerWrap ? outerWrap.clientWidth - parseFloat(owCs.paddingLeft) - parseFloat(owCs.paddingRight) : TRAIL_MIN_W;
-  const trailW = Math.max(TRAIL_MIN_W, availableW);
-  wrap.style.width = trailW+"px";
-  // em telas estreitas (320–375px) os 7 círculos encolhem em vez de empurrar o
-  // domingo pra fora da tela: o diâmetro acompanha o espaço entre os nós
-  const trailSpacing = (trailW - TRAIL_MARGIN_X*2) / (n-1);
-  const circleD = Math.max(28, Math.min(TRAIL_CIRCLE_D, Math.floor(trailSpacing - 3)));
-  // alvo de toque: em aparelho de toque a área do nó tem ao menos 44 px de largura (o círculo visível continua encolhendo; áreas vizinhas se sobrepõem só nas bordas)
-  const toqueMin = (window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 44 : 0;
-  const nodeW = Math.min(60, Math.max(toqueMin, Math.floor(trailSpacing)));
-  wrap.style.setProperty("--tc", circleD+"px");
-  const centers = DAYS.map((_,i)=> trailNodeCenter(i, n, trailW));
-
-  let connectorsHtml = "", nodesHtml = "";
-  DAYS.forEach((key,i)=>{
+  const GLIFO = {done:"✓", frozen:"🛡️", lost:"✕", future:"○"};
+  let letra = 0;
+  wrap.innerHTML = DAYS.map(key=>{
     const info = trailDayStatus(key, todayKey, iso, freezeUsedSet);
-    const isSelected = key === selectedTrailDay;
-    const pastRestClass = (info.status==="rest" && info.isPast) ? " past" : "";
-    const c = centers[i];
+    const sel = key === selectedTrailDay;
+    const cod = info.status === "rest" ? "–" : String.fromCharCode(65 + letra++);
     const rotuloSt = {done:"concluído", frozen:"congelado", lost:"perdido", today:"hoje", rest:"descanso", future:"ainda por vir"}[info.status] || info.status;
-    nodesHtml += '<div class="week-trail-node '+info.status+pastRestClass+(isSelected?' selected':'')+'" data-day="'+key+'" role="button" tabindex="0" aria-pressed="'+(isSelected?'true':'false')+'" aria-label="'+escapeHtml(DAY_FULL[key]+" — "+rotuloSt)+'" title="'+escapeHtml("Fase "+(i+1)+" · "+DAY_FULL[key])+'" style="left:'+(c.x-nodeW/2)+'px; width:'+nodeW+'px; top:'+(c.y-(circleD/2))+'px;">'+
-      '<div class="week-trail-circle">'+iconByStatus[info.status]+'</div>'+
+    return '<button type="button" class="week-trail-node '+info.status+((info.status==="rest" && info.isPast) ? " past" : "")+(sel?' selected':'')+'" data-day="'+key+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+escapeHtml(DAY_FULL[key]+" — "+rotuloSt)+'">'+
       '<span class="week-trail-lbl">'+DAY_LABEL[key]+'</span>'+
-    '</div>';
-    if(i < n-1){
-      const c2 = centers[i+1];
-      const dx = c2.x-c.x, dy = c2.y-c.y;
-      const len = Math.sqrt(dx*dx+dy*dy);
-      const ang = Math.atan2(dy,dx)*180/Math.PI;
-      let connClass = "";
-      if(info.status==="done" || info.status==="frozen") connClass = " lit";
-      else if(info.status==="rest" && info.isPast) connClass = " rest-lit-past";
-      else if(info.status==="rest") connClass = " rest-lit";
-      connectorsHtml += '<div class="week-trail-connector'+connClass+'" style="left:'+c.x+'px; top:'+c.y+'px; width:'+len.toFixed(1)+'px; transform:rotate('+ang.toFixed(2)+'deg);"></div>';
-    }
-  });
-  const maxY = Math.max(...centers.map(c=>c.y)) + (circleD/2) + 26; // círculo + rótulo abaixo
-  wrap.style.height = maxY+"px";
-  wrap.innerHTML = connectorsHtml + nodesHtml;
-  // clique ou Enter/Espaço; a trilha é redesenhada, então devolvemos o foco ao mesmo dia (sem rolar a tela)
-  const escolheDia = (node, viaTeclado)=>{
-    const k = node.dataset.day;
-    selectedTrailDay = k;
-    renderWeekTrail();
-    renderWeekTrailDetail();
-    if(viaTeclado){ const n2 = document.querySelector('#week-trail .week-trail-node[data-day="'+k+'"]'); if(n2) n2.focus({preventScroll:true}); }
-  };
+      '<span class="week-trail-circle" aria-hidden="true">'+cod+'</span>'+
+      '<span class="wst" aria-hidden="true">'+(GLIFO[info.status]||"")+'</span></button>';
+  }).join("");
+  // clique ou Enter/Espaço (botão nativo); a trilha é redesenhada, então devolvemos o foco ao mesmo dia (sem rolar a tela)
   wrap.querySelectorAll(".week-trail-node").forEach(node=>{
-    node.addEventListener("click", ()=>escolheDia(node, false));
-    node.addEventListener("keydown", ev=>{ if(ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); escolheDia(node, true); } });
+    node.addEventListener("click", ()=>{
+      const k = node.dataset.day, porTeclado = document.activeElement === node;
+      selectedTrailDay = k;
+      renderWeekTrail();
+      renderWeekTrailDetail();
+      if(porTeclado){ const n2 = document.querySelector('#week-trail .week-trail-node[data-day="'+k+'"]'); if(n2) n2.focus({preventScroll:true}); }
+    });
   });
 }
 
@@ -11417,8 +11328,8 @@ function treinoHojeCabecalhoHtml(day, iso, resDia, done){
 function telaLigadaLinhaHtml(){
   if(!wakeSuportado()) return '';
   const on = wakeLigada();
-  return '<div class="th-tela"><span class="th-tela-t"><i class="th-tela-d'+(on ? ' on' : '')+'" aria-hidden="true"></i><span role="status">'+(on ? 'A tela fica ligada durante o treino' : 'A tela pode apagar durante o treino')+'</span></span>'+
-    '<button type="button" class="link th-tela-b" id="th-tela" aria-pressed="'+on+'">'+(on ? 'Desligar' : 'Manter ligada')+'</button></div>';
+  return '<div class="th-tela"><span class="th-tela-t"><i class="th-tela-d'+(on ? ' on' : '')+'" aria-hidden="true"></i><span role="status">'+(on ? 'Tela acesa durante o treino' : 'Tela acesa desligada')+'</span></span>'+
+    '<button type="button" class="link th-tela-b" id="th-tela" aria-pressed="'+on+'">'+(on ? 'Desligar' : 'Ligar')+'</button></div>';
 }
 function renderWeekTrailDetail(){
   renderTreinoHoje();
@@ -11501,6 +11412,342 @@ document.addEventListener("click", (e)=>{
   renderWeekTrailDetail();
 });
 
+/* ============================================================
+   PR-21 · Treino › Plano igual ao protótipo v40: o corpo do exercício (tabela de séries com carga e repetições por linha),
+   o cartão "Treino de hoje" e o Foco compacto. A regra não muda: cada linha marcada vira uma série em checkins[dia].sets[idx]
+   (a ordem manda), a linha ainda não marcada é só rascunho na tela.
+   ============================================================ */
+const TR_TIPOS = [{c:"", n:"Normal", t:""}, {c:"a", n:"Aquecimento", t:"A", curto:"Aquec."}, {c:"d", n:"Drop", t:"▼"}, {c:"f", n:"Falha", t:"F"}];
+const trTipo = c=> TR_TIPOS.find(q=> q.c === (c || "")) || TR_TIPOS[0];
+const trDraft = {};    // "i:k" -> {kg, r, t, l}: a linha k do exercício i que ainda não foi marcada (some ao marcar)
+const trExtra = {};    // i -> linhas a mais pedidas com "+ série"
+const trComo = {};     // i -> "Como executar" aberto
+const trRq = {};       // i -> pergunta de esforço aberta no Foco (abre ao concluir o exercício)
+const trLimpa = i=> { Object.keys(trDraft).forEach(k=>{ if(k.split(":")[0] === String(i)) delete trDraft[k]; }); };
+const TR_IC = {
+  menos:'<path d="M5 12h14"/>', mais:'<path d="M5 12h14"/><path d="M12 5v14"/>', ok:'<path d="M20 6 9 17l-5-5"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>', raio:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  taca:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  repete:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/>', seta:'<path d="m6 9 6 6 6-6"/>', play:'<path d="M6 3l14 9-14 9z"/>'
+};
+const trIc = (n, s, w)=> '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="'+(n === "play" ? "currentColor" : "none")+'" stroke="currentColor" stroke-width="'+(w || 2)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TR_IC[n]+'</svg>';
+/* escala do esforço: 6–10 (padrão) ou 1–10; menor de idade nunca vê o 10 */
+const RPE_ESCALA_CHAVE = "ng_rpe_escala";
+function rpeEscalaCheia(){ try{ return localStorage.getItem(RPE_ESCALA_CHAVE) === "1"; }catch(e){ return false; } }
+function rpeLista(){ const min = rpeEscalaCheia() ? 1 : 6, max = menorDeIdade((state.perfil||{}).idade) ? 9 : 10; const o = []; for(let v = min; v <= max; v++) o.push(v); return o; }
+/* a última sessão ANTERIOR a "iso" em que o exercício foi registrado: {iso, c, sets} (sets = séries de trabalho) */
+function trAnterior(nome, iso){
+  const datas = Object.keys(state.checkins||{}).filter(d=> d < iso).sort().reverse();
+  for(const d of datas){
+    const c = state.checkins[d]; if(!c) continue;
+    const dia = state.rotina[c.dia || treinoKey(d)], lista = (dia && dia.exercicios) || [];
+    const idx = lista.findIndex((e,k)=> exDoDia(e, d, k).nome === nome);
+    if(idx < 0) continue;
+    const sets = setsDe(c, idx, lista[idx]);
+    if(sets.length) return {iso:d, c, sets};
+  }
+  return null;
+}
+/* o melhor desempenho (mais carga; em empate, mais repetições) de antes de hoje: base do selo "Recorde" */
+function trRecorde(nome, iso){
+  let m = null;
+  Object.keys(state.checkins||{}).forEach(d=>{
+    if(d >= iso) return;
+    const c = state.checkins[d]; if(!c) return;
+    const dia = state.rotina[c.dia || treinoKey(d)], lista = (dia && dia.exercicios) || [];
+    lista.forEach((e,k)=>{
+      if(exDoDia(e, d, k).nome !== nome) return;
+      setsDe(c, k, e).forEach(s=>{ const kg = cargaDaSerie(c, nome, s) || 0; if(!m || kg > m.kg || (kg === m.kg && s.r > m.r)) m = {kg, r:s.r}; });
+    });
+  });
+  return m;
+}
+/* as linhas do exercício: as séries já marcadas e, depois, as que faltam (previstas + extras) com o valor que a pessoa digitou ou o da linha de cima */
+function trLinhas(i, ex, c, e, ant){
+  const lado = ladoDe(ex.nome), rows = [];
+  let ult = null;
+  e.todas.forEach((s,k)=>{
+    const kg = cargaDaSerie(c, ex.nome, s) || 0;
+    rows.push({k, feito:true, kg, kgp:s.kg, r:s.r, t:s.t || "", l:s.l || ""});
+    if(!ehAquecimento(s)) ult = {kg, r:s.r};
+  });
+  if(!ult){ const a0 = ant && ant.sets[0], kgDia = cargaDaSerie(c, ex.nome, null) || 0; ult = a0 ? {kg: kgDia || cargaDaSerie(ant.c, ex.nome, a0) || 0, r:a0.r} : {kg:kgDia, r:alvoReps(ex, [])}; }   // sem série hoje: a carga do dia, senão a da última vez
+  const pend = Math.max(0, e.prev - e.n) + (trExtra[i] || 0);
+  for(let p = 0; p < pend; p++){
+    const k = rows.length, d = trDraft[i+":"+k] || {};
+    const kg = d.kg != null ? d.kg : ult.kg, r = d.r != null ? d.r : ult.r;
+    rows.push({k, feito:false, kg, r, t:d.t || "", l:lado ? (d.l || "") : ""});
+    if(d.t !== "a") ult = {kg, r};
+  }
+  return rows;
+}
+const trNum = (v, dec)=> { const n = Number(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) ? (dec ? Math.round(n*100)/100 : Math.round(n)) : NaN; };
+function trAnteriorTxt(ant, ex, wi){
+  if(!ant) return "";
+  const s = ant.sets[Math.min(wi, ant.sets.length-1)], kg = cargaDaSerie(ant.c, ex.nome, s);
+  return (kg ? fmtKg(kg)+" kg × " : "")+s.r+(faixaDeReps(ex.reps).unid === "s" ? " s" : "");
+}
+/* o passo de carga/repetições (− campo +). xl = o do Foco */
+function trFsFor(kg, len, xl){ return xl ? (kg ? (len > 5 ? 15 : len > 4 ? 18 : len > 3 ? 22 : len > 2 ? 28 : 38) : (len > 2 ? 28 : 38)) : (kg ? (len > 5 ? 15 : len > 4 ? 17 : 20) : (len > 2 ? 17 : 20)); }
+function trStepHtml(k, campo, val, o){
+  const kg = campo === "kg", n = k+1, tx = String(val), fs = trFsFor(kg, tx.length, false), fsx = trFsFor(kg, tx.length, true);
+  const rot = kg ? "Carga da série "+n+", em quilos" : (o.seg ? "Segundos" : "Repetições")+" da série "+n;
+  const pas = kg ? 2.5 : 1, sz = o.xl ? 16 : 14;
+  return '<div class="tr-stp'+(o.xl ? ' xl' : '')+'" data-row="'+k+'" data-campo="'+campo+'">'+
+    '<button type="button" data-trstep="'+(-pas)+'" aria-label="Diminuir '+(kg ? 'carga' : (o.seg ? 'segundos' : 'repetições'))+' da série '+n+'">'+trIc("menos", sz, 2.6)+'</button>'+
+    '<input class="tr-numin" type="text" autocomplete="off" '+(kg ? 'inputmode="decimal" data-ngkb="dec" data-ngkb-step="2.5" min="0" max="1000"' : 'inputmode="numeric" data-ngkb="int" min="1" max="999"')+' data-trin="'+campo+'" data-row="'+k+'"'+(o.atual ? (kg ? ' data-slkg' : ' data-slin') : '')+' aria-label="'+rot+'" value="'+escapeHtml(tx)+'" style="font-size:'+(o.xl ? fsx : fs)+'px">'+
+    '<button type="button" data-trstep="'+pas+'" aria-label="Aumentar '+(kg ? 'carga' : (o.seg ? 'segundos' : 'repetições'))+' da série '+n+'">'+trIc("mais", sz, 2.6)+'</button></div>';
+}
+function trLadoBotoes(k, l, big){
+  return ['d','e'].map(x=> '<button type="button" class="tr-lado'+(l === x ? ' on' : '')+'" data-trlado="'+x+'" data-row="'+k+'" aria-pressed="'+(l === x)+'" aria-label="Lado '+(x === "d" ? "direito" : "esquerdo")+' da série '+(k+1)+'">'+(x === "d" ? "D · Direito" : "E · Esquerdo")+'</button>').join("");
+}
+function trLinhaHtml(i, ex, r, o){
+  const n = r.k+1, ty = trTipo(r.t), agora = o.atual === r.k, uni = !!o.lado, seg = o.seg;
+  const dica = o.prevTxt && agora ? '<button type="button" class="tr-prev" data-trprev="'+r.k+'" aria-label="Usar o valor da última vez: '+escapeHtml(o.prevTxt)+'">Anterior: '+escapeHtml(o.prevTxt)+' · <b>usar</b></button>' : '';
+  const pr = r.feito && !ehAquecimento(r) && o.rec && (r.kg > o.rec.kg || (r.kg === o.rec.kg && r.r > o.rec.r))
+    ? '<span class="tr-pr">'+trIc("taca", 13, 2.4)+'Recorde '+(r.kg > o.rec.kg ? '+'+fmtKg(r.kg - o.rec.kg)+' kg' : '+'+(r.r - o.rec.r)+(seg ? ' s' : ' reps'))+'</span>' : '';
+  return '<div class="tr-row'+(r.feito ? ' feito' : '')+(agora ? ' agora' : '')+(uni ? ' uni' : '')+'" data-trrow="'+r.k+'">'+
+    '<button type="button" class="tr-tbtn" data-trtipo="'+r.k+'" aria-label="Série '+n+', tipo '+ty.n.toLowerCase()+'. Toque para trocar o tipo."><span class="tr-tchip t-'+(r.t || "n")+(ty.t ? ' tipado' : '')+'">'+(ty.t || n)+'</span></button>'+
+    trStepHtml(r.k, "kg", fmtKg(r.kg), {atual:agora, seg})+trStepHtml(r.k, "r", r.r, {atual:agora, seg})+
+    (uni ? '<span class="tr-lados">'+trLadoBotoes(r.k, r.l)+'</span>'
+         : '<button type="button" class="tr-ck'+(r.feito ? ' on' : '')+'" '+(agora ? 'data-slok ' : '')+'data-trok="'+r.k+'" aria-pressed="'+r.feito+'" aria-label="Registrar série '+n+'">'+trIc("ok", 18, 3)+'</button>')+
+    dica+pr+'</div>';
+}
+function trRpeHtml(i, c, titulo){
+  const vs = rpeLista(), atual = (c && c.rpe && c.rpe[i] != null) ? Number(c.rpe[i]) : null;
+  return '<div class="tr-blk"><span class="tr-lin"><span class="tr-eye">'+titulo+'</span><button type="button" class="link tr-esc" data-trrpe-esc>Escala '+(rpeEscalaCheia() ? '1–10' : '6–10')+' · trocar</button></span>'+
+    '<div class="tr-sg rpe" style="--cols:'+Math.min(5, vs.length)+'" role="group" aria-label="Esforço RPE">'+vs.map(v=> '<button type="button" data-trrpe="'+v+'" aria-pressed="'+(atual === v)+'"><span>'+v+'</span></button>').join("")+'</div></div>';
+}
+function trDescansoHtml(){
+  const pref = restPref();
+  return '<div class="tr-blk"><span class="tr-eye">Descanso</span><div class="tr-sg" style="--cols:3" role="group" aria-label="Descanso, em segundos">'+
+    REST_PRESETS.map(s=> '<button type="button" data-restpre="'+s+'" aria-pressed="'+(s === pref)+'"><span>'+s+' s</span></button>').join("")+'</div>'+restAutoHtml()+'</div>';
+}
+/* "+ série", "− série", "Pular exercício" e "Repetir": iguais na Lista e no Foco */
+function trAcoesHtml(i, ex, e, rows, foco){
+  const fim = e.status === "pulado" || e.status === "parcial";
+  const pend = rows.filter(r=> !r.feito).length, podeTirar = (trExtra[i] || 0) > 0 && pend > 0;
+  const ult = e.todas.length ? rows[e.todas.length-1] : null, podeRepetir = !!(ult && pend > 0 && !fim);
+  const rotulo = fim ? "Desfazer: voltar ao exercício" : e.n === 0 ? "Pular exercício" : "Encerrar aqui";
+  const prevL = ladoDe(ex.nome);
+  const maisMenos = '<span class="tr-pm"><button type="button" class="link" data-tradd>+ série</button><button type="button" class="link tr-menos" data-trdel aria-disabled="'+(!podeTirar)+'">− série</button></span>';
+  const pular = e.status === "ok" ? '<span></span>' : '<button type="button" class="link tr-pula" data-trskip>'+rotulo+'</button>';
+  const rep = '<button type="button" class="btn tr-rep" data-trrep aria-disabled="'+(!podeRepetir)+'" aria-label="'+(podeRepetir ? 'Registrar a próxima série repetindo a anterior: '+(ult.kg ? fmtKg(ult.kg)+' quilos, ' : '')+ult.r+' repetições' : 'Repetir série anterior (indisponível: registre uma série primeiro)')+'">'+trIc("repete", 15)+(podeRepetir ? 'Repetir '+(ult.kg ? fmtKg(ult.kg)+' kg × '+ult.r : ult.r+(faixaDeReps(ex.reps).unid === "s" ? ' s' : ' reps')) : 'Repetir série anterior')+'</button>';
+  return foco ? '<div class="tr-fim foco">'+pular+maisMenos+rep+'</div>' : { maisMenos, fim:'<div class="tr-fim">'+pular+rep+'</div>' };
+}
+function trMetaTxt(ex, ant){
+  const f = faixaDeReps(ex.reps);
+  return (ex.trocado ? 'trocado hoje · ' : '')+ex.series+' × '+ex.reps+(ant ? ' · última vez: '+trAnteriorTxt(ant, ex, 0) : '');
+}
+/* corpo do exercício aberto na Lista */
+function trCorpoListaHtml(i, ex, c, iso, e, rows, ant){
+  const f = faixaDeReps(ex.reps), seg = f.unid === "s", lado = ladoDe(ex.nome), rec = trRecorde(ex.nome, iso);
+  const atual = rows.findIndex(r=> !r.feito);
+  const sug = atual >= 0 ? sugestaoProgressao(ex.nome) : null;
+  const alt = alternativasDoDia(ex, iso, i);
+  const como = trComo[i] ? '<div class="tr-como">'+(EXERCISE_GUIDE[ex.nome] ? guiaCorpoHtml(ex.nome) : '<p class="tr-vazio">Sem instruções para este exercício.</p>')+
+    (ex.nota ? '<div class="qc-note">'+ICON_TIP+'<span>'+escapeHtml(ex.nota)+'</span></div>' : '')+
+    (alt.length ? '<div class="qc-alt"><span class="qc-alt-label">'+ICON_SWAP+(ex.trocado ? 'Trocar por' : 'Variações — toque para trocar hoje')+'</span>'+altChipsHtml(alt, i, ex)+'</div>' : altSemLivreHtml(ex, alt, ''))+permBtnHtml(i, ex)+'</div>' : '';
+  const cab = '<div class="tr-th"><span>Sér.</span><span>Carga (kg)</span><span>'+(seg ? 'Seg' : 'Reps')+'</span><span>'+(lado ? '' : 'Feita')+'</span></div>';
+  const linhas = rows.map(r=> trLinhaHtml(i, ex, r, {atual, lado, seg, rec, prevTxt: r.k === atual && !(e.status === "pulado" || e.status === "parcial") ? trAnteriorTxt(ant, ex, rows.slice(0, r.k).filter(x=> x.t !== "a").length) : ""})).join("");
+  const a = trAcoesHtml(i, ex, e, rows, false);
+  let h = '<div class="tr-btns"><a class="btn tr-bt" href="'+youtubeSearchUrl(ex.nome)+'" target="_blank" rel="noopener noreferrer" title="Buscar vídeo de execução no YouTube">'+trIc("play", 15)+'Vídeo</a>'+
+    '<button type="button" class="btn tr-bt'+(trComo[i] ? ' on' : '')+'" data-trcomo="'+i+'" aria-pressed="'+!!trComo[i]+'">'+trIc("info", 15)+'Como executar</button></div>'+como;
+  if(sug) h += '<div class="tr-sug">'+trIc("raio", 16)+'<span>Sugestão: '+fmtKg(sug.sugerido)+' kg × '+escapeHtml(String(ex.reps))+'. '+escapeHtml(sug.texto.charAt(0).toUpperCase()+sug.texto.slice(1))+'.</span><button type="button" class="btn" data-trsug="'+sug.sugerido+'">Usar</button></div>';
+  h += '<div class="tr-tab" role="group" aria-label="Séries">'+cab+linhas+'</div>'+
+    '<div class="tr-leg"><span>Toque no nº da série para marcar: A aquecimento · ▼ drop · F falha</span>'+a.maisMenos+'</div>'+
+    '<div class="tr-cfg">'+trRpeHtml(i, c, "Esforço RPE")+trDescansoHtml()+'</div>'+a.fim;
+  if(e.status === "parcial" || e.status === "pulado") h += trMotivosHtml(i, c, e);
+  return h;
+}
+function trMotivosHtml(i, c, e){
+  const m = (c && c.motivo && c.motivo[i]) || null;
+  return '<div class="sl-motivos" role="group" aria-label="Motivo (opcional)"><span class="sl-mlab">'+(e.status === "parcial" ? 'Encerrado aqui' : 'Pulado')+' — motivo (opcional):</span>'+
+    Object.keys(MOTIVOS_ENCERRAR).map(k=>'<button type="button" class="sl-mot'+(m === k ? ' on' : '')+'" data-slmot="'+k+'" aria-pressed="'+(m === k)+'">'+MOTIVOS_ENCERRAR[k]+'</button>').join("")+'</div>';
+}
+/* Foco: o exercício escolhido nas pílulas, uma linha por vez, em tamanho grande */
+function trFocoHtml(day, iso, c, fi){
+  const exs = day.exercicios, n = exs.length;
+  const pills = exs.map((b,k)=>{
+    const x = exDoDia(b, iso, k), st = estadoEx(c, k, x).status;
+    return '<button type="button" class="'+(st === "ok" ? 'done' : '')+'" data-fcgo="'+k+'" aria-pressed="'+(k === fi)+'" aria-label="Exercício '+(k+1)+': '+escapeHtml(x.nome)+(st === "ok" ? ' (concluído)' : st === "pulado" ? ' (pulado)' : st === "parcial" ? ' (encerrado antes)' : '')+'"'+(k === fi ? ' aria-current="step"' : '')+(st === "pulado" ? ' style="opacity:.5"' : '')+'><span>'+(k+1)+'</span>'+(st === "ok" ? trIc("ok", 14, 3.2) : '')+'</button>';
+  }).join("");
+  const ex = exDoDia(exs[fi], iso, fi), e = estadoEx(c, fi, ex), ant = trAnterior(ex.nome, iso), rows = trLinhas(fi, ex, c, e, ant);
+  const seg = faixaDeReps(ex.reps).unid === "s", lado = ladoDe(ex.nome), atual = rows.findIndex(r=> !r.feito), fim = e.status === "pulado" || e.status === "parcial";
+  let corpo;
+  if(fim){
+    corpo = '<div class="tr-focard skip"><span class="tr-fres"><span class="tr-fnome">'+escapeHtml(ex.nome)+'</span><span class="tr-fsub">'+(e.status === "parcial" ? 'Encerrado aqui · '+e.n+' série'+(e.n === 1 ? '' : 's')+' registrada'+(e.n === 1 ? '' : 's')+'. Ele continua na sua rotina.' : 'Pulado por hoje. Ele continua na sua rotina.')+'</span></span>'+
+      '<button type="button" class="btn tr-fbtn" data-trskip>Desfazer: voltar ao exercício</button>'+trMotivosHtml(fi, c, e)+'</div>';
+  } else if(atual < 0){
+    const prox = proximoExPendente(iso, fi), v = (c && c.rpe && c.rpe[fi] != null) ? Number(c.rpe[fi]) : null, aberto = !!trRq[fi];
+    corpo = '<div class="tr-focard ok"><span class="tr-fres"><span class="tr-fch">'+trIc("ok", 20, 3.2)+'</span><span class="tr-fres-t"><span class="tr-fnome">'+escapeHtml(ex.nome)+'</span><span class="tr-fsub">Exercício concluído · '+e.n+' de '+e.prev+' séries</span></span></span>'+
+      '<button type="button" class="tr-rqb" data-trrq="'+fi+'" aria-expanded="'+aberto+'" aria-controls="rq-body"><span class="tx">'+(aberto ? 'Como foi o esforço neste exercício?' : v ? 'Esforço registrado' : 'Registrar esforço · opcional')+'</span>'+(!aberto && v ? '<span class="rv">RPE '+v+'</span>' : '')+'<span class="cv">'+trIc("seta", 18, 2.2)+'</span></button>'+
+      '<div id="rq-body" class="tr-rq'+(aberto ? '' : ' closed')+'"><div class="in">'+trRpeHtml(fi, c, "Esforço RPE · opcional")+'</div></div>'+
+      (prox >= 0 ? '<button type="button" class="btn tr-fbtn acc" data-fcgo="'+prox+'">Próximo exercício</button>' : '<p class="tr-fsub">'+(day && state.checkins[iso] && state.checkins[iso].concluido ? 'Treino fechado. O resumo está logo abaixo.' : 'Séries todas no caderno. Falta só fechar o treino.')+'</p>')+'</div>';
+  } else {
+    const r = rows[atual], pas = trAcoesHtml(fi, ex, e, rows, true);
+    corpo = '<div class="tr-focard"><div class="tr-fhead"><span class="tr-eye acc">Exercício '+(fi+1)+' de '+n+' · série '+(atual+1)+' de '+rows.length+'</span>'+
+      '<h3 class="tr-fnome">'+escapeHtml(ex.nome)+'</h3><span class="tr-meta">'+escapeHtml(trMetaTxt(ex, ant))+'</span>'+
+      '<span class="tr-dots" aria-hidden="true">'+rows.map(x=> '<i class="'+(x.feito ? 'on' : x.k === atual ? 'now' : '')+'"></i>').join("")+'</span></div>'+
+      '<div class="tr-fgrid"><div><span class="tr-eye c">Carga (kg)</span>'+trStepHtml(atual, "kg", fmtKg(r.kg), {atual:true, xl:true, seg})+'</div><div><span class="tr-eye c">'+(seg ? 'Seg' : 'Reps')+'</span>'+trStepHtml(atual, "r", r.r, {atual:true, xl:true, seg})+'</div></div>'+
+      '<div class="tr-sg tipo" style="--cols:4" role="group" aria-label="Tipo da série">'+TR_TIPOS.map(q=> '<button type="button" class="t-'+(q.c || "n")+'" data-sltipo="'+q.c+'" data-trtiposet="'+q.c+'" aria-pressed="'+((r.t || "") === q.c)+'"><span>'+(q.curto || q.n)+'</span></button>').join("")+'</div>'+
+      (ant && trAnteriorTxt(ant, ex, rows.slice(0, atual).filter(x=> x.t !== "a").length) ? '<button type="button" class="link tr-prev foco" data-trprev="'+atual+'" aria-label="Usar o valor da última vez">Anterior: '+escapeHtml(trAnteriorTxt(ant, ex, rows.slice(0, atual).filter(x=> x.t !== "a").length))+' · <b>usar</b></button>' : '')+
+      (lado ? '<div class="tr-lados foco">'+trLadoBotoes(atual, r.l)+'</div>'
+            : '<button type="button" class="tr-feita" data-slok data-trok="'+atual+'" aria-label="Registrar série '+(atual+1)+'">'+trIc("ok", 20, 3)+'<span>Série feita</span></button>')+
+      trDescansoHtml()+pas+'</div>';
+  }
+  return '<div class="tr-foco"><div class="tr-pills" style="--cols:'+Math.min(n, 8)+'" role="group" aria-label="Exercícios">'+pills+'</div>'+corpo+'</div>';
+}
+/* exercício na Lista: cabeçalho (nº, nome, meta, contagem) e, aberto, o corpo */
+function trItemListaHtml(i, ex, c, iso, aberto){
+  const e = estadoEx(c, i, ex), ant = trAnterior(ex.nome, iso), rows = aberto ? trLinhas(i, ex, c, e, ant) : null;
+  const ok = e.status === "ok", pul = e.status === "pulado";
+  return '<li class="qc tr-ex'+(ok ? ' done' : '')+(e.status === "parcial" ? ' part' : '')+(pul ? ' skip' : '')+(aberto ? ' acc' : '')+'" data-qi="'+i+'" data-qper="1" data-noswipe>'+
+    '<button type="button" class="qc-head tr-cab" data-qacc="'+i+'" aria-expanded="'+aberto+'" aria-controls="qc-corpo-'+i+'">'+
+      '<span class="tr-n'+(ok ? ' ok' : '')+'" aria-hidden="true">'+(ok ? trIc("ok", 16, 3.2) : '<b>'+(i+1)+'</b>')+'</span>'+
+      '<span class="tr-id"><span class="tr-nome" title="'+escapeHtml(ex.nome)+'"><span class="qc-name">'+escapeHtml(ex.nome)+'</span>'+(ladoDe(ex.nome) ? '<em class="tr-tag">Unilateral</em>' : '')+(pul ? '<em class="tr-tag warn">Pulado</em>' : e.status === "parcial" ? '<em class="tr-tag warn">Encerrado</em>' : '')+'</span><span class="tr-meta">'+escapeHtml(trMetaTxt(ex, ant))+'</span></span>'+
+      '<span class="tr-cnt"><b'+(ok ? ' class="ok"' : '')+'>'+e.n+'/'+e.prev+'</b><span class="tr-reg">Registrar'+trIc("seta", 14)+'</span></span></button>'+
+    (aberto ? '<div class="qc-corpo tr-corpo" id="qc-corpo-'+i+'"><div class="sl tr-sl" data-sl="'+i+'" data-pfx="qc">'+avisoSerieHtml()+trCorpoListaHtml(i, ex, c, iso, e, rows, ant)+'</div></div>' : '')+
+  '</li>';
+}
+/* eventos das séries (Lista e Foco) */
+function trBind(root, iso, key, rerender){
+  root.querySelectorAll('.sl[data-pfx="qc"], .tr-foco').forEach(box=>{
+    const foco = box.classList.contains("tr-foco");
+    const i = foco ? focoIdx : Number(box.dataset.sl);
+    const dayObj = state.rotina[key], base = dayObj && dayObj.exercicios && dayObj.exercicios[i];
+    if(!base) return;
+    const ex = exDoDia(base, iso, i), seg = faixaDeReps(ex.reps).unid === "s", lado = ladoDe(ex.nome);
+    const ctx = ()=>{ const c = state.checkins[iso], e = estadoEx(c, i, ex), ant = trAnterior(ex.nome, iso); return {c, e, ant, rows: trLinhas(i, ex, c, e, ant)}; };
+    const act = (tipo, arg, anchor)=> acaoSerie(tipo, iso, key, i, arg, anchor || box, null, null);
+    const refaz = (sel)=>{ if(sel) focoPendente = {pfx:"qc", i, sel, ate: Date.now()+1500, foco}; rerender(); aplicaFocoPendente(); };
+    const dado = r=> ({r:r.r, kg:r.kg || null, t:r.t || "", l:r.l || ""});
+    const rowEl = k=> box.querySelector('[data-trrow="'+k+'"]') || box;
+    /* grava no rascunho (linha ainda não marcada) ou direto na série (linha já marcada) */
+    const muda = (k, patch, sel)=>{
+      const { e, rows } = ctx(), r = rows[k]; if(!r) return;
+      if(r.feito){
+        const n = Object.assign({}, r, patch);
+        focoPendente = sel ? {pfx:"qc", i, sel, ate: Date.now()+1500, foco} : null;
+        act("editar", {k, r:n.r, kg:(("kg" in patch) ? patch.kg : r.kgp) || null, t:n.t, l:n.l}, null);   // a carga que a linha só herda do dia não vira carga própria ao mudar outro campo
+      } else { trDraft[i+":"+k] = Object.assign({}, trDraft[i+":"+k], patch); }
+    };
+    const patchaCascata = ()=>{   // linhas de baixo que ainda não têm valor próprio acompanham a de cima, sem redesenhar a tela com um campo em foco
+      const { rows } = ctx();
+      box.querySelectorAll(".tr-numin").forEach(inp=>{
+        const r = rows[Number(inp.dataset.row)]; if(!r || r.feito || document.activeElement === inp) return;
+        const v = inp.dataset.trin === "kg" ? fmtKg(r.kg) : String(r.r);
+        if(inp.value !== v) inp.value = v;
+      });
+    };
+    box.querySelectorAll(".tr-numin").forEach(inp=>{
+      const k = Number(inp.dataset.row), campo = inp.dataset.trin;
+      const le = ()=> campo === "kg" ? trNum(inp.value, true) : trNum(inp.value, false);
+      const valido = v=> campo === "kg" ? (isFinite(v) && v >= 0 && v <= 1000) : (isFinite(v) && v >= 1 && v <= 999);
+      inp.addEventListener("input", ()=>{
+        inp.style.fontSize = trFsFor(campo === "kg", inp.value.length, !!inp.closest(".tr-stp.xl"))+"px";   // valor longo (102,5) cabe no campo
+        const r = ctx().rows[k]; if(!r || r.feito) return;   // linha já marcada: só vale quando a pessoa termina (change)
+        const v = le(); if(valido(v)){ trDraft[i+":"+k] = Object.assign({}, trDraft[i+":"+k], campo === "kg" ? {kg:v} : {r:v}); patchaCascata(); }
+      });
+      inp.addEventListener("change", ()=>{
+        const v = le(); if(!valido(v)){ rerender(); return; }
+        const r = ctx().rows[k]; if(!r) return;
+        if(r.feito) muda(k, campo === "kg" ? {kg:v} : {r:v}, null); else { trDraft[i+":"+k] = Object.assign({}, trDraft[i+":"+k], campo === "kg" ? {kg:v} : {r:v}); patchaCascata(); }
+      });
+      inp.addEventListener("keydown", (ev)=>{ if(ev.key === "Enter"){ ev.preventDefault(); inp.blur(); const ok = box.querySelector("[data-slok]"); if(ok && !inp.closest(".tr-row.feito")) ok.click(); } });
+    });
+    box.querySelectorAll("[data-trstep]").forEach(b=> b.addEventListener("click", ()=>{
+      const wrap = b.closest(".tr-stp"), k = Number(wrap.dataset.row), campo = wrap.dataset.campo, { rows } = ctx(), r = rows[k]; if(!r) return;
+      const passo = Number(b.dataset.trstep);
+      const novo = campo === "kg" ? Math.max(0, Math.min(1000, Math.round((r.kg + passo)*10)/10)) : Math.max(1, Math.min(999, r.r + passo));
+      hapticPulse(6);
+      muda(k, campo === "kg" ? {kg:novo} : {r:novo}, '[data-trstep="'+b.dataset.trstep+'"][data-row="'+k+'"]');
+      if(!r.feito){ const inp = wrap.querySelector(".tr-numin"); inp.value = campo === "kg" ? fmtKg(novo) : String(novo); patchaCascata(); }
+    }));
+    box.querySelectorAll("[data-trtipo]").forEach(b=> b.addEventListener("click", ()=>{
+      const k = Number(b.dataset.trtipo), r = ctx().rows[k]; if(!r) return;
+      const prox = TR_TIPOS[(TR_TIPOS.findIndex(q=> q.c === (r.t || "")) + 1) % TR_TIPOS.length].c;
+      hapticPulse(6);
+      if(r.feito) muda(k, {t:prox}, '[data-trtipo="'+k+'"]'); else { muda(k, {t:prox}); refaz('[data-trtipo="'+k+'"]'); }
+    }));
+    box.querySelectorAll("[data-trtiposet]").forEach(b=> b.addEventListener("click", ()=>{
+      const { rows } = ctx(), k = rows.findIndex(r=> !r.feito); if(k < 0) return;
+      muda(k, {t:b.dataset.trtiposet}); hapticPulse(6); refaz('[data-trtiposet="'+b.dataset.trtiposet+'"]');
+    }));
+    /* marcar a linha: registra as que faltam até ela, em ordem, com o que está escrito em cada uma */
+    const marca = (k, extra, anchor)=>{
+      const { e, rows } = ctx(), ini = e.todas.length;
+      if(k < ini) return;
+      for(let j = ini; j < k; j++){ const x = Object.assign({}, rows[j]); registrarSerie(iso, key, i, dado(x)); }
+      const r = Object.assign({}, rows[k], extra || {});
+      if(!(r.r >= 1 && r.r <= 999)){ showToast("Digite quantas você fez (de 1 a 999)."); return; }
+      for(let j = ini; j <= k; j++) delete trDraft[i+":"+j];
+      focoPendente = {pfx:"qc", i, sel:"[data-slok]", ate: Date.now()+1500, foco};   // depois de marcar, o foco segue para o botão da próxima linha
+      act("registrar", dado(r), anchor);
+    };
+    box.querySelectorAll("[data-trok]").forEach(b=> b.addEventListener("click", ()=>{
+      const k = Number(b.dataset.trok), r = ctx().rows[k]; if(!r) return;
+      if(r.feito){ trLimpa(i); delete rpeSkip[i]; focoPendente = {pfx:"qc", i, sel:'[data-trok="'+k+'"]', ate: Date.now()+1500, foco}; act("remover", k, b); }
+      else marca(k, null, b);
+    }));
+    box.querySelectorAll("[data-trlado]").forEach(b=> b.addEventListener("click", ()=>{
+      const k = Number(b.dataset.row), l = b.dataset.trlado, r = ctx().rows[k]; if(!r) return;
+      if(!r.feito) marca(k, {l}, b);
+      else if(r.l === l){ trLimpa(i); act("remover", k, b); }
+      else muda(k, {l}, '[data-trlado="'+l+'"][data-row="'+k+'"]');
+    }));
+    box.querySelectorAll("[data-trprev]").forEach(b=> b.addEventListener("click", ()=>{
+      const { ant, rows } = ctx(), k = Number(b.dataset.trprev), r = rows[k]; if(!r || !ant) return;
+      const wi = rows.slice(0, k).filter(x=> x.t !== "a").length, s = ant.sets[Math.min(wi, ant.sets.length-1)];
+      trDraft[i+":"+k] = Object.assign({}, trDraft[i+":"+k], {kg: cargaDaSerie(ant.c, ex.nome, s) || 0, r:s.r});
+      hapticPulse(6); refaz('[data-trprev="'+k+'"]');
+    }));
+    const sug = box.querySelector("[data-trsug]"); if(sug) sug.addEventListener("click", ()=>{
+      const kg = Number(sug.dataset.trsug), { rows } = ctx();
+      rows.forEach(r=>{ if(!r.feito) trDraft[i+":"+r.k] = Object.assign({}, trDraft[i+":"+r.k], {kg}); });
+      hapticPulse(8); refaz('[data-trsug]');
+    });
+    const mais = box.querySelector("[data-tradd]"); if(mais) mais.addEventListener("click", ()=>{ trExtra[i] = (trExtra[i] || 0) + 1; hapticPulse(6); refaz("[data-tradd]"); });
+    const menos = box.querySelector("[data-trdel]"); if(menos) menos.addEventListener("click", ()=>{
+      if(menos.getAttribute("aria-disabled") === "true") return;
+      delete trDraft[i+":"+(ctx().rows.length-1)]; trExtra[i] = Math.max(0, (trExtra[i] || 0) - 1); hapticPulse(6); refaz("[data-trdel]");
+    });
+    const rep = box.querySelector("[data-trrep]"); if(rep) rep.addEventListener("click", ()=>{
+      if(rep.getAttribute("aria-disabled") === "true") return;
+      const { e, rows } = ctx(), ult = e.todas.length ? rows[e.todas.length-1] : null, k = rows.findIndex(r=> !r.feito); if(!ult || k < 0) return;
+      const r = {r:ult.r, kg:ult.kg || null, t:(ult.t && ult.t !== "a") ? ult.t : "", l: lado ? proximoLado(e.todas) : ""};
+      for(let j = e.todas.length; j <= k; j++) delete trDraft[i+":"+j];
+      focoPendente = {pfx:"qc", i, sel:"[data-trrep]", ate: Date.now()+1500, foco};
+      act("registrar", r, rep);
+    });
+    const pula = box.querySelector("[data-trskip]"); if(pula) pula.addEventListener("click", ()=>{
+      const { e } = ctx();
+      if(e.status === "pulado" || e.status === "parcial") act("retomar", null, pula); else if(e.n === 0) act("pular", null, pula); else act("encerrar", null, pula);
+    });
+    const como = box.querySelector("[data-trcomo]"); if(como) como.addEventListener("click", ()=>{ trComo[i] = !trComo[i]; refaz('[data-trcomo="'+i+'"]'); });
+    box.querySelectorAll("[data-trrpe]").forEach(b=> b.addEventListener("click", ()=>{
+      const v = Number(b.dataset.trrpe), cur = state.checkins[iso] && state.checkins[iso].rpe && state.checkins[iso].rpe[i];
+      const novo = Number(cur) === v ? null : v;
+      saveRPE(iso, i, novo); rpeMarcaIntro(); hapticPulse(8);
+      if(foco && novo != null && trRq[i]) setTimeout(()=>{ delete trRq[i]; if(document.getElementById("week-trail-detail")) renderWeekTrailDetail(); }, 750);
+      refaz('[data-trrpe="'+v+'"]');
+    }));
+    const esc = box.querySelector("[data-trrpe-esc]"); if(esc) esc.addEventListener("click", ()=>{
+      const nova = !rpeEscalaCheia();
+      try{ localStorage.setItem(RPE_ESCALA_CHAVE, nova ? "1" : "0"); }catch(e){}
+      if(!nova){ const rp = (state.checkins[iso] && state.checkins[iso].rpe) || {}; Object.keys(rp).forEach(x=>{ if(Number(rp[x]) > 0 && Number(rp[x]) < 6) saveRPE(iso, Number(x), null); }); }
+      refaz("[data-trrpe-esc]");
+    });
+    const rq = box.querySelector("[data-trrq]"); if(rq) rq.addEventListener("click", ()=>{ trRq[i] = !trRq[i]; refaz("[data-trrq]"); });
+    box.querySelectorAll("[data-slmot]").forEach(b=> b.addEventListener("click", ()=> act("motivo", b.dataset.slmot, b)));
+  });
+}
+
+function trSegHtml(){
+  const f = vistaTreino() === "foco";
+  return '<div class="seg seg-slide fc-seg" role="group" aria-label="Modo de registro"><button type="button" data-vista="lista" class="'+(f ? '' : 'active')+'" aria-pressed="'+(!f)+'">Lista</button><button type="button" data-vista="foco" class="'+(f ? 'active' : '')+'" aria-pressed="'+f+'">Foco</button></div>';
+}
+
 function renderTreinoHoje(){
   const el = document.getElementById("week-trail-detail");
   if(!el) return;
@@ -11533,102 +11780,11 @@ function renderTreinoHoje(){
       const p0 = day.exercicios.findIndex((b,k)=>{ const st0 = estadoEx(checkin, k, exDoDia(b, iso, k)).status; return st0 !== "ok" && st0 !== "pulado"; });
       qcAbertos.clear(); if(p0 >= 0) qcAbertos.add(p0);
     }
-    const itemHtml = (exBase,i,foco)=>{
-      const ex = exDoDia(exBase, iso, i);
-      const est = estadoEx(checkin, i, ex);
-      const exDone = est.status === "ok";
-      const histAntes = getCargaHistory(ex.nome).filter(h=>h.iso!==iso);
-      const cargaRaw = (checkin && checkin.cargas && checkin.cargas[ex.nome]!=null) ? checkin.cargas[ex.nome] : "";
-      const cargaAtual = cargaRaw==="" ? "" : cargaRaw;
-      const lastPeso = histAntes.length ? histAntes[histAntes.length-1].peso : null;
-      const prPeso = histAntes.length ? Math.max(...histAntes.map(h=>h.peso)) : null;
-      const cargaHint = lastPeso==null ? "Primeiro registro desse exercício" :
-        "Última: "+fmtKg(lastPeso)+" kg"+(prPeso>lastPeso ? " · Recorde: "+fmtKg(prPeso)+" kg" : "");
-      const rpeAtual = (checkin && checkin.rpe && checkin.rpe[i]!=null) ? Number(checkin.rpe[i]) : null;
-      const sug = (cargaAtual==="") ? sugestaoProgressao(ex.nome) : null;
-      const alt = alternativasDoDia(ex, iso, i);
-      const acc = foco || qcAbertos.has(i) || questExpanded.has(i);   // sanfona: mostra as séries
-      const open = foco || questExpanded.has(i);                   // painel Registrar (carga, RPE, descanso…)
-      const timer = restTimers[i];
-
-      // resumo em pílulas (sempre visível, mesmo com o painel fechado)
-      const pills = [];
-      if(cargaAtual!==""){
-        pills.push('<span class="qc-pill"><b>'+fmtKg(Number(cargaAtual))+'</b> kg</span>');
-      } else if(sug){
-        pills.push('<span class="qc-pill muted">Sugestão '+fmtKg(sug.sugerido)+' kg</span>');
-      } else {
-        pills.push('<span class="qc-pill muted">Defina a carga</span>');   // PR C (P3.4): diz o que fazer, em vez de só "Sem carga"
-      }
-      if(rpeAtual) pills.push('<span class="qc-pill">RPE <b>'+rpeAtual+'</b></span>');
-      if(timer && !open){
-        const mm = String(Math.floor(timer.remaining/60)).padStart(2,"0");
-        const ss = String(timer.remaining%60).padStart(2,"0");
-        pills.push('<span class="qc-pill timer">'+ICON_TIMER+mm+':'+ss+'</span>');
-      }
-
-      const subParts = [ex.series+' × '+escapeHtml(String(ex.reps))];
-      if(ex.trocado) subParts.unshift('<span class="qc-swapped">trocado hoje</span>');
-      if(lastPeso!=null) subParts.push('última '+fmtKg(lastPeso)+' kg');
-      if(est.status === "parcial") subParts.push('<span class="qc-st">encerrado aqui</span>');
-      if(est.status === "pulado") subParts.push('<span class="qc-st">pulado</span>');
-
-      const folha = !foco && modoFolha();
-      const panelHtml = !open ? '' :
-        (folha
-          ? '<div class="qc-panel qc-sheet" popover="manual" role="dialog" aria-label="Registrar '+escapeHtml(ex.nome)+'" tabindex="-1"'+(sheetFresh===i?' data-fresh':'')+'>'+
-              '<div class="qc-grip" aria-hidden="true"></div>'+
-              '<div class="qc-sheet-head"><strong>'+escapeHtml(ex.nome)+'</strong><button type="button" class="btn small" data-qtoggle="'+i+'">Fechar</button></div>'
-          : '<div class="qc-panel">')+
-          '<div class="qc-field"><span class="qc-label">Carga</span>'+
-            '<label class="qc-input"><input type="number" inputmode="decimal" step="0.5" min="0" class="quest-carga-input" data-carga="'+i+'" value="'+cargaAtual+'" placeholder="0" aria-label="Carga em kg de '+escapeHtml(ex.nome)+'"><span>kg</span></label>'+
-            '<span class="qc-hint">'+cargaHint+'</span>'+
-            cargaQuickHtml(i, ex.nome, cargaAtual, lastPeso)+
-          '</div>'+
-          (sug ? '<div class="qc-sug">'+ICON_TIP+'<span>Sugestão: '+fmtKg(sug.sugerido)+' kg — '+escapeHtml(sug.texto)+'</span></div>' : '')+
-          '<div class="qc-field"><span class="qc-label">RPE'+tipBtn("rpe")+'</span>'+
-            '<div class="seg seg-slide quest-rpe-seg" data-rpeidx="'+i+'">'+rpeValoresManuais().map(v=>'<button type="button" data-rpeval="'+v+'" class="'+(rpeAtual===v?'active':'')+'">'+v+'</button>').join("")+'</div>'+
-            '<span class="qc-hint">'+(rpeAtual?RPE_HINTS[rpeAtual]:"Esforço da última série (opcional)")+'</span>'+
-          '</div>'+
-          '<div class="qc-field"><span class="qc-label">Descanso</span>'+restTimerCellHtml(i, ex.nome)+'</div>'+
-          (ex.nota ? '<div class="qc-note">'+ICON_TIP+'<span>'+escapeHtml(ex.nota)+'</span></div>' : '')+
-          guiaExecucaoHtml(ex.nome)+
-          (alt.length ? '<div class="qc-alt"><span class="qc-alt-label">'+ICON_SWAP+(ex.trocado?'Trocar por':'Variações — toque para trocar hoje')+'</span>'+altChipsHtml(alt, i, ex)+'</div>' : altSemLivreHtml(ex, alt, ''))+
-          permBtnHtml(i, ex)+
-        '</div>';
-
-      const chev = '<span class="qc-chev" aria-hidden="true">'+ICON_CHEVRON+'</span>';
-      const cabec = (foco ? '<div class="qc-head">' : '<button type="button" class="qc-head" data-qacc="'+i+'" aria-expanded="'+acc+'" aria-controls="qc-corpo-'+i+'">')+
-          '<span class="qc-badge" aria-hidden="true">'+(exDone ? ICON_CHECK : est.status==="parcial" ? "½" : est.status==="pulado" ? "–" : (i+1))+'</span>'+
-          '<span class="qc-title"><span class="qc-name" title="'+escapeHtml(ex.nome)+'">'+escapeHtml(ex.nome)+'</span><span class="qc-sub">'+subParts.map(x=>'<span class="qc-sp">'+x+'</span>').join('')+'</span></span>'+
-          '<span class="qc-count" title="séries registradas"><b>'+est.n+'</b>/'+est.prev+'</span>'+(foco ? '' : chev)+
-        (foco ? '</div>' : '</button>');
-      return '<li class="qc'+(foco?' fc-card':'')+(exDone?' done':'')+(est.status==="parcial"?' part':'')+(est.status==="pulado"?' skip':'')+(acc?' acc':'')+(open?' open':'')+(ex.nome===cargaChartExercise?' sel':'')+'" data-qi="'+i+'" data-qper="1" data-noswipe>'+
-        cabec+
-        (!acc ? '' :
-        '<div class="qc-corpo" id="qc-corpo-'+i+'">'+
-        (foco ? serieLogHtml(i, ex, checkin, 'qc', {foco:true}).replace('✓ Registrar série','✓ Série feita') : serieLogHtml(i, ex, checkin, 'qc'))+
-        '<div class="qc-foot">'+
-          '<div class="qc-pills">'+pills.join("")+'</div>'+
-          '<div class="qc-actions">'+
-            '<a class="qc-btn video" href="'+youtubeSearchUrl(ex.nome)+'" target="_blank" rel="noopener noreferrer" title="Buscar vídeo de execução no YouTube">'+ICON_PLAY+'Vídeo</a>'+
-            (foco ? '' : '<button class="qc-btn" type="button" data-qtoggle="'+i+'" aria-expanded="'+open+'">'+(open?'Fechar':'Registrar')+'<span class="qc-chev">'+ICON_CHEVRON+'</span></button>')+
-          '</div>'+
-        '</div>'+
-        panelHtml+
-        '</div>')+
-      '</li>';
-    };
     const fi = emFoco ? focoIndice(day, iso, checkin) : 0;
-    const questItems = emFoco ? itemHtml(day.exercicios[fi], fi, true) : day.exercicios.map((b,i)=>itemHtml(b,i,false)).join("");
-    bodyHtml = '<div class="wtd-actions qc-dayhead"><button class="btn small '+(done?'':'primary')+'" data-checkin="'+todayKey+'">'+(done?'✓ Concluído hoje':'Concluir treino inteiro')+'</button>'+
-        (resDia.total ? '<span class="qc-daycount"><b>'+resDia.ok+'</b> de <b>'+resDia.total+'</b> completos'+(resDia.parcial ? ' · '+resDia.parcial+' encerrado'+(resDia.parcial===1?'':'s')+' antes' : '')+(resDia.pulado ? ' · '+resDia.pulado+' pulado'+(resDia.pulado===1?'':'s') : '')+'</span>' : '')+
-      '</div>'+
-      fimBlocoHtml(iso, day, checkin, done)+
-      '<div class="seg seg-slide fc-seg" role="group" aria-label="Como ver o treino"><button type="button" data-vista="lista" class="'+(emFoco?'':'active')+'" aria-pressed="'+(!emFoco)+'">Lista</button><button type="button" data-vista="foco" class="'+(emFoco?'active':'')+'" aria-pressed="'+emFoco+'">Foco</button></div>'+
-      (emFoco ? focoNavHtml(day, iso, checkin, fi) : '')+
-      '<ul class="quest-list'+(emFoco?' fc-lista':'')+'">'+questItems+'</ul>'+
-      (resDia.completo ? analiseDoDiaHtml(iso, day) : '');
+    const lista = emFoco ? trFocoHtml(day, iso, checkin, fi)
+      : '<ul class="quest-list">'+day.exercicios.map((b,i)=> trItemListaHtml(i, exDoDia(b, iso, i), checkin, iso, qcAbertos.has(i))).join("")+'</ul>';
+    bodyHtml = lista+fimBlocoHtml(iso, day, checkin, done)+(resDia.completo ? analiseDoDiaHtml(iso, day) : '')+
+      '<button type="button" class="btn tr-concluir" data-checkin="'+todayKey+'">'+(done ? '✓ Concluído hoje' : 'Concluir treino inteiro')+'</button>';
   } else if(isToday){
     bodyHtml = '<div class="wtd-actions"><button class="btn small '+(done?'':'primary')+'" data-checkin="'+todayKey+'">'+(done?'✓ Concluído hoje':'Concluir hoje')+'</button></div>';
   } else if(status === "lost"){
@@ -11652,16 +11808,10 @@ function renderTreinoHoje(){
   el.innerHTML = (temEx
     ? treinoHojeCabecalhoHtml(day, iso, resHead, done)
     : '<div class="th-head"><div class="th-tit"><span class="th-eye">Treino de hoje · '+DAY_FULL[key]+'</span><h3 class="th-nome">'+escapeHtml(day.nome||DAY_FULL[key])+'</h3></div><div class="th-rel" id="th-tempo">'+statusChipHtml+'</div></div>')+
+    (temEx && isToday ? trSegHtml() : '')+
     (temEx ? telaLigadaLinhaHtml() : '')+
     bodyHtml;
 
-  // v94 C4: no celular o painel "Registrar" vira uma folha inferior (Popover API, camada superior: nenhum ancestral a corta)
-  el.querySelectorAll(".qc-sheet").forEach(sh=>{ try{ sh.showPopover(); }catch(e){} });
-  if(sheetFresh >= 0){
-    const f = el.querySelector(".qc-sheet[data-fresh]");
-    if(f) f.focus({preventScroll:true});
-    sheetFresh = -1;
-  }
   // v94 L2: no desktop em 2 painéis, tocar num exercício da lista mostra a progressão dele no painel da direita
   el.querySelectorAll(".qc .qc-head").forEach(h=>{
     h.addEventListener("click", ()=>{
@@ -11709,44 +11859,9 @@ function renderTreinoHoje(){
     if(step > 0) acaoSerie("registrar", iso, todayKey, idx, alvoReps(ex, e.sets), anchorEl, null);
     else if(e.todas.length > 0) acaoSerie("remover", iso, todayKey, idx, e.todas.length-1, anchorEl, null);
   };
-  bindSerieLog(el, 'qc', iso, todayKey, null);
+  trBind(el, iso, todayKey, ()=> renderWeekTrailDetail());
   aplicaFocoPendente();
   bindQuestSwipe(el, doQuestStep);
-  bindCargaQuick(el, idx=> el.querySelector('[data-carga="'+idx+'"]'), ()=> renderWeekTrailDetail());
-  el.querySelectorAll("[data-carga]").forEach(inp=>{
-    inp.addEventListener("change", ()=>{
-      const quick = inp.dataset.quick === "1"; delete inp.dataset.quick;
-      const idx = Number(inp.dataset.carga);
-      const dayObj = state.rotina[todayKey];
-      const ex0 = dayObj && dayObj.exercicios && dayObj.exercicios[idx];
-      if(!ex0) return;
-      const ex = exDoDia(ex0, iso, idx);
-      if(!guardaCarga(inp, ()=> el.querySelector('[data-carga="'+idx+'"]'), ex.nome, iso, quick)) return;
-      const val = inp.value.trim();
-      const pesoVal = val===""? null : Number(val);
-      const histBefore = getCargaHistory(ex.nome).filter(h=>h.iso!==iso);
-      const prevMax = histBefore.length ? Math.max(...histBefore.map(h=>h.peso)) : null;
-      const before = captureCelebrationBaseline();
-      saveCarga(iso, ex.nome, pesoVal);
-      renderWeekGrid();
-      renderCargas();
-      renderAchievements();
-      const isPR = pesoVal!=null && pesoVal>0 && prevMax!=null && pesoVal>prevMax;
-      cargaCelebrate(before, inp, {isPR, prLabel: isPR ? (ex.nome+" — "+fmtKg(pesoVal)+" kg (antes: "+fmtKg(prevMax)+" kg)") : ""}, quick);
-    });
-  });
-  el.querySelectorAll(".quest-rpe-seg").forEach(seg=>{
-    const idx = Number(seg.dataset.rpeidx);
-    seg.querySelectorAll("button").forEach(btn=>{
-      btn.addEventListener("click", ()=>{
-        const val = Number(btn.dataset.rpeval);
-        const cur = state.checkins[iso] && state.checkins[iso].rpe && state.checkins[iso].rpe[idx];
-        const newVal = (Number(cur) === val) ? null : val;
-        saveRPE(iso, idx, newVal);
-        renderWeekTrailDetail();
-      });
-    });
-  });
   el.querySelectorAll("[data-qswap]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
       const idx = Number(btn.dataset.qswap);
@@ -11772,29 +11887,16 @@ function renderTreinoHoje(){
   });
   el.querySelectorAll("[data-qacc]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
-      const idx = Number(btn.dataset.qacc);
-      if(qcAbertos.has(idx)){ qcAbertos.delete(idx); questExpanded.delete(idx); } else { qcAbertos.add(idx); }
+      const idx = Number(btn.dataset.qacc), abre = !qcAbertos.has(idx);
+      qcAbertos.clear(); if(abre) qcAbertos.add(idx);   // como no protótipo: um exercício aberto por vez
       renderWeekTrailDetail();
       const nb = el.querySelector('[data-qacc="'+idx+'"]'); if(nb) nb.focus({preventScroll:true});
-    });
-  });
-  el.querySelectorAll("[data-qtoggle]").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      const idx = Number(btn.dataset.qtoggle);
-      if(questExpanded.has(idx)) questExpanded.delete(idx); else { if(modoFolha()) questExpanded.clear(); questExpanded.add(idx); sheetFresh = idx; }   // na folha, só um exercício por vez
-      renderWeekTrailDetail();
-      if(questExpanded.has(idx)){
-        const inp = el.querySelector('[data-carga="'+idx+'"]');
-        if(inp && !inp.value && window.matchMedia("(hover:hover)").matches) inp.focus();
-      } else if(modoFolha()){
-        const f = el.querySelector('.qc-foot [data-qtoggle="'+idx+'"]'); if(f) f.focus({preventScroll:true});   // devolve o foco ao botão que abriu a folha
-      }
     });
   });
   el.querySelectorAll("[data-vista]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
       if(btn.dataset.vista === vistaTreino()) return;
-      defineVista(btn.dataset.vista); questExpanded.clear(); focoIdx = null;
+      defineVista(btn.dataset.vista); focoIdx = null;
       renderWeekTrailDetail();
       const nb = el.querySelector('[data-vista="'+btn.dataset.vista+'"]'); if(nb) nb.focus({preventScroll:true});
     });
@@ -11804,26 +11906,7 @@ function renderTreinoHoje(){
       const k = Number(btn.dataset.fcgo), n = ((state.rotina[todayKey]||{}).exercicios||[]).length;
       if(!(k >= 0 && k < n)) return;
       focoIdx = k; renderWeekTrailDetail();
-      const c = el.querySelector(".fc-card .qc-name"); if(c) { c.setAttribute("tabindex","-1"); c.focus({preventScroll:true}); }
-    });
-  });
-  el.querySelectorAll("[data-fcrep]").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      const idx = Number(btn.dataset.fcrep), ex0 = state.rotina[todayKey].exercicios[idx];
-      const ex = exDoDia(ex0, iso, idx), e = estadoEx(state.checkins[iso], idx, ex);
-      if(e.n > 0){ const u = e.sets[e.n-1]; acaoSerie("registrar", iso, todayKey, idx, {r:u.r, kg:u.kg, l: ladoDe(ex.nome) ? proximoLado(e.todas) : undefined}, btn, null); }
-    });
-  });
-  el.querySelectorAll("[data-rest]").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      const idx = Number(btn.dataset.rest);
-      startRestTimer(idx, restPref());
-    });
-  });
-  el.querySelectorAll("[data-restcancel]").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      cancelRestTimer(Number(btn.dataset.restcancel));
-      renderWeekTrailDetail();
+      const c = el.querySelector(".tr-focard .tr-fnome"); if(c){ c.setAttribute("tabindex","-1"); c.focus({preventScroll:true}); }
     });
   });
 }

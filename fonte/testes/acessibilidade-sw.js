@@ -20,8 +20,8 @@ let ok=0,bad=0; const t=(n,c,x='')=>{(c?ok++:bad++); console.log((c?'PASS ':'FAI
  t('landmarks: banner, main e nav presentes', await p.evaluate(()=>!!document.querySelector('[role=banner]')&&!!document.querySelector('main')&&!!document.querySelector('nav')));
  // trilha da semana
  await p.evaluate(()=>{const e=document.getElementById('tab-treino'); if(e) e.click();}); await p.waitForTimeout(900);
- const info=await p.evaluate(()=>{const n=[...document.querySelectorAll('#week-trail .week-trail-node')]; return {n:n.length, role:n[0]&&n[0].getAttribute('role'), tab:n[0]&&n[0].tabIndex, al:n[0]&&n[0].getAttribute('aria-label')}});
- t('trilha: 7 dias com role=button, tabindex 0 e aria-label', info.n===7&&info.role==='button'&&info.tab===0&&/—/.test(info.al||''), JSON.stringify(info));
+ const info=await p.evaluate(()=>{const n=[...document.querySelectorAll('#week-trail .week-trail-node')]; return {n:n.length, tag:n[0]&&n[0].tagName, role:n[0]&&n[0].getAttribute('role'), tab:n[0]&&n[0].tabIndex, al:n[0]&&n[0].getAttribute('aria-label')}});
+ t('trilha: 7 dias como botão (nativo), tabindex 0 e aria-label', info.n===7&&(info.role==='button'||info.tag==='BUTTON')&&info.tab===0&&/—/.test(info.al||''), JSON.stringify(info));
  const antes=await p.evaluate(()=>document.querySelector('#week-trail .week-trail-node.selected')?.dataset.day);
  await p.evaluate(()=>document.querySelectorAll('#week-trail .week-trail-node')[4].focus());
  await p.keyboard.press('Enter'); await p.waitForTimeout(300);

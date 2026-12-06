@@ -77,7 +77,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(800);
   const nomesTela = await p.locator('.quest-list .qc-name').allInnerTexts();
   t('a tela de Treino mostra os exercícios adaptados', nomesTela.includes('Supino com halteres') || nomesTela.length === 0 || nomesTela.some(n => /halteres|goblet/.test(n)), J(nomesTela));
-  t('trocar o exercício de hoje (já existente) segue disponível', (await p.locator('[data-qtoggle]').count()) >= 1);
+  t('trocar o exercício de hoje (já existente) segue disponível', (await p.locator('[data-qacc]').count()) >= 1 && (await p.locator('[data-trcomo]').count()) >= 1);
   let esp = p.errs.filter(e => !/Failed to load resource/.test(e)); t('sem erros de JS (rotina salva)', esp.length === 0, esp.join(' | '));
   await c.close();
 
