@@ -23,7 +23,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const r2 = await p.evaluate(() => { const seg = document.getElementById('chal-tabs'); const cnt = document.getElementById('challenges-count'); return { tr: getComputedStyle(seg, '::before').transform, vis: !cnt.hidden, txt: cnt.textContent, lab: document.getElementById('chal-pgb').getAttribute('aria-label') }; });
     const tx = s => parseFloat((String(s).match(/matrix\(([^)]+)\)/) || [null, '0,0,0,0,0'])[1].split(',')[4]);
     t(L + 'aba Mês: indicador anda, contador de metas aparece e barra acompanha', tx(r2.tr) > 20 && r2.vis && /concluídos/.test(r2.txt) && /missões feitas/.test(r2.lab), JSON.stringify(r2));
-    t(L + 'selo de bônus de XP na sequência: ×n e texto', /^×\d/.test(r.bonus) && /XP/.test(r.bonus), r.bonus);
+    t(L + 'selo de bônus de XP na sequência (protótipo): "2x"/"1,5x" e texto com XP', /^\d+(,\d)?x/.test(r.bonus) && /XP/.test(r.bonus), r.bonus);
     t(L + 'sem rolagem horizontal e sem erro de console', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && p.errs.length === 0, p.errs.join(' | '));
     if (axeSrc) { await p.evaluate(axeSrc); const v = await p.evaluate(async () => (await axe.run(['#cc-missoes', '#streak-card'], { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); t(L + 'axe sem violações em Missões e Sequência', v.length === 0, v.join(',')); }
     await c.close();

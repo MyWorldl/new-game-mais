@@ -6718,8 +6718,8 @@ function renderStreak(){
   if(flame) flame.classList.toggle("perfect", isPerfect);
   { const bn = document.getElementById("streak-bonus");   // Polimento: o bônus de XP da sequência (×1,5 a partir de 7 dias, ×2 a partir de 14) aparece como selo
     if(bn){ const mult = multiplicadorSequencia(streak, todayISO()); bn.classList.toggle("on", mult > 1);
-      bn.querySelector("b").textContent = "×"+num(mult, mult % 1 ? 1 : 0);
-      bn.querySelector("span").textContent = mult > 1 ? "de XP em cada treino" : (todayISO() < XP_NGPLUS_DESDE ? "bônus de XP começa em "+fmtDateBR(XP_NGPLUS_DESDE).slice(0,5) : "bônus de XP a partir de 7 dias seguidos"); } }
+      bn.querySelector("b").textContent = num(mult, mult % 1 ? 1 : 0)+"x";   // PR-23: "1,5x" como no protótipo
+      bn.querySelector("span").textContent = mult >= 2 ? "bônus de XP em cada treino" : mult > 1 ? "bônus de XP · 2x aos 14 dias" : (todayISO() < XP_NGPLUS_DESDE ? "bônus de XP começa em "+fmtDateBR(XP_NGPLUS_DESDE).slice(0,5) : "bônus de XP a partir de 7 dias seguidos"); } }
   const perfectBadge = document.getElementById("streak-perfect-badge");
   if(perfectBadge) perfectBadge.hidden = !isPerfect;
   const msg = document.getElementById("streak-msg");
@@ -6746,12 +6746,8 @@ function renderStreak(){
     msg.textContent = engine.best > 0
       ? "Você já chegou a "+engine.best+" dia"+(engine.best===1?"":"s")+" seguido"+(engine.best===1?"":"s")+" — hoje é um novo ponto de partida."
       : "Conclua a quest de hoje para começar sua sequência.";
-  } else if(streak < 7){
-    msg.textContent = "Bom ritmo — continue firme até completar 1 semana.";
-  } else if(streak < 30){
-    msg.textContent = "Sequência sólida. A consistência é o que constrói resultado.";
   } else {
-    msg.textContent = "Sequência excelente — hábito consolidado!";
+    msg.textContent = "Mais um treino e a sua sequência chega a "+(streak+1)+" dias. Dia de descanso planejado não conta como falta.";   // PR-23: texto do protótipo
   }
 
   // barra até a próxima meta
@@ -6895,6 +6891,8 @@ document.addEventListener("click", (e)=>{
   document.querySelectorAll("#week-dots .dot").forEach(d=>{ const on = d.dataset.iso === weekDayOpen; d.setAttribute("aria-expanded", String(on)); d.classList.toggle("sel", on); });
   renderWeekDayPanel(true);
 });
+const DIA_SVG_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const DIA_SVG_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 function renderWeekDots(){
   const days = weekRange(todayISO());
   const wrap = document.getElementById("week-dots");
@@ -6918,7 +6916,7 @@ function renderWeekDots(){
     const perdido = ativo && !isDone && !isFrozen && iso < todayISO();   // PR-2: dia de treino que passou sem concluir ("ficou para depois")
     el.className = "dot" + (isDone?" done":"") + (isDone && state.checkins[iso].leve ? " leve" : "") + (!ativo?" rest":"") + (isToday?" today":"") + (isFrozen?" frozen":"") + (perdido?" lost":"");
     const wd = dayKeyFromISO(iso);
-    const glifo = isFrozen ? ic("snow") : (isDone ? "✓" : (perdido ? "✕" : (ativo ? "○" : "")));
+    const glifo = isFrozen ? ic("snow") : (isDone ? DIA_SVG_OK : (perdido ? DIA_SVG_X : (ativo && isToday ? '<i class="d-hoje"></i>' : '<i class="d-fut"></i>')));   // PR-23: ícones do protótipo (check, X, anel de hoje, ponto)
     el.innerHTML = '<span class="d-n">'+DAY_LABEL[wd]+'</span><span class="d-s" aria-hidden="true">'+glifo+'</span>';
     el.title = DAY_FULL[wd] + (isFrozen ? " — protegido por congelamento" : (ativo ? (isDone ? (state.checkins[iso].leve ? " — dia leve" : " — concluído") : (perdido ? " — ficou para depois" : (isToday ? " — hoje" : " — próximo"))) : (antes ? " — antes do seu cadastro" : " — descanso")));
     weekDayInfo[iso] = {iso, wd, ativo, antes, isDone, isToday, isFrozen, perdido};
@@ -6977,7 +6975,7 @@ function renderWeekDots(){
       statusEl.textContent = "Meta da semana batida ("+smW.meta+")"+(smW.bonus ? " e +"+smW.bonus+" de bônus!" : "!");
     } else {
       const falta = smW.meta - smW.feitos;
-      statusEl.textContent = "Falta"+(falta===1?"":"m")+" "+falta+" treino"+(falta===1?"":"s")+" para a meta de "+smW.meta+" da semana.";
+      statusEl.textContent = "Falta"+(falta===1?"":"m")+" "+falta+" treino"+(falta===1?"":"s")+" para fechar a meta de "+smW.meta+" desta semana.";
     }
   }
   renderMetaSemana();

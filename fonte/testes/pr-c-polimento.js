@@ -32,7 +32,7 @@ const aba = async (p, n) => { await p.evaluate(a => document.getElementById('tab
     // Hoje
     const hj = await p.evaluate(() => ({ resumo: (document.getElementById('semana-resumo') || {}).textContent || '', zero: document.getElementById('streak-card').classList.contains('zero'), fs: parseFloat(getComputedStyle(document.querySelector('#streak-card .value')).fontSize) }));
     t('Hoje: o resumo da semana não repete a sequência', !/sequência/i.test(hj.resumo) && /treinos/.test(hj.resumo), hj.resumo);
-    t('Hoje: sem sequência, o número do cartão é menor que 74 px', hj.zero && hj.fs < 60, JSON.stringify(hj));
+    t('Hoje: o número da sequência tem 84 px (protótipo), também com a sequência zerada', hj.zero && Math.round(hj.fs) === 84, JSON.stringify(hj));
     // Dieta
     await aba(p, 'dieta');
     const di = await p.evaluate(() => ({ barras: !!document.getElementById('macro-bars') || !!document.querySelector('.macro-bar-row'), linhas: document.querySelectorAll('#macro-table tr').length }));

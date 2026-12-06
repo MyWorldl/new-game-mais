@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-123",
+    "data": "06/12/2026",
+    "titulo": "Sua semana idêntica ao protótipo: sequência, dias e meta",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O painel da sequência ficou como no protótipo: número grande de 84 px, chama em círculo, selo de bônus (\"1,5x\") depois do texto, barra até a próxima meta e três números (Recorde, Treinos, Proteções)."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os sete dias da semana viraram cápsulas de 76 px com ícone: check nos dias feitos, X no que ficou para depois, anel pulsando em hoje e ponto nos próximos. A legenda saiu da tela (continua para leitores de tela)."
+      },
+      {
+        "t": "melhoria",
+        "x": "O anel da semana, o treino de hoje e a meta semanal (− e +, sete barrinhas) seguem a estrutura do protótipo, e tudo cresce junto com o tamanho de texto do app."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-122",
     "data": "06/12/2026",
     "titulo": "Tela Hoje idêntica ao protótipo: Quest, humor, avisos, patente, Missões e metas empilhadas",
