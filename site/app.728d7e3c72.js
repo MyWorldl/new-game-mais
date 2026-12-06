@@ -4001,7 +4001,7 @@ function renderRankingHoje(semBusca){
   const topo = l.slice(0, 3), meu = l.find(r=> r.user_id === eu);
   box.hidden = false;
   document.getElementById("rk-h-sub").textContent = l.length + (l.length === 1 ? " pessoa" : " pessoas") + " · por XP";
-  document.getElementById("rk-h-lista").innerHTML = topo.map(r=> rkLinhaHtml(r, "xp", eu)).join("");
+  document.getElementById("rk-h-lista").innerHTML = topo.map(r=> rkLinhaHtml(r, "xp", eu)).join("")+(meu && meu.pos > 3 ? '<li class="rk-gap" aria-hidden="true">···</li>'+rkLinhaHtml(meu, "xp", eu) : "");
   document.getElementById("rk-h-voce").innerHTML = meu && meu.pos > 3
     ? '<span class="rk-voce-txt">Você está em <b>'+meu.pos+'º</b> de '+l.length+'.</span>' : (meu ? '<span class="rk-voce-txt">Você está no pódio. Continue assim.</span>' : "");
 }
@@ -6804,12 +6804,41 @@ function renderHojeRitmo(){
   let soma = 0, n = 0;
   for(let i = 1; i <= 4; i++){ const s = statsSemana(addDaysISO(seg, -7*i)); if(s.cap > 0){ soma += s.feitos; n++; } }
   if(cur.cap === 0 && !n){ el.hidden = true; return; }
-  const num = x=> (Math.round(x*10)/10).toString().replace(".", ",");
-  const tile = (rot, val, sub, atual)=> '<div class="ritmo-t'+(atual ? ' atual' : '')+'"><span>'+rot+'</span><b>'+val+'</b><small>'+sub+'</small></div>';
-  document.getElementById("ritmo-grid").innerHTML =
-    tile("Esta semana", cur.feitos+" de "+cur.cap, cur.cap === 0 ? "sem treino previsto" : "treinos até agora", true)+
-    tile("Semana passada", ant.cap ? ant.feitos+" de "+ant.cap : "—", ant.cap ? "treinos" : "sem treino previsto", false)+
-    tile("Média recente", n ? num(soma/n) : "—", n ? "treinos por semana (últimas "+n+")" : "ainda sem semanas fechadas", false);
+  const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const hoje = todayISO(), ano = Number(hoje.slice(0, 4)), mes = Number(hoje.slice(5, 7)), dia = Number(hoje.slice(8, 10));
+  const pad = x=> String(x).padStart(2, "0");
+  const feitoEm = (de, ate)=> Object.keys(state.checkins || {}).filter(d=> d >= de && d <= ate && state.checkins[d] && state.checkins[d].concluido).length;
+  // treinos do mês até hoje x o mês anterior "no mesmo ponto" (mesmo dia do mês)
+  const nMes = feitoEm(ano+"-"+pad(mes)+"-01", hoje);
+  const aMes = mes === 1 ? 12 : mes - 1, aAno = mes === 1 ? ano - 1 : ano;
+  const ultAnt = new Date(aAno, aMes, 0).getDate(), ateAnt = aAno+"-"+pad(aMes)+"-"+pad(Math.min(dia, ultAnt));
+  const temAnt = getTrackingStartISO() <= ateAnt;
+  const nAnt = temAnt ? feitoEm(aAno+"-"+pad(aMes)+"-01", ateAnt) : null;
+  // maior ganho de carga nas últimas 4 semanas (primeira x última carga registrada de cada exercício)
+  const janela = addDaysISO(hoje, -28), porEx = {};
+  Object.keys(state.checkins || {}).sort().forEach(d=>{
+    const c = state.checkins[d]; if(d < janela || d > hoje || !c || !c.cargas) return;
+    Object.keys(c.cargas).forEach(nome=>{ const kg = Number(c.cargas[nome]); if(kg > 0) (porEx[nome] = porEx[nome] || []).push({d, kg}); });
+  });
+  let ganho = null;
+  Object.keys(porEx).forEach(nome=>{
+    const l = porEx[nome]; if(l.length < 2) return;
+    const dif = l[l.length-1].kg - l[0].kg;
+    if(dif > 0 && (!ganho || dif > ganho.dif)) ganho = {nome, dif, de:l[0].kg, para:l[l.length-1].kg, sem:Math.max(1, Math.round((Date.parse(l[l.length-1].d) - Date.parse(l[0].d)) / 604800000))};
+  });
+  const eng = computeStreakEngine();
+  const c1 = '<div class="ritmo-c"><span class="ritmo-big">'+nMes+'</span><span class="ritmo-tx">'+(nMes === 1 ? "treino" : "treinos")+' neste mês.'+(nAnt != null ? " Em "+MES[aMes-1]+", no mesmo ponto, "+(nAnt === 1 ? "foi 1." : "foram "+nAnt+".") : "")+'</span></div>';
+  const c2 = ganho
+    ? '<div class="ritmo-c dest"><span class="ritmo-big">+'+fmtKg(ganho.dif)+' kg</span><span class="ritmo-tx">na carga de '+escapeHtml(ganho.nome)+' em '+ganho.sem+(ganho.sem === 1 ? " semana" : " semanas")+' ('+fmtKg(ganho.de)+' → '+fmtKg(ganho.para)+' kg).</span></div>'
+    : '<div class="ritmo-c dest"><span class="ritmo-big">—</span><span class="ritmo-tx">Registre as cargas dos treinos para ver quanto você evoluiu.</span></div>';
+  const c3 = '<div class="ritmo-c"><span class="ritmo-big">'+eng.streak+'</span><span class="ritmo-tx">'+(eng.streak === 1 ? "dia seguido" : "dias seguidos")+'. O seu recorde é '+eng.best+'.</span></div>';
+  document.getElementById("ritmo-grid").innerHTML = c1 + c2 + c3;
+  let fecho = "Sem comparar com ninguém.";
+  if(nAnt != null && nAnt > 0){
+    const mp = MES[aMes-1];
+    fecho = (nMes > nAnt ? "Treinou mais que em "+mp+"." : nMes === nAnt ? "Mesmo ritmo de "+mp+"." : ganho ? "Treinou menos que em "+mp+", mas levantou mais." : "Treinou menos que em "+mp+".")+" Sem comparar com ninguém.";
+  }
+  document.getElementById("ritmo-fecho").textContent = fecho;
   let frase = "";
   if(ant.cap > 0 && cur.cap > 0){
     const d = cur.feitos - ant.feitos;
@@ -7048,8 +7077,9 @@ function statTileV2(o){
   return '<div class="card stat-v2" style="border-left-color:'+o.accent+';">'+
     '<div class="stat-v2-top">'+
       '<div class="stat-v2-ic" style="background:'+o.iconBg+'; color:'+o.iconColor+';">'+o.icon+'</div>'+
-      '<div><div class="eyebrow">'+o.eyebrow+'</div><div class="value">'+o.value+(o.unit?'<small>'+o.unit+'</small>':'')+'</div></div>'+
+      '<div class="eyebrow">'+o.eyebrow+'</div>'+
     '</div>'+
+    '<div class="value">'+o.value+(o.unit?'<small>'+o.unit+'</small>':'')+'</div>'+
     '<div class="stat-v2-trend'+(o.trendClass?(' '+o.trendClass):'')+'">'+o.trendHtml+'</div>'+
     '</div>';
 }
@@ -14019,7 +14049,7 @@ function resumoParaTreinador(){
 /* NG+ (ng-98): "Organizar a Hoje" — a pessoa escolhe a ordem dos cards da tela Hoje (por aparelho, em localStorage). O topo (treino de hoje e avisos) fica fixo. */
 (function(){
   const view = document.getElementById("view-painel"); if(!view) return;
-  const ROT = {"hoje-humor":"Como você está hoje","nivel-mini":"Patente e XP","cc-missoes":"Missões","plano-porque-hoje":"Por que este treino","hoje-metricas":"Resumo de hoje","hoje-ranking":"Ranking","narrator-card":"Recado do dia","cc-semana":"Sua semana","quick-stats":"Números rápidos","cc-vermais":"Ver mais: peso e recordes"};
+  const ROT = {"hoje-humor":"Como você está hoje","nivel-mini":"Patente e XP","cc-missoes":"Missões","plano-porque-hoje":"Por que este treino","hoje-metricas":"Resumo de hoje","narrator-card":"Recado do dia","cc-semana":"Sua semana","quick-stats":"Números rápidos","cc-vermais":"Ver mais: resumo, recordes e ranking"};
   const CH = "ng_hoje_ordem";
   const padrao = Array.from(view.children).filter(e=> ROT[e.id]).map(e=> e.id);
   let ordem = padrao.slice();

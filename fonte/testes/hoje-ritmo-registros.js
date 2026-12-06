@@ -30,7 +30,7 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   };
   const sobrou = p => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   const dots = p => p.evaluate(() => [...document.querySelectorAll('#week-dots .dot')].map(d => ({ cls: d.className.replace('dot', '').trim(), g: d.textContent.trim(), gl: d.querySelector('.d-s').innerHTML, tt: d.title || d.getAttribute('aria-label') || '' })));
-  const semana = { [SEG]: feito(SEG, 'seg'), ['2026-11-02']: feito('2026-11-02', 'seg'), ['2026-11-03']: feito('2026-11-03', 'ter'), ['2026-11-04']: feito('2026-11-04', 'qua') };
+  const semana = { [SEG]: feito(SEG, 'seg'), ['2026-11-02']: feito('2026-11-02', 'seg'), ['2026-11-03']: feito('2026-11-03', 'ter'), ['2026-11-04']: Object.assign(feito('2026-11-04', 'qua'), { cargas: { 'Supino reto': 55 } }), ['2026-10-20']: { data: '2026-10-20', dia: 'ter', concluido: false, cargas: { 'Supino reto': 50 } } };
 
   // ---------- A) terça perdida ----------
   let { c, p } = await mk({ checkins: semana });
@@ -45,17 +45,19 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   t('com aviso de dia perdido, a linha "Tudo em dia" NÃO aparece', await p.evaluate(() => { const td = document.getElementById('hoje-tudo-em-dia'); return td.hidden || td.getBoundingClientRect().height === 0; }));
 
   // ---------- Seu ritmo ----------
-  const rit = await p.evaluate(() => { const e = document.getElementById('hoje-ritmo'), r = e.getBoundingClientRect(); return { vis: !e.hidden && r.height > 0, tiles: [...e.querySelectorAll('.ritmo-t')].map(x => x.innerText.replace(/\s+/g, ' ').trim()), frase: document.getElementById('ritmo-frase').innerText, dir: r.right <= innerWidth + 0.5 }; });
-  t('"Seu ritmo": 3 blocos (esta semana, passada, média recente)', rit.vis && rit.tiles.length === 3, JSON.stringify(rit.tiles));
-  t('"Seu ritmo": esta semana 1 de 5, passada 3 de 5', /1 de 5/.test(rit.tiles[0]) && /3 de 5/.test(rit.tiles[1]), JSON.stringify(rit.tiles));
-  t('"Seu ritmo": média recente = 0,8 treino/semana (3 + 0 + 0 + 0 em 4 semanas)', /0,8/.test(rit.tiles[2]), rit.tiles[2]);
+  const rit = await p.evaluate(() => { const e = document.getElementById('hoje-ritmo'), r = e.getBoundingClientRect(); return { vis: !e.hidden && r.height > 0, tiles: [...e.querySelectorAll('.ritmo-c')].map(x => x.innerText.replace(/\s+/g, ' ').trim()), frase: document.getElementById('ritmo-frase').innerText, dir: r.right <= innerWidth + 0.5 }; });
+  t('"Seu ritmo" (PR-24): três números grandes, como no protótipo', rit.vis && rit.tiles.length === 3, JSON.stringify(rit.tiles));
+  t('"Seu ritmo": 1º número = treinos do mês (4) contra o mês anterior no mesmo ponto', /^4 treinos neste mês\. Em outubro, no mesmo ponto, foram 0\.$/.test(rit.tiles[0]), rit.tiles[0]);
+  t('"Seu ritmo": 2º número = maior ganho de carga (Supino reto 50 → 55 kg em 2 semanas)', /^\+5 kg na carga de Supino reto em 2 semanas \(50 → 55 kg\)\.$/.test(rit.tiles[1]), rit.tiles[1]);
+  t('"Seu ritmo": 3º número = sequência atual e recorde', /^\d+ dias? seguidos? ?\. O seu recorde é \d+\.$|^\d+ dias? seguidos?\. O seu recorde é \d+\.$/.test(rit.tiles[2]), rit.tiles[2]);
+  t('"Seu ritmo": frase final compara só com você, sem ranking', /Sem comparar com ninguém\./.test(await p.evaluate(() => document.getElementById('ritmo-fecho').innerText)));
   t('"Seu ritmo": frase compara só com você ("Faltam 2 treinos para igualar a semana passada.")', /Faltam 2 treinos para igualar a semana passada/.test(rit.frase), rit.frase);
   t('"Seu ritmo": sem palavras de ranking/comparação com outras pessoas', !/ranking|amigos|posição|melhor que/i.test(await p.evaluate(() => document.getElementById('hoje-ritmo').innerText)));
   t('sem rolagem lateral (360 px)', !(await sobrou(p)) && rit.dir);
 
   // ---------- Registros de hoje ----------
-  const reg = await p.evaluate(() => { const q = id => document.getElementById(id), r = q('rh-salvar').getBoundingClientRect(); return { h2: q('reg-t').textContent, btnH: Math.round(r.height), inH: Math.min(...['rh-sono', 'rh-passos', 'rh-cardio'].map(i => Math.round(q(i).getBoundingClientRect().height))), modos: ['rh-sono', 'rh-passos', 'rh-cardio'].map(i => q(i).inputMode), lab: ['rh-sono', 'rh-passos', 'rh-cardio'].map(i => q(i).labels && q(i).labels.length) }; });
-  t('"Registros de hoje": título, botão ≥44 px, campos ≥40 px com rótulo e teclado numérico', reg.h2 === 'Registros de hoje' && reg.btnH >= 44 && reg.inH >= 40 && reg.modos.every(m => m === 'decimal' || m === 'numeric') && reg.lab.every(n => n === 1), JSON.stringify(reg));
+  const reg = await p.evaluate(() => { const q = id => document.getElementById(id), r = q('rh-salvar').getBoundingClientRect(); return { h2: q('reg-t').textContent, btnH: Math.round(r.height), linhaH: Math.min(...[...document.querySelectorAll('.reg-linha')].map(l => Math.round(l.getBoundingClientRect().height))), inH: Math.min(...['rh-sono', 'rh-passos', 'rh-cardio'].map(i => Math.round(q(i).getBoundingClientRect().height))), modos: ['rh-sono', 'rh-passos', 'rh-cardio'].map(i => q(i).inputMode), lab: ['rh-sono', 'rh-passos', 'rh-cardio'].map(i => q(i).labels && q(i).labels.length) }; });
+  t('"Registros de hoje": título, linhas de toque ≥44 px, campos ≥40 px com rótulo e teclado numérico; sem nada novo o botão Salvar fica escondido', reg.h2 === 'Registros de hoje' && reg.btnH === 0 && reg.linhaH >= 44 && reg.inH >= 40 && reg.modos.every(m => m === 'decimal' || m === 'numeric') && reg.lab.every(n => n === 1), JSON.stringify(reg));
   const lerHab = () => p.evaluate(async (hoje) => { const db = await window.claude.use('db'); const d = await db.doc('checkins/' + hoje).get(); const v = d && (typeof d.data === 'function' ? d.data() : d); return (v && v.hab) || null; }, HOJE);
   // validação: sono fora da faixa não grava
   await p.fill('#rh-sono', '20'); await p.click('#rh-salvar'); await p.waitForTimeout(300);
@@ -93,12 +95,13 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   t('terça feita: nenhum dia "ficou para depois"', dB.every(d => !/lost/.test(d.cls)) && /done/.test(dB[1].cls), JSON.stringify(dB.map(d => d.cls)));
   const td = await p.evaluate(() => { const e = document.getElementById('hoje-tudo-em-dia'), r = e.getBoundingClientRect(); return { vis: !e.hidden && r.height > 0, txt: e.innerText.trim(), perdido: !document.getElementById('hoje-perdido').hidden }; });
   t('sem avisos: aparece o cartão "Tudo em dia por aqui / A semana segue na ordem." (igual ao protótipo) e o cartão de avisos some', td.vis && td.txt.replace(/\s+/g, ' ') === 'Tudo em dia por aqui A semana segue na ordem.' && !td.perdido, JSON.stringify(td));
-  t('"Seu ritmo": esta semana 2 de 5 e frase "Faltam 1 treino para igualar a semana passada."', await p.evaluate(() => /2 de 5/.test(document.querySelectorAll('.ritmo-t')[0].innerText) && /Faltam 1 treino para igualar a semana passada\./.test(document.getElementById('ritmo-frase').innerText)));
+  t('"Seu ritmo": 5 treinos no mês e frase "Faltam 1 treino para igualar a semana passada."', await p.evaluate(() => /^5\s+treinos neste mês/.test(document.querySelectorAll('.ritmo-c')[0].innerText) && /Faltam 1 treino para igualar a semana passada\./.test(document.getElementById('ritmo-frase').innerText)));
   t('sem erros de página (B)', p.errs.length === 0, p.errs.join(' | '));
   await c.close();
 
   // ---------- C) fonte 130 % em 360 px: nada estoura ----------
   ({ c, p } = await mk({ checkins: semana, w: 360, px: 20.8 }));
+  await p.fill('#rh-sono', '7');
   const g = await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { l: r('wk-legenda').right <= innerWidth + 0.5, rit: r('hoje-ritmo').right <= innerWidth + 0.5, reg: r('hoje-registros').right <= innerWidth + 0.5, btn: Math.round(r('rh-salvar').height) }; });
   t('fonte 130 % a 360 px: legenda, ritmo e registros cabem sem rolagem lateral', g.l && g.rit && g.reg && g.btn >= 44 && !(await sobrou(p)), JSON.stringify(g));
   await c.close();

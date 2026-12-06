@@ -288,7 +288,7 @@ function renderRankingHoje(semBusca){
   const topo = l.slice(0, 3), meu = l.find(r=> r.user_id === eu);
   box.hidden = false;
   document.getElementById("rk-h-sub").textContent = l.length + (l.length === 1 ? " pessoa" : " pessoas") + " · por XP";
-  document.getElementById("rk-h-lista").innerHTML = topo.map(r=> rkLinhaHtml(r, "xp", eu)).join("");
+  document.getElementById("rk-h-lista").innerHTML = topo.map(r=> rkLinhaHtml(r, "xp", eu)).join("")+(meu && meu.pos > 3 ? '<li class="rk-gap" aria-hidden="true">···</li>'+rkLinhaHtml(meu, "xp", eu) : "");
   document.getElementById("rk-h-voce").innerHTML = meu && meu.pos > 3
     ? '<span class="rk-voce-txt">Você está em <b>'+meu.pos+'º</b> de '+l.length+'.</span>' : (meu ? '<span class="rk-voce-txt">Você está no pódio. Continue assim.</span>' : "");
 }

@@ -23,8 +23,8 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
     const { c, p } = await abre(b, w, 'dark', true);
     await prep('E · Costas e Bíceps')(p);
     // ---- ordem no DOM ----
-    const ordem = await p.evaluate(() => { const ids = ['today-hero', 'hoje-humor', 'hoje-perdido', 'nivel-mini', 'cc-missoes', 'hoje-metricas', 'cc-semana', 'hoje-ritmo', 'hoje-registros', 'quick-stats', 'plano-porque-hoje', 'hoje-ranking', 'narrator-card', 'cc-vermais']; const all = [...document.querySelectorAll('#view-painel > *')].map(e => e.id); return ids.map(i => all.indexOf(i)); });
-    t(L + 'ordem no DOM: Quest, humor, avisos, patente, Missões, cartões de meta, Sua semana, ritmo, registros, números; extras do app e "Ver mais" no fim', ordem.every((v, i) => v >= 0 && (i === 0 || v > ordem[i - 1])), JSON.stringify(ordem));
+    const ordem = await p.evaluate(() => { const ids = ['today-hero', 'hoje-humor', 'hoje-perdido', 'nivel-mini', 'cc-missoes', 'hoje-metricas', 'cc-semana', 'hoje-ritmo', 'hoje-registros', 'quick-stats', 'plano-porque-hoje', 'narrator-card', 'cc-vermais']; const all = [...document.querySelectorAll('#view-painel > *')].map(e => e.id); return ids.map(i => all.indexOf(i)); });
+    t(L + 'ordem no DOM: Quest, humor, avisos, patente, Missões, cartões de meta, Sua semana, ritmo, registros, números; extras do app e "Ver mais" (com o ranking dentro) no fim', ordem.every((v, i) => v >= 0 && (i === 0 || v > ordem[i - 1])), JSON.stringify(ordem));
     // ---- cartão Quest ----
     const ring = await R(p, '#today-hero .today-ring'), cta = await R(p, '#btn-treino-ao-vivo'), tit = await R(p, '#today-title'), hero = await R(p, '#today-hero');
     t(L + 'Quest: anel de 116 px', ring && Math.abs(ring.w - 116) < 1 && Math.abs(ring.h - 116) < 1, JSON.stringify(ring));
