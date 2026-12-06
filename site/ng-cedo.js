@@ -1,3 +1,19 @@
+/* Tema guardado: o app só escolhe o tema depois que o script dele roda; até lá a página usava o ciano padrão e o esqueleto "piscava" nessa cor
+   antes do verde (ou do tema pastel) da pessoa. Aqui, ainda no <head>, repete o que applyGameMode() faz com o que ficou guardado no aparelho
+   ("bff-tema" = tema|modo e "ng-paleta"). O app continua mandando: quando o banco responde, applyGameMode() reescreve estes mesmos atributos. */
+(function () {
+  try {
+    var r = document.documentElement, ls = window.localStorage, v = (ls.getItem('bff-tema') || '').split('|');
+    /* Só quem já usou o app neste aparelho (sessão ou tema guardado) vê o app logo ao abrir; para quem ainda vai entrar, a tela de entrada fica como sempre foi. */
+    if (!ls.getItem('sb-gjoxrgnkwmjvcfiywtcs-auth-token') && !ls.getItem('bff-tema') && !ls.getItem('ng-paleta')) throw 0;
+    if (v[0] === 'rosa' || v[0] === 'roxo' || v[0] === 'azul') {
+      r.setAttribute('data-game', 'off'); r.setAttribute('data-tema', v[0]); r.setAttribute('data-modo', v[1] === 'escuro' ? 'escuro' : 'claro');
+    } else {
+      r.setAttribute('data-game', 'on');
+      var pa = ls.getItem('ng-paleta'); if (pa === 'violeta' || pa === 'ouro') r.setAttribute('data-paleta', pa);
+    }
+  } catch (e) { }
+})();
 /* Roda no <head>, antes de qualquer desenho (por isso é um arquivo à parte: a política de segurança não aceita script dentro da página).
    Sem sessão guardada neste aparelho, a tela de entrada vai aparecer por cima do app. Marcar isso já aqui impede o navegador de montar
    o app escondido e de baixar as fontes dele, que disputavam banda com o que a tela de entrada precisa (ng-nuvem.css esconde o app

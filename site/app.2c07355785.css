@@ -5627,3 +5627,29 @@ html.ngkb-on .toast{ bottom:calc(var(--ngkb-h, 0px) + var(--sp-4)); }
 .fc-card .sl-kgrow{ gap:6px; }
 .sl-kgrow .sl-kg-in::placeholder{ font-size:.6875rem; font-weight:600; letter-spacing:0; }
 .ngs:has(> .quest-rest-select){ min-inline-size:6rem; }
+
+/* ===== PR-19 · revisão no celular (itens 7 a 10) ===== */
+/* 9) Meta de peso: a trilha do anel tinha a mesma cor do cartão e só o trecho preenchido aparecia (parecia anel "em branco/parcial").
+   Agora a trilha é um cinza visível nos dois modos e o anel fechado fica sempre legível, mesmo com 0 %. */
+.metaring-svg circle:first-child{ stroke:color-mix(in srgb, var(--muted) 50%, var(--surface)); }
+
+/* 10) Faixa das sub-abas no celular: antes era um retângulo chapado na cor do fundo, com cantos retos além da cápsula das abas.
+   Passa a ser a mesma faixa translúcida e arredondada do computador, com o desfoque do que rola por baixo. */
+@media (max-width:767px){
+  .subnav-host{
+    border-radius:22px; background:color-mix(in srgb, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+}
+
+/* 7) Botão "+": ao rolar para baixo ele se recolhe (não cobre mais o texto e os links no meio da tela) e volta ao rolar para cima,
+   no topo, no fim da página ou com o menu aberto (ng-acoes.js troca a classe .fab-recolhido). Escondido de verdade (visibility),
+   para não ficar um botão invisível interceptando toques. */
+@media (max-width:767px){
+  .nav-fab.fab-recolhido{ opacity:0; transform:translateY(22px) scale(.6); visibility:hidden; pointer-events:none; }
+  .nav-fab[aria-expanded="true"].fab-recolhido{ opacity:1; transform:none; visibility:visible; pointer-events:auto; }
+}
+@media (max-width:767px) and (prefers-reduced-motion:no-preference){
+  .nav-fab{ transition:transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
+  .nav-fab.fab-recolhido{ transition:opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base); }
+}

@@ -1,5 +1,15 @@
 [
   {
+    "v": "ng-modular-119", "data": "05/12/2026",
+    "titulo": "Mais ajustes do teste no celular: abertura, anel e botão +",
+    "itens": [
+      { "t": "correcao", "x": "Ao abrir o app, o esqueleto de carregamento não pisca mais em ciano antes do seu tema: a cor guardada neste aparelho (verde, Violeta, Ouro ou os temas pastel) já vale desde o primeiro desenho." },
+      { "t": "correcao", "x": "O anel da Meta de peso agora mostra o círculo inteiro: a parte que falta aparece num cinza claro, em vez de sumir e parecer um anel quebrado." },
+      { "t": "correcao", "x": "A faixa das sub-abas no celular ficou translúcida e com cantos arredondados, sem o retângulo escuro com cantos retos em volta." },
+      { "t": "melhoria", "x": "O botão \"+\" se recolhe ao rolar a página para baixo e volta ao rolar para cima, no topo e no fim da página, para não cobrir textos e links no meio da tela." }
+    ]
+  },
+  {
     "v": "ng-modular-118", "data": "05/12/2026",
     "titulo": "Ajustes depois do teste no celular: teclado, topo e Ranking",
     "itens": [
