@@ -48,6 +48,7 @@
   }
   function abre(){
     clearTimeout(fechaTimer);
+    fab.classList.remove("fab-recolhido");
     monta();
     menu.hidden = false;
     fab.setAttribute("aria-expanded", "true");
@@ -88,6 +89,24 @@
   document.addEventListener("pointerdown", (e)=>{ if(aberto() && !menu.contains(e.target) && !fab.contains(e.target)) fecha(false); });
   // trocar de tela por outro caminho (barra, avatar, atalho de teclado) também fecha o menu
   document.addEventListener("click", (e)=>{ if(aberto() && e.target.closest && e.target.closest(".tab-btn, .top-avatar, .cmdk-chip, .top-search")) fecha(false); });
+  // Recolhe o botão ao rolar para baixo (não cobre texto e links no meio da tela) e traz de volta ao rolar para cima, no topo, perto do fim da página,
+  // com o menu aberto ou ao usar o teclado. Só no celular (a partir de 768 px o botão nem aparece).
+  const cel = window.matchMedia ? window.matchMedia("(max-width: 767px)") : null;
+  let yAnt = window.scrollY || 0, acum = 0;
+  function mostraFab(){ fab.classList.remove("fab-recolhido"); acum = 0; }
+  function aoRolar(){
+    const y = Math.max(0, window.scrollY || 0), d = y - yAnt; yAnt = y;
+    if(!cel || !cel.matches || aberto()){ mostraFab(); return; }
+    const fim = y + window.innerHeight >= document.documentElement.scrollHeight - 80;
+    if(y <= 120 || fim){ mostraFab(); return; }
+    if(Math.sign(d) !== Math.sign(acum)) acum = 0;       // mudou de sentido: recomeça a conta
+    acum += d;
+    if(acum > 24) fab.classList.add("fab-recolhido");    // desceu o bastante: recolhe
+    else if(acum < -12) mostraFab();                     // subiu um pouco: volta
+  }
+  window.addEventListener("scroll", aoRolar, {passive:true});
+  document.addEventListener("keydown", (e)=>{ if(e.key === "Tab") mostraFab(); }, true);
+  if(cel && cel.addEventListener) cel.addEventListener("change", mostraFab);
   // o avatar do topo é a porta do Perfil no celular: marca quando o Perfil está aberto
   const tp = document.getElementById("tab-perfil"), av = document.getElementById("top-avatar");
   function marcaAvatar(){
