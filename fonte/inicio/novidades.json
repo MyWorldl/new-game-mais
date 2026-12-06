@@ -1,5 +1,16 @@
 [
   {
+    "v": "ng-modular-120", "data": "05/12/2026",
+    "titulo": "Treino igual ao protótipo: cartão de hoje, lista em sanfona e Foco novo",
+    "itens": [
+      { "t": "novo", "x": "O Plano agora começa pelo cartão \"Treino de hoje\", com o cronômetro, o progresso do dia, o alternador Lista | Foco e o aviso de tela ligada. Abaixo vêm a Trilha da semana (resumo e dia escolhido) e o Formato da semana, com os botões 4×3, 5×2 e 6×1 e a linha Editar rotina." },
+      { "t": "melhoria", "x": "A lista de exercícios virou uma sanfona: um exercício aberto por vez, com a tabela de séries (série, repetições e carga, com as que faltam apagadas e a da vez em destaque). O primeiro exercício pendente já abre sozinho." },
+      { "t": "melhoria", "x": "No modo Foco, os exercícios têm pílulas numeradas, os passos de repetições e carga ficam grandes, o botão \"Série feita\" é enorme e o avanço é pelo botão \"Próximo exercício\", sem o paginador." },
+      { "t": "melhoria", "x": "O descanso ganhou botões de 60 s, 90 s, 2 min e 3 min e uma barra fixa na parte de baixo com o tempo, −15 s, +15 s e Pular, visível de qualquer exercício." },
+      { "t": "melhoria", "x": "No celular, o topo saiu da lupa (a busca está no menu \"+\", em \"Buscar ou ir para…\") e as sub-abas viraram uma pílula cheia com os quatro nomes na mesma linha." }
+    ]
+  },
+  {
     "v": "ng-modular-119", "data": "05/12/2026",
     "titulo": "Mais ajustes do teste no celular: abertura, anel e botão +",
     "itens": [

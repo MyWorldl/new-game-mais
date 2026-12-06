@@ -8,7 +8,8 @@
     treino:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5 3 10l4 4M17.5 17.5 21 14l-4-4M14 4l6 6M4 14l6 6M8.5 15.5l7-7"/></svg>',
     medida:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9a4 4 0 0 1 8 0M12 9l2-2"/></svg>',
     habito:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
-    feito:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.6"/></svg>'
+    feito:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.6"/></svg>',
+    busca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>'
   };
   const reduz = ()=> !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function foca(id){ const i = document.getElementById(id); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }
@@ -27,7 +28,9 @@
       {ic:"habito", rotulo:"Hábitos do dia", dica:"Sono, passos e cárdio leve",
        run(){ Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=> foca("h-sono"), 60)); }},
       {ic:"feito", rotulo:"Marcar treino como feito", dica: podeFeito ? "Registra a quest de hoje" : (feitoHoje ? "Já registrado hoje" : "Sem treino em aberto hoje"),
-       desligado: !podeFeito, run(){ quick.click(); }}
+       desligado: !podeFeito, run(){ quick.click(); }},
+      {ic:"busca", rotulo:"Buscar ou ir para…", dica:"Telas, exercícios e ações",
+       run(){ const c = document.getElementById("cmdk-open"); if(c) c.click(); }}
     ];
   }
   let lista = [], fechaTimer = null, tokenFab = null;

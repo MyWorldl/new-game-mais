@@ -1994,7 +1994,8 @@ function showTab(name){
     name = par[0];
   }
   const mainName = abaPrincipal(name);
-  document.documentElement.dataset.aba = mainName;   // o CSS esconde a faixa de treino do topo dentro da aba Treino
+  document.documentElement.dataset.aba = mainName;
+  try{ wakeSync(); }catch(e){}   // PR-20: a tela só fica ligada no Plano enquanto a aba Treino está aberta   // o CSS esconde a faixa de treino do topo dentro da aba Treino
   if(GRUPOS_SECOES[mainName]) subAtual[mainName] = name;
   document.querySelectorAll(".view").forEach(v=>{
     const id = v.id.replace("view-","");
@@ -3336,9 +3337,13 @@ function renderNgCard(info){
    botão de recolher o menu. Só leitura dos dados que o app já calcula; a única preferência guardada é a do menu
    (recolhido/expandido), no navegador (localStorage, com try/catch). */
 const NAV_TITULOS = {painel:"Hoje", treino:"Treino", dieta:"Dieta", corpo:"Corpo", recomendacoes:"Dicas", perfil:"Perfil", config:"Configurações"};
+/* Linha pequena acima do título (protótipo v40): em cada seção, o que ela é para você; na Hoje, a saudação. */
+const NAV_OLHO = {treino:"Sua rotina", dieta:"Sua alimentação", corpo:"Sua evolução", recomendacoes:"Sua evolução", perfil:"Sua conta", config:"Sua conta"};
 function navTitulo(id){
   const el = document.getElementById("top-sec");
   if(el) el.textContent = NAV_TITULOS[id] || "NG+";
+  const g = document.getElementById("top-greet");
+  if(g) g.textContent = NAV_OLHO[id] || navSaudacao();
 }
 function navPrimeiroNome(){
   const p = state.perfil;
@@ -3378,8 +3383,6 @@ function renderSideStreak(){
     '<span class="ss-dots" aria-hidden="true">'+dots.join("")+'</span>';
 }
 function renderNavExtras(){
-  const g = document.getElementById("top-greet");
-  if(g) g.textContent = navSaudacao();
   const av = document.getElementById("top-avatar"), ini = document.getElementById("top-avatar-ini");
   const p = state.perfil, n = navPrimeiroNome();
   if(ini){
@@ -3451,7 +3454,8 @@ function navAplicar(modo){
     treino:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5 3 10l4 4M17.5 17.5 21 14l-4-4M14 4l6 6M4 14l6 6M8.5 15.5l7-7"/></svg>',
     medida:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 9a4 4 0 0 1 8 0M12 9l2-2"/></svg>',
     habito:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>',
-    feito:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.6"/></svg>'
+    feito:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.6"/></svg>',
+    busca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>'
   };
   const reduz = ()=> !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function foca(id){ const i = document.getElementById(id); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }
@@ -3470,7 +3474,9 @@ function navAplicar(modo){
       {ic:"habito", rotulo:"Hábitos do dia", dica:"Sono, passos e cárdio leve",
        run(){ Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=> foca("h-sono"), 60)); }},
       {ic:"feito", rotulo:"Marcar treino como feito", dica: podeFeito ? "Registra a quest de hoje" : (feitoHoje ? "Já registrado hoje" : "Sem treino em aberto hoje"),
-       desligado: !podeFeito, run(){ quick.click(); }}
+       desligado: !podeFeito, run(){ quick.click(); }},
+      {ic:"busca", rotulo:"Buscar ou ir para…", dica:"Telas, exercícios e ações",
+       run(){ const c = document.getElementById("cmdk-open"); if(c) c.click(); }}
     ];
   }
   let lista = [], fechaTimer = null, tokenFab = null;
@@ -7679,6 +7685,10 @@ function renderFormatoCard(){
       ? (vazios.length === 1 ? "1 dia ligado sem exercícios (" : vazios.length+" dias ligados sem exercícios (")+vazios.map(k=> DAY_ABBR[k]).join(", ")+"): conta"+(vazios.length === 1 ? "" : "m")+" como descanso até você preencher em Editar rotina."
       : "";
   }
+  const seg = document.getElementById("fmt-seg");
+  if(seg) seg.innerHTML = FORMATOS_SEMANA.map(f=>
+    '<button type="button" class="fmt-b" data-formato="'+f.t+'" aria-pressed="'+(cur===f)+'" aria-label="'+f.t+' treinos e '+f.r+' de descanso por semana'+(cur===f?', formato atual':'')+'">'+
+      '<b>'+f.t+'×'+f.r+'</b><small>'+f.t+' treinos</small></button>').join("");
   box.innerHTML = FORMATOS_SEMANA.map(f=>
     '<div class="formato-opt'+(cur===f?" on":"")+'" role="listitem">'+
       '<div class="fx">'+f.t+'×'+f.r+'<small>'+f.t+' treino · '+f.r+' descanso</small></div>'+
@@ -7690,7 +7700,6 @@ function renderFormatoCard(){
 let formatoSel = null;
 function abrirFormatoPanel(t){
   const pn = document.getElementById("formato-panel"); if(!pn) return;
-  const fd = document.getElementById("formato-details"); if(fd) fd.open = true;
   const atuais = diasLigados();
   formatoSel = new Set(atuais.length === t ? atuais : FORMATO_SUGESTAO[t]);
   pn.hidden = false;
@@ -7766,11 +7775,11 @@ async function aplicarFormato(){
   if(b) b.focus();
 }
 (function setupFormato(){
-  const opts = document.getElementById("formato-opts"), pn = document.getElementById("formato-panel");
+  const opts = document.getElementById("formato-opts"), pn = document.getElementById("formato-panel"), fseg = document.getElementById("fmt-seg");
   if(!opts || !pn) return;
-  opts.addEventListener("click", (e)=>{
+  [opts, fseg].forEach(box=>{ if(box) box.addEventListener("click", (e)=>{
     const b = e.target.closest("[data-formato]"); if(b) abrirFormatoPanel(Number(b.dataset.formato));
-  });
+  }); });
   pn.addEventListener("click", (e)=>{
     const dia = e.target.closest(".fp-day");
     if(dia){
@@ -8918,15 +8927,20 @@ function serieLogHtml(i, ex, c, pfx, opc){
     const kgS = cargaDaSerie(c, ex.nome, s);
     const extras = (kgS ? ', '+fmtKg(kgS)+' quilos' : '')+(s.t ? ', '+TIPOS_SERIE[s.t].t.toLowerCase() : '')+(s.l ? ', lado '+LADOS_SERIE[s.l].t.toLowerCase() : '');
     return '<li><button type="button" class="sl-chip sl-'+md.k+(editK===k?' on':'')+'" data-medalha="'+md.k+'" data-slchip="'+k+'" aria-pressed="'+(editK===k)+'" aria-label="Série '+(k+1)+': '+s.r+' '+unLong+extras+(rf ? ', '+rf.t : '')+', '+md.t+dTxt+'. Toque para editar.">'+
-      '<span class="sl-chip-n">'+(k+1)+'ª</span><b>'+s.r+un+'</b>'+(kgS ? '<small class="sl-kg">'+fmtKg(kgS)+' kg</small>' : '')+(rf ? '<small aria-hidden="true">'+rf.s+'</small>' : '')+
-      (s.t ? '<i class="sl-t sl-t-'+s.t+'" aria-hidden="true">'+TIPOS_SERIE[s.t].s+'</i>' : '')+(s.l ? '<i class="sl-l" aria-hidden="true">'+LADOS_SERIE[s.l].s+'</i>' : '')+deltaHtml(dl, unLong)+'</button></li>';
+      '<span class="sl-chip-n">'+(k+1)+'ª</span><b>'+s.r+un+'</b>'+(kgS ? '<small class="sl-kg">'+fmtKg(kgS)+' kg</small>' : '<small class="sl-kg sl-vazio" aria-hidden="true">—</small>')+
+      '<span class="sl-ex">'+(rf ? '<small aria-hidden="true">'+rf.s+'</small>' : '')+
+      (s.t ? '<i class="sl-t sl-t-'+s.t+'" aria-hidden="true">'+TIPOS_SERIE[s.t].s+'</i>' : '')+(s.l ? '<i class="sl-l" aria-hidden="true">'+LADOS_SERIE[s.l].s+'</i>' : '')+deltaHtml(dl, unLong)+'</span></button></li>';
   }).join("");
+  /* PR-20: na Lista, as séries viram a tabela do protótipo (cabeçalho + uma linha por série prevista; as ainda não feitas aparecem apagadas) */
+  const tabela = pfx === "qc" && !(opc && opc.foco) && todas.length + (e.n >= e.prev ? 0 : 1) > 0;
+  const pendentes = tabela ? Array.from({length: Math.max(0, e.prev - todas.length)}, (_,k)=>'<li class="sl-pend'+(k === 0 && editK == null ? ' agora' : '')+'" aria-hidden="true"><span class="sl-chip-n">'+(todas.length+k+1)+'ª</span><b>'+(k === 0 && editK == null ? escapeHtml(draft) : '—')+un+'</b><small class="sl-kg">'+(k === 0 && editK == null && draftKg ? escapeHtml(draftKg)+' kg' : '—')+'</small><span class="sl-ex">'+(k === 0 && editK == null ? 'agora' : '')+'</span></li>').join("") : "";
+  const cab = tabela ? '<li class="sl-th" aria-hidden="true"><span>Série</span><span>'+(f.unid === "s" ? 'Seg' : 'Reps')+'</span><span>Kg</span><span></span></li>' : "";
   let h = '<div class="sl" data-sl="'+i+'" data-pfx="'+pfx+'">'+avisoSerieHtml()+
     '<div class="sl-top"><span class="sl-count" tabindex="-1"><b>'+e.n+'</b> de '+e.prev+' série'+(e.prev===1?'':'s')+(e.aquec ? ' · '+e.aquec+' de aquecimento' : '')+'</span>'+(faixaTxt ? '<span class="sl-faixa">'+faixaTxt+'</span>' : '')+'</div>'+
     '<div class="sl-segs" aria-hidden="true" style="--n:'+Math.max(1,e.prev)+';">'+Array.from({length:Math.max(1,e.prev)},(_,k)=>'<i class="'+(k<e.n?'on':(k===e.n?'next':''))+'"></i>').join("")+'</div>'+
     (lado ? '<div class="sl-lado">Conte as repetições de '+({perna:'uma perna', "braço":'um braço', lado:'um lado'})[lado]+' por vez; o total do exercício soma '+({perna:'as duas', "braço":'os dois', lado:'os dois lados'})[lado]+'.'+
       (todas.some(x=> x.l) ? ' <span class="sl-lado-c">Direito: <b>'+e.sets.filter(x=> x.l === "d").length+'</b> · Esquerdo: <b>'+e.sets.filter(x=> x.l === "e").length+'</b></span>' : '')+'</div>' : '')+
-    (todas.length ? '<ul class="sl-sets" aria-label="Séries registradas">'+chips+'</ul>' : '');
+    ((todas.length || tabela) ? '<ul class="sl-sets'+(tabela ? ' sl-tab' : '')+'" aria-label="Séries registradas">'+cab+chips+pendentes+'</ul>' : '');
   if(e.n && f.max) h += '<div class="sl-leg"><span class="sl-rk"><i class="sl-dot sl-ouro"></i>melhor</span><span class="sl-rk"><i class="sl-dot sl-prata"></i>2º</span><span class="sl-rk"><i class="sl-dot sl-bronze"></i>3º</span><span class="sl-rk"><i class="sl-dot sl-cinza"></i>demais</span><span class="sl-rg">▼ abaixo · ● na faixa · ▲ acima da faixa — sem certo ou errado</span><span class="sl-rg">+n / −n: comparado à mesma série do último treino. Empate de reps: vale a série mais tarde.</span>'+(todas.some(x=> x.t) ? '<span class="sl-rg">A aquecimento (fica fora do volume e das comparações) · ▼ drop · F até a falha.</span>' : '')+'</div>';
   if(e.status === "parcial" || e.status === "pulado"){
     const m = (c && c.motivo && c.motivo[i]) || null;
@@ -8945,7 +8959,16 @@ function serieLogHtml(i, ex, c, pfx, opc){
         const dayP = state.rotina[treinoKey((c && c.data) || todayISO())], nomeP = exDoDia(dayP.exercicios[prox], (c && c.data) || todayISO(), prox).nome;
         h += '<button type="button" class="btn primary sl-prox" data-slproximo="'+prox+'">Próximo exercício · '+escapeHtml(nomeP)+'</button>';
       }
-    } else h += rpePerguntaHtml(i, c, e);
+    } else {
+      h += rpePerguntaHtml(i, c, e);
+      if(opc && opc.foco){   // PR-20 (Foco): o avanço é o botão grande "Próximo exercício", sem paginador
+        const prox = proximoExPendente((c && c.data) || todayISO(), i);
+        if(prox >= 0){
+          const dayP = state.rotina[treinoKey((c && c.data) || todayISO())], nomeP = exDoDia(dayP.exercicios[prox], (c && c.data) || todayISO(), prox).nome;
+          h += '<button type="button" class="btn primary sl-prox" data-fcgo="'+prox+'">Próximo exercício · '+escapeHtml(nomeP)+'</button>';
+        }
+      }
+    }
     h += '<div class="sl-acoes"><button type="button" class="btn small ghost" data-slextra>+ Série extra</button>'+(compacto && todas.length ? '<button type="button" class="btn small ghost" data-slmenos aria-label="Remover a última série registrada">− série</button>' : '')+'</div>';
   } else {
     const rotulo = editK != null ? 'Editando a série '+(editK+1) : (e.n >= e.prev ? 'Série extra (a '+(e.n+1)+'ª)' : 'Série '+(e.n+1)+' de '+e.prev);
@@ -8988,6 +9011,7 @@ function atualizaPaineisTreino(){
 }
 /* PR-4a (TRE-23): rola a Lista até o exercício k e leva o foco para o contador de séries dele (sem abrir o teclado) */
 function irParaExercicio(k, pfx){
+  if((pfx || "qc") === "qc" && !qcAbertos.has(k) && vistaTreino() !== "foco"){ qcAbertos.add(k); renderWeekTrailDetail(); }   // PR-20: a sanfona abre o exercício de destino
   const li = document.querySelector('#week-trail-detail .qc[data-qi="'+k+'"]');
   if(!li) return;
   const reduz = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -9165,7 +9189,7 @@ function bindSerieLog(root, pfx, iso, key, rerender, tick){
    ============================================================ */
 const restTimers = {};
 const restFim = {};   // índice do exercício → quando o descanso acabou (mostra "Descanso concluído" por 2 min, além do som, da vibração e do aviso)
-// índices dos exercícios de hoje com o painel de registro aberto (Rotina semanal)
+// índices dos exercícios de hoje com o painel de registro aberto (Treino de hoje)
 const questExpanded = new Set();
 /* NG+ (ng-98): alternador Lista | Foco na aba Plano. Foco mostra um exercício por vez, com o registro de séries, carga, RPE e descanso já abertos. */
 const VISTA_CHAVE = "ng_treino_vista";
@@ -9192,8 +9216,7 @@ function focoNavHtml(day, iso, checkin, fi){
   const rep = (e.status !== "parcial" && e.status !== "pulado" && e.status !== "ok" && e.n > 0 && e.n < e.prev) ? '<button type="button" class="btn small ghost" data-fcrep="'+fi+'">Repetir '+e.sets[e.n-1].r+(faixaDeReps(ex.reps).unid==="s"?' s':' reps')+'</button>' : '';
   const pos = 'Exercício '+(fi+1)+' de '+n+' · '+(e.status === "ok" ? 'completo' : e.status === "pulado" ? 'pulado' : e.status === "parcial" ? 'encerrado antes' : 'série '+Math.min(e.n+1, e.prev)+' de '+e.prev);
   return '<nav class="fc-nav" aria-label="Exercícios do treino"><p class="fc-pos" id="fc-pos">'+pos+'</p><div class="fc-dots">'+chips+'</div>'+
-    '<div class="fc-pager"><button type="button" class="btn small" data-fcgo="'+(fi-1)+'"'+(fi<=0?' disabled':'')+'>← Anterior</button>'+rep+
-    '<button type="button" class="btn small'+(e.status==="ok"?' primary':'')+'" data-fcgo="'+(fi+1)+'"'+(fi>=n-1?' disabled':'')+'>Próximo →</button></div></nav>';
+    (rep ? '<div class="fc-pager">'+rep+'</div>' : '')+'</nav>';
 }
 let sheetFresh = -1;   // v94 C4: índice do exercício cuja folha acabou de abrir (anima só nessa vez)
 const modoFolha = ()=> !!(window.matchMedia && matchMedia("(max-width:767px)").matches && typeof HTMLElement.prototype.showPopover === "function");
@@ -9203,6 +9226,14 @@ function restPref(){ try{ const n = Number(localStorage.getItem("bff_rest_secs")
 function restAutoOn(){ try{ return localStorage.getItem("bff_rest_auto") !== "0"; }catch(e){ return true; } }
 function setRestPref(n){ try{ localStorage.setItem("bff_rest_secs", String(n)); }catch(e){} }
 function setRestAuto(on){ try{ localStorage.setItem("bff_rest_auto", on ? "1" : "0"); }catch(e){} }
+/* PR-20: durações do descanso como botões (60 s, 90 s, 2 min, 3 min), como no protótipo; a escolha vale para todos os exercícios */
+document.addEventListener("click", (e)=>{
+  const b = e.target.closest && e.target.closest("[data-restpre]");
+  if(!b) return;
+  const n = Number(b.dataset.restpre);
+  setRestPref(n);
+  document.querySelectorAll("[data-restpre]").forEach(o=>{ const on = Number(o.dataset.restpre) === n; o.classList.toggle("on", on); o.setAttribute("aria-pressed", String(on)); });
+});
 document.addEventListener("change", (e)=>{
   const t = e.target;
   if(t && t.matches && t.matches("[data-restsel]")) setRestPref(Number(t.value));
@@ -9249,9 +9280,9 @@ function restTimerCellHtml(idx, exNome){
   const sg = exNome ? restSugerido(exNome) : null;   // v95 (T3)
   const fim = (restFim[idx] && Date.now() - restFim[idx] < 120000) ? '<div class="rest-fim" role="status">'+ic('timer')+' Descanso concluído: pode fazer a próxima série.</div>' : '';
   return fim+'<div class="quest-rest-row">'+
-    '<select class="quest-rest-select" data-ngselect data-restsel="'+idx+'" aria-label="Duração do descanso">'+
-      REST_PRESETS.map(s=>'<option value="'+s+'"'+(s===pref?' selected':'')+'>'+s+'s'+(sg && sg.presets.indexOf(s)>=0 ? ' · sugerido' : '')+'</option>').join("")+
-    '</select>'+
+    '<div class="rest-pres" role="group" aria-label="Duração do descanso">'+
+      REST_PRESETS.map(s=>'<button type="button" class="rest-pre'+(s===pref?' on':'')+'" data-restpre="'+s+'" aria-pressed="'+(s===pref)+'" aria-label="'+(s >= 120 && s % 60 === 0 ? (s/60)+' minutos' : s+' segundos')+(sg && sg.presets.indexOf(s)>=0 ? ', sugerido' : '')+'">'+(s >= 120 && s % 60 === 0 ? (s/60)+' min' : s+' s')+(sg && sg.presets.indexOf(s)>=0 ? '<i class="rest-sug-d" aria-hidden="true"></i>' : '')+'</button>').join("")+
+    '</div>'+
     '<button class="btn small quest-rest-btn" type="button" data-rest="'+idx+'">'+ic('timer')+' Iniciar descanso</button>'+
   '</div>'+
   (sg ? '<div class="rest-sug">Sugerido para este exercício: <b>'+sg.txt+'</b> · descanso livre também vale</div>' : '')+restAutoHtml();
@@ -9358,11 +9389,14 @@ function atualizaLiveCard(){
   const r = resumoSessaoAoVivo(), s = sessaoTreino();
   if(!r){ return; }
   const sr = document.getElementById("ql-series"); if(sr){ const tx = textoSeriesLive(r); if(sr.textContent !== tx) sr.textContent = tx; }
+  const br = document.getElementById("th-barra");
+  if(br){ const w = r.pct+"%"; if(br.style.inlineSize !== w) br.style.inlineSize = w; const pb = br.parentElement; if(pb) pb.setAttribute("aria-valuenow", String(r.pct)); }
+  const rel = document.getElementById("th-tempo");
   let tp = document.getElementById("ql-tempo");
-  if(s){
-    if(!tp){ tp = document.createElement("span"); tp.className = "qc-live-t"; tp.id = "ql-tempo"; tp.title = "Tempo desde que o treino começou"; box.appendChild(tp); }
+  if(s && rel && !rel.querySelector(".chip")){
+    if(!tp){ rel.innerHTML = '<b id="ql-tempo" title="Tempo desde que o treino começou"></b><span>em treino</span>'; tp = document.getElementById("ql-tempo"); }
     const tx = textoTempoSessao(s.t0); if(tp.textContent !== tx) tp.textContent = tx;
-  } else if(tp) tp.remove();
+  } else if(!s && tp && rel && !rel.querySelector(".chip")) rel.innerHTML = "";
 }
 function atualizaFaixaSessao(){
   const el = document.getElementById("sessao-faixa");
@@ -9374,6 +9408,7 @@ function atualizaFaixaSessao(){
   el.hidden = !s || modalAberto;
   root.classList.toggle("tem-faixa-treino", !!s && !modalAberto);
   root.classList.toggle("treino-ao-vivo", !!s);   // o logo do topo pulsa enquanto há treino em andamento
+  try{ wakeSync(); }catch(e){}   // início/fim da sessão liga/solta a tela (PR-20)
   if(!s || el.hidden) return;
   const r = resumoSessaoAoVivo();
   const poe = (id, tx)=>{ const o = document.getElementById(id); if(o && o.textContent !== tx) o.textContent = tx; };
@@ -9592,8 +9627,7 @@ function renderLiveWorkout(body){
   body.querySelectorAll("[data-rest]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
       const idx = Number(btn.dataset.rest);
-      const sel = body.querySelector('[data-restsel="'+idx+'"]');
-      startRestTimer(idx, sel ? Number(sel.value) : 90, ()=>renderLiveWorkout(body));
+      startRestTimer(idx, restPref(), ()=>renderLiveWorkout(body));
     });
   });
   body.querySelectorAll("[data-restcancel]").forEach(btn=>{
@@ -9718,13 +9752,120 @@ function renderWeekTrail(){
   });
 }
 
+/* PR-20 · Plano igual ao protótipo v40: o "Treino de hoje" tem cartão próprio (cabeçalho com cronômetro e progresso, Lista/Foco, tela ligada e a lista em sanfona);
+   a Trilha da semana mostra só o resumo e o dia escolhido. Nada de dado ou regra muda: só o desenho e a ordem. */
+let questAutoIso = null;   // dia para o qual a sanfona já abriu o 1º exercício pendente
+const qcAbertos = new Set();   // exercícios abertos na sanfona da Lista (o 1º pendente abre sozinho; o exercício concluído continua aberto até a pessoa fechar)
+function ddmm(iso){ return iso.slice(8)+"/"+iso.slice(5,7); }
+function treinoHojeCabecalhoHtml(day, iso, resDia, done){
+  const r = resumoSessaoAoVivo(), s = sessaoTreino();
+  const pct = done ? 100 : (r ? r.pct : 0);
+  const rel = done ? '<span class="chip good">✓ Concluído</span>'
+    : (s ? '<b id="ql-tempo" title="Tempo desde que o treino começou">'+textoTempoSessao(s.t0)+'</b><span>em treino</span>' : '');
+  return '<div class="th-head">'+
+      '<div class="th-tit"><span class="th-eye">Treino de hoje · '+DAY_FULL[dayKeyFromISO(iso)]+'</span><h3 class="th-nome">'+escapeHtml(day.nome || DAY_FULL[dayKeyFromISO(iso)])+'</h3></div>'+
+      '<div class="th-rel" id="th-tempo">'+rel+'</div>'+
+    '</div>'+
+    '<div class="th-prog" id="qc-live">'+
+      '<div class="th-cont"><span><b id="ql-res">'+resDia.resolvidos+'</b> de '+resDia.total+' exercício'+(resDia.total === 1 ? '' : 's')+' resolvido'+(resDia.resolvidos === 1 ? '' : 's')+'</span>'+
+        (!done && r && r.total ? '<span class="th-ser" id="ql-series">'+textoSeriesLive(r)+'</span>' : '')+'</div>'+
+      '<div class="th-bar" role="progressbar" aria-label="Progresso do treino de hoje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i id="th-barra" style="inline-size:'+pct+'%"></i></div>'+
+    '</div>';
+}
+function telaLigadaLinhaHtml(){
+  if(!wakeSuportado()) return '';
+  const on = wakeLigada();
+  return '<div class="th-tela"><span class="th-tela-t"><i class="th-tela-d'+(on ? ' on' : '')+'" aria-hidden="true"></i><span role="status">'+(on ? 'A tela fica ligada durante o treino' : 'A tela pode apagar durante o treino')+'</span></span>'+
+    '<button type="button" class="link th-tela-b" id="th-tela" aria-pressed="'+on+'">'+(on ? 'Desligar' : 'Manter ligada')+'</button></div>';
+}
 function renderWeekTrailDetail(){
+  renderTreinoHoje();
+  renderPainelDia();
+  renderTrilhaResumo();
+  renderDescansoBarra();
+}
+function renderTrilhaResumo(){
+  const box = document.getElementById("wk-sum"); if(!box) return;
+  const iso = todayISO(), seg = mondayOfISO(iso), st = statsSemana(seg), wdKey = dayKeyFromISO(iso);
+  const dt = document.getElementById("trilha-datas"); if(dt) dt.textContent = ddmm(seg)+" – "+ddmm(addDaysISO(seg, 6));
+  const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
+  const dias = DAYS.map(k=> trailDayStatus(k, wdKey, iso, freezeUsedSet)).filter(i=> i.status !== "rest");
+  const txt = !st.cap ? "Sem treinos nesta semana" : st.ok ? "Meta da semana batida" : "Faltam "+(st.meta - st.feitos)+" para a meta da semana";
+  box.innerHTML = '<span class="big" aria-hidden="true">'+st.feitos+'<small>/'+st.cap+'</small></span>'+
+    '<div class="tx"><span>'+txt+'</span><div class="wk-seg" role="img" aria-label="'+st.feitos+' de '+st.cap+' treinos da semana feitos">'+
+    dias.map(i=> '<i class="'+(i.status === "done" ? 'on' : i.status === "frozen" ? 'frz' : i.status === "lost" ? 'miss' : i.status === "today" ? 'hoje' : '')+'"></i>').join("")+'</div></div>';
+}
+function renderPainelDia(){
+  const el = document.getElementById("week-trail-pane"); if(!el) return;
+  const iso = todayISO(), wdKey = dayKeyFromISO(iso), key = selectedTrailDay || wdKey;
+  const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
+  const info = trailDayStatus(key, wdKey, iso, freezeUsedSet);
+  const day = info.day, exs = day.exercicios || [];
+  const remanej = (info.dateForKey && treinoKey(info.dateForKey) !== key) ? ' · remanejado' : '';
+  const titulo = DAY_FULL[key]+" · "+(info.isToday ? "hoje" : fmtDateBR(info.dateForKey))+remanej;
+  const chips = exs.map(ex=>'<span class="ex-chip"><b>'+escapeHtml(ex.nome)+'</b> '+ex.series+'×'+escapeHtml(String(ex.reps))+'</span>').join("");
+  const nome = '<b>'+escapeHtml(day.nome || DAY_FULL[key])+'</b>';
+  let txt = "";
+  if(info.status === "rest") txt = "Dia de descanso. Aproveite para recuperar!";
+  else if(info.status === "done") txt = '✓ Concluído: '+nome+', '+exs.length+' exercício'+(exs.length === 1 ? '' : 's')+'.';
+  else if(info.status === "frozen") txt = 'Sequência protegida neste dia. '+nome+'.';
+  else if(info.status === "lost") txt = 'Sem treino registrado nesse dia — sem problema, foco no próximo! ('+nome+')';
+  else if(info.status === "today") txt = 'Hoje: '+nome+', '+exs.length+' exercício'+(exs.length === 1 ? '' : 's')+'. O treino está no cartão acima.';
+  else txt = 'Ainda não chegou: '+nome+', '+exs.length+' exercício'+(exs.length === 1 ? '' : 's')+'.';
+  let h = '<span class="wk-pane-t">'+titulo+'</span><p>'+txt+'</p>';
+  if(info.status !== "rest" && info.status !== "today" && chips) h += '<div class="trow-chips">'+chips+'</div>';
+  if(info.isPast && (info.status === "lost" || info.status === "frozen") && treinosPerdidos().some(p=> p.iso === info.dateForKey)){
+    h += '<div class="wtd-actions u-mt8"><button type="button" class="btn small primary" data-recup="'+info.dateForKey+'">Fazer este treino hoje</button></div>'+
+      '<div class="empty-note">Você faz '+escapeHtml(day.nome||"este treino")+' hoje e o treino de hoje vai para amanhã, seguindo a ordem da semana.</div>';
+  }
+  if(info.isToday && reagendaAtiva()) h += '<div class="wtd-actions u-mt8"><button type="button" class="link-btn" data-reagdesf="1">Voltar à rotina normal da semana</button></div>';
+  el.dataset.estado = info.status;
+  el.innerHTML = h;
+}
+/* barra de descanso fixa (protótipo): aparece em qualquer exercício enquanto um descanso corre, com −15 s, +15 s e Pular */
+function renderDescansoBarra(){
+  let bar = document.getElementById("descanso-barra");
+  const ativos = Object.keys(restTimers).filter(k=> restTimers[k] && restTimers[k].remaining > 0);
+  if(!ativos.length){ if(bar) bar.remove(); return; }
+  const idx = ativos[0], t = restTimers[idx];
+  const mm = String(Math.floor(t.remaining/60)).padStart(2,"0"), ss = String(t.remaining%60).padStart(2,"0");
+  const tot = t.total || t.remaining || 1;
+  if(!bar){ bar = document.createElement("div"); bar.id = "descanso-barra"; bar.className = "descanso-barra"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Descanso entre séries"); document.querySelector(".app").appendChild(bar); }
+  bar.dataset.fim = t.remaining <= 5 ? "1" : "0";
+  bar.innerHTML = '<span class="db-ring" role="img" aria-label="Descanso: faltam '+mm+':'+ss+'"><svg viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="rr-trilho" cx="22" cy="22" r="18" pathLength="100"/><circle class="rr-arco" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100*(1-Math.max(0, Math.min(1, t.remaining/tot)))).toFixed(1)+'" transform="rotate(-90 22 22)"/></svg><span class="rr-ic">'+ic('timer')+'</span></span>'+
+    '<span class="db-tx"><small>Descanso</small><b>'+mm+':'+ss+'</b></span>'+
+    '<button type="button" class="btn small" data-descanso-ajuste="-15" aria-label="15 segundos a menos">−15</button>'+
+    '<button type="button" class="btn small" data-descanso-ajuste="15" aria-label="15 segundos a mais">+15</button>'+
+    '<button type="button" class="btn small primary" data-descanso-pula="'+idx+'">Pular</button>';
+}
+document.addEventListener("click", (e)=>{
+  const tb = e.target.closest && e.target.closest("#th-tela");
+  if(!tb) return;
+  const nova = !wakeLigada();
+  try{ localStorage.setItem("ng_tela_ligada", nova ? "1" : "0"); }catch(err){}
+  wakeSync();
+  renderWeekTrailDetail();
+  const b2 = document.getElementById("th-tela"); if(b2) b2.focus({preventScroll:true});
+});
+document.addEventListener("click", (e)=>{
+  const aj = e.target.closest && e.target.closest("[data-descanso-ajuste]");
+  const pu = e.target.closest && e.target.closest("[data-descanso-pula]");
+  if(!aj && !pu) return;
+  const ativos = Object.keys(restTimers).filter(k=> restTimers[k] && restTimers[k].remaining > 0);
+  if(!ativos.length) return;
+  const idx = ativos[0], t = restTimers[idx];
+  if(aj){ t.remaining = Math.max(1, t.remaining + Number(aj.dataset.descansoAjuste)); t.total = Math.max(t.total || 0, t.remaining); }
+  else { cancelRestTimer(idx); }
+  renderWeekTrailDetail();
+});
+
+function renderTreinoHoje(){
   const el = document.getElementById("week-trail-detail");
   if(!el) return;
   const iso = todayISO();
   const wdKey = dayKeyFromISO(iso);       // dia da semana de hoje (a trilha é por dia da semana)
   const todayKey = treinoKey(iso);        // treino que vale hoje (pode ter sido remanejado)
-  const key = selectedTrailDay || wdKey;
+  const key = wdKey;                      // PR-20: o cartão é sempre o de hoje; o dia escolhido na trilha vai para o painel da trilha
   const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
   const info = trailDayStatus(key, wdKey, iso, freezeUsedSet);
   const day = info.day, isToday = info.isToday, done = info.done, status = info.status;
@@ -9745,6 +9886,11 @@ function renderWeekTrailDetail(){
     const checkin = state.checkins[iso];
     const resDia = resumoDia(checkin, day);
     const emFoco = vistaTreino() === "foco";
+    if(questAutoIso !== iso){   // 1º desenho do dia: a sanfona abre o primeiro exercício ainda sem resolver
+      questAutoIso = iso;
+      const p0 = day.exercicios.findIndex((b,k)=>{ const st0 = estadoEx(checkin, k, exDoDia(b, iso, k)).status; return st0 !== "ok" && st0 !== "pulado"; });
+      qcAbertos.clear(); if(p0 >= 0) qcAbertos.add(p0);
+    }
     const itemHtml = (exBase,i,foco)=>{
       const ex = exDoDia(exBase, iso, i);
       const est = estadoEx(checkin, i, ex);
@@ -9759,7 +9905,8 @@ function renderWeekTrailDetail(){
       const rpeAtual = (checkin && checkin.rpe && checkin.rpe[i]!=null) ? Number(checkin.rpe[i]) : null;
       const sug = (cargaAtual==="") ? sugestaoProgressao(ex.nome) : null;
       const alt = alternativasDoDia(ex, iso, i);
-      const open = foco || questExpanded.has(i);
+      const acc = foco || qcAbertos.has(i) || questExpanded.has(i);   // sanfona: mostra as séries
+      const open = foco || questExpanded.has(i);                   // painel Registrar (carga, RPE, descanso…)
       const timer = restTimers[i];
 
       // resumo em pílulas (sempre visível, mesmo com o painel fechado)
@@ -9808,12 +9955,16 @@ function renderWeekTrailDetail(){
           permBtnHtml(i, ex)+
         '</div>';
 
-      return '<li class="qc'+(foco?' fc-card':'')+(exDone?' done':'')+(est.status==="parcial"?' part':'')+(est.status==="pulado"?' skip':'')+(open?' open':'')+(ex.nome===cargaChartExercise?' sel':'')+'" data-qi="'+i+'" data-qper="1" data-noswipe>'+
-        '<div class="qc-head">'+
+      const chev = '<span class="qc-chev" aria-hidden="true">'+ICON_CHEVRON+'</span>';
+      const cabec = (foco ? '<div class="qc-head">' : '<button type="button" class="qc-head" data-qacc="'+i+'" aria-expanded="'+acc+'" aria-controls="qc-corpo-'+i+'">')+
           '<span class="qc-badge" aria-hidden="true">'+(exDone ? ICON_CHECK : est.status==="parcial" ? "½" : est.status==="pulado" ? "–" : (i+1))+'</span>'+
-          '<div class="qc-title"><span class="qc-name" title="'+escapeHtml(ex.nome)+'">'+escapeHtml(ex.nome)+'</span><span class="qc-sub">'+subParts.map(x=>'<span class="qc-sp">'+x+'</span>').join('')+'</span></div>'+
-          '<span class="qc-count" title="séries registradas"><b>'+est.n+'</b>/'+est.prev+'</span>'+
-        '</div>'+
+          '<span class="qc-title"><span class="qc-name" title="'+escapeHtml(ex.nome)+'">'+escapeHtml(ex.nome)+'</span><span class="qc-sub">'+subParts.map(x=>'<span class="qc-sp">'+x+'</span>').join('')+'</span></span>'+
+          '<span class="qc-count" title="séries registradas"><b>'+est.n+'</b>/'+est.prev+'</span>'+(foco ? '' : chev)+
+        (foco ? '</div>' : '</button>');
+      return '<li class="qc'+(foco?' fc-card':'')+(exDone?' done':'')+(est.status==="parcial"?' part':'')+(est.status==="pulado"?' skip':'')+(acc?' acc':'')+(open?' open':'')+(ex.nome===cargaChartExercise?' sel':'')+'" data-qi="'+i+'" data-qper="1" data-noswipe>'+
+        cabec+
+        (!acc ? '' :
+        '<div class="qc-corpo" id="qc-corpo-'+i+'">'+
         (foco ? serieLogHtml(i, ex, checkin, 'qc', {foco:true}).replace('✓ Registrar série','✓ Série feita') : serieLogHtml(i, ex, checkin, 'qc'))+
         '<div class="qc-foot">'+
           '<div class="qc-pills">'+pills.join("")+'</div>'+
@@ -9823,6 +9974,7 @@ function renderWeekTrailDetail(){
           '</div>'+
         '</div>'+
         panelHtml+
+        '</div>')+
       '</li>';
     };
     const fi = emFoco ? focoIndice(day, iso, checkin) : 0;
@@ -9831,7 +9983,6 @@ function renderWeekTrailDetail(){
         (resDia.total ? '<span class="qc-daycount"><b>'+resDia.ok+'</b> de <b>'+resDia.total+'</b> completos'+(resDia.parcial ? ' · '+resDia.parcial+' encerrado'+(resDia.parcial===1?'':'s')+' antes' : '')+(resDia.pulado ? ' · '+resDia.pulado+' pulado'+(resDia.pulado===1?'':'s') : '')+'</span>' : '')+
       '</div>'+
       fimBlocoHtml(iso, day, checkin, done)+
-      (done ? '' : liveCardHtml())+
       '<div class="seg seg-slide fc-seg" role="group" aria-label="Como ver o treino"><button type="button" data-vista="lista" class="'+(emFoco?'':'active')+'" aria-pressed="'+(!emFoco)+'">Lista</button><button type="button" data-vista="foco" class="'+(emFoco?'active':'')+'" aria-pressed="'+emFoco+'">Foco</button></div>'+
       (emFoco ? focoNavHtml(day, iso, checkin, fi) : '')+
       '<ul class="quest-list'+(emFoco?' fc-lista':'')+'">'+questItems+'</ul>'+
@@ -9854,14 +10005,12 @@ function renderWeekTrailDetail(){
   if(isToday && reagendaAtiva()){
     bodyHtml += '<div class="wtd-actions u-mt8"><button type="button" class="link-btn" data-reagdesf="1">Voltar à rotina normal da semana</button></div>';
   }
-  const faseNum = DAYS.indexOf(key) + 1;
-  const remanej = (info.dateForKey && treinoKey(info.dateForKey) !== key) ? ' · remanejado' : '';
-  const subLabel = "Fase "+faseNum+" · " + (isToday ? (DAY_FULL[key]+" · hoje") : fmtDateBR(info.dateForKey)) + remanej;
-  el.innerHTML =
-    '<div class="wtd-head">'+
-      '<div><div class="wtd-title">'+escapeHtml(day.nome||DAY_FULL[key])+'</div><div class="wtd-sub">'+subLabel+'</div></div>'+
-      statusChipHtml+
-    '</div>'+
+  const temEx = status !== "rest" && (day.exercicios||[]).length;
+  const resHead = resumoDia(state.checkins[iso], day);
+  el.innerHTML = (temEx
+    ? treinoHojeCabecalhoHtml(day, iso, resHead, done)
+    : '<div class="th-head"><div class="th-tit"><span class="th-eye">Treino de hoje · '+DAY_FULL[key]+'</span><h3 class="th-nome">'+escapeHtml(day.nome||DAY_FULL[key])+'</h3></div><div class="th-rel" id="th-tempo">'+statusChipHtml+'</div></div>')+
+    (temEx ? telaLigadaLinhaHtml() : '')+
     bodyHtml;
 
   // v94 C4: no celular o painel "Registrar" vira uma folha inferior (Popover API, camada superior: nenhum ancestral a corta)
@@ -9979,6 +10128,14 @@ function renderWeekTrailDetail(){
       tornarTrocaPermanente(iso, idx);
     });
   });
+  el.querySelectorAll("[data-qacc]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const idx = Number(btn.dataset.qacc);
+      if(qcAbertos.has(idx)){ qcAbertos.delete(idx); questExpanded.delete(idx); } else { qcAbertos.add(idx); }
+      renderWeekTrailDetail();
+      const nb = el.querySelector('[data-qacc="'+idx+'"]'); if(nb) nb.focus({preventScroll:true});
+    });
+  });
   el.querySelectorAll("[data-qtoggle]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
       const idx = Number(btn.dataset.qtoggle);
@@ -10018,8 +10175,7 @@ function renderWeekTrailDetail(){
   el.querySelectorAll("[data-rest]").forEach(btn=>{
     btn.addEventListener("click", ()=>{
       const idx = Number(btn.dataset.rest);
-      const sel = el.querySelector('[data-restsel="'+idx+'"]');
-      startRestTimer(idx, sel ? Number(sel.value) : 90);
+      startRestTimer(idx, restPref());
     });
   });
   el.querySelectorAll("[data-restcancel]").forEach(btn=>{
@@ -11858,7 +12014,7 @@ const TOUR_PASSOS = [
   {aba:"painel", alvo:"#cc-semana", t:"Sua semana", x:"Os dias de treino da semana: feitos, perdidos e os que vêm. Perdeu um? O app oferece fazer o treino em outro dia."},
   {aba:"painel", alvo:"#cc-missoes", t:"Missões", x:"Desafios curtos que rendem XP extra. São opcionais: ajudam a manter o ritmo, não são cobrança."},
   {aba:"painel", alvo:"#main-tabs", t:"Navegação", x:"Use esta barra para trocar entre Hoje, Treino, Dieta, Corpo e Perfil."},
-  {aba:"treino:plano", alvo:{h2:"Rotina semanal"}, t:"Sua rotina", x:"Os treinos de cada dia da semana. Dá para editar exercícios, séries e repetições, ou trocar um exercício de vez."},
+  {aba:"treino:plano", alvo:{h2:"Trilha da semana"}, t:"Sua rotina", x:"O treino de hoje fica no cartão de cima; aqui embaixo está a semana inteira. Toque num dia para ver o treino dele; em Formato da semana você muda a rotina e edita os exercícios."},
   {aba:"treino:progresso", alvo:{h2:"Cargas"}, t:"Carga, repetições e RPE", x:"Registre o peso e as repetições de cada série. RPE é o quanto a série foi difícil, de 1 a 10: perto de 8 (sobram umas 2 repetições) é o ponto certo. Suba a carga aos poucos, só quando completar as repetições com boa técnica."},
   {aba:"treino:progresso", alvo:"#analise-treino-card", t:"Análise do treino", x:"Mostra se o volume de cada músculo está na faixa recomendada e como suas cargas evoluem com o tempo."},
   {aba:"dieta:metas", alvo:{h2:"Calorias e macros"}, t:"Dieta", x:"Calorias e macronutrientes calculados pelo seu perfil e objetivo. É uma estimativa: o app ajusta pelo seu resultado. Para menores de 18 anos não há sugestão de déficit calórico."},
@@ -11932,6 +12088,10 @@ function iniciarTutorial(depois){
     const desejado = Math.min(vh * 0.45, pop.offsetHeight + 28);
     window.scrollTo({top: Math.max(0, window.scrollY + r.top - desejado), behavior:"instant"});
   }
+  function reajusta(){   // a página pode ter crescido depois da primeira rolagem (cartão do treino desenhado depois): se a função ficou fora da tela, rola de novo
+    if(alvo && !fixoNaTela(alvo)){ const r = alvo.getBoundingClientRect(); if(r.top > window.innerHeight - 40 || r.bottom < 40) rola(); }
+    posiciona();
+  }
   function mostra(){
     const p = TOUR_PASSOS[i];
     if(p.aba) showTab(p.aba);
@@ -11947,7 +12107,7 @@ function iniciarTutorial(depois){
     // novas passadas: a aba recém-aberta e a barra do topo/rodapé terminam de se acomodar depois da rolagem
     requestAnimationFrame(posiciona);
     clearTimeout(tPos1); clearTimeout(tPos2);
-    tPos1 = setTimeout(posiciona, 180); tPos2 = setTimeout(posiciona, 480);
+    tPos1 = setTimeout(reajusta, 180); tPos2 = setTimeout(reajusta, 480);
     pop.focus({preventScroll:true});
   }
   function fim(){
@@ -12055,19 +12215,22 @@ function rotuloDoModal(modal){
 function atualizaRotuloModal(){ const m = document.querySelector("#modal-root .modal"); if(m) rotuloDoModal(m); }
 /* Tela ligada durante o treino ao vivo (Screen Wake Lock): enquanto o treino está aberto, a tela do celular não apaga sozinha entre uma série e outra.
    Só pede quando o navegador suporta e a pessoa não desligou (ng_tela_ligada = "0"). O sistema solta o bloqueio sozinho ao sair do app, então pedimos de novo ao voltar. */
-let wakeSentinel = null, wakePedindo = false;
+let wakeSentinel = null, wakePedindo = false, wakeRecusado = false;
 function wakeSuportado(){ return typeof navigator !== "undefined" && !!navigator.wakeLock && typeof navigator.wakeLock.request === "function"; }
 function wakeLigada(){ try{ return localStorage.getItem("ng_tela_ligada") !== "0"; }catch(e){ return true; } }
+/* PR-20: a tela também fica ligada com o treino em andamento no cartão do Plano (sessão aberta hoje), não só no modal ao vivo */
+function wakeQuerTela(){ return !!document.querySelector("#modal-root .live-workout:not(.lw-fim)") || (!!sessaoTreino() && document.documentElement.dataset.aba === "treino"); }
 function wakeSync(){
-  const quer = wakeSuportado() && wakeLigada() && document.visibilityState === "visible" && !!document.querySelector("#modal-root .live-workout:not(.lw-fim)");
-  if(quer && !wakeSentinel && !wakePedindo){
+  const quer = wakeSuportado() && wakeLigada() && document.visibilityState === "visible" && wakeQuerTela();
+  if(!quer) wakeRecusado = false;   // PR-20: o aviso do navegador não vira laço de pedidos a cada segundo
+  if(quer && !wakeSentinel && !wakePedindo && !wakeRecusado){
     wakePedindo = true;
     navigator.wakeLock.request("screen").then(sn=>{
       wakePedindo = false;
-      if(!document.querySelector("#modal-root .live-workout:not(.lw-fim)") || !wakeLigada()){ sn.release().catch(()=>{}); return; }
+      if(!wakeQuerTela() || !wakeLigada()){ sn.release().catch(()=>{}); return; }
       wakeSentinel = sn;
       sn.addEventListener("release", ()=>{ if(wakeSentinel === sn) wakeSentinel = null; });
-    }).catch(()=>{ wakePedindo = false; });
+    }).catch(()=>{ wakePedindo = false; wakeRecusado = true; });
   } else if(!quer && wakeSentinel){
     const sn = wakeSentinel; wakeSentinel = null; sn.release().catch(()=>{});
   }

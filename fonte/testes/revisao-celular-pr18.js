@@ -115,11 +115,11 @@ async function instala(p) {
     const r = await p.evaluate(() => {
       const nm = document.querySelector('.fc-card .qc-name'), kg = document.querySelector('.fc-card .sl-kg-in'), val = document.querySelector('.fc-card .ngs .ngs-val');
       let ph = null; if (kg) { const cs = getComputedStyle(kg, '::placeholder'), m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + cs.fontWeight + ' ' + cs.fontSize + ' ' + getComputedStyle(kg).fontFamily; m.textContent = kg.placeholder; document.body.appendChild(m); ph = { texto: kg.placeholder, w: Math.round(m.getBoundingClientRect().width), caixa: Math.round(kg.clientWidth - parseFloat(getComputedStyle(kg).paddingInlineStart) - parseFloat(getComputedStyle(kg).paddingInlineEnd)) }; m.remove(); }
-      return { nome: nm && { txt: nm.textContent.trim(), cheio: nm.scrollHeight <= nm.clientHeight + 1, clamp: getComputedStyle(nm).webkitLineClamp }, ph, desc: val && { sw: val.scrollWidth, cw: val.clientWidth, txt: val.textContent.trim() }, sw: document.documentElement.scrollWidth - innerWidth };
+      return { nome: nm && { txt: nm.textContent.trim(), cheio: nm.scrollHeight <= nm.clientHeight + 1, clamp: getComputedStyle(nm).webkitLineClamp }, ph, desc: val ? { sw: val.scrollWidth, cw: val.clientWidth, txt: val.textContent.trim() } : (() => { const ps = [...document.querySelectorAll('.fc-card .rest-pre')]; return ps.length ? { sw: Math.max(...ps.map(x => x.scrollWidth)), cw: Math.min(...ps.map(x => x.clientWidth)) - 0, txt: ps.map(x => x.textContent.trim()).join('|'), pre: ps.length, cabe: ps.every(x => x.scrollWidth <= x.clientWidth + 1) } : null; })(), sw: document.documentElement.scrollWidth - innerWidth };
     });
     t(L + 'nome do exercício aparece inteiro ("Puxada na polia alta com pegada aberta")', !!r.nome && r.nome.cheio && r.nome.clamp === 'none', JSON.stringify(r.nome));
     t(L + 'placeholder do campo de carga cabe', !!r.ph && r.ph.w <= r.ph.caixa, JSON.stringify(r.ph));
-    t(L + 'seletor de descanso mostra o valor inteiro (não "9…")', !!r.desc && r.desc.sw <= r.desc.cw + 1, JSON.stringify(r.desc));
+    t(L + 'seletor de descanso mostra o valor inteiro (não "9…")', !!r.desc && (r.desc.pre ? r.desc.cabe : r.desc.sw <= r.desc.cw + 1), JSON.stringify(r.desc));
     t(L + 'sem rolagem lateral', r.sw <= 0, r.sw);
     t(L + 'sem erros de JS', p.errs.length === 0, p.errs.join('|'));
     await c.close();

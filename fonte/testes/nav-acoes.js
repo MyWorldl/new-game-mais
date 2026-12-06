@@ -30,17 +30,17 @@ const sel = async (p, id) => p.evaluate(i => document.getElementById(i).getAttri
       const fab = p.locator('#nav-fab'), menu = p.locator('#nav-acoes');
       t(L + 'menu fechado por padrão (aria-expanded=false, oculto)', (await fab.getAttribute('aria-expanded')) === 'false' && !(await menu.isVisible()));
       await fab.click(); await p.waitForTimeout(400);
-      t(L + 'abrir: menu visível com 4 itens e aria-expanded=true', (await menu.isVisible()) && (await fab.getAttribute('aria-expanded')) === 'true' && (await menu.locator('[role=menuitem]').count()) === 4);
+      t(L + 'abrir: menu visível com 5 itens e aria-expanded=true', (await menu.isVisible()) && (await fab.getAttribute('aria-expanded')) === 'true' && (await menu.locator('[role=menuitem]').count()) === 5);
       t(L + 'abrir: foco vai para o 1º item', await p.evaluate(() => document.activeElement === document.querySelector('#nav-acoes .na-item')));
       const rot = (await menu.locator('.na-tx b').allInnerTexts()).map(s => s.trim());
-      t(L + 'rótulos das ações', /treino/i.test(rot[0]) && rot[1] === 'Registrar medição' && rot[2] === 'Hábitos do dia' && rot[3] === 'Marcar treino como feito', JSON.stringify(rot));
+      t(L + 'rótulos das ações', /treino/i.test(rot[0]) && rot[1] === 'Registrar medição' && rot[2] === 'Hábitos do dia' && rot[3] === 'Marcar treino como feito' && rot[4] === 'Buscar ou ir para…', JSON.stringify(rot));
       const alt = await menu.locator('.na-item').evaluateAll(es => es.map(e => Math.round(e.getBoundingClientRect().height)));
       t(L + 'itens do menu com altura ≥ 44 px', alt.every(h => h >= 44), JSON.stringify(alt));
       t(L + 'menu dentro da tela', await p.evaluate(() => { const r = document.getElementById('nav-acoes').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0; }));
       await p.keyboard.press('ArrowDown');
       t(L + 'seta para baixo move o foco para o 2º item', await p.evaluate(() => document.activeElement === document.querySelectorAll('#nav-acoes .na-item')[1]));
       await p.keyboard.press('End');
-      t(L + 'End vai ao último, Home ao primeiro', await p.evaluate(() => document.activeElement === document.querySelectorAll('#nav-acoes .na-item')[3]));
+      t(L + 'End vai ao último, Home ao primeiro', await p.evaluate(() => document.activeElement === document.querySelectorAll('#nav-acoes .na-item')[4]));
       await p.keyboard.press('Home');
       if (axeSrc) {
         await p.evaluate(axeSrc);

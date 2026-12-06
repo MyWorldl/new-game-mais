@@ -26,6 +26,7 @@ const exs = [
     await p.reload(); await p.waitForTimeout(1500);
     await p.evaluate(() => { document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()); document.getElementById('tab-treino').click(); });
     await p.waitForTimeout(800);
+    await require('./telas-dados-seed.js').abreSanfona(p);
     return { c, p };
   };
   const box = (p, i) => p.locator('#week-trail-detail .sl[data-sl="' + i + '"]');
@@ -150,7 +151,7 @@ const exs = [
   t('Configurações > Personalização tem o interruptor "Teclado numérico do app" (desligado aqui)', sw && sw.checked === false && sw.role === 'switch' && /Teclado numérico/.test(sw.lab), JSON.stringify(sw));
   await p.evaluate(() => document.getElementById('cfg-teclado').click()); await p.waitForTimeout(150);
   t('ligar o interruptor apaga a preferência "off"', await p.evaluate(() => localStorage.getItem('ng_teclado') === null));
-  await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(500);
+  await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(500); await require('./telas-dados-seed.js').abreSanfona(p);
   await box(p, 0).locator('[data-slin]').tap(); await p.waitForTimeout(300);
   t('e o teclado do app volta a abrir', (await sheet(p).count()) === 1);
   await c.close();

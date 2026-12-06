@@ -24,13 +24,14 @@ const vai = async (p, tab, sub) => { await p.evaluate(id => document.getElementB
     const nome1 = await p.evaluate(() => document.querySelector('.fc-card .qc-name').textContent);
     const cont = async () => p.evaluate(() => { const e = document.querySelector('.fc-card .sl-count b'); return e ? Number(e.textContent) : -1; });
     // navegar
-    const prox = p.locator('.fc-pager [data-fcgo]').last();
-    if (!(await prox.isDisabled())) {
-      await prox.click(); await p.waitForTimeout(250);
+    // PR-20: o Foco não tem mais paginador "Anterior/Próximo"; a navegação é pelas pílulas numeradas
+    if (n > 1) {
+      await p.locator('.fc-dot').nth(1).click(); await p.waitForTimeout(250);
       const nome2 = await p.evaluate(() => document.querySelector('.fc-card .qc-name').textContent);
-      t(L + 'Próximo muda de exercício', nome2 !== nome1, nome1 + ' → ' + nome2);
-      await p.locator('.fc-pager [data-fcgo]').first().click(); await p.waitForTimeout(250);
-      t(L + 'Anterior volta', await p.evaluate(() => document.querySelector('.fc-card .qc-name').textContent) === nome1);
+      t(L + 'Pílula 2 muda de exercício', nome2 !== nome1, nome1 + ' → ' + nome2);
+      t(L + 'Foco sem paginador "Anterior/Próximo"', await p.evaluate(() => ![...document.querySelectorAll('.fc-pager .btn')].some(b => /Anterior|Próximo →/.test(b.textContent))));
+      await p.locator('.fc-dot').first().click(); await p.waitForTimeout(250);
+      t(L + 'Pílula 1 volta', await p.evaluate(() => document.querySelector('.fc-card .qc-name').textContent) === nome1);
     }
     await p.locator('.fc-dot').nth(n - 1).click(); await p.waitForTimeout(250);
     t(L + 'Bolinha leva ao exercício escolhido', await p.evaluate(n => document.querySelector('.fc-dot.on').getAttribute('data-fcgo') === String(n - 1), n));

@@ -2,9 +2,13 @@
    botão de recolher o menu. Só leitura dos dados que o app já calcula; a única preferência guardada é a do menu
    (recolhido/expandido), no navegador (localStorage, com try/catch). */
 const NAV_TITULOS = {painel:"Hoje", treino:"Treino", dieta:"Dieta", corpo:"Corpo", recomendacoes:"Dicas", perfil:"Perfil", config:"Configurações"};
+/* Linha pequena acima do título (protótipo v40): em cada seção, o que ela é para você; na Hoje, a saudação. */
+const NAV_OLHO = {treino:"Sua rotina", dieta:"Sua alimentação", corpo:"Sua evolução", recomendacoes:"Sua evolução", perfil:"Sua conta", config:"Sua conta"};
 function navTitulo(id){
   const el = document.getElementById("top-sec");
   if(el) el.textContent = NAV_TITULOS[id] || "NG+";
+  const g = document.getElementById("top-greet");
+  if(g) g.textContent = NAV_OLHO[id] || navSaudacao();
 }
 function navPrimeiroNome(){
   const p = state.perfil;
@@ -44,8 +48,6 @@ function renderSideStreak(){
     '<span class="ss-dots" aria-hidden="true">'+dots.join("")+'</span>';
 }
 function renderNavExtras(){
-  const g = document.getElementById("top-greet");
-  if(g) g.textContent = navSaudacao();
   const av = document.getElementById("top-avatar"), ini = document.getElementById("top-avatar-ini");
   const p = state.perfil, n = navPrimeiroNome();
   if(ini){
