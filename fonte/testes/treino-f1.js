@@ -33,29 +33,35 @@ const exs = [
   await p.reload(); await p.waitForTimeout(1500);
   await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(700);
-  const box = i => p.locator('#week-trail-detail .sl[data-sl="' + i + '"]');
-  const txt = async i => (await box(i).innerText()).replace(/\s+/g, ' ');
-  t('check-in antigo (20 reps) aparece como 2 de 3 séries', /2 de 3 séries/.test(await txt(0)), await txt(0));
+  const item = i => p.locator('#week-trail-detail .qc[data-qi="' + i + '"]');
+  const abre = async i => { await item(i).locator('[data-qacc]').evaluate(e => e.getAttribute('aria-expanded') === 'false' && e.click()); await p.waitForTimeout(300); };
+  const cnt = async i => (await item(i).locator('.tr-cnt b').textContent()).trim();
+  const serie = async (i, v) => { const ag = item(i).locator('.tr-row.agora'); await ag.locator('[data-slin]').fill(String(v)); await ag.locator('[data-slok]').click(); await p.waitForTimeout(300); };
+  t('check-in antigo (20 reps) aparece como 2 de 3 séries', (await cnt(0)) === '2/3' && (await item(0).locator('.tr-row.feito').count()) === 2, await cnt(0));
   // registra a 3ª série com 15 (acima da faixa 8-12)
-  await box(0).locator('[data-slin]').fill('15'); await box(0).locator('[data-slok]').click(); await p.waitForTimeout(400);
+  await serie(0, 15);
   let c0 = await dump(p, 'checkins/' + hoje);
   t('3ª série com 15 reps gravada (sem teto de repetições)', c0.sets && c0.sets[0] && c0.sets[0].length === 3 && c0.sets[0][2].r === 15, JSON.stringify(c0.sets));
   t('progresso derivado = soma (35, acima de 30)', c0.progresso[0] === 35, c0.progresso[0]);
   t('séries antigas viraram 10+10 (implícitas)', c0.sets[0][0].r === 10 && c0.sets[0][1].r === 10);
-  t('exercício 1 fechou (3 de 3) e mostra rótulo "acima da faixa"', /3 de 3 séries/.test(await txt(0)) && /acima/.test(await box(0).locator('.sl-chip').nth(2).getAttribute('aria-label')));
-  t('exercício completo mostra só "+ Série extra" (sem campo grande)', (await box(0).locator('[data-slextra]').count()) === 1 && (await box(0).locator('[data-slin]').count()) === 0);
-  await box(0).locator('[data-slextra]').click(); await p.waitForTimeout(250);
-  t('"Série extra" abre o campo de repetições', (await box(0).locator('[data-slin]').count()) === 1);
-  await box(0).locator('[data-slextraoff]').click(); await p.waitForTimeout(250);
+  t('exercício 1 fechou (3/3) e o próximo exercício abriu sozinho', (await cnt(0)) === '3/3' && (await item(1).locator('.tr-row').count()) === 3 && (await item(0).locator('.tr-row').count()) === 0);
+  await abre(0);
+  t('exercício completo não tem linha em aberto (só "+ série")', (await item(0).locator('[data-tradd]').count()) === 1 && (await item(0).locator('[data-slin]').count()) === 0);
+  await item(0).locator('[data-tradd]').click(); await p.waitForTimeout(250);
+  t('"+ série" abre uma linha extra com o campo de repetições', (await item(0).locator('.tr-row').count()) === 4 && (await item(0).locator('[data-slin]').count()) === 1);
+  await item(0).locator('[data-trdel]').click(); await p.waitForTimeout(250);
+  t('"− série" tira a linha extra', (await item(0).locator('.tr-row').count()) === 3);
   // 3x8 no exercício 2: fecha
-  for (let k = 0; k < 3; k++) { await box(1).locator('[data-slin]').fill('8'); await box(1).locator('[data-slok]').click(); await p.waitForTimeout(250); }
+  await abre(1);
+  for (let k = 0; k < 3; k++) await serie(1, 8);
   let c1 = await dump(p, 'checkins/' + hoje);
   t('3×8 (24 reps, abaixo da meta antiga de 30) fecha o exercício', c1.sets[1].length === 3 && c1.progresso[1] === 24);
   t('dia ainda não concluído (exercício 3 sem resolver)', !c1.concluido);
   // exercício 3: uma série de 40 s, encerrar aqui
-  await box(2).locator('[data-slin]').fill('40'); await box(2).locator('[data-slok]').click(); await p.waitForTimeout(250);
-  t('exercício de tempo mostra segundos (40 s)', /40 s/.test(await txt(2)), await txt(2));
-  await box(2).locator('[data-slend]').click(); await p.waitForTimeout(400);
+  await abre(2);
+  await serie(2, 40);
+  t('exercício de tempo mostra segundos ("Seg" no cabeçalho, 40 na linha)', /Seg/i.test(await item(2).locator('.tr-th').innerText()) && (await item(2).locator('.tr-row.feito [data-trin="r"]').inputValue()) === '40');
+  await item(2).locator('[data-trskip]').click(); await p.waitForTimeout(400);
   let c2 = await dump(p, 'checkins/' + hoje);
   t('"Encerrar aqui" grava status=parcial e conclui o dia (todos resolvidos)', c2.status && c2.status[2] === 'parcial' && c2.concluido === true, JSON.stringify(c2.status) + ' concluido=' + c2.concluido);
   // XP: (1 + 1 + max(.5,1/3)) / 3 = 0.8333 → 50 XP
@@ -64,18 +70,20 @@ const exs = [
   t('XP do treino parcial = 50 (83%)', /50 XP/.test(nv), nv.replace(/\s+/g, ' '));
   // pular o exercício 3: retoma, remove a série, pula
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(500);
-  await box(2).locator('[data-slresume]').click(); await p.waitForTimeout(300);
+  await abre(2);
+  t('exercício encerrado oferece "Desfazer: voltar ao exercício"', /Desfazer/.test(await item(2).locator('[data-trskip]').innerText()));
+  await item(2).locator('[data-trskip]').click(); await p.waitForTimeout(300);
   c2 = await dump(p, 'checkins/' + hoje);
   t('Retomar remove o status e reabre o dia', !(c2.status && c2.status[2]) && c2.concluido === false);
-  await box(2).locator('[data-slchip="0"]').click(); await p.waitForTimeout(250);
-  t('tocar na série abre a edição com o valor atual', (await box(2).locator('[data-slin]').inputValue()) === '40');
-  await box(2).locator('[data-slrm]').click(); await p.waitForTimeout(300);
+  await abre(2);
+  t('a linha marcada mostra o valor atual (40)', (await item(2).locator('.tr-row.feito [data-trin="r"]').inputValue()) === '40');
+  await item(2).locator('[data-trok="0"]').click(); await p.waitForTimeout(300);
   c2 = await dump(p, 'checkins/' + hoje);
-  t('Remover série apaga a série (sem séries restantes)', !(c2.sets && c2.sets[2]));
-  await box(2).locator('[data-slskip]').click(); await p.waitForTimeout(300);
+  t('Remover série apaga a série (sem séries restantes)', !(c2.sets && c2.sets[2] && c2.sets[2].length));
+  await item(2).locator('[data-trskip]').click(); await p.waitForTimeout(300);
   c2 = await dump(p, 'checkins/' + hoje);
   t('"Pular exercício" grava status=pulado e conclui o dia', c2.status && c2.status[2] === 'pulado' && c2.concluido === true);
-  await box(2).locator('[data-slmot="cansaco"]').click(); await p.waitForTimeout(250);
+  await item(2).locator('[data-slmot="cansaco"]').click(); await p.waitForTimeout(250);
   c2 = await dump(p, 'checkins/' + hoje);
   t('motivo opcional gravado', c2.motivo && c2.motivo[2] === 'cansaco');
   // XP: (1+1+0)/3 = .6667 → 40

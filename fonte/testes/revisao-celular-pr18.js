@@ -111,15 +111,18 @@ async function instala(p) {
     await p.evaluate(async () => { const db = await window.claude.use('db'); const d = new Date(), pad = x => String(x).padStart(2, '0'), iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()), k = ['dom','seg','ter','qua','qui','sex','sab'][d.getDay()]; const ex = n => ({ nome: n, series: 3, reps: '8-12', metaReps: 30, musculos: ['costas'] }); await db.doc('rotina/' + k).set({ nome: 'Treino de teste', ativo: true, exercicios: [ex('Puxada na polia alta com pegada aberta'), ex('Remada curvada'), ex('Elevação lateral')] }); await db.doc('checkins/' + iso).set({ data: iso, dia: k, concluido: false, cargas: {}, sets: {}, progresso: {} }); });
     await p.reload(); await p.waitForTimeout(1500); await escala(p, 20.8);
     await go(p, '#tab-treino'); await go(p, '#subtab-treino-plano');
-    await p.click('.fc-seg [data-vista="foco"]'); await p.waitForTimeout(500);
+    await p.click('[data-vista="foco"]'); await p.waitForTimeout(500);
     const r = await p.evaluate(() => {
-      const nm = document.querySelector('.fc-card .qc-name'), kg = document.querySelector('.fc-card .sl-kg-in'), val = document.querySelector('.fc-card .ngs .ngs-val');
-      let ph = null; if (kg) { const cs = getComputedStyle(kg, '::placeholder'), m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + cs.fontWeight + ' ' + cs.fontSize + ' ' + getComputedStyle(kg).fontFamily; m.textContent = kg.placeholder; document.body.appendChild(m); ph = { texto: kg.placeholder, w: Math.round(m.getBoundingClientRect().width), caixa: Math.round(kg.clientWidth - parseFloat(getComputedStyle(kg).paddingInlineStart) - parseFloat(getComputedStyle(kg).paddingInlineEnd)) }; m.remove(); }
-      return { nome: nm && { txt: nm.textContent.trim(), cheio: nm.scrollHeight <= nm.clientHeight + 1, clamp: getComputedStyle(nm).webkitLineClamp }, ph, desc: val ? { sw: val.scrollWidth, cw: val.clientWidth, txt: val.textContent.trim() } : (() => { const ps = [...document.querySelectorAll('.fc-card .rest-pre')]; return ps.length ? { sw: Math.max(...ps.map(x => x.scrollWidth)), cw: Math.min(...ps.map(x => x.clientWidth)) - 0, txt: ps.map(x => x.textContent.trim()).join('|'), pre: ps.length, cabe: ps.every(x => x.scrollWidth <= x.clientWidth + 1) } : null; })(), sw: document.documentElement.scrollWidth - innerWidth };
+      const nm = document.querySelector('.tr-focard .tr-fnome'), kg = document.querySelector('.tr-focard [data-slkg]'), pres = [...document.querySelectorAll('.tr-focard [data-restpre]')];
+      const lh = nm ? parseFloat(getComputedStyle(nm).lineHeight) || parseFloat(getComputedStyle(nm).fontSize) * 1.2 : 1;
+      return { nome: nm && { txt: nm.textContent.trim(), cheio: nm.scrollHeight <= nm.clientHeight + 1, linhas: Math.round(nm.getBoundingClientRect().height / lh), clamp: getComputedStyle(nm).webkitLineClamp },
+        kg: kg && (() => { kg.value = '102.5'; kg.dispatchEvent(new Event('input', { bubbles: true })); return { v: kg.value, cabe: kg.scrollWidth <= kg.clientWidth + 1, w: Math.round(kg.clientWidth), sw: kg.scrollWidth }; })(),
+        desc: pres.length ? { pre: pres.length, txt: pres.map(x => x.textContent.trim()).join('|'), cabe: pres.every(x => x.scrollWidth <= x.clientWidth + 1) } : null,
+        sw: document.documentElement.scrollWidth - innerWidth };
     });
-    t(L + 'nome do exercício aparece inteiro ("Puxada na polia alta com pegada aberta")', !!r.nome && r.nome.cheio && r.nome.clamp === 'none', JSON.stringify(r.nome));
-    t(L + 'placeholder do campo de carga cabe', !!r.ph && r.ph.w <= r.ph.caixa, JSON.stringify(r.ph));
-    t(L + 'seletor de descanso mostra o valor inteiro (não "9…")', !!r.desc && (r.desc.pre ? r.desc.cabe : r.desc.sw <= r.desc.cw + 1), JSON.stringify(r.desc));
+    t(L + 'nome do exercício aparece inteiro ("Puxada na polia alta com pegada aberta")', !!r.nome && r.nome.cheio && r.nome.clamp === 'none' && r.nome.linhas <= 4, JSON.stringify(r.nome));
+    t(L + 'campo de carga mostra o valor inteiro e cabe até 102,5', !!r.kg && r.kg.cabe, JSON.stringify(r.kg));
+    t(L + 'seletor de descanso (60 s / 90 s / 120 s) mostra o valor inteiro', !!r.desc && r.desc.pre === 3 && r.desc.cabe, JSON.stringify(r.desc));
     t(L + 'sem rolagem lateral', r.sw <= 0, r.sw);
     t(L + 'sem erros de JS', p.errs.length === 0, p.errs.join('|'));
     await c.close();

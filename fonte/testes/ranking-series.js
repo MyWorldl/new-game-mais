@@ -1,4 +1,5 @@
-// Registro de série em ranking (ouro/prata/bronze/cinza). Uso: node ranking-series.js http://localhost:8791
+// PR-21: na Lista igual ao protótipo a série que supera o melhor de antes ganha o selo "Recorde +x kg / +n reps" (no lugar das medalhas por série,
+// que continuam só no "Treino ao vivo"). Aquecimento nunca ganha selo; sem histórico não há recorde. Uso: node ranking-series.js http://localhost:8791
 const { chromium } = require('playwright');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };
@@ -9,8 +10,6 @@ const kH = MAP[new Date(hoje + 'T00:00:00').getDay()], kO = MAP[new Date(ontem +
 const exs = [
   { nome: 'Agachamento livre', series: 4, reps: '6-10', metaReps: 32, musculos: ['quadriceps'] },
   { nome: 'Supino reto', series: 4, reps: '6-10', metaReps: 32, musculos: ['peito'] },
-  { nome: 'Remada curvada', series: 5, reps: '6-12', metaReps: 40, musculos: ['costas'] },
-  { nome: 'Prancha', series: 3, reps: '30-45s', metaReps: 3, musculos: ['core'] },
 ];
 (async () => {
   const b = await chromium.launch();
@@ -24,43 +23,34 @@ const exs = [
       const db = await window.claude.use('db');
       await db.doc('config/perfil').set({ nomeCompleto: 'Teste', nomeUsuario: 'teste.rk', sexo: 'M', idade: 30, alturaCm: 178, ativo: true, nivelAtividade: 'ativo', objetivo: 'manutencao', experiencia: 'intermediario', criadoEm: ontem });
       for (const k of new Set([kH, kO])) await db.doc('rotina/' + k).set({ nome: 'Treino ' + k, ativo: true, exercicios: exs });
-      await db.doc('checkins/' + ontem).set({ data: ontem, dia: kO, concluido: true, sets: { 1: [{ r: 10 }, { r: 8 }, { r: 6 }, { r: 8 }] } });
+      await db.doc('checkins/' + ontem).set({ data: ontem, dia: kO, concluido: true, sets: { 1: [{ r: 10, kg: 50 }, { r: 8, kg: 50 }, { r: 6, kg: 50 }, { r: 8, kg: 50 }] }, cargas: { 'Supino reto': 50 } });
     }, [hoje, ontem, kH, kO, exs]);
     await p.reload(); await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
     await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(700);
-    const box = i => p.locator('#week-trail-detail .sl[data-sl="' + i + '"]');
-    const reg = async (i, vals) => { for (const v of vals) { await box(i).locator('[data-slin]').fill(String(v)); await box(i).locator('[data-slok]').click(); await p.waitForTimeout(220); } };
-    const medalhas = async i => box(i).locator('.sl-chip').evaluateAll(els => els.map(e => e.dataset.medalha));
-    const cor = async (i, k) => box(i).locator('.sl-chip').nth(k).evaluate(e => getComputedStyle(e).borderTopColor);
+    const item = i => p.locator('#week-trail-detail .qc[data-qi="' + i + '"]');
+    const abre = async i => { await item(i).locator('[data-qacc]').evaluate(e => e.getAttribute('aria-expanded') === 'false' && e.click()); await p.waitForTimeout(300); };
+    const reg = async (i, reps, kg, tipos) => { const ag = item(i).locator('.tr-row.agora'); await ag.locator('[data-slin]').fill(String(reps)); await ag.locator('[data-slkg]').fill(String(kg)); await ag.locator('[data-slok]').click(); await p.waitForTimeout(300); };
+    const selos = async i => item(i).locator('.tr-row.feito').evaluateAll(rs => rs.map(r => { const s = r.querySelector('.tr-pr'); return s ? s.textContent.trim() : ''; }));
     const R = '[' + modo + '] ';
-    await reg(0, [12, 12, 10, 10]);
-    const m0 = await medalhas(0);
-    t(R + '12,12,10,10 → empate vale a série mais tarde: prata, ouro, cinza, bronze', JSON.stringify(m0) === '["prata","ouro","cinza","bronze"]', JSON.stringify(m0));
-    const cores0 = await Promise.all([0, 1, 2, 3].map(k => cor(0, k)));
-    t(R + 'nenhuma série divide a mesma cor (4 cores diferentes)', new Set(cores0).size === 4, JSON.stringify(cores0));
-    await reg(1, [8, 8, 8, 8]);
-    const m1 = await medalhas(1);
-    t(R + '8,8,8,8 → ouro só na última, e cada série com medalha diferente', JSON.stringify(m1) === '["cinza","bronze","prata","ouro"]', JSON.stringify(m1));
-    const d1 = await box(1).locator('.sl-chip .sl-d').allInnerTexts();
-    t(R + 'compara com a mesma série do último treino: 8 vs 10,8,6,8 → −2, =, +2, =', JSON.stringify(d1) === '["−2","=","+2","="]', JSON.stringify(d1));
-    t(R + 'sem treino anterior não mostra comparação', (await box(0).locator('.sl-chip .sl-d').count()) === 0);
-    await reg(2, [12, 11, 10, 9, 8]);
-    const m2 = await medalhas(2);
-    t(R + '12,11,10,9,8 → ouro, prata, bronze, cinza, cinza', JSON.stringify(m2) === '["ouro","prata","bronze","cinza","cinza"]', JSON.stringify(m2));
-    t(R + 'aria-label cita a medalha', /ouro/.test(await box(0).locator('.sl-chip').nth(1).getAttribute('aria-label')) && /bronze/.test(await box(2).locator('.sl-chip').nth(2).getAttribute('aria-label')));
-    t(R + 'legenda explica ouro/prata/bronze/demais, o empate e o +n/−n', /melhor.*2º.*3º.*demais/.test((await box(0).locator('.sl-leg').innerText()).replace(/\s+/g, ' ')) && /Empate/.test(await box(0).locator('.sl-leg').innerText()) && /último treino/.test(await box(0).locator('.sl-leg').innerText()));
-    // ordem desordenada, série menor primeiro: 8, 12, 10 (+ extra)
-    await reg(3, [30, 40, 35]);
-    const m3 = await medalhas(3);
-    t(R + 'tempo (30,40,35 s) → prata, ouro, bronze', JSON.stringify(m3) === '["bronze","ouro","prata"]', JSON.stringify(m3));
-    // editar uma série reordena o ranking
-    await box(0).locator('.sl-chip').nth(2).click(); await p.waitForTimeout(250);
-    await box(0).locator('[data-slin]').fill('14'); await box(0).locator('[data-slok]').click(); await p.waitForTimeout(300);
-    const m0b = await medalhas(0);
-    t(R + 'editar 10→14 recalcula: 14 ouro, 12 (mais tarde) prata, 12 bronze, 10 cinza', JSON.stringify(m0b) === '["bronze","prata","ouro","cinza"]', JSON.stringify(m0b));
-    if (modo === 'claro') await box(0).scrollIntoViewIfNeeded().catch(() => { });
-    await p.screenshot({ path: '/tmp/rank-' + modo + '.png' });
+    // sem histórico: nenhum selo
+    await reg(0, 10, 60); await reg(0, 12, 60);
+    t(R + 'sem treino anterior não há recorde (nenhum selo)', (await selos(0)).every(x => x === ''), JSON.stringify(await selos(0)));
+    // com histórico (melhor de ontem: 50 kg × 10)
+    await abre(1);
+    await reg(1, 9, 50);
+    await reg(1, 11, 50);
+    await reg(1, 8, 52.5);
+    const s1 = await selos(1);
+    t(R + '50 × 9 não bate o melhor (sem selo)', s1[0] === '', JSON.stringify(s1));
+    t(R + '50 × 11 (mesma carga, mais repetições) ganha "Recorde +1 reps"', /Recorde \+1 reps/.test(s1[1]), JSON.stringify(s1));
+    t(R + '52,5 kg (mais carga) ganha "Recorde +2,5 kg"', /Recorde \+2,5 kg/.test(s1[2]), JSON.stringify(s1));
+    t(R + 'o selo é lido pelo leitor de tela (texto visível no próprio cartão da linha)', (await item(1).locator('.tr-row.feito .tr-pr').count()) === 2);
+    // aquecimento nunca ganha selo
+    await p.locator('#week-trail-detail .qc[data-qi="1"] [data-trtipo="3"]').click(); await p.waitForTimeout(250);
+    t(R + 'a linha em aberto passa a aquecimento (A)', (await item(1).locator('[data-trtipo="3"] .t-a').count()) === 1);
+    await reg(1, 20, 80);
+    t(R + 'aquecimento pesado (80 kg) não ganha selo de recorde', (await selos(1))[3] === '', JSON.stringify(await selos(1)));
     t(R + 'sem erros de página', errs.length === 0, errs.join(' | '));
     await c.close();
   }

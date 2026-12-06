@@ -75,7 +75,7 @@ const MOCK = () => {
   t('cartão do Treino de hoje mostra "Desligar" (aria-pressed=true, ≥ 44 px)', tb && tb.pr === 'true' && /Desligar/.test(tb.tx) && tb.h >= 44, JSON.stringify(tb));
   await p.click('#th-tela'); await p.waitForTimeout(300);
   s = await wl(p);
-  t('Desligar no cartão solta a tela e vira "Manter ligada"', s.ativos === 0 && (await p.evaluate(() => /Manter ligada/.test(document.getElementById('th-tela').textContent)) ), JSON.stringify(s));
+  t('Desligar no cartão solta a tela e vira "Ligar"', s.ativos === 0 && (await p.evaluate(() => /^Ligar$/.test(document.getElementById("th-tela").textContent.trim())) ), JSON.stringify(s));
   await p.click('#th-tela'); await p.waitForTimeout(300);
   s = await wl(p);
   t('Manter ligada pede de novo', s.ativos === 1, JSON.stringify(s));

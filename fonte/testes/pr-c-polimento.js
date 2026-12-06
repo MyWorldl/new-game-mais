@@ -49,11 +49,11 @@ const aba = async (p, n) => { await p.evaluate(a => document.getElementById('tab
     t('texto pequeno: piso de 12 px nos rótulos da grade', f12 >= 12, 'fs=' + f12);
     // Treino: pill e série da vez
     await aba(p, 'treino');
-    const tr = await p.evaluate(() => { const pill = [...document.querySelectorAll('.qc-pill.muted')].map(e => e.textContent.trim()); return { pill }; });
-    t('Treino: sem carga o chip diz "Defina a carga"', tr.pill.some(x => /Defina a carga/.test(x)) && !tr.pill.some(x => x === 'Sem carga'), JSON.stringify(tr));
-    await p.evaluate(() => { const bt = document.querySelector('.qc [data-qtoggle]'); if (bt) bt.click(); }); await p.waitForTimeout(600);
-    const sg = await p.evaluate(() => { const n = document.querySelector('.sl-segs i.next'); if (!n) return null; const cs = getComputedStyle(n); return { bg: cs.backgroundColor, sh: cs.boxShadow }; });
-    t('Treino: a série da vez é só contorno (fundo transparente, borda), não verde cheio', !!sg && /rgba\(0, 0, 0, 0\)|transparent/.test(sg.bg) && sg.sh !== 'none', JSON.stringify(sg));
+    await p.evaluate(() => { document.getElementById('subtab-treino-plano') && document.getElementById('subtab-treino-plano').click(); }); await p.waitForTimeout(500);
+    const tr = await p.evaluate(() => ({ chips: [...document.querySelectorAll('#week-trail-detail .qc [class*="pill"], #week-trail-detail .tr-tag')].map(e => e.textContent.trim()), semTexto: !/Sem carga/.test(document.getElementById('week-trail-detail').textContent) }));
+    t('Treino: nenhum chip "Sem carga" (a carga é um campo na linha da vez)', tr.semTexto, JSON.stringify(tr));
+    const sg = await p.evaluate(() => { const n = document.querySelector('#week-trail-detail .tr-row.agora'); if (!n) return null; const cs = getComputedStyle(n); return { bg: cs.backgroundColor, sh: cs.boxShadow, kg: (n.querySelector('[data-slkg]') || {}).value }; });
+    t('Treino: a linha da vez é só realce suave (fundo translúcido + filete), não verde cheio', !!sg && sg.sh !== 'none' && !/rgb\(1[5-9]\d, 2[0-5]\d, [0-9]{1,2}\)/.test(sg.bg), JSON.stringify(sg));
     // Pop-up do exercício: rótulo do vídeo
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
     await aba(p, 'painel');

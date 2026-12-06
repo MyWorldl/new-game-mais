@@ -53,7 +53,7 @@ const rotina6x1 = { seg: { ativo: true, ex: E }, ter: { ativo: true, ex: [] }, q
   // formato: mostra 3×4 e avisa dos dias vazios
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(900);
   const fm = await p.evaluate(() => ({ now: document.getElementById('formato-now').textContent, vz: document.getElementById('formato-vazios').textContent, vzHidden: document.getElementById('formato-vazios').hidden }));
-  t('formato: "Hoje: 3×4" (só dias com exercícios)', fm.now === 'Hoje: 3×4', fm.now);
+  t('formato: "3 treinos" (só dias com exercícios)', fm.now === '3 treinos', fm.now);
   t('formato: avisa os 3 dias ligados sem exercícios, que contam como descanso', !fm.vzHidden && /3 dias ligados sem exercícios \(Ter, Qui, Sáb\)/.test(fm.vz) && /contam como descanso/.test(fm.vz), fm.vz);
   // texto do plano acompanha o perfil (Intermediário) e a rotina real
   const pl = await p.evaluate(() => { const el = document.getElementById('plano-porque-treino'); return { hidden: el.hidden, h: el.querySelector('h3') && el.querySelector('h3').textContent, txt: el.innerText }; });
@@ -67,7 +67,7 @@ const rotina6x1 = { seg: { ativo: true, ex: E }, ter: { ativo: true, ex: [] }, q
   await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(900);
   const f2 = await p.evaluate(() => { return { dias: __ngTest.diasAtivos().length, meta: __ngTest.metaSemanalMin(), now: document.getElementById('formato-now').textContent, vzHidden: document.getElementById('formato-vazios').hidden, txt: document.getElementById('plano-porque-treino').innerText, h: document.querySelector('#plano-porque-treino h3').textContent }; });
-  t('preenchido: 6 dias de treino, meta 6 e formato 6×1', f2.dias === 6 && f2.meta === 6 && f2.now === 'Hoje: 6×1' && f2.vzHidden, JSON.stringify(f2));
+  t('preenchido: 6 dias de treino, meta 6 e formato 6×1', f2.dias === 6 && f2.meta === 6 && f2.now === '6 treinos' && f2.vzHidden, JSON.stringify(f2));
   t('preenchido: texto do plano sem aviso de dias faltando, título 6 treinos', !/Você escolheu/.test(f2.txt) && /Rotina|rotina/.test(f2.h) && /6 treinos por semana/.test(f2.h), f2.h + ' | ' + f2.txt);
   // o texto gerado para o mesmo perfil/rotina do plano inicial é idêntico ao do plano inicial (nada muda para quem não mexeu)
   const igual = await p.evaluate(() => {

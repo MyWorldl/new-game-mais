@@ -26,47 +26,52 @@ const exs = [{ nome: 'Supino reto', series: 2, reps: '8-12', metaReps: 20, muscu
     return { c, p };
   };
   const box = (p, i) => p.locator('#week-trail-detail .sl[data-sl="' + i + '"]');
-  const serie = async (p, i, reps, kg) => { const bx = box(p, i); await bx.locator('[data-slin]').fill(String(reps)); await bx.locator('[data-slkg]').fill(kg == null ? '' : String(kg)); await bx.locator('[data-slok]').click(); await p.waitForTimeout(350); };
+  const serie = async (p, i, reps, kg) => { const ag = p.locator('#week-trail-detail .qc[data-qi="' + i + '"] .tr-row.agora'); await ag.locator('[data-slin]').fill(String(reps)); await ag.locator('[data-slkg]').fill(kg == null ? '' : String(kg)); await ag.locator('[data-slok]').click(); await p.waitForTimeout(350); };
   const sobrou = p => p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   const dump = p => p.evaluate(async (h) => { const db = await window.claude.use('db'); const d = await db.doc('checkins/' + h).get(); return d && (typeof d.data === 'function' ? d.data() : d); }, HOJE);
+  const pos = p => p.locator('.tr-focard .tr-eye.acc').first().textContent().then(x => x.replace(/\s+/g, ' ').trim());
 
   // ---------- A) Foco ----------
   let { c, p } = await mk({ vista: 'foco' });
-  const pos0 = await p.locator('#fc-pos').innerText();
+  const pos0 = await pos(p);
   t('Foco mostra "Exercício 1 de 2 · série 1 de 2"', pos0 === 'Exercício 1 de 2 · série 1 de 2', pos0);
-  const kg = box(p, 0).locator('[data-slkg]');
+  const kg = p.locator('.tr-foco [data-slkg]');
   const v = async () => await kg.inputValue();
-  await kg.fill('');
-  await box(p, 0).locator('[data-slkgstep="2.5"]').click();
-  t('+ da carga soma 2,5 kg (vazio → 2,5)', await v() === '2,5', await v());
-  await box(p, 0).locator('[data-slkgstep="2.5"]').click(); await box(p, 0).locator('[data-slkgstep="2.5"]').click();
+  const mais = () => p.locator('.tr-foco .tr-stp[data-campo="kg"] [data-trstep="2.5"]').click();
+  const menos = () => p.locator('.tr-foco .tr-stp[data-campo="kg"] [data-trstep="-2.5"]').click();
+  await kg.fill('0');
+  await mais();
+  t('+ da carga soma 2,5 kg (0 → 2,5)', await v() === '2,5', await v());
+  await mais(); await mais();
   t('três toques no + → 7,5', await v() === '7,5', await v());
-  await box(p, 0).locator('[data-slkgstep="-2.5"]').click();
+  await menos();
   t('− tira 2,5 kg (→ 5)', await v() === '5', await v());
-  await box(p, 0).locator('[data-slkgstep="-2.5"]').click(); await box(p, 0).locator('[data-slkgstep="-2.5"]').click(); await box(p, 0).locator('[data-slkgstep="-2.5"]').click();
-  t('a carga não fica negativa (volta a vazio)', await v() === '', await v());
+  await menos(); await menos(); await menos();
+  t('a carga não fica negativa (para em 0)', await v() === '0', await v());
   await kg.fill('42,5');
-  await box(p, 0).locator('[data-slkgstep="2.5"]').click();
+  await mais();
   t('42,5 + 2,5 = 45 (vírgula decimal aceita)', await v() === '45', await v());
-  const alt = await p.evaluate(() => [...document.querySelectorAll('#week-trail-detail [data-slkgstep], #week-trail-detail [data-slstep]')].map(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)));
-  t('− / + de carga e de repetições têm 56 px (alvo grande)', alt.length === 4 && alt.every(s => { const [w, h] = s.split('x').map(Number); return w >= 52 && h >= 52; }), JSON.stringify(alt));
-  await box(p, 0).locator('[data-slin]').fill('10'); await box(p, 0).locator('[data-slok]').click(); await p.waitForTimeout(350);
+  const alt = await p.evaluate(() => [...document.querySelectorAll('#week-trail-detail .tr-foco [data-trstep]')].map(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)));
+  t('− / + de carga e de repetições do Foco são alvos grandes (≥ 44 px)', alt.length === 4 && alt.every(s => { const [w, h] = s.split('x').map(Number); return w >= 44 && h >= 44; }), JSON.stringify(alt));
+  await p.locator('.tr-foco [data-slin]').fill('10'); await p.locator('.tr-foco [data-slok]').click(); await p.waitForTimeout(350);
   let ck = await dump(p);
   t('registrar grava a carga ajustada pelo botão', ck && ck.sets && ck.sets[0] && ck.sets[0][0].kg === 45 && ck.sets[0][0].r === 10, JSON.stringify(ck && ck.sets));
-  t('a posição passa para "série 2 de 2"', (await p.locator('#fc-pos').innerText()) === 'Exercício 1 de 2 · série 2 de 2', await p.locator('#fc-pos').innerText());
-  await serie(p, 0, 9, 45);
-  t('exercício fechado: "Exercício 1 de 2 · completo"', (await p.locator('#fc-pos').innerText()) === 'Exercício 1 de 2 · completo', await p.locator('#fc-pos').innerText());
+  t('a posição passa para "série 2 de 2"', (await pos(p)) === 'Exercício 1 de 2 · série 2 de 2', await pos(p));
+  await p.locator('.tr-foco [data-slin]').fill('9'); await p.locator('.tr-foco [data-slkg]').fill('45'); await p.locator('.tr-foco [data-slok]').click(); await p.waitForTimeout(350);
+  const sub = await p.locator('.tr-focard.ok .tr-fsub').first().textContent();
+  t('exercício fechado: "Exercício concluído · 2 de 2 séries"', /Exercício concluído · 2 de 2 séries/.test(sub), sub);
   t('sem rolagem lateral no Foco (360 px)', !(await sobrou(p)));
   await c.close();
 
-  // ---------- B) Lista não ganha o stepper de carga ----------
+  // ---------- B) Lista: tabela com − / + em cada linha ----------
   ({ c, p } = await mk());
-  t('na Lista a carga continua só um campo (sem − / +)', (await p.locator('[data-slkgstep]').count()) === 0 && (await p.locator('#fc-pos').count()) === 0);
+  t('na Lista cada linha da tabela tem − / + de carga e de repetições (e não há posição do Foco)', (await p.locator('#week-trail-detail .tr-row').first().locator('[data-trstep]').count()) === 4 && (await p.locator('.tr-foco').count()) === 0);
 
   // ---------- C) fim do treino ----------
   await serie(p, 0, 10, 42); await serie(p, 0, 10, 42); await serie(p, 1, 10, 32);
-  await box(p, 1).locator('[data-slin]').fill('10'); await box(p, 1).locator('[data-slkg]').fill('32');
-  await box(p, 1).locator('[data-slok]').click(); await p.waitForTimeout(200);
+  const ag1 = p.locator('#week-trail-detail .qc[data-qi="1"] .tr-row.agora');
+  await ag1.locator('[data-slin]').fill('10'); await ag1.locator('[data-slkg]').fill('32');
+  await ag1.locator('[data-slok]').click(); await p.waitForTimeout(200);
   const soma = await p.evaluate(() => { const e = document.querySelector('#week-trail-detail .fim-soma'); return e && e.innerText.trim(); });
   t('ao fechar o treino aparece "Somando as séries…" (role=status)', soma === 'Somando as séries…', soma);
   await p.waitForTimeout(1500);
@@ -88,8 +93,7 @@ const exs = [{ nome: 'Supino reto', series: 2, reps: '8-12', metaReps: 20, muscu
   await sinc('pending'); await p.waitForTimeout(300);
   const sy = await p.evaluate(() => { const e = document.querySelector('#week-trail-detail .sl[data-sl="0"] .sl-sync'); return e && { estado: e.dataset.estado, tx: e.innerText.replace(/\s+/g, ' '), btn: !!e.querySelector('[data-slsync-retry]'), h: Math.round((e.querySelector('button') || e).getBoundingClientRect().height), role: e.getAttribute('role') }; });
   t('registros pendentes mostram o aviso na série, com "Tentar de novo" (≥ 44 px) e role=status', sy && sy.estado === 'pending' && /ainda não foram salvos/.test(sy.tx) && sy.btn && sy.h >= 44 && sy.role === 'status', JSON.stringify(sy));
-  for (let k = 0; k < 6; k++) { const ab = p.locator('#week-trail-detail [data-qacc][aria-expanded="false"]'); if (!(await ab.count())) break; await ab.first().click(); await p.waitForTimeout(150); }   // PR-20: a sanfona só mostra as séries dos exercícios abertos
-  t('o aviso aparece em todos os exercícios abertos da tela (o registro do dia é um só)', (await p.locator('#week-trail-detail .sl-sync').count()) === 2);
+  t('o aviso aparece no exercício aberto da sanfona (o registro do dia é um só)', (await p.locator('#week-trail-detail .sl-sync').count()) === 1);
   t('sem rolagem lateral com o aviso (360 px)', !(await sobrou(p)));
   await sinc('erro'); await p.waitForTimeout(300);
   t('erro de gravação troca o texto ("Não consegui salvar…") e mantém o botão', await p.evaluate(() => { const e = document.querySelector('#week-trail-detail .sl-sync'); return e && e.dataset.estado === 'erro' && /Não consegui salvar/.test(e.innerText) && !!e.querySelector('[data-slsync-retry]'); }));
@@ -100,7 +104,7 @@ const exs = [{ nome: 'Supino reto', series: 2, reps: '8-12', metaReps: 20, muscu
   t('Tentar de novo aciona a sincronização (a mesma da pílula)', await p.evaluate(() => window.ngNuvem.calls === 1));
   await p.evaluate(() => window.dispatchEvent(new Event('online'))); await p.waitForTimeout(300);
   t('depois de sincronizar o aviso some', (await p.locator('#week-trail-detail .sl-sync').count()) === 0);
-  t('digitar num campo não perde o foco quando o aviso aparece', await (async () => { await box(p, 1).locator('[data-slin]').focus(); await sinc('pending'); await p.waitForTimeout(300); return p.evaluate(() => document.activeElement && document.activeElement.matches('[data-slin]') && document.activeElement.closest('.sl').dataset.sl === '1'); })());
+  t('digitar num campo não perde o foco quando o aviso aparece', await (async () => { await box(p, 0).locator('[data-slin]').focus(); await sinc('pending'); await p.waitForTimeout(300); return p.evaluate(() => document.activeElement && document.activeElement.matches('[data-slin]') && document.activeElement.closest('.sl').dataset.sl === '0'); })());
   t('sem erros de página', p.errs.length === 0, p.errs.join(' | '));
   await c.close();
 
