@@ -3134,6 +3134,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #cc-semana .week-progress .dots{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
 #cc-semana .week-progress .dots button.dot{ min-block-size:76px; padding:6px 0; gap:8px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface-2); box-shadow:none; outline:0; color:var(--muted); transition:transform .2s ease, background .2s, box-shadow .25s; }
 #cc-semana .dot .d-n{ font:400 .75rem 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:inherit; }
+@media (max-width:420px){ #cc-semana .dot .d-n{ letter-spacing:.01em; } }
 #cc-semana .dot .d-s{ min-block-size:18px; justify-content:center; }
 #cc-semana .dot .d-s svg{ inline-size:18px; block-size:18px; }
 #cc-semana .dot.done{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
