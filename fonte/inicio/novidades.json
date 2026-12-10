@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-128",
+    "data": "10/12/2026",
+    "titulo": "Corpo: Composição corporal idêntica ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "No cartão Composição corporal, o % de gordura aparece grande no centro da rosca, com \"gordura\" em minúsculas, e a legenda de massa magra e massa gorda ganhou o quadradinho verde e a bolinha azul do protótipo."
+      },
+      {
+        "t": "melhoria",
+        "x": "A nota ficou mais clara: \"Estimativa pelo método da Marinha dos EUA (circunferências). Classificação: Média.\", e a linha \"Baseado na medição de…\" aparece quando o cálculo usa uma medição mais antiga."
+      },
+      {
+        "t": "melhoria",
+        "x": "Cintura ÷ altura agora mostra o valor logo depois do rótulo e o resultado num selo verde (\"Abaixo de 0,5\") ou âmbar quando pede atenção."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-127",
     "data": "10/12/2026",
     "titulo": "Corpo: Hábitos idêntico ao protótipo",

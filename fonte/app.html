@@ -13095,13 +13095,13 @@ function renderComposicao(){
       '</svg><div class="bodyring-label"><b>'+num(bfClamped,1)+'%</b><span>gordura</span></div></div>'+
       '<div class="bodyring-legend">'+
         '<div class="bodyring-li"><span class="bodyring-sw u-bg-teal"></span><div><b>'+num(massaMagra,1)+' kg</b><span>Massa magra</span></div></div>'+
-        '<div class="bodyring-li"><span class="bodyring-sw u-bg-blue"></span><div><b>'+num(massaGorda,1)+' kg</b><span>Massa gorda</span></div></div>'+
+        '<div class="bodyring-li"><span class="bodyring-sw is-dot u-bg-blue"></span><div><b>'+num(massaGorda,1)+' kg</b><span>Massa gorda</span></div></div>'+
       '</div>'+
     '</div>'+
-    '<div class="foot-note" style="text-align:left; margin-top:var(--sp-3);">'+((Number(p.idade) < 18)
+    '<p class="comp-note">'+((Number(p.idade) < 18)
       ? 'Estimativa pelo método da Marinha dos EUA (circunferências). Ele foi feito com adultos: abaixo de 18 anos é só uma referência aproximada, então acompanhe a tendência e não o número isolado.'
-      : 'Estimativa pelo método da Marinha dos EUA (circunferências) — classificação: <strong>'+classBF(bf,p.sexo)+'</strong>')+'</div>'+
-    (medB.iso !== med.iso ? '<div class="foot-note" style="text-align:left;">Baseado na medição de '+fmtDateBR(medB.iso)+' (peso e medidas daquele dia).</div>' : '')+
+      : 'Estimativa pelo método da Marinha dos EUA (circunferências). Classificação: <b>'+classBF(bf,p.sexo)+'</b>.')+'</p>'+
+    (medB.iso !== med.iso ? '<p class="comp-hint">Baseado na medição de '+fmtDateBR(medB.iso)+' (peso e medidas daquele dia).</p>' : '')+
     rceHtml(ultimaMedicaoCom(m=> m.cinturaCm > 0) || med, p);
 }
 /* v95 (C1): cintura ÷ altura — referência 0,5, indicador e não diagnóstico */

@@ -6146,3 +6146,27 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #hab-mapa .hmap-t{ display:flex; align-items:center; justify-content:space-between; gap:8px; font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink-soft); }
 .hrow .hl .ic{ inline-size:15px; block-size:15px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 @media (max-width:379px){ #form-habitos{ gap:12px 8px; } #form-habitos .field-ic-wrap input{ padding:0 8px; } }
+
+/* ===== PR-28 · Corpo › Composição corporal idêntica ao protótipo (Corpo.dc.html) ===== */
+#comp-body{ display:flex; flex-direction:column; gap:14px; padding-top:14px; }
+#comp-body .bodyring-wrap{ display:flex; align-items:center; flex-wrap:wrap; gap:14px 20px; }
+#comp-body .bodyring-svg{ inline-size:132px; block-size:132px; }
+#comp-body .bodyring-svg circle:first-child{ stroke:var(--ring-track,#33434d); }
+#comp-body .bodyring-label b{ font:800 2.125rem/1 'Big Shoulders Display','Barlow Condensed',sans-serif; letter-spacing:-.005em; font-variant-numeric:tabular-nums; }
+#comp-body .bodyring-label span{ margin:0; font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--muted); }
+#comp-body .bodyring-legend{ flex:1 1 150px; min-inline-size:150px; gap:12px; }
+#comp-body .bodyring-li{ gap:10px; }
+#comp-body .bodyring-sw{ inline-size:12px; block-size:12px; border-radius:4px; margin:0; }
+#comp-body .bodyring-sw.is-dot{ border-radius:50%; }
+#comp-body .bodyring-li b{ font:600 1.375rem/1.1 'Barlow Condensed',sans-serif; }
+#comp-body .bodyring-li span:not(.bodyring-sw){ font:400 .8125rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+#comp-body .comp-note{ margin:0; font:400 .8125rem/1.5 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+#comp-body .comp-note b{ font-weight:700; }
+#comp-body .comp-hint{ margin:0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#comp-body .rce-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0; padding-top:12px; border-top:1px solid var(--line); }
+#comp-body .rce-k{ display:inline-flex; align-items:center; gap:4px; font:400 .875rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+#comp-body .rce-v{ font:600 1.375rem/1.1 'Barlow Condensed',sans-serif; text-align:start; font-variant-numeric:tabular-nums; }
+#comp-body .rce-l{ display:inline-flex; align-items:center; grid-column:auto; min-block-size:28px; padding:0 10px; border:1px solid currentColor; border-radius:999px; font:600 .75rem/1 'Work Sans',system-ui,sans-serif; }
+#comp-body .rce-l.good{ color:#7fe6b4; border-color:#1f5c45; }
+#comp-body .rce-l.warn{ color:var(--warn); border-color:color-mix(in srgb, var(--warn) 45%, transparent); }
+#comp-body .rce-n{ flex-basis:100%; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
