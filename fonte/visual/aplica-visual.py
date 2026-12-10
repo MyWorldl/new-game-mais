@@ -107,7 +107,7 @@ rep('<section class="view" id="view-corpo" role="tabpanel" aria-labelledby="subt
     '    <section class="corpo-kpis" id="corpo-kpis" aria-label="Resumo do corpo"></section>\n\n    <div class="two-col">')
 rep('<div class="card">\n      <div class="card-head"><h2>Evolução</h2></div>',
     '<div class="card" id="musculos-card">\n      <div class="card-head"><h2>Músculos da semana</h2><span class="hint">últimos 7 dias</span></div>\n      <div class="attrs-radar ck-radar" id="musculos-body"></div>\n    </div>\n\n'
-    '    <div class="card">\n      <div class="card-head"><h2>Evolução</h2></div>')
+    '    <div class="card" id="evolucao-card">\n      <div class="card-head"><h2>Evolução</h2></div>')
 rep('function renderNivel(){\n', corpo+'function renderNivel(){\n')
 rep('corpo: [renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderEvolucaoChart,','corpo: [renderCorpoKpis, renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderMusculosSemana, renderEvolucaoChart,')
 

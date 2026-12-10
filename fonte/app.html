@@ -8915,10 +8915,10 @@ function renderEvolucaoChart(){
     }).filter(Boolean);
     if(!series.length){ svg.innerHTML = ""; empty.hidden = false; callout.innerHTML = ""; legend.hidden = true; return; }
     empty.hidden = true;
-    callout.innerHTML = series.map(s=>'<span class="trend-txt '+(Math.abs(s.last)<0.05?'flat':(s.last<0?'down':'up'))+'">'+s.label+' '+(s.last>0?'+':'')+num(s.last,1)+'%</span>').join(" ");
+    callout.innerHTML = '<div class="ev-top">'+series.map(s=>'<span class="ev-chip '+(Math.abs(s.last)<0.05?'flat':(s.last<0?'down':'up'))+'">'+s.label+' '+(s.last>0?'+':'')+num(s.last,1)+'%</span>').join(" ")+'</div>';
     legend.hidden = false;
     legend.innerHTML = series.map(s=>'<span><i class="lg-line'+(s.dash ? (s.dash.indexOf("1.5")===0 ? ' dotted' : ' dashed') : '')+'" style="--c:'+s.color+'"></i>'+s.label+'</span>').join("")+'<span class="hint">0% = primeira medição do período</span>';
-    drawLineChart(svg, series, "%", {digits:1, signed:true, endLabels:true});
+    drawLineChart(svg, series, "%", {digits:1, signed:true, endLabels:true, proto:true});
     return;
   }
   legend.hidden = true;
@@ -8937,12 +8937,15 @@ function renderEvolucaoChart(){
   let trendHtml;
   if(Math.abs(delta) >= threshold){
     const cls = delta<0 ? "down" : "up";
-    trendHtml = '<span class="trend-txt '+cls+'">'+(delta<0?"↓":"↑")+' '+(delta<0?"":"+")+num(Math.abs(delta),cfg.digits)+(cfg.unit?" "+cfg.unit:"")+' no período</span>';
+    trendHtml = '<span class="ev-chip '+cls+'">'+(delta<0?"▼":"▲")+' '+num(Math.abs(delta),cfg.digits)+(cfg.unit?" "+cfg.unit:"")+' desde '+diaMesCurto(data[0].iso)+'</span>';
   } else {
-    trendHtml = '<span class="trend-txt flat">Estável no período</span>';
+    trendHtml = '<span class="ev-chip flat">Estável desde '+diaMesCurto(data[0].iso)+'</span>';
   }
-  callout.innerHTML = '<b>'+num(last,cfg.digits)+(cfg.unit?" "+cfg.unit:"")+'</b>'+trendHtml;
-  drawLineChart(svg, [{label:cfg.label, color:cfg.color, points:data.map(d=>({x:d.iso,y:d.y}))}], cfg.unit, {digits:cfg.digits});
+  const un = cfg.unit ? " "+cfg.unit : "";
+  const vals = data.map(d=>d.y), dias = Math.round((new Date(data[data.length-1].x ?? data[data.length-1].iso+"T12:00:00") - new Date(data[0].iso+"T12:00:00"))/864e5);
+  callout.innerHTML = '<div class="ev-top"><b class="ev-big">'+num(last,cfg.digits)+un+'</b>'+trendHtml+'</div>'+
+    '<span class="ev-hint">Menor '+num(Math.min(...vals),cfg.digits)+un+' · maior '+num(Math.max(...vals),cfg.digits)+un+' · '+data.length+' medições em '+dias+' '+(dias === 1 ? "dia" : "dias")+'</span>';
+  drawLineChart(svg, [{label:cfg.label, color:cfg.color, points:data.map(d=>({x:d.iso,y:d.y}))}], cfg.unit, {digits:cfg.digits, proto:true});
 }
 
 // desenha um line chart responsivo (viewBox 640x200) com crosshair + tooltip no hover/foco
@@ -8968,9 +8971,10 @@ function drawLineChart(svg, series, unit, opts){
   const sc = Math.max(1, 640/cw);
   const k = Math.min(sc, 1.7);
   const fs = Math.round(12*sc*10)/10;   // ng-95: rótulos dos gráficos com 12 px na tela (antes 10,5)
-  const W = 640, H = sc>1.15 ? Math.round(Math.min(380, 175*sc)) : 200;
+  const px = !!opts.proto;   // PR-29: gráfico da Evolução como no protótipo (rótulos Work Sans, sem área nem pontos, bolinha no fim)
+  const W = 640, H = sc>1.15 ? Math.round(Math.min(380, (px ? 190 : 175)*sc)) : 200;
   const endL = opts.endLabels && series.length >= 2 && series.length <= 4;
-  const padL = Math.round(fs*2.6)+6, padR = endL ? Math.round(fs*4.6)+10 : 14, padT = Math.round(14*k), padB = Math.round(fs*1.9);
+  const padL = px ? Math.round(54*sc) : Math.round(fs*2.6)+6, padR = endL ? Math.round(fs*4.6)+10 : (px ? Math.round(10*sc) : 14), padT = px ? Math.round(10*sc) : Math.round(14*k), padB = Math.round(fs*1.9);
   const plotW = W-padL-padR, plotH = H-padT-padB;
   const allPts = series.flatMap(s=>s.points);
   const xs = [...new Set(allPts.map(p=>p.x))].sort();
@@ -8985,19 +8989,20 @@ function drawLineChart(svg, series, unit, opts){
 
   let svgHtml = "";
   // gridlines
-  const ticks = sc>1.5 ? 3 : 4;
+  const ticks = px ? 2 : (sc>1.5 ? 3 : 4);
   const stepY = (maxY-minY)/ticks, tickD = stepY < 0.1 ? 2 : (stepY < 1 ? 1 : 0);   // v89: RCQ/percentuais não repetem o mesmo rótulo
   for(let i=0;i<=ticks;i++){
     const yVal = minY + (maxY-minY)*i/ticks;
     const yy = yPix(yVal);
     svgHtml += '<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/>';
-    svgHtml += '<text x="'+(padL-8)+'" y="'+(yy+fs*0.34)+'" font-size="'+fs+'" text-anchor="end" fill="var(--muted)" font-family="IBM Plex Mono, monospace">'+num(yVal,tickD)+'</text>';
+    svgHtml += '<text x="'+(px ? padL-8*sc : padL-8)+'" y="'+(yy+fs*0.34)+'" font-size="'+fs+'" text-anchor="end" fill="var(--muted)" font-family="'+(px ? "'Work Sans', system-ui, sans-serif" : "IBM Plex Mono, monospace")+'">'+num(yVal,tickD)+(px && unit ? (unit === "%" ? "%" : " "+unit) : "")+'</text>';
   }
   // x labels (primeiro, meio, último)
-  [0, Math.floor((xs.length-1)/2), xs.length-1].forEach(i=>{
+  if(px) svgHtml += '<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(H-padB)+'" stroke="var(--line)" stroke-width="1"/>';
+  (px ? [0, xs.length-1] : [0, Math.floor((xs.length-1)/2), xs.length-1]).forEach(i=>{
     if(i<0) return;
     const xIso = xs[i];
-    svgHtml += '<text x="'+xPix(xIso)+'" y="'+(H-padB*0.28)+'" font-size="'+fs+'" text-anchor="'+(i===0?'start':(i===xs.length-1?'end':'middle'))+'" fill="var(--muted)">'+fmtDateBR(xIso)+'</text>';
+    svgHtml += '<text x="'+xPix(xIso)+'" y="'+(H-padB*0.28)+'" font-size="'+fs+'" text-anchor="'+(i===0?'start':(i===xs.length-1?'end':'middle'))+'" fill="var(--muted)">'+(px ? diaMesCurto(xIso) : fmtDateBR(xIso))+'</text>';
   });
 
   // v89 C2: faixas de contexto (ex.: semanas de deload) desenhadas atrás da linha
@@ -9019,7 +9024,7 @@ function drawLineChart(svg, series, unit, opts){
 
   // série única: área em degradê sob a linha, do primeiro ao último ponto até a base do eixo
   const gradId = "chartGrad"+(CHART_GRAD_SEQ++);
-  if(series.length === 1){
+  if(series.length === 1 && !px){
     const pts0 = series[0].points.filter(p=>p.y!=null);
     if(pts0.length){
       const baseline = H-padB;
@@ -9038,8 +9043,12 @@ function drawLineChart(svg, series, unit, opts){
   series.forEach(s=>{
     const pts = s.points.filter(p=>p.y!=null);
     const path = pts.map((p,i)=> (i===0?"M":"L")+xPix(p.x).toFixed(1)+","+yPix(p.y).toFixed(1)).join(" ");
-    svgHtml += '<path class="chart-linha'+(s.dash ? ' tracejada' : '')+'"'+(s.dash ? '' : ' pathLength="1"')+' d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="'+(2*k).toFixed(1)+'" stroke-linecap="round" stroke-linejoin="round"'+(s.dash ? ' stroke-dasharray="'+s.dash.split(" ").map(n=>(parseFloat(n)*k).toFixed(1)).join(" ")+'"' : '')+'/>';
-    pts.forEach(p=>{
+    svgHtml += '<path class="chart-linha'+(s.dash ? ' tracejada' : '')+'"'+(s.dash ? '' : ' pathLength="1"')+' d="'+path+'" fill="none" stroke="'+s.color+'" stroke-width="'+(px ? 2.5*sc : 2*k).toFixed(1)+'" stroke-linecap="round" stroke-linejoin="round"'+(s.dash ? ' stroke-dasharray="'+s.dash.split(" ").map(n=>(parseFloat(n)*k).toFixed(1)).join(" ")+'"' : '')+'/>';
+    if(px){
+      // protótipo: sem pontos intermediários; só a bolinha de 12 px no fim da linha
+      const pe = pts[pts.length-1];
+      if(pe) svgHtml += '<circle class="chart-fim" cx="'+xPix(pe.x).toFixed(1)+'" cy="'+yPix(pe.y).toFixed(1)+'" r="'+(6*sc).toFixed(1)+'" fill="'+s.color+'" stroke="var(--bg,#06080a)" stroke-width="'+(2*sc).toFixed(1)+'"/>';
+    } else pts.forEach(p=>{
       const hi = !!p.highlight;
       svgHtml += '<circle cx="'+xPix(p.x).toFixed(1)+'" cy="'+yPix(p.y).toFixed(1)+'" r="'+((hi?4.5:3)*k).toFixed(1)+'" fill="'+(hi?"var(--good)":s.color)+'" stroke="var(--surface)" stroke-width="1.5"/>';
     });
@@ -9076,7 +9085,7 @@ function drawLineChart(svg, series, unit, opts){
 
   // chip fixo com o valor atual (só quando há uma única série, ex.: gráfico de peso)
   let currentChip = wrap.querySelector(".chart-current-chip");
-  if(series.length === 1 && series[0].points.some(p=>p.y!=null)){
+  if(series.length === 1 && !px && series[0].points.some(p=>p.y!=null)){
     if(!currentChip){ currentChip = document.createElement("div"); currentChip.className = "chart-current-chip"; wrap.appendChild(currentChip); }
     const ptsChip = series[0].points.filter(p=>p.y!=null);
     const lastPt = ptsChip[ptsChip.length-1];
