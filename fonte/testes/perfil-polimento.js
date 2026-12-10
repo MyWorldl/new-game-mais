@@ -19,7 +19,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'Enter no título reabre (teclado)', await p.evaluate(() => document.getElementById('conquistas-card').open));
     // editor: steppers
     await p.evaluate(() => document.getElementById('btn-edit-perfil').click()); await p.waitForTimeout(500);
-    const r0 = await p.evaluate(() => ({ n: document.querySelectorAll('.stp').length, idade: document.getElementById('p-idade').value, alt: document.getElementById('p-altura').value, rot: [...document.querySelectorAll('.stp-b')].map(x => x.getAttribute('aria-label')).join('|'), tam: Math.min(...[...document.querySelectorAll('.stp-b')].map(x => x.getBoundingClientRect().height)) }));
+    const r0 = await p.evaluate(() => ({ n: document.querySelectorAll('.stp:not(#form-medicao .stp)').length, idade: document.getElementById('p-idade').value, alt: document.getElementById('p-altura').value, rot: [...document.querySelectorAll('.stp:not(#form-medicao .stp) .stp-b')].map(x => x.getAttribute('aria-label')).join('|'), tam: Math.min(...[...document.querySelectorAll('.stp:not(#form-medicao .stp) .stp-b')].map(x => x.getBoundingClientRect().height)) }));
     t(L + 'idade, altura e peso meta ganham botões − e + rotulados, com alvo ≥ 44 px', r0.n === 3 && /Diminuir idade\|Aumentar idade/.test(r0.rot) && r0.tam >= 44, JSON.stringify(r0));
     await p.click('.stp:has(#p-idade) .stp-b:last-child'); await p.click('.stp:has(#p-idade) .stp-b:last-child'); await p.click('.stp:has(#p-idade) .stp-b:first-child');
     const r1 = await p.evaluate(() => document.getElementById('p-idade').value);
