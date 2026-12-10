@@ -1,4 +1,4 @@
-// Melhorias da noite 2: página de instalação (instalar.html) e novo widget de exercício. Uso: node melhorias-n2.js http://localhost:8791
+// Melhorias da noite 2: página de instalação (instalar.html) e cabeçalho do exercício no Treino. Uso: node melhorias-n2.js http://localhost:8791
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
@@ -94,33 +94,30 @@ const vis = (p, s) => p.evaluate(s => { const e = document.querySelector(s); ret
     t('Configurações → link "Página de instalação (QR)" presente', !!l && l.h === 'instalar.html' && /noopener/.test(l.rel), JSON.stringify(l));
     await c.close();
   }
-  // ---- widget do exercício ----
-  // o seed só tem treinos de seg a sex: em sábado/domingo o cartão de hoje não tem séries anteriores (sem chips); a verificação vale nos dias úteis
+  // ---- cabeçalho do exercício no Treino ----
+  // o widget antigo (segmentos, "Registrar série") foi trocado pela Lista do protótipo no PR-21; aqui vale o contrato que sobrou: contagem N/M, séries × reps, nada vaza do cartão
+  // o seed só tem treinos de seg a sex: em sábado/domingo o cartão de hoje não existe; a verificação vale nos dias úteis
   const FIM_DE_SEMANA = [0, 6].includes(new Date().getDay());
-  if (FIM_DE_SEMANA) console.log('SKIP widget do exercício: fim de semana (seed sem treino de hoje)');
+  if (FIM_DE_SEMANA) console.log('SKIP cabeçalho do exercício: fim de semana (seed sem treino de hoje)');
   for (const w of (FIM_DE_SEMANA ? [] : [320, 390, 1280])) {
     const { c, p } = await abre(b, w, 'dark', w < 800);
     await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(1500);
     const r = await p.evaluate(() => {
       const q = document.querySelector('.qc'); if (!q) return null;
-      const segs = [...q.querySelectorAll('.sl-segs i')]; const cnt = q.querySelector('.qc-count').textContent.replace(/\s/g, '');
+      const cnt = ((q.querySelector('.tr-cnt b') || {}).textContent || '').replace(/\s/g, '');
       const [feitas, prev] = cnt.split('/').map(Number);
-      const sp = [...q.querySelectorAll('.qc-sp')].map(x => x.textContent.trim());
+      const meta = ((q.querySelector('.tr-id') || {}).textContent || '');
       const r = q.getBoundingClientRect(); const fora = [];
       q.querySelectorAll('*').forEach(x => { const b = x.getBoundingClientRect(); if (b.width > 0 && (b.right > r.right + 1 || b.left < r.left - 1)) fora.push(x.className || x.tagName); });
-      return { nSeg: segs.length, on: segs.filter(s => s.classList.contains('on')).length, feitas, prev, sp, fora: fora.slice(0, 3), esc: document.documentElement.scrollWidth <= innerWidth };
+      return { cnt, feitas, prev, meta, fora: fora.slice(0, 3), esc: document.documentElement.scrollWidth <= innerWidth };
     });
-    t(w + ': widget com segmentos = séries previstas', !!r && r.nSeg === r.prev && r.on === Math.min(r.feitas, r.prev), JSON.stringify(r));
-    t(w + ': séries × reps aparecem como pílula', !!r && r.sp.length >= 1 && /×/.test(r.sp.join(' ')), r && r.sp.join('|'));
+    t(w + ': contagem de séries "feitas/previstas" no cabeçalho', !!r && r.prev > 0 && r.feitas >= 0 && r.feitas <= r.prev, r && r.cnt);
+    t(w + ': séries × reps aparecem no cabeçalho', !!r && /\d\s*×\s*\d/.test(r.meta), r && r.meta);
     t(w + ': nada vaza para fora do cartão e sem rolagem horizontal', !!r && r.fora.length === 0 && r.esc, r && JSON.stringify(r.fora));
-    // estado "registrar": remove 2 séries e confere botão/alvos
-    await p.click('.qc [data-slchip="3"]'); await p.waitForTimeout(150); await p.click('.qc [data-slrm]'); await p.waitForTimeout(300);
-    const e = await p.evaluate(() => { const ok = document.querySelector('.qc .sl-ok'); const st = [...document.querySelectorAll('.qc .sl-step, .qc .sl-in')].map(x => Math.round(x.getBoundingClientRect().height)); return { ok: ok ? Math.round(ok.getBoundingClientRect().height) : 0, st, next: document.querySelectorAll('.qc .sl-segs i.next').length }; });
-    t(w + ': "Registrar série" e passos ≥ 48 px, próximo segmento marcado', e.ok >= 48 && Math.min(...e.st) >= 48 && e.next === 1, JSON.stringify(e));
     if (axeSrc) {
       await p.evaluate(axeSrc);
       const v = await p.evaluate(async () => { const x = await axe.run(document.querySelector('#view-treino'), { runOnly: ['color-contrast', 'button-name', 'aria-allowed-attr', 'aria-valid-attr-value'] }); return x.violations.flatMap(y => y.nodes.map(n => y.id + ' ' + n.target.join(' '))); });
-      t(w + ': axe no Treino (widget)', v.length === 0, v.slice(0, 3).join(' | '));
+      t(w + ': axe no Treino (cabeçalho do exercício)', v.length === 0, v.slice(0, 3).join(' | '));
     }
     t(w + ': sem erro de console', p.errs.length === 0, p.errs.join(' | '));
     await c.close();

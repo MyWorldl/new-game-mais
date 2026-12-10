@@ -54,30 +54,28 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.evaluate(() => { const i = document.querySelectorAll('.re-day .d-ativo')[0]; i.click(); });
     await p.waitForTimeout(150);
 
-    // ---- Treino ao vivo: folha de registro
+    // ---- Treino ao vivo: corpo do exercício aberto (desde o PR-21 não há mais folha inferior; o descanso mora dentro do exercício)
     await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
-    await p.evaluate(() => { const bt = document.querySelector('[data-qtoggle]'); bt && bt.click(); }); await p.waitForTimeout(900);
+    await go('#tab-treino');
+    await p.evaluate(() => { const h = document.querySelector('.qc-head[data-qacc]'); if (h && h.getAttribute('aria-expanded') !== 'true') h.click(); }); await p.waitForTimeout(900);
     const qc = await p.evaluate(() => {
-      const sh = [...document.querySelectorAll('.qc-panel')].find(e => e.getClientRects().length);
+      const sh = [...document.querySelectorAll('.qc-corpo')].find(e => e.getClientRects().length);
       if (!sh) return null;
       const alvos = [...sh.querySelectorAll('button, summary, select, input:not([type=hidden])')].filter(e => e.getClientRects().length && !e.closest('.ngs-nativo') && !e.classList.contains('ngs-nativo'));
-      const pequenos = alvos.filter(e => { const r = e.getBoundingClientRect(); return (r.width < 40 || r.height < 40) && e.type !== 'checkbox' && !e.classList.contains('info-tip'); }).map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
+      const pequenos = alvos.filter(e => { const r = e.getBoundingClientRect(); return (r.width < 24 || r.height < 24) && e.type !== 'checkbox' && !e.classList.contains('info-tip'); }).map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
       const sw = sh.querySelector('input[data-restauto]');
       return {
-        descansoApp: !!sh.querySelector('.rest-pres [data-restpre]'),
-        botao: (sh.querySelector('.quest-rest-btn') || {}).textContent,
+        descansoApp: sh.querySelectorAll('[data-restpre]').length === 3,
         interruptor: !!sw, rotuloAuto: !!sh.querySelector('.rest-auto-t small'),
         pequenos, sw: document.documentElement.scrollWidth - innerWidth
       };
     });
-    if (!qc && new Date().getDay() === 0) console.log('SKIP ' + L + 'folha de registro: domingo sem treino no seed'); else t(L + 'folha de registro abre', !!qc);
+    t(L + 'treino: o corpo do exercício abre (a folha inferior antiga não existe mais)', !!qc);
     if (qc) {
-      t(L + 'folha: descanso com seletor do app, botão "Iniciar descanso" e interruptor automático', qc.descansoApp && /Iniciar descanso/.test(qc.botao || '') && qc.interruptor && qc.rotuloAuto, JSON.stringify(qc));
-      t(L + 'folha: alvos de toque ≥ 40px e sem rolagem lateral', qc.pequenos.length === 0 && qc.sw <= 0, JSON.stringify(qc.pequenos));
+      t(L + 'treino: descanso com três tempos do app e interruptor automático com legenda', qc.descansoApp && qc.interruptor && qc.rotuloAuto, JSON.stringify(qc));
+      t(L + 'treino: alvos de toque ≥ 24px (WCAG 2.2, 2.5.8; os passos − e + do protótipo têm 26×42) e sem rolagem lateral', qc.pequenos.length === 0 && qc.sw <= 0, JSON.stringify(qc.pequenos));
     }
-    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-    await p.evaluate(() => document.querySelectorAll('.qc-panel').forEach(s => { try { s.hidePopover(); } catch (e) {} }));
 
     // ---- Calendário do app (Hábitos)
     await go('#tab-config'); await go('#subtab-corpo'); await p.evaluate(() => document.querySelector('[data-reg=habitos]').click());
