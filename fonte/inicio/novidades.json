@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-127",
+    "data": "10/12/2026",
+    "titulo": "Corpo: Hábitos idêntico ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "No cartão Registrar, a aba Hábitos ganhou o desenho do protótipo: seletor \"Hoje · 10 dez\" e \"Ontem · 9 dez\", sono, passos e cárdio lado a lado com ícones, e o mapa dos últimos 7 dias logo abaixo do botão Salvar."
+      },
+      {
+        "t": "melhoria",
+        "x": "O mapa dos últimos 7 dias agora mora no cartão Registrar; \"Seus hábitos\" continua com o dia a dia, as médias e as 12 semanas."
+      },
+      {
+        "t": "melhoria",
+        "x": "O calendário próprio saiu: escolher o dia dos hábitos ficou a um toque (hoje ou ontem, as duas datas que o app já aceitava) e o app ficou mais leve."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-126",
     "data": "09/12/2026",
     "titulo": "Corpo: cartão Registrar idêntico ao protótipo",

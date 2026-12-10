@@ -23,7 +23,7 @@ const D = n => iso(Date.now() - n * 864e5);
     const st = await p.evaluate(() => { const d = document.getElementById('h-data'); return { v: d.value, min: d.min, max: d.max }; });
     t(L + 'seletor de dia: começa em hoje, mínimo = ontem, máximo = hoje', st.v === hoje && st.min === ontem && st.max === hoje, JSON.stringify(st));
     t(L + 'texto explica a janela (hoje e dia anterior)', /hoje e o dia anterior/i.test(await p.textContent('#hab-janela')));
-    const escolhe = async (d) => { await p.fill('#h-data', d); await p.dispatchEvent('#h-data', 'change'); await p.waitForTimeout(250); };
+    const escolhe = async (d) => { await p.evaluate(d => { const e = document.getElementById('h-data'); e.value = d; e.dispatchEvent(new Event('change', { bubbles: true })); }, d); await p.waitForTimeout(250); };   // o campo de data fica por trás do seletor Hoje/Ontem (PR-27): digitar a data à mão ainda precisa ser barrado
     const estado = () => p.evaluate(() => ({ btn: document.querySelector('#form-habitos button[type=submit]').disabled, sono: document.getElementById('h-sono').disabled, aviso: document.getElementById('hab-aviso').hidden ? '' : document.getElementById('hab-aviso').textContent }));
     // dia 1 (2 dias atrás): bloqueado
     await escolhe(dia1);

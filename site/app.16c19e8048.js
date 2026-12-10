@@ -117,6 +117,10 @@ try{ const ua = navigator.userAgent; if(/AppleWebKit/.test(ua) && !/Chrome|Chrom
 /* ÍCONES (v88): fonte única para o sprite SVG (<use>) e para o cartão em canvas (Path2D).
    Traço de 24×24 no estilo Lucide (ISC). Troca os emojis, que mudam de aparência a cada sistema. */
 const ICONS = {
+  moon:     ["M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"],   // PR-27: Hábitos (Registrar)
+  steps:    ["M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z","M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"],
+  heart:    ["M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"],
+  droplet:  ["M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"],
   note:     ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z","M8 9h8","M8 13h5"],   // PR-7: observação da medição
   bulb:     ["M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5","M9 18h6","M10 22h4"],
   snow:     ["M12 2v20","M4.93 7l14.14 10","M4.93 17 19.07 7","M9 4l3 2 3-2","M9 20l3-2 3 2"],
@@ -3064,10 +3068,14 @@ function renderHabitos(){
     if(!dEl.value || (!habEditavel(dEl.value) && document.activeElement !== dEl)){ dEl.value = jan.max; habPreencher(dEl.value); }
     habAtualizaForm();
   }
+  habSegSync();
   const hoje = todayISO();
   const dias = [];
   for(let i = 0; i < 7; i++) dias.push(addDaysISO(hoje, -i));
   const reg = dias.map(iso=> ({iso, h:habDe(iso)})).filter(x=> x.h);
+  /* PR-27: o mapa dos últimos 7 dias mora no cartão Registrar (painel Hábitos), como no protótipo */
+  const mp = document.getElementById("hab-mapa");
+  if(mp) mp.innerHTML = (typeof habMapaHtml === "function") ? habMapaHtml(reg.length) : "";
   if(!reg.length){
     box.innerHTML = '<p class="hab-vazio">Nenhum hábito registrado nos últimos 7 dias. Sem pressa: comece pelo que for mais fácil de anotar.</p>';
     return;
@@ -3089,17 +3097,35 @@ function renderHabitos(){
     return '<li><span class="hab-d">'+fmtDateBR(x.iso)+'</span><span class="hab-v">'+partes.join(' · ')+'</span></li>';
   }).join("");
   /* v98 F9 — a lista dia a dia vem ACIMA do resumo "Últimos 7 dias" */
-  const mapa = (typeof habMapaHtml === "function") ? habMapaHtml(reg.length) : "";
-  box.innerHTML = mapa+'<details class="hab-det"'+(mapa ? '' : ' open')+'><summary>Ver dia a dia</summary><ul class="hab-list" aria-label="Registro por dia">'+lista+'</ul></details>'+
+  box.innerHTML = '<details class="hab-det"><summary>Ver dia a dia</summary><ul class="hab-list" aria-label="Registro por dia">'+lista+'</ul></details>'+
     '<div class="hab-sum"><div class="hab-sum-h">Últimos 7 dias · '+reg.length+(reg.length === 1 ? ' dia registrado' : ' dias registrados')+'</div><ul class="hab-notes">'+linhas.join("")+'</ul></div>';
+}
+/* PR-27: "Hoje · 10 dez" / "Ontem · 9 dez" no lugar do calendário; o campo de data continua por trás (guarda o dia e a janela) */
+function habSegSync(){
+  const seg = document.getElementById("hab-dia-seg"), dEl = document.getElementById("h-data");
+  if(!seg || !dEl) return;
+  const hoje = todayISO();
+  seg.querySelectorAll("[data-hab-dia]").forEach(b=>{
+    const iso = addDaysISO(hoje, -Number(b.dataset.habDia));
+    const rot = (b.dataset.habDia === "0" ? "Hoje" : "Ontem")+" · "+diaMesCurto(iso);
+    if(b.textContent !== rot) b.textContent = rot;
+    b.dataset.iso = iso;
+    b.setAttribute("aria-pressed", String(dEl.value === iso));
+  });
 }
 (function setupHabitos(){
   const f = document.getElementById("form-habitos");
   if(!f) return;
+  const seg = document.getElementById("hab-dia-seg");
+  if(seg) seg.addEventListener("click", (e)=>{
+    const b = e.target.closest && e.target.closest("[data-hab-dia]"); if(!b) return;
+    const d = document.getElementById("h-data"); if(!d || d.value === b.dataset.iso) return;
+    d.value = b.dataset.iso; d.dispatchEvent(new Event("change", {bubbles:true}));
+  });
   f.addEventListener("submit", (e)=>{ e.preventDefault(); salvarHabitos(); });
   f.addEventListener("input", (e)=>{ if(!e.target || e.target.id !== "h-data") habMsg(null); });
   const d = document.getElementById("h-data");
-  if(d) d.addEventListener("change", ()=>{ if(d.value) habPreencher(d.value); habAtualizaForm(); });
+  if(d) d.addEventListener("change", ()=>{ if(d.value) habPreencher(d.value); habAtualizaForm(); habSegSync(); });
 })();
 
 /* ---- dia leve ---- */
@@ -4326,9 +4352,9 @@ function habMapaHtml(nRegistrados){
   const dow = (iso)=> new Date(iso+"T12:00:00").getDay();
   const kfmt = (n)=> n >= 1000 ? num(n/1000,1)+"k" : String(Math.round(n));
   const linhas = [
-    {k:"sono", rot:"Sono", fv:(v)=> num(v,1), fa:(v)=> num(v,1)+" h", un:" h"},
-    {k:"passos", rot:"Passos", fv:kfmt, fa:(v)=> num(Math.round(v),0), un:" passos"},
-    {k:"cardio", rot:"Cárdio", fv:(v)=> String(Math.round(v)), fa:(v)=> Math.round(v)+" min", un:" min"}
+    {k:"sono", ico:"moon", rot:"Sono", fv:(v)=> num(v,1), fa:(v)=> num(v,1)+" h", un:" h"},
+    {k:"passos", ico:"steps", rot:"Passos", fv:kfmt, fa:(v)=> num(Math.round(v),0), un:" passos"},
+    {k:"cardio", ico:"heart", rot:"Cárdio", fv:(v)=> String(Math.round(v)), fa:(v)=> Math.round(v)+" min", un:" min"}
   ];
   const cab = dias.map(iso=> '<span'+(iso === hoje ? ' class="hj"' : '')+'>'+ini[dow(iso)]+'</span>').join("");
   const rows = linhas.map(L=>{
@@ -4338,9 +4364,9 @@ function habMapaHtml(nRegistrados){
     const bate = vals.filter(v=> habNivel(v, HAB_METAS[L.k]) === 3).length;
     const cel = vals.map((v,i)=> '<span class="hcl l'+habNivel(v, HAB_METAS[L.k])+'" style="--k:'+i+'">'+(v == null ? "" : L.fv(v))+'</span>').join("");
     const aria = L.rot+": "+dias.map((iso,i)=> nom[dow(iso)]+" "+(vals[i] == null ? "sem registro" : L.fv(vals[i])+L.un)).join(", ")+". Meta batida em "+bate+" de 7 dias.";
-    return '<div class="hrow"><div class="hl"><span>'+L.rot+'</span><span class="av">média <b>'+(media == null ? "—" : L.fa(media))+'</b> · '+bate+'/7</span></div><div class="hcs" role="img" aria-label="'+aria+'">'+cel+'</div></div>';
+    return '<div class="hrow"><div class="hl">'+ic(L.ico)+'<span>'+L.rot+'</span><span class="av">média <b>'+(media == null ? "—" : L.fa(media))+'</b> · '+bate+'/7</span></div><div class="hcs" role="img" aria-label="'+aria+'">'+cel+'</div></div>';
   }).join("");
-  return '<div class="hmap" role="group" aria-label="Mapa de hábitos dos últimos 7 dias"><div class="hmap-t">Últimos 7 dias · '+nRegistrados+' de 7 registrados</div>'+
+  return '<div class="hmap" role="group" aria-label="Mapa de hábitos dos últimos 7 dias"><div class="hmap-t"><span>Últimos 7 dias · '+nRegistrados+' de 7 registrados</span><button type="button" class="info-tip" popovertarget="tip-pop" data-tip="hab" aria-label="O que são hábitos?" aria-expanded="false">?</button></div>'+
     '<div class="hhd" aria-hidden="true">'+cab+'</div>'+rows+
     '<div class="hleg"><span><i class="l3"></i>meta batida</span><span><i class="l2"></i>perto</span><span><i class="l1"></i>abaixo</span></div>'+
     '<p class="hint">Metas de referência do app: sono 7 h, 8 mil passos e 20 min de cárdio. Não são diagnóstico nem prescrição.</p></div>';
@@ -4681,262 +4707,6 @@ function renderDietaAnel(kcalAlvo, macros){
     if(n.matches && n.matches("select[data-ngselect]")) melhora(n);
     if(n.querySelectorAll) n.querySelectorAll("select[data-ngselect]").forEach(melhora);
   }))).observe(document.body, {childList:true, subtree:true});
-})();
-/* NG+ — calendário próprio (no lugar do seletor de data do Android/iOS).
-   Opt-in: <input type="date" data-ngdate>. O <input> original continua no DOM (escondido) e é a fonte da verdade: min, max e value
-   são lidos dele; ao escolher um dia o calendário grava o valor e dispara "input" e "change". Dias fora de min/max aparecem apagados e não
-   podem ser escolhidos. Se o app trocar value/min/max por código, o botão se atualiza sozinho.
-   Teclado: setas movem o dia, PageUp/PageDown trocam o mês, Home/End = início/fim da semana, Enter/Espaço escolhe, Esc fecha. */
-(function setupNgDate(){
-  const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-  const DIAS = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
-  const DIAS_CURTOS = ["D","S","T","Q","Q","S","S"];
-  const IC_CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>';
-  const IC_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
-  const IC_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-  const IC_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const reduz = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const celular = () => window.matchMedia && matchMedia("(max-width:767px)").matches;
-  const p2 = n => (n < 10 ? "0" : "") + n;
-  const iso = (a, m, d) => a + "-" + p2(m + 1) + "-" + p2(d);
-  const valido = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
-  const partes = s => { const [a, m, d] = s.split("-").map(Number); return {a, m: m - 1, d}; };
-  const dow = s => { const x = partes(s); return new Date(Date.UTC(x.a, x.m, x.d)).getUTCDay(); };
-  const diasNoMes = (a, m) => new Date(Date.UTC(a, m + 1, 0)).getUTCDate();
-  const soma = (s, n) => { const x = partes(s), t = new Date(Date.UTC(x.a, x.m, x.d + n)); return iso(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()); };
-  const hojeLocal = () => { const t = new Date(); return iso(t.getFullYear(), t.getMonth(), t.getDate()); };
-  const br = s => { const x = partes(s); return p2(x.d) + "/" + p2(x.m + 1) + "/" + x.a; };
-  const longo = s => { const x = partes(s); return DIAS[dow(s)] + ", " + x.d + " de " + MESES[x.m] + " de " + x.a; };
-  let uid = 0, aberto = null;
-
-  function hoje(){ try{ if(typeof todayISO === "function") return todayISO(); }catch(e){} return hojeLocal(); }
-
-  function rotuloRelativo(v){
-    const h = hoje();
-    if(v === h) return "Hoje";
-    if(v === soma(h, -1)) return "Ontem";
-    if(v === soma(h, 1)) return "Amanhã";
-    return DIAS[dow(v)].replace("-feira", "");
-  }
-
-  function sincroniza(inp){
-    const w = inp._ngd; if(!w) return;
-    const v = inp.value;
-    if(valido(v)){
-      w.rel.textContent = rotuloRelativo(v);
-      w.txt.textContent = br(v);
-      w.btn.classList.remove("is-vazio");
-    } else {
-      w.rel.textContent = "Escolher dia";
-      w.txt.textContent = "dd/mm/aaaa";
-      w.btn.classList.add("is-vazio");
-    }
-    w.btn.disabled = inp.disabled;
-    const rotulo = w.titulo || "Data";
-    w.btn.setAttribute("aria-label", rotulo + ": " + (valido(v) ? longo(v) : "nenhum dia escolhido") + " — abrir calendário");
-  }
-
-  function melhora(inp){
-    if(inp._ngd) return;
-    const id = "ngd-" + (++uid);
-    const wrap = document.createElement("div");
-    wrap.className = "ngd";
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "ngd-btn"; btn.id = id + "-btn";
-    btn.setAttribute("aria-haspopup", "dialog"); btn.setAttribute("aria-expanded", "false");
-    btn.innerHTML = '<span class="ngd-ic" aria-hidden="true">' + IC_CAL + '</span><span class="ngd-txt"><span class="ngd-rel"></span><span class="ngd-val"></span></span><span class="ngd-chev" aria-hidden="true">' + IC_NEXT + '</span>';
-    const lab = inp.id ? document.querySelector('label[for="' + inp.id + '"]') : null;
-    const titulo = inp.getAttribute("aria-label") || (lab ? lab.textContent.trim() : "") || "Data";
-    inp.parentNode.insertBefore(wrap, inp);
-    wrap.appendChild(btn); wrap.appendChild(inp);
-    inp.classList.add("ngd-nativo"); inp.tabIndex = -1; inp.setAttribute("aria-hidden", "true");
-    if(lab){ lab.addEventListener("click", e=>{ e.preventDefault(); btn.focus(); }); }
-    inp._ngd = {wrap, btn, rel: btn.querySelector(".ngd-rel"), txt: btn.querySelector(".ngd-val"), titulo};
-    // value gravado por código (renderHabitos faz isso) não dispara evento: o botão acompanha pelo setter
-    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
-    Object.defineProperty(inp, "value", {configurable:true, enumerable:true, get(){ return desc.get.call(this); }, set(v){ desc.set.call(this, v); sincroniza(this); }});
-    btn.addEventListener("click", ()=> aberto && aberto.inp === inp ? fecha() : abre(inp));
-    btn.addEventListener("keydown", e=>{ if(e.key === "ArrowDown"){ e.preventDefault(); abre(inp); } });
-    inp.addEventListener("change", ()=> sincroniza(inp));
-    inp.addEventListener("input", ()=> sincroniza(inp));
-    new MutationObserver(()=> sincroniza(inp)).observe(inp, {attributes:true, attributeFilter:["disabled","min","max","value"]});
-    sincroniza(inp);
-  }
-
-  function limites(inp){ return {min: valido(inp.min) ? inp.min : "", max: valido(inp.max) ? inp.max : ""}; }
-  function foraDosLimites(s, l){ return (l.min && s < l.min) || (l.max && s > l.max); }
-
-  function abre(inp){
-    if(aberto) fecha(true);
-    const w = inp._ngd; if(!w || w.btn.disabled) return;
-    const l = limites(inp);
-    let base = valido(inp.value) ? inp.value : (l.max && hoje() > l.max ? l.max : (l.min && hoje() < l.min ? l.min : hoje()));
-    const b = partes(base);
-    const root = document.createElement("div");
-    root.id = "ngdl" + (++uid);
-    root.className = "ngs-layer ngd-layer" + (celular() ? " is-sheet" : " is-pop");
-    root.innerHTML =
-      '<div class="ngs-scrim" data-ngd-fecha></div>' +
-      '<div class="ngs-panel ngd-panel" role="dialog" aria-modal="true" aria-label="' + esc("Calendário — " + w.titulo) + '">' +
-        '<div class="ngs-grab" aria-hidden="true"></div>' +
-        '<div class="ngs-head"><span class="ngs-title">' + esc(w.titulo) + '</span><button type="button" class="ngs-x" data-ngd-fecha aria-label="Fechar calendário">' + IC_X + '</button></div>' +
-        '<div class="ngd-nav"><button type="button" class="ngd-seta" data-ngd-mes="-1" aria-label="Mês anterior">' + IC_PREV + '</button><div class="ngd-mes" aria-live="polite"></div><button type="button" class="ngd-seta" data-ngd-mes="1" aria-label="Próximo mês">' + IC_NEXT + '</button></div>' +
-        '<div class="ngd-sem" aria-hidden="true">' + DIAS_CURTOS.map(d=> '<span>' + d + '</span>').join("") + '</div>' +
-        '<div class="ngd-grade" role="grid" aria-label="Dias do mês"></div>' +
-        '<div class="ngd-rodape"></div>' +
-      '</div>';
-    document.body.appendChild(root);
-    const panel = root.querySelector(".ngs-panel");
-    const est = {inp, btn:w.btn, root, panel, ano:b.a, mes:b.m, foco:base, l, t:null};
-    aberto = est;
-    desenha(est);
-    w.btn.setAttribute("aria-expanded", "true");
-    posiciona(est);
-    requestAnimationFrame(()=>{ root.classList.add("in"); });
-    foca(est);
-    root.addEventListener("click", e=>{
-      if(e.target.closest("[data-ngd-fecha]")){ fecha(); return; }
-      const m = e.target.closest("[data-ngd-mes]"); if(m){ trocaMes(est, +m.dataset.ngdMes); return; }
-      const d = e.target.closest(".ngd-dia"); if(d && !d.disabled){ escolhe(est, d.dataset.d); return; }
-      const a = e.target.closest("[data-ngd-ir]"); if(a && !a.disabled){ escolhe(est, a.dataset.ngdIr); }
-    });
-    root.addEventListener("keydown", e=> teclado(e, est));
-    est.onResize = ()=> posiciona(est);
-    addEventListener("resize", est.onResize, {passive:true});
-    est.onScroll = ()=>{ if(!celular()) posiciona(est); };
-    addEventListener("scroll", est.onScroll, {passive:true});
-  }
-
-  function desenha(est){
-    const {ano, mes, l, inp} = est;
-    const sel = inp.value, h = hoje();
-    const primeiro = iso(ano, mes, 1), vazios = dow(primeiro), total = diasNoMes(ano, mes);
-    if(!valido(est.foco) || partes(est.foco).a !== ano || partes(est.foco).m !== mes){
-      const alvo = valido(sel) && partes(sel).a === ano && partes(sel).m === mes ? sel : (h.slice(0, 7) === primeiro.slice(0, 7) ? h : primeiro);
-      est.foco = alvo;
-    }
-    // o dia focado precisa ser escolhível; senão, o primeiro escolhível do mês
-    if(foraDosLimites(est.foco, l)){
-      for(let d = 1; d <= total; d++){ const s = iso(ano, mes, d); if(!foraDosLimites(s, l)){ est.foco = s; break; } }
-    }
-    let html = "";
-    for(let i = 0; i < vazios; i++) html += '<span class="ngd-vazio" role="gridcell" aria-hidden="true"></span>';
-    for(let d = 1; d <= total; d++){
-      const s = iso(ano, mes, d), off = foraDosLimites(s, l);
-      html += '<button type="button" class="ngd-dia' + (s === h ? " hoje" : "") + (s === sel ? " sel" : "") + '" role="gridcell" data-d="' + s + '"' +
-        (off ? ' disabled' : '') + ' tabindex="' + (s === est.foco ? 0 : -1) + '" aria-label="' + esc(longo(s)) + (s === h ? " (hoje)" : "") + '"' + (s === sel ? ' aria-selected="true"' : '') + '>' + d + '</button>';
-    }
-    est.panel.querySelector(".ngd-grade").innerHTML = html;
-    est.panel.querySelector(".ngd-mes").textContent = MESES[mes][0].toUpperCase() + MESES[mes].slice(1) + " " + ano;
-    const ant = est.panel.querySelector('[data-ngd-mes="-1"]'), prox = est.panel.querySelector('[data-ngd-mes="1"]');
-    ant.disabled = !!(l.min && iso(ano, mes, 1) <= l.min);
-    prox.disabled = !!(l.max && iso(ano, mes, total) >= l.max);
-    // atalhos: só para o que a janela permite
-    const atalhos = [["Hoje", h], ["Ontem", soma(h, -1)]].filter(x=> !foraDosLimites(x[1], l));
-    est.panel.querySelector(".ngd-rodape").innerHTML = atalhos.length
-      ? atalhos.map(x=> '<button type="button" class="ngd-atalho" data-ngd-ir="' + x[1] + '"' + (x[1] === sel ? ' aria-pressed="true"' : '') + '>' + x[0] + '</button>').join("")
-      : "";
-    est.panel.querySelector(".ngd-rodape").hidden = !atalhos.length;
-  }
-
-  function foca(est){
-    const el = est.panel.querySelector('.ngd-dia[tabindex="0"]');
-    if(el) el.focus({preventScroll:true});
-  }
-
-  function trocaMes(est, n){
-    let m = est.mes + n, a = est.ano;
-    while(m < 0){ m += 12; a--; }
-    while(m > 11){ m -= 12; a++; }
-    est.mes = m; est.ano = a;
-    const alvo = Math.min(partes(est.foco).d, diasNoMes(a, m));
-    est.foco = iso(a, m, alvo);
-    desenha(est);
-    if(!document.activeElement || !est.panel.contains(document.activeElement) || document.activeElement.disabled || !document.activeElement.isConnected) foca(est);
-  }
-
-  function moveFoco(est, n){
-    const s = soma(est.foco, n);
-    if(foraDosLimites(s, est.l)) return;   // não anda além da janela permitida
-    const x = partes(s);
-    est.foco = s; est.ano = x.a; est.mes = x.m;
-    desenha(est); foca(est);
-  }
-
-  function teclado(e, est){
-    const k = e.key;
-    if(k === "Escape"){ e.preventDefault(); e.stopPropagation(); fecha(); return; }
-    const noDia = document.activeElement && document.activeElement.classList.contains("ngd-dia");
-    if(noDia){
-      if(k === "ArrowLeft"){ e.preventDefault(); moveFoco(est, -1); return; }
-      if(k === "ArrowRight"){ e.preventDefault(); moveFoco(est, 1); return; }
-      if(k === "ArrowUp"){ e.preventDefault(); moveFoco(est, -7); return; }
-      if(k === "ArrowDown"){ e.preventDefault(); moveFoco(est, 7); return; }
-      if(k === "Home"){ e.preventDefault(); moveFoco(est, -dow(est.foco)); return; }
-      if(k === "End"){ e.preventDefault(); moveFoco(est, 6 - dow(est.foco)); return; }
-      if(k === "PageUp"){ e.preventDefault(); trocaMes(est, e.shiftKey ? -12 : -1); foca(est); return; }
-      if(k === "PageDown"){ e.preventDefault(); trocaMes(est, e.shiftKey ? 12 : 1); foca(est); return; }
-    }
-    if(k === "Tab"){
-      const f = [...est.root.querySelectorAll("button,[tabindex='0']")].filter(x=> !x.disabled && x.getClientRects().length && x.tabIndex >= 0);
-      if(!f.length) return;
-      const i = f.indexOf(document.activeElement);
-      if(e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
-      else if(!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
-    }
-  }
-
-  function escolhe(est, valor){
-    const inp = est.inp;
-    const mudou = inp.value !== valor;
-    inp.value = valor;
-    fecha();
-    sincroniza(inp);
-    if(mudou){
-      inp.dispatchEvent(new Event("input", {bubbles:true}));
-      inp.dispatchEvent(new Event("change", {bubbles:true}));
-    }
-  }
-
-  function posiciona(est){
-    const panel = est.panel;
-    if(celular()){ panel.style.cssText = ""; est.root.classList.add("is-sheet"); est.root.classList.remove("is-pop"); return; }
-    est.root.classList.add("is-pop"); est.root.classList.remove("is-sheet");
-    const r = est.btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
-    const larg = Math.min(Math.max(r.width, 320), vw - 24);
-    const esq = Math.min(Math.max(12, r.left), vw - larg - 12);
-    const abaixo = vh - r.bottom - 12, acima = r.top - 12;
-    const embaixo = abaixo >= 420 || abaixo >= acima;
-    const altMax = Math.max(300, Math.min(520, (embaixo ? abaixo : acima) - 8));
-    panel.style.cssText = "left:" + Math.round(esq) + "px;width:" + Math.round(larg) + "px;max-height:" + Math.round(altMax) + "px;" +
-      (embaixo ? "top:" + Math.round(r.bottom + 8) + "px;" : "bottom:" + Math.round(vh - r.top + 8) + "px;");
-    est.root.classList.toggle("sobe", !embaixo);
-  }
-
-  function fecha(rapido){
-    const est = aberto; if(!est) return;
-    aberto = null;
-    removeEventListener("resize", est.onResize); removeEventListener("scroll", est.onScroll);
-    est.btn.setAttribute("aria-expanded", "false");
-    const tira = ()=>{ est.root.remove(); };
-    est.root.classList.remove("in");
-    if(rapido || reduz()) tira(); else setTimeout(tira, 220);
-    if(!rapido) try{ est.btn.focus({preventScroll:true}); }catch(e){}
-  }
-
-  document.addEventListener("keydown", e=>{ if(e.key === "Escape" && aberto){ e.preventDefault(); fecha(); } }, true);
-  window.ngDateSync = sincroniza;
-  window.ngDateAbre = abre;
-  window.ngDateFecha = fecha;
-  document.querySelectorAll("input[data-ngdate]").forEach(melhora);
-  new MutationObserver(ms=>{
-    ms.forEach(m=> m.addedNodes.forEach(n=>{
-      if(n.nodeType !== 1) return;
-      if(n.matches && n.matches("input[data-ngdate]")) melhora(n);
-      if(n.querySelectorAll) n.querySelectorAll("input[data-ngdate]").forEach(melhora);
-    }));
-  }).observe(document.body, {childList:true, subtree:true});
 })();
 /* NG+ — teclado numérico próprio (PR-15 / TOP-15, MOV-15).
    Em tela de toque, os campos de número do treino (série, carga, medidas, saúde, rotina) deixam de abrir o teclado do Android/iOS e

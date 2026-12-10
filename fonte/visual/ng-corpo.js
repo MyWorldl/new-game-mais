@@ -220,9 +220,9 @@ function habMapaHtml(nRegistrados){
   const dow = (iso)=> new Date(iso+"T12:00:00").getDay();
   const kfmt = (n)=> n >= 1000 ? num(n/1000,1)+"k" : String(Math.round(n));
   const linhas = [
-    {k:"sono", rot:"Sono", fv:(v)=> num(v,1), fa:(v)=> num(v,1)+" h", un:" h"},
-    {k:"passos", rot:"Passos", fv:kfmt, fa:(v)=> num(Math.round(v),0), un:" passos"},
-    {k:"cardio", rot:"Cárdio", fv:(v)=> String(Math.round(v)), fa:(v)=> Math.round(v)+" min", un:" min"}
+    {k:"sono", ico:"moon", rot:"Sono", fv:(v)=> num(v,1), fa:(v)=> num(v,1)+" h", un:" h"},
+    {k:"passos", ico:"steps", rot:"Passos", fv:kfmt, fa:(v)=> num(Math.round(v),0), un:" passos"},
+    {k:"cardio", ico:"heart", rot:"Cárdio", fv:(v)=> String(Math.round(v)), fa:(v)=> Math.round(v)+" min", un:" min"}
   ];
   const cab = dias.map(iso=> '<span'+(iso === hoje ? ' class="hj"' : '')+'>'+ini[dow(iso)]+'</span>').join("");
   const rows = linhas.map(L=>{
@@ -232,9 +232,9 @@ function habMapaHtml(nRegistrados){
     const bate = vals.filter(v=> habNivel(v, HAB_METAS[L.k]) === 3).length;
     const cel = vals.map((v,i)=> '<span class="hcl l'+habNivel(v, HAB_METAS[L.k])+'" style="--k:'+i+'">'+(v == null ? "" : L.fv(v))+'</span>').join("");
     const aria = L.rot+": "+dias.map((iso,i)=> nom[dow(iso)]+" "+(vals[i] == null ? "sem registro" : L.fv(vals[i])+L.un)).join(", ")+". Meta batida em "+bate+" de 7 dias.";
-    return '<div class="hrow"><div class="hl"><span>'+L.rot+'</span><span class="av">média <b>'+(media == null ? "—" : L.fa(media))+'</b> · '+bate+'/7</span></div><div class="hcs" role="img" aria-label="'+aria+'">'+cel+'</div></div>';
+    return '<div class="hrow"><div class="hl">'+ic(L.ico)+'<span>'+L.rot+'</span><span class="av">média <b>'+(media == null ? "—" : L.fa(media))+'</b> · '+bate+'/7</span></div><div class="hcs" role="img" aria-label="'+aria+'">'+cel+'</div></div>';
   }).join("");
-  return '<div class="hmap" role="group" aria-label="Mapa de hábitos dos últimos 7 dias"><div class="hmap-t">Últimos 7 dias · '+nRegistrados+' de 7 registrados</div>'+
+  return '<div class="hmap" role="group" aria-label="Mapa de hábitos dos últimos 7 dias"><div class="hmap-t"><span>Últimos 7 dias · '+nRegistrados+' de 7 registrados</span><button type="button" class="info-tip" popovertarget="tip-pop" data-tip="hab" aria-label="O que são hábitos?" aria-expanded="false">?</button></div>'+
     '<div class="hhd" aria-hidden="true">'+cab+'</div>'+rows+
     '<div class="hleg"><span><i class="l3"></i>meta batida</span><span><i class="l2"></i>perto</span><span><i class="l1"></i>abaixo</span></div>'+
     '<p class="hint">Metas de referência do app: sono 7 h, 8 mil passos e 20 min de cárdio. Não são diagnóstico nem prescrição.</p></div>';
