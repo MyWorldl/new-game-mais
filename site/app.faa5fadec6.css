@@ -6159,9 +6159,10 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #reg-medicao .como-medir > summary{ min-block-size:44px; padding:0 14px; display:flex; align-items:center; font:600 .875rem/1.2 'Work Sans',system-ui,sans-serif; cursor:pointer; }
 #form-medicao{ display:flex; flex-direction:column; gap:14px; }
 #form-medicao .field-row{ gap:14px 12px; }
+@media (max-width:379.98px){ #form-medicao .field-row{ grid-template-columns:minmax(0,1fr); } }   /* 320-379 px: um campo por linha, para o número não ficar espremido entre o − e o + */
 #form-medicao label{ font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink-soft); gap:6px; }
 #form-medicao .field-ic-group .stp{ margin:0; border-radius:12px; padding:0 3px; background:var(--surface-2); border:1px solid var(--line-strong); min-block-size:48px; }
-#form-medicao .stp-b{ inline-size:42px; min-block-size:44px; border:0 !important; border-radius:9px; background:transparent; color:var(--ink-soft); }
+#form-medicao .stp-b{ inline-size:44px; min-block-size:44px; border:0 !important; border-radius:9px; background:transparent; color:var(--ink-soft); }
 #form-medicao .stp > input{ box-shadow:none !important; font:600 1.25rem/1 'Barlow Condensed',sans-serif; min-block-size:44px; }
 #form-medicao .med-opc{ margin:0; font-size:.75rem; line-height:1.45; color:var(--muted); }
 #form-medicao button[type="submit"]{ min-block-size:48px; border-radius:12px; font:700 .9375rem/1 'Work Sans',system-ui,sans-serif; box-shadow:none; }
