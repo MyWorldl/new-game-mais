@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-125",
+    "data": "06/12/2026",
+    "titulo": "Barra do topo e faixa de treino idênticas ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O topo ganhou as medidas do protótipo: logo de 40 px, saudação fina em fonte mono, título grande (Barlow Condensed 28) e o botão de sincronização redondo."
+      },
+      {
+        "t": "melhoria",
+        "x": "O cartão de XP ficou como no protótipo: \"NG+\" e o total de XP à esquerda, e o avatar com anel de progresso e o selo do nível no canto."
+      },
+      {
+        "t": "melhoria",
+        "x": "A faixa \"Treino em andamento\" agora é uma tira de borda a borda logo abaixo do topo: exercício, série, cronômetro grande, barra de progresso e âmbar no descanso. A faixa inteira é o botão para retomar o treino."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-124",
     "data": "06/12/2026",
     "titulo": "Seu ritmo, Registros, números rápidos e Ver mais idênticos ao protótipo",
