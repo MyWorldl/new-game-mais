@@ -6211,7 +6211,10 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #med-resumo .mr-l{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--muted); }
 #med-resumo .mr-i b{ font:600 1.375rem/1.1 'Barlow Condensed',sans-serif; color:var(--ink); }
 #med-resumo .mr-d{ font:400 .75rem/1.3 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
-#med-resumo .mr-d.down{ color:#7fe6b4; } #med-resumo .mr-d.up{ color:var(--warn); }
+#med-resumo, #med-lista{ --dl-good:#0a6b36; --dl-warn:#8a5a00; }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #med-resumo, :root:not([data-theme="light"]) #med-lista{ --dl-good:#7fe6b4; --dl-warn:var(--warn); } }
+:root[data-theme="dark"] #med-resumo, :root[data-theme="dark"] #med-lista{ --dl-good:#7fe6b4; --dl-warn:var(--warn); }
+#med-resumo .mr-d.down{ color:var(--dl-good); } #med-resumo .mr-d.up{ color:var(--dl-warn); }
 #med-tools .med-bar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 #med-tools .med-count, #med-tools .med-eb{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; color:var(--muted); font-variant-numeric:tabular-nums; }
 #med-csv{ min-block-size:44px; padding:0 14px; border:1px solid transparent; border-radius:12px; background:transparent; color:var(--ink-soft); font:500 .8125rem/1.1 'Work Sans',system-ui,sans-serif; }
@@ -6227,7 +6230,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #med-lista .hw .num{ font:600 1.5rem/1 'Barlow Condensed',sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
 #med-lista .hw .num small{ font:600 .8125rem/1 'Barlow Condensed',sans-serif; color:var(--muted); }
 #med-lista .dl{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; }
-#med-lista .dl.good{ color:#7fe6b4; } #med-lista .dl.warn{ color:var(--warn); }
+#med-lista .dl.good{ color:var(--dl-good); } #med-lista .dl.warn{ color:var(--dl-warn); }
 #med-lista .hc{ display:flex; flex-wrap:wrap; gap:6px; }
 #med-lista .kv{ display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border:1px solid var(--line); border-radius:99px; background:var(--surface-2); font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
 #med-lista .kv small{ font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); }
