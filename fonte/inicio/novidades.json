@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-133",
+    "data": "10/12/2026",
+    "titulo": "Dieta: aba Metas igual ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Calorias e macros ficaram iguais ao protótipo: seletor de objetivo em três botões, anel com os percentuais ao lado, tabela de distribuição por macro com barras azul, âmbar e rosa e o bloco Como calculamos com TMB, TDEE e peso."
+      },
+      {
+        "t": "melhoria",
+        "x": "Meta de peso e Ritmo real do peso foram redesenhados como no protótipo: anel de progresso, caixa com a estimativa de semanas, selo da faixa (abaixo, dentro ou acima) e escala de ritmo semanal."
+      },
+      {
+        "t": "melhoria",
+        "x": "O bloco Como distribuir a proteína no dia ganhou o visual do protótipo e os links de origem dos dados (Peso vem de Corpo, Meta definida no Perfil) agora têm seta indicando que levam a outra tela."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-132",
     "data": "10/12/2026",
     "titulo": "Corpo: aba Fotos e ordem das seções como no protótipo",

@@ -45,7 +45,7 @@ const irDieta = async p => { await p.evaluate(() => document.getElementById('tab
     t(w + ': tabela com Macro, g por dia, g por kg e kcal', pol.th.join('|') === 'Macro|g por dia|g por kg|kcal' && pol.n === 3, JSON.stringify(pol.th));
     t(w + ': total "Meta do dia" = kcal do anel e soma das linhas (±3)', pol.tot === pol.centro && Math.abs(pol.kcalLinhas - pol.tot) <= 3, pol.tot + '/' + pol.centro + '/' + pol.kcalLinhas);
     t(w + ': % e gramas da tabela são os mesmos do anel', pol.pcAnel.join() === pol.pcTab.join() && pol.gAnel.join() === pol.gTab.join() && pol.barras === 3, JSON.stringify(pol));
-    t(w + ': "Como calculamos" começa fechado e guarda os 4 indicadores', !pol.detAberto && pol.detInd === 4 && /TMB .* TDEE .* meta/.test(pol.sum), JSON.stringify([pol.detAberto, pol.detInd, pol.sum]));
+    t(w + ': "Como calculamos" começa fechado e guarda os 3 indicadores', !pol.detAberto && pol.detInd === 3 && /^TDEE .* kcal$/.test(pol.sum), JSON.stringify([pol.detAberto, pol.detInd, pol.sum]));
     t(w + ': Metas tem 2 cartões (Calorias e macros; Meta de peso com Ritmo real) e a tabela cabe sem rolar', pol.cards.join('|') === 'Calorias e macros|Meta de peso' && pol.metaH3 && pol.metaH3.includes('Ritmo real do peso') && pol.tabW, JSON.stringify([pol.cards, pol.metaH3, pol.tabW]));
     t(w + ': 3 cores de legenda distintas (nunca só cor: há nome e valor)', new Set(r.sw).size === 3 && !r.sw.includes('rgba(0, 0, 0, 0)'), r.sw.join('|'));
     // a Dieta abre em Metas (anel e objetivo); as refeições ficam em Cardápio
