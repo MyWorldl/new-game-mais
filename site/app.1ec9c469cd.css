@@ -6211,9 +6211,8 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #med-resumo .mr-l{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--muted); }
 #med-resumo .mr-i b{ font:600 1.375rem/1.1 'Barlow Condensed',sans-serif; color:var(--ink); }
 #med-resumo .mr-d{ font:400 .75rem/1.3 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
-#med-resumo, #med-lista{ --dl-good:#0a6b36; --dl-warn:#8a5a00; }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #med-resumo, :root:not([data-theme="light"]) #med-lista{ --dl-good:#7fe6b4; --dl-warn:var(--warn); } }
-:root[data-theme="dark"] #med-resumo, :root[data-theme="dark"] #med-lista{ --dl-good:#7fe6b4; --dl-warn:var(--warn); }
+#med-resumo, #med-lista{ --dl-good:#7fe6b4; --dl-warn:var(--warn); }
+:root[data-tema][data-modo="claro"] #med-resumo, :root[data-tema][data-modo="claro"] #med-lista, :root[data-theme="light"] #med-resumo, :root[data-theme="light"] #med-lista{ --dl-good:#0a6b36; --dl-warn:#8a5a00; }
 #med-resumo .mr-d.down{ color:var(--dl-good); } #med-resumo .mr-d.up{ color:var(--dl-warn); }
 #med-tools .med-bar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 #med-tools .med-count, #med-tools .med-eb{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; color:var(--muted); font-variant-numeric:tabular-nums; }
