@@ -102,12 +102,14 @@ rep('renderTodayCard, renderChallenges','renderTodayCard, renderHojeMetricas, re
 
 # ===== Fase 7 (v3) — Corpo: KPIs com mini-gráficos e radar de músculos da semana =====
 corpo=open(base+'/ng-corpo.js',encoding='utf8').read()
-rep('<section class="view" id="view-corpo" role="tabpanel" aria-labelledby="subtab-corpo" tabindex="-1" hidden>\n    <div class="two-col">',
-    '<section class="view" id="view-corpo" role="tabpanel" aria-labelledby="subtab-corpo" tabindex="-1" hidden>\n'
-    '    <section class="corpo-kpis" id="corpo-kpis" aria-label="Resumo do corpo"></section>\n\n    <div class="two-col">')
+# PR-32: o protótipo do Corpo termina no Histórico; os extras do app (quatro números, hábitos, músculos) ficam depois dele
+rep('<div class="corpo-extras" id="corpo-extras">\n      <div class="card" id="habitos-card">\n        <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>\n        <div id="hab-resumo"></div>\n      <div id="hab-grade"></div>\n      </div>\n    </div>',
+    '<div class="corpo-extras" id="corpo-extras">\n'
+    '      <section class="corpo-kpis" id="corpo-kpis" aria-label="Resumo do corpo"></section>\n\n'
+    '      <div class="card" id="habitos-card">\n        <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>\n        <div id="hab-resumo"></div>\n      <div id="hab-grade"></div>\n      </div>\n\n'
+    '      <div class="card" id="musculos-card">\n        <div class="card-head"><h2>Músculos da semana</h2><span class="hint">últimos 7 dias</span></div>\n        <div class="attrs-radar ck-radar" id="musculos-body"></div>\n      </div>\n    </div>')
 rep('<div class="card">\n      <div class="card-head"><h2>Evolução</h2></div>',
-    '<div class="card" id="musculos-card">\n      <div class="card-head"><h2>Músculos da semana</h2><span class="hint">últimos 7 dias</span></div>\n      <div class="attrs-radar ck-radar" id="musculos-body"></div>\n    </div>\n\n'
-    '    <div class="card" id="evolucao-card">\n      <div class="card-head"><h2>Evolução</h2></div>')
+    '<div class="card" id="evolucao-card">\n      <div class="card-head"><h2>Evolução</h2></div>')
 rep('function renderNivel(){\n', corpo+'function renderNivel(){\n')
 rep('corpo: [renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderEvolucaoChart,','corpo: [renderCorpoKpis, renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderMusculosSemana, renderEvolucaoChart,')
 

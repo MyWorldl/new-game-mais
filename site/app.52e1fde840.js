@@ -12963,43 +12963,61 @@ function removeFotoProgresso(id){
   const foto = state.fotos[id];
   if(!foto) return;
   delete state.fotos[id];
+  fotoSel = [];
   renderFotosProgresso();
-  showToast("Foto removida.", {
+  showToast("Foto de "+dmZ(foto.iso)+" removida.", {
     ms: 6500,
     action: {label:"Desfazer", fn:()=>{ state.fotos[id] = foto; renderFotosProgresso(); }},
     onExpire: ()=>{ if(!state.fotos[id]) apagarFotoDeVez(id, foto); }
   });
 }
-let fotoCmp = {a:null, b:null, pos:50};   // v94 V5: ids "antes"/"depois" e posição da divisão (0–100)
+/* PR-32 · Fotos como no protótipo: tocar em duas fotos da linha do tempo as põe lado a lado em "Comparar" (Antes/Depois, em ordem de data) */
+let fotoSel = [];   // ids escolhidos (no máximo 2; o terceiro toque tira o mais antigo)
+let fotoPos = 50;   // posição da divisão do comparador deslizante (extra do app, recolhido)
+let fotoEncaixe = "cover";
+try{ if(localStorage.getItem("ng_foto_encaixe") === "contain") fotoEncaixe = "contain"; }catch(e){}
 function fotoSrc(f){ return f.assetId ? ((window.bffRuntime && window.bffRuntime.blobUrl(f.assetId)) || ("/_blob/"+f.assetId)) : (f.localUrl||""); }   // A1: fora do Claude, o adaptador devolve a URL local da foto
-function renderFotoComparador(idsRecentes){
+function dmZ(iso){ return iso.slice(8,10)+" "+MES_CURTO[Number(iso.slice(5,7))-1]; }
+function fotosOrdenadas(){ return Object.keys(state.fotos).sort((a,b)=> String(state.fotos[a].iso).localeCompare(String(state.fotos[b].iso)) || (state.fotos[a].criadoEm||0)-(state.fotos[b].criadoEm||0)); }
+function pesoNaData(iso){ let r = null; sortedMedicoes().forEach(m=>{ if(m.iso <= iso && m.pesoKg != null) r = m.pesoKg; }); return r; }
+function fotoPesoTxt(iso, longo){ const p = pesoNaData(iso); return p == null ? (longo ? "sem peso nessa data" : "sem peso") : num(p,1)+" kg"+(longo ? " na época" : ""); }
+const FOTO_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3"/></svg>';
+function renderFotoComparador(ids){
   const box = document.getElementById("foto-cmp");
   if(!box) return;
-  if(idsRecentes.length < 2){ box.hidden = true; box.innerHTML = ""; return; }
-  const asc = idsRecentes.slice().sort((x,y)=> String(state.fotos[x].iso).localeCompare(String(state.fotos[y].iso)) || (state.fotos[x].criadoEm||0)-(state.fotos[y].criadoEm||0));
-  if(!asc.includes(fotoCmp.a)) fotoCmp.a = asc[0];
-  if(!asc.includes(fotoCmp.b) || fotoCmp.b === fotoCmp.a) fotoCmp.b = asc[asc.length-1];
-  const A = state.fotos[fotoCmp.a], B = state.fotos[fotoCmp.b];
-  const opts = (sel)=> asc.map(id=>'<option value="'+id+'"'+(id===sel?' selected':'')+'>'+fmtDateBR(state.fotos[id].iso)+'</option>').join("");
-  const dias = Math.round((new Date(B.iso+"T12:00:00") - new Date(A.iso+"T12:00:00"))/86400000);
+  if(ids.length < 2){ box.hidden = true; box.innerHTML = ""; return; }
+  const sel = fotoSel.filter(id=> state.fotos[id]).sort((x,y)=> String(state.fotos[x].iso).localeCompare(String(state.fotos[y].iso)));
+  const slot = (rot, id)=>{
+    const f = id && state.fotos[id];
+    if(!f) return '<div class="cx-slot"><span class="fo-eb2">'+rot+'</span><span class="cf vz"><span class="hint">Escolha uma foto abaixo</span></span><b class="num">—</b><span class="hint"></span></div>';
+    const src = fotoSrc(f);
+    return '<div class="cx-slot"><span class="fo-eb2">'+rot+'</span><span class="cf">'+(src ? '<img src="'+src+'" alt="Foto de '+fmtDateBR(f.iso)+'" draggable="false">' : FOTO_ICO)+'</span><b class="num">'+dmZ(f.iso)+' '+f.iso.slice(0,4)+'</b><span class="hint">'+fotoPesoTxt(f.iso, true)+'</span></div>';
+  };
+  let extra = "";
+  if(sel.length === 2){
+    const A = state.fotos[sel[0]], B = state.fotos[sel[1]];
+    const dias = Math.round((new Date(B.iso+"T12:00:00") - new Date(A.iso+"T12:00:00"))/86400000);
+    const pa = pesoNaData(A.iso), pb = pesoNaData(B.iso);
+    extra = '<div class="cx-bar"><span class="cx-txt">'+(dias === 1 ? "1 dia" : dias+" dias")+' entre as fotos'+(pa != null && pb != null ? ' · peso '+(pb-pa >= 0 ? "+" : "−")+num(Math.abs(pb-pa),1)+' kg' : '')+'</span><button type="button" class="btn ter" data-fotolimpa>Limpar seleção</button></div>'+
+      '<details class="cx-sob"><summary>Ver sobreposição deslizante</summary>'+
+      '<div class="foto-cmp-stage" id="fc-stage" style="--pos:'+fotoPos+'%">'+
+        '<img class="fc-b" src="'+fotoSrc(B)+'" alt="Depois: foto de '+fmtDateBR(B.iso)+'" draggable="false">'+
+        '<img class="fc-a" src="'+fotoSrc(A)+'" alt="Antes: foto de '+fmtDateBR(A.iso)+'" draggable="false">'+
+        '<span class="fc-line" aria-hidden="true"></span>'+
+        '<span class="fc-tag a" aria-hidden="true">Antes · '+fmtDateBR(A.iso)+'</span><span class="fc-tag b" aria-hidden="true">Depois · '+fmtDateBR(B.iso)+'</span>'+
+      '</div>'+
+      '<label class="foto-cmp-range">Divisão<input type="range" id="fc-range" min="0" max="100" step="1" value="'+fotoPos+'" aria-label="Posição da divisão entre as fotos de antes e depois"></label></details>';
+  }
   box.hidden = false;
+  box.classList.toggle("fitc", fotoEncaixe === "contain");
   box.innerHTML =
-    '<div class="foto-cmp-head"><h3>Antes e depois</h3><span class="hint">'+(dias>0 ? dias+(dias===1?' dia':' dias')+' entre as fotos' : 'mesma data')+'</span></div>'+
-    '<div class="foto-cmp-pick">'+
-      '<label>Antes<select id="fc-a" aria-label="Foto de antes">'+opts(fotoCmp.a)+'</select></label>'+
-      '<label>Depois<select id="fc-b" aria-label="Foto de depois">'+opts(fotoCmp.b)+'</select></label>'+
-    '</div>'+
-    '<div class="foto-cmp-stage" id="fc-stage" style="--pos:'+fotoCmp.pos+'%">'+
-      '<img class="fc-b" src="'+fotoSrc(B)+'" alt="Depois: foto de '+fmtDateBR(B.iso)+'" draggable="false">'+
-      '<img class="fc-a" src="'+fotoSrc(A)+'" alt="Antes: foto de '+fmtDateBR(A.iso)+'" draggable="false">'+
-      '<span class="fc-line" aria-hidden="true"></span>'+
-      '<span class="fc-tag a" aria-hidden="true">Antes · '+fmtDateBR(A.iso)+'</span><span class="fc-tag b" aria-hidden="true">Depois · '+fmtDateBR(B.iso)+'</span>'+
-    '</div>'+
-    '<label class="foto-cmp-range">Divisão<input type="range" id="fc-range" min="0" max="100" step="1" value="'+fotoCmp.pos+'" aria-label="Posição da divisão entre as fotos de antes e depois"></label>';
-  box.querySelector("#fc-a").addEventListener("change", e=>{ fotoCmp.a = e.target.value; renderFotoComparador(idsRecentes); });
-  box.querySelector("#fc-b").addEventListener("change", e=>{ fotoCmp.b = e.target.value; renderFotoComparador(idsRecentes); });
+    '<div class="cx-top"><b>Comparar</b><span class="hint" aria-live="polite">'+(sel.length === 0 ? "Toque em duas fotos da linha do tempo." : sel.length === 1 ? "Falta escolher mais uma foto." : "Pronto para comparar.")+'</span></div>'+
+    '<div class="cx-grid">'+slot("Antes", sel[0])+slot("Depois", sel[1])+'</div>'+extra;
+  const lim = box.querySelector("[data-fotolimpa]");
+  if(lim) lim.addEventListener("click", ()=>{ fotoSel = []; renderFotosProgresso(); });
   const stage = box.querySelector("#fc-stage"), rg = box.querySelector("#fc-range");
-  rg.addEventListener("input", ()=>{ fotoCmp.pos = Number(rg.value); stage.style.setProperty("--pos", fotoCmp.pos+"%"); });
+  if(!stage || !rg) return;
+  rg.addEventListener("input", ()=>{ fotoPos = Number(rg.value); stage.style.setProperty("--pos", fotoPos+"%"); });
   // arrastar direto na imagem também move a divisão
   let drag = false;
   const mover = (e)=>{ const r = stage.getBoundingClientRect(); const v = Math.max(0, Math.min(100, Math.round((e.clientX - r.left)/r.width*100))); rg.value = v; rg.dispatchEvent(new Event("input")); };
@@ -13113,20 +13131,27 @@ function abrirFotoZoom(ids, idx, opener){
 function renderFotosProgresso(){
   const el = document.getElementById("fotos-grid");
   if(!el) return;
-  const ids = Object.keys(state.fotos).sort((a,b)=> (state.fotos[b].criadoEm||0)-(state.fotos[a].criadoEm||0));
+  const ids = fotosOrdenadas();
+  fotoSel = fotoSel.filter(id=> state.fotos[id]);
+  const $ = (i)=> document.getElementById(i);
+  const ult = ids.length ? state.fotos[ids[ids.length-1]].iso : null;
+  $("fotos-info").textContent = ids.length ? ids.length+(ids.length === 1 ? " foto" : " fotos")+" · última em "+dmZ(ult) : "Nenhuma foto";
   renderFotoComparador(ids);
-  if(!ids.length){ el.innerHTML = emptyState("camera","Nenhuma foto ainda","Tire a primeira foto hoje: ela vira seu ponto de partida para comparar daqui a semanas.",{go:"foto",label:"Adicionar foto"}); return; }
+  $("fotos-vazio").hidden = ids.length > 0;
+  $("fotos-vazio").innerHTML = ids.length ? "" : emptyState("camera","Nenhuma foto ainda","Tire a primeira para comparar com as próximas. Use o mesmo ângulo e a mesma luz. Toque em Adicionar foto.",{go:"foto",label:"Adicionar foto"});
+  ["fotos-fit-row","fotos-fit-hint","fotos-linha"].forEach(i=>{ $(i).hidden = !ids.length; });
+  $("fotos-encaixe").querySelectorAll("button").forEach(b=>{ const on = b.dataset.fit === fotoEncaixe; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+  el.classList.toggle("fitc", fotoEncaixe === "contain");
+  const sel = fotoSel.slice().sort((x,y)=> String(state.fotos[x].iso).localeCompare(String(state.fotos[y].iso)));
   el.innerHTML = ids.map(id=>{
-    const f = state.fotos[id];
-    const src = fotoSrc(f);
-    return '<div class="foto-item'+(id===fotoCmp.a?' cmp-a':(id===fotoCmp.b?' cmp-b':''))+'">'+
-      '<button type="button" class="foto-open" data-fotozoom="'+id+'" aria-label="Ampliar a foto de '+fmtDateBR(f.iso)+'">'+
-        '<img src="'+src+'" alt="Foto de progresso de '+fmtDateBR(f.iso)+'" loading="lazy">'+
-        '<span class="foto-zoom-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span>'+
-        '<span class="foto-date">'+fmtDateBR(f.iso)+'</span>'+
-      '</button>'+
-      (ids.length > 1 ? '<button type="button" class="foto-cmpbtn" data-fotosel="'+id+'" aria-label="Usar a foto de '+fmtDateBR(f.iso)+' no comparador">Comparar</button>' : '')+
-      '<button type="button" class="foto-remove" data-fotorm="'+id+'" aria-label="Remover foto">×</button>'+
+    const f = state.fotos[id], src = fotoSrc(f), on = fotoSel.includes(id), longa = dmZ(f.iso)+" "+f.iso.slice(0,4);
+    return '<div class="ph'+(on ? ' on' : '')+'">'+
+      '<button type="button" class="phb" data-fotopick="'+id+'" aria-pressed="'+on+'" aria-label="Foto de '+longa+(on ? ", selecionada para comparar" : "")+'">'+
+        '<span class="th">'+(src ? '<img src="'+src+'" alt="" loading="lazy" draggable="false">' : FOTO_ICO)+'</span>'+
+        '<b class="num">'+dmZ(f.iso)+'</b><span class="hint">'+fotoPesoTxt(f.iso)+'</span></button>'+
+      (on ? '<span class="sb" aria-hidden="true">'+(sel.length === 2 ? (sel[0] === id ? "Antes" : "Depois") : "1")+'</span>' : '')+
+      (src ? '<button type="button" class="zm" data-fotozoom="'+id+'" aria-label="Ampliar a foto de '+longa+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></button>' : '')+
+      '<button type="button" class="rm" data-fotorm="'+id+'" aria-label="Remover a foto de '+longa+'"><span class="rmi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></span></button>'+
     '</div>';
   }).join("");
   el.querySelectorAll("[data-fotorm]").forEach(btn=>{
@@ -13135,18 +13160,28 @@ function renderFotosProgresso(){
   el.querySelectorAll("[data-fotozoom]").forEach(btn=>{
     btn.addEventListener("click", ()=> abrirFotoZoom(ids, ids.indexOf(btn.dataset.fotozoom), btn));
   });
-  // v94 V5: "Comparar" numa miniatura a coloca no comparador (a mais antiga vira "antes", a mais nova "depois")
-  el.querySelectorAll("[data-fotosel]").forEach(it=>{
-    it.addEventListener("click", ()=>{
-      if(ids.length < 2) return;
-      const id = it.dataset.fotosel;
-      const iso = state.fotos[id].iso;
-      if(String(iso) <= String(state.fotos[fotoCmp.a].iso)) fotoCmp.a = id; else fotoCmp.b = id;
-      if(fotoCmp.a === fotoCmp.b) return;
-      renderFotosProgresso();
+  // tocar numa foto da linha do tempo a põe no comparador (máx. 2; o terceiro toque tira a mais antiga da escolha)
+  el.querySelectorAll("[data-fotopick]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.dataset.fotopick, k = fotoSel.indexOf(id);
+      if(k >= 0) fotoSel.splice(k, 1); else { fotoSel.push(id); if(fotoSel.length > 2) fotoSel.shift(); }
+      playSound("tick"); renderFotosProgresso();
+      const novo = el.querySelector('[data-fotopick="'+id+'"]'); if(novo) novo.focus({preventScroll:true});
     });
   });
 }
+document.getElementById("fotos-encaixe").addEventListener("click", (e)=>{
+  const b = e.target.closest("button[data-fit]");
+  if(!b) return;
+  fotoEncaixe = b.dataset.fit; playSound("tick");
+  try{ localStorage.setItem("ng_foto_encaixe", fotoEncaixe); }catch(_){}
+  renderFotosProgresso();
+  const novo = document.querySelector('#fotos-encaixe [data-fit="'+fotoEncaixe+'"]'); if(novo) novo.focus({preventScroll:true});
+});
+document.getElementById("hist-fotos").addEventListener("load", (e)=>{   // foto bem diferente de 3:4 (paisagem, panorâmica) ganha "Foto inteira" sozinha
+  const im = e.target;
+  if(im.tagName === "IMG" && im.naturalWidth && Math.abs(im.naturalWidth/im.naturalHeight - 0.75) > 0.3){ const w = im.closest(".ph, .cf"); if(w) w.classList.add("fitc"); }
+}, true);
 document.getElementById("btn-add-foto").addEventListener("click", ()=> document.getElementById("foto-input").click());
 document.getElementById("foto-input").addEventListener("change", (e)=>{
   const file = e.target.files && e.target.files[0];
