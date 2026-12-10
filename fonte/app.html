@@ -3496,7 +3496,7 @@ html.kb-open .sessao-faixa{ display:none; }
         <summary><span>Como calculamos</span><span class="hint" id="dieta-calc-sum">—</span></summary>
         <div class="indic-grid" id="dieta-stats"></div>
         <p class="hint">TMB é o gasto em repouso (fórmula de Mifflin-St Jeor) e TDEE é o gasto total com a sua rotina. A meta de calorias parte do TDEE e muda com o objetivo escolhido acima.</p>
-        <button type="button" class="link-btn" data-goto-medidas>O peso vem da última medição, em Corpo</button>
+        <button type="button" class="link-btn srcl" data-goto-medidas><span>Peso vem da última medição em Corpo</span><svg class="ic srcl-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button>
       </details>
     </section>
 
@@ -13452,8 +13452,8 @@ function renderDietaVazio(p, med){
     : emptyState("ruler", "Falta só o seu peso", "Registre seu peso de hoje na aba Corpo e a dieta aparece aqui, com calorias, macros e cardápio.", {go:"medir", label:"Registrar meu peso"});
 }
 
-function indicField(eyebrow, value, unit){
-  return '<div class="indic-item"><span class="eyebrow">'+eyebrow+'</span><b>'+value+(unit?'<small> '+unit+'</small>':'')+'</b></div>';
+function indicField(eyebrow, value, unit, dica){
+  return '<div class="indic-item"><span class="eyebrow">'+eyebrow+'</span><b>'+value+(unit?'<small> '+unit+'</small>':'')+'</b>'+(dica ? '<span class="hint">'+dica+'</span>' : '')+'</div>';
 }
 
 /* v98 F3: botões e texto do objetivo seguem a idade (menor de 18: sem "Emagrecimento"; ganho moderado) */
@@ -13479,7 +13479,7 @@ function renderDieta(){
   renderDietaVazio(p, med);
   const stats = document.getElementById("dieta-stats");
   if(!p || !med){
-    stats.innerHTML = indicField("TMB","—","kcal")+indicField("TDEE","—","kcal")+indicField("Meta calórica","—","kcal")+indicField("Peso considerado","—","kg");
+    stats.innerHTML = indicField("TMB","—","kcal","gasto em repouso")+indicField("TDEE","—","kcal","gasto total, com a sua rotina")+indicField("Peso","—","kg","");
     document.getElementById("macro-table").innerHTML = "";
     const mt0 = document.getElementById("macro-total"); if(mt0) mt0.textContent = "—";
     const cs0 = document.getElementById("dieta-calc-sum"); if(cs0) cs0.textContent = "—";
@@ -13496,17 +13496,16 @@ function renderDieta(){
   const macros = calcMacros(med.pesoKg, kcalAlvo, proteinaGKg);
 
   stats.innerHTML =
-    indicField("TMB (basal)", num(tmb,0),"kcal") +
-    indicField("TDEE (gasto total)", num(tdee,0),"kcal") +
-    indicField("Meta calórica", num(kcalAlvo,0),"kcal") +
-    indicField("Peso considerado", num(med.pesoKg,1),"kg");
+    indicField("TMB", num(tmb,0),"kcal","gasto em repouso") +
+    indicField("TDEE", num(tdee,0),"kcal","gasto total, com a sua rotina") +
+    indicField("Peso", num(med.pesoKg,1),"kg","medição de "+dmZ(med.iso));
 
   document.getElementById("macro-hint").textContent = num(kcalAlvo,0)+" kcal/dia";
-  const cs = document.getElementById("dieta-calc-sum"); if(cs) cs.textContent = "TMB "+num(tmb,0)+" → TDEE "+num(tdee,0)+" → meta "+num(kcalAlvo,0);
+  const cs = document.getElementById("dieta-calc-sum"); if(cs) cs.textContent = "TDEE "+num(tdee,0)+" kcal";
   const rows = [
-    {nome:"Proteína", cls:"p", color:"var(--s-aqua)", d:macros.proteina},
-    {nome:"Carboidrato", cls:"c", color:"var(--s-yellow)", d:macros.carbo},
-    {nome:"Gordura", cls:"g", color:"var(--s-magenta)", d:macros.gordura},
+    {nome:"Proteína", cls:"p", color:"var(--mc-p)", d:macros.proteina},
+    {nome:"Carboidrato", cls:"c", color:"var(--mc-c)", d:macros.carbo},
+    {nome:"Gordura", cls:"g", color:"var(--mc-g)", d:macros.gordura},
   ];
   /* Polimento das telas: a tabela ganhou "g por dia" (antes só aparecia no anel), a participação de cada macro e o total "Meta do dia".
      As barras de % de antes (PR C, P3.1) continuam fora: aqui a barra é fina e mostra a fatia das calorias, a mesma do anel. */
@@ -13604,7 +13603,8 @@ function renderAjusteResultado(med, p, kcalAlvo, tdee){
     return;
   }
   const sinal = t.kgSemana>0?"+":"";
-  const topo = '<div class="ajuste-top"><span class="ajuste-rate">'+sinal+num(t.kgSemana,2)+'<small>kg/semana</small></span>'+
+  let selo = "";
+  const topo = '<div class="ajuste-top">@@SELO@@<span class="ajuste-rate">'+sinal+num(t.kgSemana,2)+'<small>kg/semana</small></span>'+
     '<span class="ajuste-pct">'+sinal+num(t.pctSemana,2)+'% do peso por semana · '+t.n+' medições em '+t.spanDias+' dias</span></div>';
 
   let corpo = "";
@@ -13631,16 +13631,19 @@ function renderAjusteResultado(med, p, kcalAlvo, tdee){
       tone="warn";
       msg = 'Ganho acima da faixa. Parte do excesso tende a virar gordura, principalmente com mais tempo de treino. Considere reduzir ~150 kcal/dia (≈ '+num(novo,0)+' kcal) e reavaliar em 2 a 3 semanas.';
     }
-    corpo = escala+'<div class="ajuste-box '+tone+'">'+msg+'</div>'+
+    const bt = r < 0.1 ? ["Abaixo da faixa","warn"] : r < 0.25 ? ["Um pouco abaixo da faixa","info"] : r <= 0.5 ? ["Dentro da faixa","good"] : ["Acima da faixa","warn"];
+    selo = '<span class="ajuste-selo '+bt[1]+'">'+bt[0]+'</span>';   // protótipo: selo com a situação do ritmo, acima do número
+    corpo = escala+'<div class="ajuste-box '+(tone === "good" ? "neutral" : tone)+'">'+msg+'</div>'+
       '<div class="ajuste-src">Faixa: ~0,25–0,5% do peso/semana pra iniciante/intermediário, com superávit de ~10–20%. Seu superávit atual é de 10%. Avançados devem ser mais conservadores.</div>';
   } else if(objetivoAtual === "deficit"){
     corpo = '<div class="ajuste-msg">Esse é o ritmo real do seu peso no objetivo de emagrecimento. Se ele ficou parado por 3 ou mais semanas apesar de seguir a meta, o mais provável é que a ingestão real esteja acima da registrada — revise porções e fins de semana antes de cortar mais calorias.</div>';
   } else {
     corpo = '<div class="ajuste-msg">Esse é o ritmo real do seu peso na manutenção. Variações pequenas semana a semana são normais (água, sal, ciclo hormonal); olhe a tendência de 3 a 4 semanas, não um dia isolado.</div>';
   }
-  el.innerHTML = topo+corpo;
+  el.innerHTML = topo.replace("@@SELO@@", selo)+corpo;
 }
 
+const SRCL_CH = '<svg class="ic srcl-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
 function renderMetaPeso(med, p, kcalAlvo, tdee){
   const el = document.getElementById("meta-peso-body");
   if(!p.pesoMetaKg){
@@ -13681,7 +13684,7 @@ function renderMetaPeso(med, p, kcalAlvo, tdee){
       '</div>'+
     '</div>'+
     '<p class="metaring-eta" role="note">'+etaTxt+'</p>'+
-    '<button type="button" class="link-btn" data-goto="perfil">Meta definida no Perfil · editar</button>';
+    '<button type="button" class="link-btn srcl" data-goto="perfil"><span>Meta definida no Perfil · editar</span>'+SRCL_CH+'</button>';
 }
 
 /* ============================================================

@@ -6291,3 +6291,111 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #fotos-vazio{ padding:24px 16px; border:1px dashed var(--line-strong); border-radius:12px; }
 #fotos-vazio[hidden]{ display:none; }
 #fotos-vazio .empty-state{ padding:0; }
+/* ===== PR-33 · Dieta › Metas idêntica ao protótipo (Dieta.dc.html): Calorias e macros, Meta de peso e Ritmo real, Como distribuir a proteína ===== */
+#dieta-calc, #dieta-meta{ --mc-p:var(--s-blue); --mc-c:var(--s-yellow); --mc-g:var(--s-magenta); }
+:root:not([data-modo="claro"]):not([data-theme="light"]) :is(#dieta-calc, #dieta-meta){ --mc-p:#5aa9ff; --mc-c:#e0a53a; --mc-g:#f472b6; }
+:is(#dieta-calc, #dieta-meta){ display:flex; flex-direction:column; gap:16px; padding:20px; }
+#dieta-calc{ border-radius:22px; border-color:var(--line-strong); }
+#dieta-meta{ border-radius:18px; }
+:is(#dieta-calc, #dieta-meta) > .card-head{ margin:0; display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+:is(#dieta-calc, #dieta-meta) > .card-head h2{ font:600 1rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; gap:10px; }
+:is(#dieta-calc, #dieta-meta) > .card-head h2::before{ inline-size:3px; block-size:16px; border-radius:2px; box-shadow:none; }
+#dieta-calc > .card-head .hint{ margin:0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+/* objetivo: segmento liso, botão ativo cheio na cor de destaque */
+#seg-objetivo{ display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:3px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface-2); margin:0; }
+#seg-objetivo > button{ overflow-wrap:anywhere; min-block-size:44px; min-inline-size:0; padding:0 2px; border:0; border-radius:9px; background:none; box-shadow:none; color:var(--ink-soft); font:600 .8125rem/1.15 'Work Sans',system-ui,sans-serif; letter-spacing:0; }
+#seg-objetivo > button.active, #seg-objetivo > button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink,#06080a); box-shadow:none; }
+@media (max-width:379px){ #dieta-calc{ padding-inline:14px; } #seg-objetivo > button{ font-size:clamp(12px,3.3vw,13px); letter-spacing:-.015em; } }   /* Emagrecimento cabe em 320 px sem cortar */
+#dieta-calc .dieta-obj-hint{ margin:0; font:400 .8125rem/1.5 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+/* anel à esquerda, lista de macros à direita */
+#dieta-calc .dc-corpo{ margin:0; gap:16px; }
+#dieta-anel{ display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding-top:6px; }
+#dieta-anel:empty, #dieta-anel[hidden]{ display:none; }
+#dieta-anel .da-anel{ margin:0; flex:none; inline-size:min(8.75rem,100%); }
+#dieta-anel .da-info{ flex:1 1 130px; min-inline-size:130px; }
+#dieta-anel .da-lista{ gap:12px; }
+#dieta-anel .da-arco.da-p{ stroke:var(--mc-p); }
+#dieta-calc .da-sw.da-p{ background:var(--mc-p); }
+#dieta-anel .da-arco.da-c{ stroke:var(--mc-c); }
+#dieta-calc .da-sw.da-c{ background:var(--mc-c); }
+#dieta-anel .da-arco.da-g{ stroke:var(--mc-g); }
+#dieta-calc .da-sw.da-g{ background:var(--mc-g); }
+#dieta-anel .da-marcas{ display:none; }
+#dieta-anel .da-centro b{ font:800 min(2.125rem,24cqw)/1 'Big Shoulders Display','Barlow Condensed',sans-serif; letter-spacing:-.005em; }
+#dieta-anel .da-centro small{ font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--muted); }
+#dieta-anel .da-pc{ font:600 1.5rem/1.1 'Barlow Condensed',sans-serif; }
+#dieta-anel .da-sub{ font:400 .8125rem/1.3 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+#dieta-anel .da-sub b{ font-weight:400; color:var(--ink-soft); }
+/* tabela */
+#dieta-calc .dc-tabela{ gap:6px; padding-top:18px; border-top:1px solid var(--line); }
+#dieta-calc .dc-sub{ font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; color:var(--ink-soft); }
+#dieta-calc .mxt{ font-size:.875rem; }
+#dieta-calc .mxt th{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); padding:0 0 8px; }
+#dieta-calc .mxt td{ padding:12px 0 11px; }
+#dieta-calc .mxt td.num{ font:600 1.125rem/1.2 'Barlow Condensed',sans-serif; padding-top:9px; color:var(--ink); }
+#dieta-calc .mxt .nm{ font:600 .875rem/1.2 'Work Sans',system-ui,sans-serif; gap:7px; min-block-size:26px; flex-wrap:wrap; overflow-wrap:anywhere; }
+#dieta-calc .mxt .pr{ margin:6px 12px 0 0; gap:8px; }
+#dieta-calc .mxt .pr small{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); min-inline-size:30px; text-align:end; }
+#dieta-calc .mxt .pb{ block-size:4px; background:var(--line); }
+#dieta-calc .mxt tfoot td{ border-top:1px solid var(--line-strong); font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); padding-top:10px; }
+#dieta-calc .mxt tfoot td.num{ font:600 1.125rem/1.2 'Barlow Condensed',sans-serif; color:var(--ink); }
+/* Como calculamos */
+#dieta-como{ margin:0; border-radius:12px; background:var(--bg); border:1px solid var(--line); }
+#dieta-como > summary{ min-block-size:44px; padding:0 14px; font:600 .875rem/1.2 'Work Sans',system-ui,sans-serif; gap:2px 8px; flex-wrap:wrap; }
+#dieta-como > summary > .hint{ display:block; margin:0 0 0 auto; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); white-space:normal; }
+#dieta-como .indic-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 12px; }
+#dieta-como .indic-item{ gap:2px; justify-content:flex-start; }
+#dieta-como .indic-item .eyebrow{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--muted); margin:0; }
+#dieta-como .indic-item b{ font:600 1.5rem/1.1 'Barlow Condensed',sans-serif; color:var(--ink); }
+#dieta-como .indic-item b small{ font:400 .8125rem/1 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#dieta-como .indic-item .hint{ margin:0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#dieta-como > .hint{ margin-block:12px 0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.srcl{ display:inline-flex; align-items:center; gap:6px; min-block-size:44px; padding:0; border:0; background:none; font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); text-decoration:none; }
+.srcl .ic{ inline-size:16px; block-size:16px; flex:none; }
+/* Meta de peso */
+#dieta-meta .dc-sep{ margin:2px 0; }
+#dieta-meta .card-head.dc-subhead{ margin:0; display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+#dieta-meta .dc-sub{ font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; color:var(--ink-soft); }
+#dieta-meta .card-head .hint{ margin:0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#meta-peso-body{ display:flex; flex-direction:column; gap:16px; }
+#dieta-meta .metaring-wrap{ display:flex; align-items:center; gap:20px; flex-wrap:wrap; margin:0; }
+#dieta-meta .metaring-svg{ flex:none; inline-size:7rem; block-size:7rem; }
+#dieta-meta .metaring-label{ font:800 1.875rem/1 'Big Shoulders Display','Barlow Condensed',sans-serif; }
+#dieta-meta .metaring-info{ flex:1 1 170px; min-inline-size:0; display:flex; flex-direction:column; gap:4px; }
+#dieta-meta .metaring-info b{ font:600 1.875rem/1.1 'Barlow Condensed',sans-serif; }
+#dieta-meta .metaring-info b small{ font:400 .9375rem/1 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#dieta-meta .metaring-sub{ font:400 .8125rem/1.5 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+#dieta-meta .metaring-eta, #dieta-meta .ajuste-box{ margin:0; padding:12px 14px; border-radius:12px; border:1px solid var(--line-strong); background:var(--bg); color:var(--ink); font:400 .8125rem/1.5 'Work Sans',system-ui,sans-serif; }
+#dieta-meta .ajuste-box.good{ border-color:#1f5c45; background:#0d1a14; color:#7fe6b4; }
+#dieta-meta .ajuste-box.info{ border-color:#1d4a7a; background:#0b1620; color:#cfe4ff; }
+#dieta-meta .ajuste-box.warn{ border-color:#5a4417; background:#1a1408; color:#f3d28a; }
+#dieta-meta .ajuste-top{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin:0; }
+#dieta-meta .ajuste-selo{ display:inline-flex; align-items:center; min-block-size:28px; padding:0 10px; border-radius:999px; border:1px solid var(--line-strong); font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; white-space:nowrap; }
+#dieta-meta .ajuste-selo.good{ border-color:#1f5c45; color:#7fe6b4; }
+#dieta-meta .ajuste-selo.info{ border-color:#1d4a7a; color:#cfe4ff; }
+#dieta-meta .ajuste-selo.warn{ border-color:#5a4417; color:#f3d28a; }
+#dieta-meta .ajuste-rate{ font:800 min(2.5rem,12vw)/1 'Big Shoulders Display','Barlow Condensed',sans-serif; letter-spacing:-.005em; }
+#dieta-meta .ajuste-rate small{ font:800 1.125rem/1 'Big Shoulders Display','Barlow Condensed',sans-serif; color:var(--muted); margin:0 0 0 4px; }
+#dieta-meta .ajuste-pct{ font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#ajuste-body{ display:flex; flex-direction:column; gap:14px; }
+#dieta-meta .ajuste-scale{ block-size:12px; margin:0; background:var(--line); }
+#dieta-meta .ajuste-band{ background:#1f5c45; }
+#dieta-meta .ajuste-mark{ inline-size:6px; block-size:20px; top:-4px; border-radius:3px; background:var(--ink); border:1px solid var(--bg); box-sizing:border-box; }
+#dieta-meta .ajuste-scale-lbl{ margin:0; font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#dieta-meta .ajuste-src{ margin:0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#dieta-meta .ajuste-msg{ margin:0; font:400 .8125rem/1.5 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+/* Como distribuir a proteína */
+#dieta-proteina{ margin:0; border-radius:18px; border:1px solid #1d4a7a; background:#0b1620; color:#cfe4ff; }
+#dieta-proteina > summary{ min-block-size:52px; padding:0 14px; gap:10px; font:600 .875rem/1.2 'Work Sans',system-ui,sans-serif; color:#cfe4ff; }
+#dieta-proteina > summary svg{ color:#8cc4ff; inline-size:18px; block-size:18px; }
+#dieta-proteina .dtl-txt{ margin:0; padding:0 14px 14px 42px; font:400 .8125rem/1.5 'Work Sans',system-ui,sans-serif; color:#cfe4ff; }
+:root[data-modo="claro"] #dieta-meta .ajuste-box.good, :root[data-theme="light"] #dieta-meta .ajuste-box.good{ background:#e6f6ee; color:#0a6b36; border-color:#8fd3ae; }
+:root[data-modo="claro"] #dieta-meta .ajuste-box.info, :root[data-theme="light"] #dieta-meta .ajuste-box.info{ background:#e8f1fb; color:#12406f; border-color:#9cc3ea; }
+:root[data-modo="claro"] #dieta-meta .ajuste-box.warn, :root[data-theme="light"] #dieta-meta .ajuste-box.warn{ background:#fbf1dc; color:#6b4a00; border-color:#e3c27a; }
+:root[data-modo="claro"] #dieta-meta :is(.ajuste-selo.good), :root[data-theme="light"] #dieta-meta .ajuste-selo.good{ color:#0a6b36; border-color:#8fd3ae; }
+:root[data-modo="claro"] #dieta-meta .ajuste-selo.info, :root[data-theme="light"] #dieta-meta .ajuste-selo.info{ color:#12406f; border-color:#9cc3ea; }
+:root[data-modo="claro"] #dieta-meta .ajuste-selo.warn, :root[data-theme="light"] #dieta-meta .ajuste-selo.warn{ color:#6b4a00; border-color:#e3c27a; }
+:root[data-modo="claro"] #dieta-meta .ajuste-band, :root[data-theme="light"] #dieta-meta .ajuste-band{ background:#8fd3ae; }
+:root[data-modo="claro"] #dieta-proteina, :root[data-theme="light"] #dieta-proteina{ background:#e8f1fb; border-color:#9cc3ea; color:#12406f; }
+:root[data-modo="claro"] #dieta-proteina > summary, :root[data-modo="claro"] #dieta-proteina .dtl-txt, :root[data-theme="light"] #dieta-proteina > summary, :root[data-theme="light"] #dieta-proteina .dtl-txt{ color:#12406f; }
+:root[data-modo="claro"] #dieta-proteina > summary svg, :root[data-theme="light"] #dieta-proteina > summary svg{ color:#1f57a8; }
