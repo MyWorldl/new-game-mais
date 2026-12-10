@@ -30,11 +30,11 @@ const varre = (sel) => {
     let total = 0; const ruins = [];
     for (const a of ABAS) { await irAba(p, a); const r = await p.evaluate(varre, SEL); total += r.n; r.ruins.forEach(x => ruins.push(a + ': ' + x)); }
     t('6 abas: nenhum botão, aba, chip ou ícone de uso frequente com overshoot (' + total + ' controles medidos)', ruins.length === 0 && total > 40, ruins.join(' | '));
-    // folha de registro do treino ao vivo
+    // corpo do exercício aberto no treino ao vivo (desde o PR-21 não há mais folha inferior)
     await irAba(p, 'treino');
-    await p.evaluate(() => { const bt = document.querySelector('[data-qtoggle]'); bt && bt.click(); }); await p.waitForTimeout(900);
-    const f = await p.evaluate(varre, '.qc-panel button, .qc-panel .btn');
-    if (f.n === 0 && new Date().getDay() === 0) console.log('SKIP folha de registro: domingo sem treino no seed'); else t('folha de registro: controles sem overshoot', f.n > 5 && f.ruins.length === 0, f.n + ' medidos; ' + f.ruins.join(' | '));
+    await p.evaluate(() => { const h = document.querySelector('.qc-head[data-qacc]'); if (h && h.getAttribute('aria-expanded') !== 'true') h.click(); }); await p.waitForTimeout(900);
+    const f = await p.evaluate(varre, '.qc-corpo button, .qc-corpo .btn');
+    if (f.n === 0 && new Date().getDay() === 0) console.log('SKIP treino aberto: domingo sem treino no seed'); else t('treino: controles do exercício aberto sem overshoot', f.n > 5 && f.ruins.length === 0, f.n + ' medidos; ' + f.ruins.join(' | '));
     await c.close();
   }
   // 2) o spring continua onde comemora: amostras de tema mantêm o overshoot (decisão: bounce só em celebração/entrada em cena)
