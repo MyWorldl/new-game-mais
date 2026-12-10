@@ -9,7 +9,7 @@ const faixa = p => p.evaluate(() => {
   const e = document.getElementById('sessao-faixa'), r = e.getBoundingClientRect(), bar = e.querySelector('.sf-barra'), fill = bar.querySelector('i');
   const cs = getComputedStyle(e), tp = document.querySelector('.topbar').getBoundingClientRect();
   return { shown: r.width > 0 && cs.display !== 'none', ex: document.getElementById('sf-ex').textContent, serie: document.getElementById('sf-serie').textContent, tempo: document.getElementById('sf-tempo').textContent,
-    descanso: e.dataset.descanso === '1', borda: cs.borderTopColor, pct: Math.round(fill.getBoundingClientRect().width / bar.getBoundingClientRect().width * 100), now: Number(bar.getAttribute('aria-valuenow')),
+    descanso: e.dataset.descanso === '1', borda: cs.borderBottomColor, pct: Math.round(fill.getBoundingClientRect().width / bar.getBoundingClientRect().width * 100), now: Number(bar.getAttribute('aria-valuenow')),
     dentro: !!e.closest('.topbar'), sw: document.documentElement.scrollWidth - innerWidth, direita: r.right <= innerWidth + 0.5, topBar: Math.round(tp.height) };
 });
 (async () => {

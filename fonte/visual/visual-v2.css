@@ -3244,3 +3244,29 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #hoje-ranking .rk-voce-txt{ font-size:.8125rem; line-height:1.5; color:var(--ink-soft); }
 #hoje-ranking #rk-h-ver{ min-block-size:44px; padding:0 6px; border:0; background:none; box-shadow:none; color:var(--accent-fg,var(--accent)); font-size:.875rem; font-weight:500; }
 @media (hover:hover){ #hoje-ranking #rk-h-ver:hover{ text-decoration:underline; } }
+
+/* ===== PR-25 · Topo igual ao protótipo (TopBar): logo 40 px, saudação em mono fina, título grande, cartão de XP com anel no avatar e faixa de treino rente à barra ===== */
+@media (max-width:767px){
+  .brand{ gap:8px; }
+  .brand > .mark, .brand > button.mark{ position:relative; inline-size:40px; block-size:40px; border-radius:12px; background:var(--accent); color:var(--accent-ink,#06080a); font:700 1.0625rem/1 'Barlow Condensed',sans-serif; letter-spacing:0; box-shadow:0 6px 20px -6px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .brand > .mark::after{ content:""; position:absolute; inset:-2px; }   /* área de toque de 44 px, logo desenhado com 40 */
+  .brand > .top-title{ gap:1px; }
+  .top-greet{ font:400 .75rem/1.1 'IBM Plex Mono',monospace; letter-spacing:.02em; text-transform:none; color:var(--muted); opacity:1; }
+  .top-sec{ font:600 1.75rem/1.05 'Barlow Condensed',sans-serif; letter-spacing:0; }
+  .top-xu{ --xu-bg:color-mix(in srgb, var(--bg) 55%, #000); min-block-size:48px; padding:0 2px 0 13px; gap:10px; margin-inline-start:0; background:var(--xu-bg); border:1px solid var(--line-strong); }
+  .top-xt{ align-items:flex-start; line-height:1.1; }
+  .top-xt b{ font:700 1.0625rem/1.05 'Barlow Condensed',sans-serif; letter-spacing:.02em; }
+  .top-xt i{ font:500 .75rem/1.15 'Work Sans',system-ui,sans-serif; letter-spacing:0; color:var(--ink-soft); }
+  .top-xu .top-avatar{ border:0; background:var(--surface-2); color:var(--ink); font:600 1.0625rem/1 'Barlow Condensed',sans-serif; letter-spacing:0; box-shadow:inset 0 0 0 5px var(--xu-bg); }
+  .top-xu .top-avatar[data-moldura]::after{ inset:0; }   /* o anel de XP fica na borda do avatar de 44 px; o rosto tem 34 px */
+  .top-lv{ min-inline-size:20px; block-size:20px; inset-inline-end:-3px; inset-block-end:-3px; border-radius:10px; font-size:.75rem; border:2px solid var(--xu-bg); }
+  .sessao-faixa .sf-seta{ margin-inline-end:-2px; }
+}
+@media (max-width:379px){
+  .top-sec{ font-size:1.5rem; }
+  .top-xu{ gap:6px; padding-inline-start:9px; }
+}
+/* PR-25: com texto a 200 % os três botões do humor não cabem em uma linha: quebram o texto em vez de empurrar a página para o lado */
+@media (max-width:420px){ #humor-seg > button{ white-space:normal; min-inline-size:0; overflow-wrap:anywhere; line-height:1.15; } }
+/* PR-25: o título do cartão de peso (dentro de "Ver mais") encolhe e quebra linha em vez de empurrar a página para o lado quando a fonte está a 200 % */
+#cc-peso > .card-head h2{ flex:0 1 auto; min-inline-size:0; }
