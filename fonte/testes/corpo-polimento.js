@@ -35,15 +35,15 @@ const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     await p.evaluate(() => { const x = document.createElement('button'); x.setAttribute('data-goto-medidas', ''); document.body.appendChild(x); x.click(); x.remove(); }); await p.waitForTimeout(900);
     t(L + '"Preencher medidas" abre o painel Medição', await vis(p, '#m-cintura') && !(await vis(p, '#h-sono')));
     // Histórico
-    const hh = await p.evaluate(() => ({ h2: document.querySelector('#historico-card h2').textContent.trim(), fotosEsc: !!document.querySelector('#hist-fotos[hidden]'), linhas: document.querySelectorAll('#tabela-medicoes tbody tr').length, total: parseInt(document.getElementById('med-count').textContent, 10), btn: document.getElementById('med-mais').textContent.trim(), hid: document.getElementById('med-mais').hidden }));
-    t(L + 'Histórico mostra 5 medições e "Mostrar mais (n)"', hh.h2 === 'Histórico' && hh.linhas === 5 && hh.total > 5 && !hh.hid && hh.btn === 'Mostrar mais (' + (hh.total - 5) + ')' && hh.fotosEsc, JSON.stringify(hh));
+    const hh = await p.evaluate(() => ({ h2: document.querySelector('#historico-card h2').textContent.trim(), fotosEsc: !!document.querySelector('#hist-fotos[hidden]'), linhas: document.querySelectorAll('#med-lista .hrw').length, total: parseInt(document.getElementById('med-count').textContent, 10), btn: document.getElementById('med-mais').textContent.trim(), hid: document.getElementById('med-mais').hidden }));
+    t(L + 'Histórico mostra 5 medições e "Mostrar mais (n)"', hh.h2 === 'Histórico' && hh.linhas === 5 && hh.total > 5 && !hh.hid && hh.btn === 'Mostrar mais ' + Math.min(5, hh.total - 5) + ' (restam ' + (hh.total - 5) + ')' && hh.fotosEsc, JSON.stringify(hh));
     await p.click('#med-mais'); await p.waitForTimeout(300);
-    const hm = await p.evaluate(() => ({ linhas: document.querySelectorAll('#tabela-medicoes tbody tr').length, btn: document.getElementById('med-mais').textContent.trim(), ex: document.getElementById('med-mais').getAttribute('aria-expanded'), total: parseInt(document.getElementById('med-count').textContent, 10) }));
-    t(L + '"Mostrar mais" abre todas as medições e vira "Mostrar menos"', hm.linhas === hm.total && hm.btn === 'Mostrar menos' && hm.ex === 'true', JSON.stringify(hm));
-    await p.click('#med-mais'); await p.waitForTimeout(300);
-    t(L + '"Mostrar menos" volta para 5', await p.evaluate(() => document.querySelectorAll('#tabela-medicoes tbody tr').length) === 5);
+    const hm = await p.evaluate(() => ({ linhas: document.querySelectorAll('#med-lista .hrw').length, maisOculto: document.getElementById('med-mais').hidden, menos: document.getElementById('med-menos').textContent.trim(), menosOculto: document.getElementById('med-menos').hidden, total: parseInt(document.getElementById('med-count').textContent, 10) }));
+    t(L + '"Mostrar mais" acrescenta mais 5 medições e aparece "Mostrar menos"', hm.linhas === Math.min(10, hm.total) && hm.menos === 'Mostrar menos' && !hm.menosOculto && hm.maisOculto === (hm.total <= 10), JSON.stringify(hm));
+    await p.click('#med-menos'); await p.waitForTimeout(300);
+    t(L + '"Mostrar menos" volta para 5', await p.evaluate(() => document.querySelectorAll('#med-lista .hrw').length) === 5);
     await p.click('[data-hist=fotos]'); await p.waitForTimeout(300);
-    t(L + 'aba Fotos mostra as fotos e esconde a tabela', await vis(p, '#fotos-grid, #btn-add-foto') && !(await vis(p, '#med-scroll')));
+    t(L + 'aba Fotos mostra as fotos e esconde a tabela', await vis(p, '#fotos-grid, #btn-add-foto') && !(await vis(p, '#med-lista')));
     // Polimento 2: Composição corporal e Histórico recolhíveis, com resumo quando fechados
     for (const [id, re, nome] of [['comp-card', /% de gordura|falta medir/, 'Composição corporal'], ['historico-card', /\d+ medições? · \d+ fotos?/, 'Histórico']]) {
       const a = await p.evaluate(i => { const d = document.getElementById(i); const s = d.querySelector('summary'); return { tag: d.tagName, open: d.open, sumVis: getComputedStyle(s.querySelector('.sec-sum')).display !== 'none' }; }, id);

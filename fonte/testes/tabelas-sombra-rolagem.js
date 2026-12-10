@@ -20,7 +20,7 @@ const iso = k => { const d = new Date(Date.now() - k * 6 * 864e5); return d.getF
 
   // 1) celular: Corpo
   let { c, p } = await abre(360);
-  await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(1500);
+  await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(1500); await p.evaluate(() => { const d = document.getElementById('med-tabela-det'); if (d) d.open = true; }); await p.waitForTimeout(400);
   const m = await info(p, '#med-scroll');
   t('Corpo 360: a tabela de medições rola para o lado (mais larga que a tela)', m && m.sw > m.cw + 20, JSON.stringify(m));
   t('Corpo 360: sombras de rolagem nas bordas (4 gradientes, 2 locais e 2 fixos)', m && m.img === 4 && m.att === 'local, local, scroll, scroll', JSON.stringify(m));
@@ -42,7 +42,7 @@ const iso = k => { const d = new Date(Date.now() - k * 6 * 864e5); return d.getF
   // 3) claro e tablet/desktop: nada quebra
   for (const [w, tema] of [[768, 'light'], [1280, 'dark']]) {
     ({ c, p } = await abre(w, tema));
-    await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(1500);
+    await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(1500); await p.evaluate(() => { const d = document.getElementById('med-tabela-det'); if (d) d.open = true; }); await p.waitForTimeout(400);
     const e = await info(p, '#med-scroll');
     t(w + ' ' + tema + ': tabela de medições renderiza com as sombras e sem rolagem horizontal da página', e && e.img === 4 && await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), JSON.stringify(e));
     await c.close();

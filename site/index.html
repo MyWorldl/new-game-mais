@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.17833fc1cc.css">
+<link rel="stylesheet" href="app.85e71e740c.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -603,7 +603,6 @@
         <button type="button" data-hist="fotos" aria-pressed="false">Fotos</button>
       </div>
       <div class="reg-pane" id="hist-medicoes" data-hist-pane="medicoes">
-      <div class="card-head"><h3 class="dc-sub">Medições</h3><span class="hint" id="tabela-sort-hint" aria-live="polite">Toque numa coluna para ordenar</span></div>
       <div class="med-tools" id="med-tools">
         <div class="seg seg-slide" id="med-periodo" role="group" aria-label="Período do histórico">
           <button type="button" data-p="30" aria-pressed="false">30 dias</button>
@@ -611,10 +610,28 @@
           <button type="button" data-p="365" aria-pressed="false">1 ano</button>
           <button type="button" data-p="all" class="active" aria-pressed="true">Tudo</button>
         </div>
-        <button type="button" class="btn small ghost" id="med-csv" title="Baixar o histórico (como está filtrado e ordenado) em CSV, para abrir no Excel">Exportar CSV</button>
+        <div class="med-resumo" id="med-resumo" aria-label="Resumo do período" hidden></div>
+        <div class="med-bar">
+          <span class="med-count" id="med-count" aria-live="polite"></span>
+          <button type="button" class="btn ter" id="med-csv" title="Baixar o histórico (como está filtrado e ordenado) em CSV, para abrir no Excel">Exportar CSV</button>
+        </div>
+        <div class="med-ordem-wrap">
+          <span class="med-eb" id="med-ordem-rot">Ordenar por</span>
+          <div class="seg seg-slide" id="med-ordem" role="group" aria-labelledby="med-ordem-rot">
+            <button type="button" data-ord="data" class="active" aria-pressed="true">Data ▼</button>
+            <button type="button" data-ord="peso" aria-pressed="false">Peso</button>
+            <button type="button" data-ord="cintura" aria-pressed="false">Cintura</button>
+            <button type="button" data-ord="bf" aria-pressed="false">Gordura</button>
+          </div>
+        </div>
       </div>
-      <div class="med-count" id="med-count" aria-live="polite"></div>
-      <div class="med-resumo" id="med-resumo" aria-label="Resumo do período" hidden></div>
+      <div class="med-lista" id="med-lista" role="list" aria-label="Histórico de medições" hidden></div>
+      <div class="med-pager" id="med-pager">
+        <button type="button" class="btn small ghost med-mais" id="med-mais" hidden>Mostrar mais</button>
+        <button type="button" class="btn small ghost ter med-menos" id="med-menos" hidden>Mostrar menos</button>
+      </div>
+      <details class="med-det" id="med-tabela-det">
+        <summary class="med-det-s">Ver tabela completa <span class="hint">todas as colunas</span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="table-scroll" id="med-scroll" tabindex="0" role="region" aria-label="Histórico de medições (role para o lado e para baixo)">
         <table id="tabela-medicoes">
           <thead><tr>
@@ -629,9 +646,10 @@
           <tbody></tbody>
         </table>
       </div>
+        <p class="hint med-det-n">Toque no título da coluna para ordenar.</p>
+      </details>
       <div class="empty-state" id="tabela-empty" hidden><div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-ruler"/></svg></div><div class="empty-title">Nenhuma medição registrada ainda</div><div class="empty-text">Peso, cintura, quadril e pescoço de hoje já formam o seu ponto de partida.</div><button type="button" class="btn small primary" data-empty-go="medir">Registrar medição</button></div>
       <div class="empty-note" id="tabela-filtro-vazio" hidden>Nenhuma medição neste período. <button type="button" class="btn small ghost" data-medperiodo="all">Ver tudo</button></div>
-        <button type="button" class="btn small ghost med-mais" id="med-mais" hidden aria-expanded="false">Mostrar mais</button>
       </div>
       <div class="reg-pane" id="hist-fotos" data-hist-pane="fotos" hidden>
       <div class="card-head">
@@ -1149,6 +1167,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.6e4a181e19.js"></script>
+<script defer src="app.760f45f3b7.js"></script>
 
 </body></html>

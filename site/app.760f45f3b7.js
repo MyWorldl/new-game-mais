@@ -11400,7 +11400,7 @@ function rceHtml(med, p){
    linha de cima, então continua correta em qualquer ordenação. Vazios vão pro fim. */
 let medSort = {col:"data", dir:"desc"};
 let medPeriodo = "all";   // v88 C1: "30" | "90" | "365" | "all"
-let medMostrarTudo = false;   // Polimento (Corpo): o histórico mostra 5 medições por vez; "Mostrar mais" abre todas
+let medQtd = 5;   // PR-30: o histórico mostra 5 medições e "Mostrar mais" acrescenta mais 5 por vez
 const MED_LIMITE = 5;
 let medLinhasVisiveis = [];   // v88 C1: o que está na tela agora (base do CSV)
 let medVtNames = false;   // v85: true só durante a transição de ordenação (nomes de view-transition nas linhas)
@@ -11416,13 +11416,12 @@ function renderMedResumo(linhas){
     let d;
     if(varias && v0 != null && isFinite(v0)){
       const x = v - v0;
-      if(Math.abs(x) < Math.pow(10, -dec)/2) d = '<small class="mr-d flat">igual desde '+fmtDateBR(a.iso)+'</small>';
-      else d = '<small class="mr-d '+(x < 0 ? "down" : "up")+'">'+(x < 0 ? "▼ " : "▲ ")+num(Math.abs(x), dec)+(un ? " "+un : "")+' desde '+fmtDateBR(a.iso)+'</small>';
+      if(Math.abs(x) < Math.pow(10, -dec)/2) d = '<small class="mr-d flat">igual desde '+diaMesCurto(a.iso)+'</small>';
+      else d = '<small class="mr-d '+(x < 0 ? "down" : "up")+'">'+(x < 0 ? "▼ " : "▲ ")+num(Math.abs(x), dec)+(un ? " "+un : "")+' desde '+diaMesCurto(a.iso)+'</small>';
     } else d = '<small class="mr-d flat">'+(varias ? "sem base para comparar" : "sua 1ª medição")+'</small>';
-    return '<div class="mr-i"><span class="mr-l">'+rot+'</span><b>'+num(v, dec)+(un ? '<i> '+un+'</i>' : '')+'</b>'+d+'</div>';
+    return '<div class="mr-i"><span class="mr-l">'+rot+'</span><b>'+num(v, dec)+(un ? ' '+un : '')+'</b>'+d+'</div>';
   };
-  const html = item("Peso", b.peso, a.peso, "kg", 1) + item("Cintura", b.cintura, a.cintura, "cm", 1) +
-    item("% de gordura", b.bf, a.bf, "%", 1) + item("IMC", b.imc, a.imc, "", 1);
+  const html = item("Peso", b.peso, a.peso, "kg", 1) + item("Cintura", b.cintura, a.cintura, "cm", 1) + item("Quadril", b.quadril, a.quadril, "cm", 1);
   box.innerHTML = html;
   box.hidden = !html;
 }
@@ -11466,7 +11465,7 @@ function renderTabelaMedicoes(){
   const scrollBox = document.getElementById("med-scroll");
   const toolsBox = document.getElementById("med-tools");
   const countEl = document.getElementById("med-count");
-  if(!crono.length){ const mb0 = document.getElementById("med-mais"); if(mb0) mb0.hidden = true; tbody.innerHTML=""; empty.hidden=false; if(vazioFiltro) vazioFiltro.hidden=true; if(toolsBox) toolsBox.hidden=true; if(countEl) countEl.textContent=""; if(scrollBox) scrollBox.hidden=true; medLinhasVisiveis=[]; return; }
+  if(!crono.length){ ["med-mais","med-menos"].forEach(id=>{ const e = document.getElementById(id); if(e) e.hidden = true; }); ["med-lista","med-tabela-det"].forEach(id=>{ const e = document.getElementById(id); if(e) e.hidden = true; }); tbody.innerHTML=""; empty.hidden=false; if(vazioFiltro) vazioFiltro.hidden=true; if(toolsBox) toolsBox.hidden=true; if(countEl) countEl.textContent=""; if(scrollBox) scrollBox.hidden=true; medLinhasVisiveis=[]; return; }
   empty.hidden = true;
   if(toolsBox) toolsBox.hidden = false;
   if(scrollBox) scrollBox.hidden = false;
@@ -11498,6 +11497,7 @@ function renderTabelaMedicoes(){
   if(countEl) countEl.textContent = linhas.length === totalLinhas ? totalLinhas+" mediç"+(totalLinhas===1?"ão":"ões") : linhas.length+" de "+totalLinhas+" medições";
   if(vazioFiltro) vazioFiltro.hidden = linhas.length > 0;
   if(scrollBox) scrollBox.hidden = linhas.length === 0;
+  { const lst = document.getElementById("med-lista"), det = document.getElementById("med-tabela-det"); if(lst) lst.hidden = linhas.length === 0; if(det) det.hidden = linhas.length === 0; }
   renderMedResumo(linhas.slice());
   const col = medSort.col, mult = medSort.dir === "asc" ? 1 : -1;
   const valOf = l => col === "data" ? l.iso : l[col];
@@ -11511,17 +11511,17 @@ function renderTabelaMedicoes(){
     return (va < vb ? -1 : 1) * mult;
   });
   medLinhasVisiveis = linhas;   // o CSV leva todas as linhas do filtro, não só as 5 da tela
-  const maisBtn = document.getElementById("med-mais");
-  const limitado = !medMostrarTudo && linhas.length > MED_LIMITE;
-  const naTela = limitado ? linhas.slice(0, MED_LIMITE) : linhas;
+  const maisBtn = document.getElementById("med-mais"), menosBtn = document.getElementById("med-menos");
+  if(medQtd > linhas.length) medQtd = Math.max(MED_LIMITE, linhas.length);
+  const naTela = linhas.slice(0, medQtd), restam = linhas.length - naTela.length;
   if(maisBtn){
-    maisBtn.hidden = linhas.length <= MED_LIMITE;
-    maisBtn.setAttribute("aria-expanded", String(!limitado));
-    maisBtn.textContent = limitado ? "Mostrar mais ("+(linhas.length-MED_LIMITE)+")" : "Mostrar menos";
+    maisBtn.hidden = restam <= 0;
+    maisBtn.textContent = "Mostrar mais "+Math.min(MED_LIMITE, restam)+" (restam "+restam+")";
   }
-  if(scrollBox) scrollBox.classList.toggle("is-tall", naTela.length > 8);
+  if(menosBtn) menosBtn.hidden = medQtd <= MED_LIMITE || linhas.length <= MED_LIMITE;
+  if(scrollBox) scrollBox.classList.toggle("is-tall", linhas.length > 8);
   const anoAtual = todayISO().slice(0,4);
-  tbody.innerHTML = naTela.map(l=>{
+  tbody.innerHTML = linhas.map(l=>{
     let delta = "";
     if(l.diff != null && Math.abs(l.diff) >= 0.05){
       const cls = l.diff<0 ? "down" : "up";
@@ -11535,6 +11535,22 @@ function renderTabelaMedicoes(){
       td("peso", num(l.peso,1)+delta+flag)+td("cintura", num(l.cintura,1)+mini(l.dC,1))+td("quadril", num(l.quadril,1)+mini(l.dQ,1,true))+
       td("imc", l.imc?num(l.imc,1):"—")+td("rcq", num(l.rcq,2))+td("bf", l.bf!=null?num(l.bf,1)+"%"+mini(l.dB,1):"—")+'</tr>';
   }).join("");
+  const lista = document.getElementById("med-lista");
+  if(lista) lista.innerHTML = naTela.map(l=>{
+    const dl = (l.diff != null && Math.abs(l.diff) >= 0.05) ? '<span class="dl '+(l.diff<0?'good':'warn')+'">'+(l.diff<0?'▼':'▲')+' '+num(Math.abs(l.diff),1)+' kg</span>' : '';
+    const flag = (l.diff != null && Math.abs(l.diff) >= 3 && l.gap != null && l.gap <= 14) ? '<span class="hist-flag" tabindex="0" role="img" aria-label="Variação grande desde a medição anterior; confira se digitou certo" title="Variação grande desde a medição anterior. Confira se digitou certo.">!</span>' : '';
+    const nota = l.m && l.m.nota ? '<span class="hist-nota" tabindex="0" role="img" aria-label="Observação: '+escapeHtml(l.m.nota)+'" title="'+escapeHtml(l.m.nota)+'">✎</span>' : '';
+    const kv = (k, v) => '<span class="kv"><small>'+k+'</small>'+v+'</span>';
+    const chips = [l.cintura != null ? kv("Cintura", num(l.cintura,1)+" cm") : "", l.quadril != null ? kv("Quadril", num(l.quadril,1)+" cm") : "",
+      l.imc ? kv("IMC", num(l.imc,1)) : "", l.rcq != null && isFinite(l.rcq) ? kv("RCQ", num(l.rcq,2)) : "", l.bf != null ? kv("Gordura", num(l.bf,1)+"%") : ""].join("");
+    const [yy, mm, dd] = l.iso.split("-");
+    return '<div class="hrw" role="listitem" data-iso="'+l.iso+'"><b class="num hd">'+dd+' '+MES_CURTO[Number(mm)-1]+'<small>'+yy+'</small></b><div class="hrw-c"><div class="hw"><span class="num">'+(l.peso != null ? num(l.peso,1)+'<small> kg</small>' : '—')+'</span>'+dl+flag+nota+'</div>'+(chips ? '<div class="hc">'+chips+'</div>' : '')+'</div></div>';
+  }).join("");
+  document.querySelectorAll("#med-ordem button").forEach(bt=>{
+    const on = bt.dataset.ord === col, rot = {data:"Data", peso:"Peso", cintura:"Cintura", bf:"Gordura"}[bt.dataset.ord];
+    bt.classList.toggle("active", on); bt.setAttribute("aria-pressed", String(on));
+    bt.textContent = rot + (on ? (medSort.dir === "asc" ? " ▲" : " ▼") : "");
+  });
   document.querySelectorAll("#tabela-medicoes th").forEach(th=>{
     const b = th.querySelector("[data-sort]");
     if(!b) return;
@@ -11595,13 +11611,14 @@ function revelaPainelDe(el){   // atalhos (Hoje → hábitos, "Preencher medidas
   const seg = document.getElementById(id);
   if(seg) seg.addEventListener("click", e=>{ const b = e.target.closest("button[data-"+k+"]"); if(b){ playSound("tick"); selecionaPainel(seg, k, b.dataset[k]); } });
 });
-document.getElementById("med-mais").addEventListener("click", ()=>{ medMostrarTudo = !medMostrarTudo; playSound("tick"); renderTabelaMedicoes(); });
+document.getElementById("med-mais").addEventListener("click", ()=>{ medQtd += MED_LIMITE; playSound("tick"); renderTabelaMedicoes(); });
+document.getElementById("med-menos").addEventListener("click", ()=>{ medQtd = MED_LIMITE; playSound("tick"); renderTabelaMedicoes(); });
 (function setupMedFiltro(){
   const card = document.getElementById("med-tools");
   if(!card) return;
   const set = (p)=>{
     if(medPeriodo === p) return;
-    medPeriodo = p; playSound("tick");
+    medPeriodo = p; medQtd = MED_LIMITE; playSound("tick");
     withTransition(()=>{ renderTabelaMedicoes(); });
   };
   card.addEventListener("click", (ev)=>{
@@ -11613,6 +11630,18 @@ document.getElementById("med-mais").addEventListener("click", ()=>{ medMostrarTu
     if(ev.target.closest("[data-medperiodo]")) set("all");
   });
 })();
+(function setupMedOrdem(){   // PR-30: "Ordenar por" (Data, Peso, Cintura, Gordura): tocar de novo no mesmo botão inverte a ordem
+  const seg = document.getElementById("med-ordem");
+  if(!seg) return;
+  seg.addEventListener("click", (ev)=>{
+    const b = ev.target.closest("button[data-ord]");
+    if(!b) return;
+    const c = b.dataset.ord;
+    medSort = (medSort.col === c) ? {col:c, dir: medSort.dir === "desc" ? "asc" : "desc"} : {col:c, dir:"desc"};
+    medQtd = MED_LIMITE; playSound("tick");
+    withTransition(()=>{ renderTabelaMedicoes(); }).then(()=>{ const f = seg.querySelector('[data-ord="'+c+'"]'); if(f) f.focus(); });
+  });
+})();
 (function setupMedSort(){
   const thead = document.querySelector("#tabela-medicoes thead");
   if(!thead) return;
@@ -11621,6 +11650,7 @@ document.getElementById("med-mais").addEventListener("click", ()=>{ medMostrarTu
     if(!b) return;
     const c = b.dataset.sort;
     medSort = (medSort.col === c) ? {col:c, dir: medSort.dir === "desc" ? "asc" : "desc"} : {col:c, dir:"desc"};
+    medQtd = MED_LIMITE;
     playSound("tick");
     // v85 (I1): as linhas "deslizam" até a nova posição (nomes únicos por data, só durante a transição)
     const rows = [...document.querySelectorAll("#tabela-medicoes tbody tr")];
