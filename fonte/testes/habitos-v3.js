@@ -21,7 +21,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const mapa = await hg.locator('.hg-row').evaluateAll(es => Object.fromEntries(es.map(e => [e.querySelector('.hg-top b').textContent.trim(), (e.querySelector('.hg-pct') || {}).textContent])));
     t(L + 'porcentagem: faz sentido com os dados (Sono ≥ Cárdio leve)', mapa['Sono'] && mapa['Cárdio leve'] && parseInt(mapa['Sono']) >= parseInt(mapa['Cárdio leve']), JSON.stringify(mapa));
     // semanas seguidas
-    const seg = await hg.locator('.hg-st').evaluateAll(es => es.map(e => (e.innerText.match(/Semanas seguidas\s*(\d+)/i) || [])[1]));
+    const seg = await hg.locator('.hg-st').evaluateAll(es => es.map(e => (e.textContent.match(/Semanas seguidas\s*(\d+)/i) || [])[1]));
     t(L + 'semanas seguidas: aparece em toda linha com registro (número ≥ 1)', seg.length >= 3 && seg.every(n => n && +n >= 1), JSON.stringify(seg));
     // brilho
     const gl = await p.evaluate(() => { const l3 = document.querySelector('#hab-grade .hg-c.l3'), l2 = document.querySelector('#hab-grade .hg-c.l2'), l0 = document.querySelector('#hab-grade .hg-c.l0'); const bs = e => e ? getComputedStyle(e).boxShadow : null; return { l3: bs(l3), l2: bs(l2), l0: bs(l0), n3: !!l3 }; });
