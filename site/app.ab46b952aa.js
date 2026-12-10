@@ -117,6 +117,7 @@ try{ const ua = navigator.userAgent; if(/AppleWebKit/.test(ua) && !/Chrome|Chrom
 /* ÍCONES (v88): fonte única para o sprite SVG (<use>) e para o cartão em canvas (Path2D).
    Traço de 24×24 no estilo Lucide (ISC). Troca os emojis, que mudam de aparência a cada sistema. */
 const ICONS = {
+  scale:    ["M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z","M8 9a5 5 0 0 1 8 0","m12 9 2-2"],   // PR-31: Medições (Histórico)
   moon:     ["M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"],   // PR-27: Hábitos (Registrar)
   steps:    ["M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z","M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"],
   heart:    ["M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"],

@@ -86,6 +86,7 @@
 3 corpo-prototipo-pr28
 3 corpo-prototipo-pr29
 3 corpo-prototipo-pr30
+3 corpo-prototipo-pr31
 3 treino-polimento
 3 ranking-abas
 3 voltar-modal
