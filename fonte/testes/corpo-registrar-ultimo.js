@@ -51,7 +51,7 @@ async function mk(b, w, meta, medicoes) {
     const sem = await p.evaluate(() => document.querySelectorAll('#tabela-medicoes tbody tr .hist-nota').length);
     t(L + 'só a medição com observação tem a marca', sem === 1, sem);
     // alvo de toque do X das fotos
-    const a = await p.evaluate(() => { const it = document.createElement('div'); it.className = 'foto-item'; it.style.cssText = 'position:fixed;left:10px;top:10px;width:90px;height:120px'; it.innerHTML = '<button type="button" class="foto-remove">×</button>'; document.body.appendChild(it); const bt = it.firstChild; const s = getComputedStyle(bt, '::after'); const r = { w: parseFloat(s.width), h: parseFloat(s.height), btn: bt.getBoundingClientRect().width }; it.remove(); return r; });
+    const a = await p.evaluate(() => { const g = document.getElementById('fotos-grid'); const hs = [document.getElementById('hist-fotos'), document.getElementById('fotos-linha')]; const hv = hs.map(e => e.hidden); hs.forEach(e => { e.hidden = false; }); const it = document.createElement('div'); it.className = 'ph'; it.style.cssText = 'position:relative;width:90px'; it.innerHTML = '<button type="button" class="rm"><span class="rmi">×</span></button>'; g.appendChild(it); const bt = it.firstChild.getBoundingClientRect(); const r = { w: bt.width, h: bt.height }; it.remove(); hs.forEach((e, i) => { e.hidden = hv[i]; }); return r; });
     t(L + 'o X da foto ganha área de toque de ao menos 44 px', a.w >= 44 && a.h >= 44, JSON.stringify(a));
     t(L + 'sem erro de página', p.errs.length === 0, p.errs.join('|'));
     await c.close();

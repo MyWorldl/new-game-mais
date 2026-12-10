@@ -73,7 +73,7 @@ const mkCtl = async (b, w, comTreino) => {
     t('sem medições: mensagem e botão', await p.evaluate(() => !!document.querySelector('#corpo-kpis .ck-vazio [data-ck="nova"]')));
     await p.evaluate(() => document.querySelector('[data-ck="nova"]').click()); await p.waitForTimeout(300);
     t('sem medições: botão leva o foco ao campo de peso', await p.evaluate(() => document.activeElement && document.activeElement.id === 'm-peso'));
-    t('sem séries: radar mostra mensagem acolhedora e nenhum gráfico', await p.evaluate(() => /Nenhuma série registrada/.test(document.getElementById('musculos-body').innerText) && !document.querySelector('#musculos-body svg')));
+    t('sem séries: radar mostra mensagem acolhedora e nenhum gráfico', await p.evaluate(() => /Nenhuma série registrada/.test(document.getElementById('musculos-body').textContent) && !document.querySelector('#musculos-body svg')));
     await c.close();
   }
   // radar com séries controladas
@@ -81,7 +81,7 @@ const mkCtl = async (b, w, comTreino) => {
     const { c, p } = await mkCtl(b, 390, true); await irCorpo(p);
     const r = await p.evaluate(() => {
       const lis = [...document.querySelectorAll('#musculos-body .radar-list li')].map(li => ({ k: li.querySelector('.radar-li-top span').textContent.trim(), tx: li.querySelector('.radar-li-top b').textContent.replace(/\s+/g, ' ').trim(), det: li.querySelector('small').textContent.trim() }));
-      return { lis, lbls: [...document.querySelectorAll('#musculos-body .radar-lbl')].length, ins: document.querySelector('#musculos-body .ck-insights').innerText.replace(/\s+/g, ' '), esc: document.documentElement.scrollWidth <= innerWidth };
+      return { lis, lbls: [...document.querySelectorAll('#musculos-body .radar-lbl')].length, ins: document.querySelector('#musculos-body .ck-insights').textContent.replace(/\s+/g, ' '), esc: document.documentElement.scrollWidth <= innerWidth };
     });
     const get = k => r.lis.find(x => x.k === k) || {};
     t('radar: 6 grupos no gráfico e na lista', r.lbls === 6 && r.lis.length === 6, r.lbls + '/' + r.lis.length);

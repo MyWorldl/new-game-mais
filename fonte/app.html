@@ -1035,15 +1035,6 @@ button.biblio-ex-chip.on{background:var(--accent-soft); border-color:var(--accen
 .biblio-alt-panel .qc-guide-body{margin-top:0;}
 @media (hover:none) and (pointer:coarse){ button.biblio-ex-chip{min-height:36px; padding:6px var(--sp-3); font-size:var(--fs-xs);} }
 
-.fotos-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(86px, 1fr)); gap:10px;}
-.foto-item{position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:var(--surface-2); aspect-ratio:3/4;}
-.foto-item img{width:100%; height:100%; object-fit:cover; display:block;}
-.foto-open{position:absolute; inset:0; padding:0; border:0; background:none; cursor:zoom-in; display:block; width:100%; color:inherit;}
-.foto-open:focus-visible, .foto-cmpbtn:focus-visible{outline:2px solid var(--focus); outline-offset:-2px;}
-.foto-zoom-ic{position:absolute; right:6px; bottom:6px; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:rgba(0,0,0,.55); color:var(--on-color);}
-.foto-zoom-ic svg{width:16px; height:16px;}
-.foto-cmpbtn{position:absolute; top:4px; left:4px; z-index:1; min-height:26px; padding:0 8px; border-radius:13px; border:none; background:rgba(0,0,0,.55); color:var(--on-color); font-size:var(--fs-2xs); font-weight:700; cursor:pointer;}
-@media (hover:hover){ .foto-cmpbtn:hover{background:rgba(0,0,0,.75);} }
 dialog.foto-zoom{border:0; padding:0; margin:0; max-width:none; max-height:none; width:100vw; height:100dvh; background:rgba(8,10,12,.97); color:#fff; overflow:hidden;}
 dialog.foto-zoom::backdrop{background:rgba(0,0,0,.85);}
 /* Reagendar: treino perdido feito hoje */
@@ -1074,8 +1065,6 @@ dialog.foto-zoom::backdrop{background:rgba(0,0,0,.85);}
 .fz-prev{left:calc(12px + env(safe-area-inset-left,0px));}
 .fz-next{right:calc(12px + env(safe-area-inset-right,0px));}
 .fz-hint{position:absolute; z-index:2; bottom:calc(12px + env(safe-area-inset-bottom,0px)); left:0; right:0; text-align:center; font-size:0.75rem; color:rgba(255,255,255,.78); pointer-events:none; padding:0 70px;}
-.foto-date{position:absolute; left:0; right:0; bottom:0; background:linear-gradient(transparent, rgba(0,0,0,.65)); color:var(--on-color); font-size:var(--fs-2xs); padding:10px 6px var(--sp-1); text-align:center; font-family:'IBM Plex Mono',monospace;}
-.foto-remove{position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%; border:none; background:rgba(0,0,0,.55); color:var(--on-color); font-size:var(--fs-14); line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;}
 
 .live-workout .lw-head{font-size:var(--fs-2xs); color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-weight:700; margin-bottom:var(--sp-1);}
 .live-workout h2.lw-name{margin:0 0 2px;}
@@ -2397,11 +2386,7 @@ html:has(.qc-sheet:popover-open){overflow:hidden;}   /* sem rolar a página por 
   }
 }
 /* V5: comparador antes/depois */
-.foto-cmp{display:flex; flex-direction:column; gap:var(--sp-3); margin-bottom:var(--sp-4); max-width:460px;}
-.foto-cmp-head{display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-3);}
-.foto-cmp-head h3{margin:0; font-family:'Barlow Condensed',sans-serif; font-size:var(--fs-lg);}
-.foto-cmp-pick{display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3);}
-.foto-cmp-pick label, .foto-cmp-range{display:flex; flex-direction:column; gap:var(--sp-1); font-size:var(--fs-2xs); color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-weight:700;}
+.foto-cmp-range{display:flex; flex-direction:column; gap:var(--sp-1); font-size:var(--fs-2xs); color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-weight:700;}
 .foto-cmp-stage{--pos:50%; position:relative; aspect-ratio:3/4; width:100%; border-radius:var(--r-md); overflow:hidden; border:1px solid var(--line-strong); background:var(--surface-2); touch-action:pan-y; cursor:ew-resize; user-select:none;}
 .foto-cmp-stage img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;}
 .foto-cmp-stage .fc-a{clip-path:inset(0 calc(100% - var(--pos)) 0 0);}
@@ -2410,10 +2395,6 @@ html:has(.qc-sheet:popover-open){overflow:hidden;}   /* sem rolar a página por 
 .fc-tag{position:absolute; bottom:8px; padding:2px var(--sp-2); border-radius:var(--r-pill); background:rgb(0 0 0 / .6); color:var(--on-color); font-size:var(--fs-2xs); font-family:'IBM Plex Mono',monospace; pointer-events:none;}
 .fc-tag.a{left:8px;} .fc-tag.b{right:8px;}
 .foto-cmp-range input[type=range]{width:100%; min-height:var(--touch-min); accent-color:var(--accent);}
-.foto-item{cursor:pointer;}
-.foto-item.cmp-a, .foto-item.cmp-b{outline:2px solid var(--focus); outline-offset:-2px;}
-.foto-item.cmp-a::before, .foto-item.cmp-b::before{content:"Antes"; position:absolute; top:4px; left:4px; z-index:1; padding:1px 6px; border-radius:var(--r-pill); background:var(--accent); color:var(--accent-ink); font-size:var(--fs-3xs); font-weight:700;}
-.foto-item.cmp-b::before{content:"Depois";}
 /* ---------- v95 ---------- */
 .week-goal{margin-top:14px; padding-top:var(--sp-3); border-top:1px solid var(--line); display:grid; gap:var(--sp-2);}
 .wg-top{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2, 8px); flex-wrap:wrap;}
@@ -3373,11 +3354,6 @@ html.kb-open .sessao-faixa{ display:none; }
       </details>
     </div>
 
-    <div class="card" id="habitos-card">
-      <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>
-      <div id="hab-resumo"></div>
-    </div>
-
     <div class="card">
       <div class="card-head"><h2>Evolução</h2></div>
       <div class="mgrid" id="evolucao-tabs" role="group" aria-label="Medida do gráfico">
@@ -3456,20 +3432,33 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="empty-note" id="tabela-filtro-vazio" hidden>Nenhuma medição neste período. <button type="button" class="btn small ghost" data-medperiodo="all">Ver tudo</button></div>
       </div>
       <div class="reg-pane" id="hist-fotos" data-hist-pane="fotos" hidden>
-      <div class="card-head">
-        <h3 class="dc-sub">Fotos de progresso</h3>
-        <button class="btn small" id="btn-add-foto" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="m3 16 4.5-4.5a2 2 0 0 1 2.8 0L15 16M14 13l1.5-1.5a2 2 0 0 1 2.8 0L21 14"/></svg>
+      <div class="fo-top">
+        <span class="fo-eb2" id="fotos-info" aria-live="polite">Nenhuma foto</span>
+        <button class="btn" id="btn-add-foto" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="8.5" cy="10.5" r="1.8"/><path d="m3 16 4.5-4.5a2 2 0 0 1 2.8 0L15 16"/></svg>
           Adicionar foto
         </button>
       </div>
       <input type="file" id="foto-input" accept="image/*" hidden>
-      <div class="hint u-mb10">Mesmo ângulo, mesma luz, intervalos regulares — é o complemento visual das suas medições.</div>
-      <div class="foto-cmp" id="foto-cmp" hidden></div>
-      <div class="fotos-grid" id="fotos-grid"></div>
+      <p class="fo-note">Mesmo ângulo, mesma luz, intervalos regulares: é o complemento visual das suas medições.</p>
+      <div class="foto-cmp" id="foto-cmp" role="group" aria-label="Comparar duas fotos" hidden></div>
+      <div id="fotos-vazio" hidden></div>
+      <div class="fo-fit" id="fotos-fit-row" hidden><span class="fo-eb3">Como mostrar as fotos</span>
+        <div class="seg seg-slide" id="fotos-encaixe" role="group" aria-label="Encaixe das fotos"><button type="button" data-fit="cover" class="active" aria-pressed="true">Preencher</button><button type="button" data-fit="contain" aria-pressed="false">Foto inteira</button></div>
+      </div>
+      <p class="hint fo-fit-hint" id="fotos-fit-hint" hidden>Foto inteira mostra tudo sem cortar; Preencher corta as bordas para ocupar a moldura. Nenhuma das duas estica a imagem.</p>
+      <div class="fo-linha" id="fotos-linha" hidden><span class="fo-eb2">Linha do tempo</span><div class="fotos-grid" id="fotos-grid"></div></div>
       </div>
       </div>
     </details>
+
+    <!-- PR-32: extras do app que o protótipo não tem (quatro números, hábitos, músculos): mantidos, depois do Histórico -->
+    <div class="corpo-extras" id="corpo-extras">
+      <div class="card" id="habitos-card">
+        <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>
+        <div id="hab-resumo"></div>
+      </div>
+    </div>
 
   </section>
 
@@ -14698,43 +14687,61 @@ function removeFotoProgresso(id){
   const foto = state.fotos[id];
   if(!foto) return;
   delete state.fotos[id];
+  fotoSel = [];
   renderFotosProgresso();
-  showToast("Foto removida.", {
+  showToast("Foto de "+dmZ(foto.iso)+" removida.", {
     ms: 6500,
     action: {label:"Desfazer", fn:()=>{ state.fotos[id] = foto; renderFotosProgresso(); }},
     onExpire: ()=>{ if(!state.fotos[id]) apagarFotoDeVez(id, foto); }
   });
 }
-let fotoCmp = {a:null, b:null, pos:50};   // v94 V5: ids "antes"/"depois" e posição da divisão (0–100)
+/* PR-32 · Fotos como no protótipo: tocar em duas fotos da linha do tempo as põe lado a lado em "Comparar" (Antes/Depois, em ordem de data) */
+let fotoSel = [];   // ids escolhidos (no máximo 2; o terceiro toque tira o mais antigo)
+let fotoPos = 50;   // posição da divisão do comparador deslizante (extra do app, recolhido)
+let fotoEncaixe = "cover";
+try{ if(localStorage.getItem("ng_foto_encaixe") === "contain") fotoEncaixe = "contain"; }catch(e){}
 function fotoSrc(f){ return f.assetId ? ("/_blob/"+f.assetId) : (f.localUrl||""); }
-function renderFotoComparador(idsRecentes){
+function dmZ(iso){ return iso.slice(8,10)+" "+MES_CURTO[Number(iso.slice(5,7))-1]; }
+function fotosOrdenadas(){ return Object.keys(state.fotos).sort((a,b)=> String(state.fotos[a].iso).localeCompare(String(state.fotos[b].iso)) || (state.fotos[a].criadoEm||0)-(state.fotos[b].criadoEm||0)); }
+function pesoNaData(iso){ let r = null; sortedMedicoes().forEach(m=>{ if(m.iso <= iso && m.pesoKg != null) r = m.pesoKg; }); return r; }
+function fotoPesoTxt(iso, longo){ const p = pesoNaData(iso); return p == null ? (longo ? "sem peso nessa data" : "sem peso") : num(p,1)+" kg"+(longo ? " na época" : ""); }
+const FOTO_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3"/></svg>';
+function renderFotoComparador(ids){
   const box = document.getElementById("foto-cmp");
   if(!box) return;
-  if(idsRecentes.length < 2){ box.hidden = true; box.innerHTML = ""; return; }
-  const asc = idsRecentes.slice().sort((x,y)=> String(state.fotos[x].iso).localeCompare(String(state.fotos[y].iso)) || (state.fotos[x].criadoEm||0)-(state.fotos[y].criadoEm||0));
-  if(!asc.includes(fotoCmp.a)) fotoCmp.a = asc[0];
-  if(!asc.includes(fotoCmp.b) || fotoCmp.b === fotoCmp.a) fotoCmp.b = asc[asc.length-1];
-  const A = state.fotos[fotoCmp.a], B = state.fotos[fotoCmp.b];
-  const opts = (sel)=> asc.map(id=>'<option value="'+id+'"'+(id===sel?' selected':'')+'>'+fmtDateBR(state.fotos[id].iso)+'</option>').join("");
-  const dias = Math.round((new Date(B.iso+"T12:00:00") - new Date(A.iso+"T12:00:00"))/86400000);
+  if(ids.length < 2){ box.hidden = true; box.innerHTML = ""; return; }
+  const sel = fotoSel.filter(id=> state.fotos[id]).sort((x,y)=> String(state.fotos[x].iso).localeCompare(String(state.fotos[y].iso)));
+  const slot = (rot, id)=>{
+    const f = id && state.fotos[id];
+    if(!f) return '<div class="cx-slot"><span class="fo-eb2">'+rot+'</span><span class="cf vz"><span class="hint">Escolha uma foto abaixo</span></span><b class="num">—</b><span class="hint"></span></div>';
+    const src = fotoSrc(f);
+    return '<div class="cx-slot"><span class="fo-eb2">'+rot+'</span><span class="cf">'+(src ? '<img src="'+src+'" alt="Foto de '+fmtDateBR(f.iso)+'" draggable="false">' : FOTO_ICO)+'</span><b class="num">'+dmZ(f.iso)+' '+f.iso.slice(0,4)+'</b><span class="hint">'+fotoPesoTxt(f.iso, true)+'</span></div>';
+  };
+  let extra = "";
+  if(sel.length === 2){
+    const A = state.fotos[sel[0]], B = state.fotos[sel[1]];
+    const dias = Math.round((new Date(B.iso+"T12:00:00") - new Date(A.iso+"T12:00:00"))/86400000);
+    const pa = pesoNaData(A.iso), pb = pesoNaData(B.iso);
+    extra = '<div class="cx-bar"><span class="cx-txt">'+(dias === 1 ? "1 dia" : dias+" dias")+' entre as fotos'+(pa != null && pb != null ? ' · peso '+(pb-pa >= 0 ? "+" : "−")+num(Math.abs(pb-pa),1)+' kg' : '')+'</span><button type="button" class="btn ter" data-fotolimpa>Limpar seleção</button></div>'+
+      '<details class="cx-sob"><summary>Ver sobreposição deslizante</summary>'+
+      '<div class="foto-cmp-stage" id="fc-stage" style="--pos:'+fotoPos+'%">'+
+        '<img class="fc-b" src="'+fotoSrc(B)+'" alt="Depois: foto de '+fmtDateBR(B.iso)+'" draggable="false">'+
+        '<img class="fc-a" src="'+fotoSrc(A)+'" alt="Antes: foto de '+fmtDateBR(A.iso)+'" draggable="false">'+
+        '<span class="fc-line" aria-hidden="true"></span>'+
+        '<span class="fc-tag a" aria-hidden="true">Antes · '+fmtDateBR(A.iso)+'</span><span class="fc-tag b" aria-hidden="true">Depois · '+fmtDateBR(B.iso)+'</span>'+
+      '</div>'+
+      '<label class="foto-cmp-range">Divisão<input type="range" id="fc-range" min="0" max="100" step="1" value="'+fotoPos+'" aria-label="Posição da divisão entre as fotos de antes e depois"></label></details>';
+  }
   box.hidden = false;
+  box.classList.toggle("fitc", fotoEncaixe === "contain");
   box.innerHTML =
-    '<div class="foto-cmp-head"><h3>Antes e depois</h3><span class="hint">'+(dias>0 ? dias+(dias===1?' dia':' dias')+' entre as fotos' : 'mesma data')+'</span></div>'+
-    '<div class="foto-cmp-pick">'+
-      '<label>Antes<select id="fc-a" aria-label="Foto de antes">'+opts(fotoCmp.a)+'</select></label>'+
-      '<label>Depois<select id="fc-b" aria-label="Foto de depois">'+opts(fotoCmp.b)+'</select></label>'+
-    '</div>'+
-    '<div class="foto-cmp-stage" id="fc-stage" style="--pos:'+fotoCmp.pos+'%">'+
-      '<img class="fc-b" src="'+fotoSrc(B)+'" alt="Depois: foto de '+fmtDateBR(B.iso)+'" draggable="false">'+
-      '<img class="fc-a" src="'+fotoSrc(A)+'" alt="Antes: foto de '+fmtDateBR(A.iso)+'" draggable="false">'+
-      '<span class="fc-line" aria-hidden="true"></span>'+
-      '<span class="fc-tag a" aria-hidden="true">Antes · '+fmtDateBR(A.iso)+'</span><span class="fc-tag b" aria-hidden="true">Depois · '+fmtDateBR(B.iso)+'</span>'+
-    '</div>'+
-    '<label class="foto-cmp-range">Divisão<input type="range" id="fc-range" min="0" max="100" step="1" value="'+fotoCmp.pos+'" aria-label="Posição da divisão entre as fotos de antes e depois"></label>';
-  box.querySelector("#fc-a").addEventListener("change", e=>{ fotoCmp.a = e.target.value; renderFotoComparador(idsRecentes); });
-  box.querySelector("#fc-b").addEventListener("change", e=>{ fotoCmp.b = e.target.value; renderFotoComparador(idsRecentes); });
+    '<div class="cx-top"><b>Comparar</b><span class="hint" aria-live="polite">'+(sel.length === 0 ? "Toque em duas fotos da linha do tempo." : sel.length === 1 ? "Falta escolher mais uma foto." : "Pronto para comparar.")+'</span></div>'+
+    '<div class="cx-grid">'+slot("Antes", sel[0])+slot("Depois", sel[1])+'</div>'+extra;
+  const lim = box.querySelector("[data-fotolimpa]");
+  if(lim) lim.addEventListener("click", ()=>{ fotoSel = []; renderFotosProgresso(); });
   const stage = box.querySelector("#fc-stage"), rg = box.querySelector("#fc-range");
-  rg.addEventListener("input", ()=>{ fotoCmp.pos = Number(rg.value); stage.style.setProperty("--pos", fotoCmp.pos+"%"); });
+  if(!stage || !rg) return;
+  rg.addEventListener("input", ()=>{ fotoPos = Number(rg.value); stage.style.setProperty("--pos", fotoPos+"%"); });
   // arrastar direto na imagem também move a divisão
   let drag = false;
   const mover = (e)=>{ const r = stage.getBoundingClientRect(); const v = Math.max(0, Math.min(100, Math.round((e.clientX - r.left)/r.width*100))); rg.value = v; rg.dispatchEvent(new Event("input")); };
@@ -14848,20 +14855,27 @@ function abrirFotoZoom(ids, idx, opener){
 function renderFotosProgresso(){
   const el = document.getElementById("fotos-grid");
   if(!el) return;
-  const ids = Object.keys(state.fotos).sort((a,b)=> (state.fotos[b].criadoEm||0)-(state.fotos[a].criadoEm||0));
+  const ids = fotosOrdenadas();
+  fotoSel = fotoSel.filter(id=> state.fotos[id]);
+  const $ = (i)=> document.getElementById(i);
+  const ult = ids.length ? state.fotos[ids[ids.length-1]].iso : null;
+  $("fotos-info").textContent = ids.length ? ids.length+(ids.length === 1 ? " foto" : " fotos")+" · última em "+dmZ(ult) : "Nenhuma foto";
   renderFotoComparador(ids);
-  if(!ids.length){ el.innerHTML = emptyState("camera","Nenhuma foto ainda","Tire a primeira foto hoje: ela vira seu ponto de partida para comparar daqui a semanas.",{go:"foto",label:"Adicionar foto"}); return; }
+  $("fotos-vazio").hidden = ids.length > 0;
+  $("fotos-vazio").innerHTML = ids.length ? "" : emptyState("camera","Nenhuma foto ainda","Tire a primeira para comparar com as próximas. Use o mesmo ângulo e a mesma luz. Toque em Adicionar foto.",{go:"foto",label:"Adicionar foto"});
+  ["fotos-fit-row","fotos-fit-hint","fotos-linha"].forEach(i=>{ $(i).hidden = !ids.length; });
+  $("fotos-encaixe").querySelectorAll("button").forEach(b=>{ const on = b.dataset.fit === fotoEncaixe; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+  el.classList.toggle("fitc", fotoEncaixe === "contain");
+  const sel = fotoSel.slice().sort((x,y)=> String(state.fotos[x].iso).localeCompare(String(state.fotos[y].iso)));
   el.innerHTML = ids.map(id=>{
-    const f = state.fotos[id];
-    const src = fotoSrc(f);
-    return '<div class="foto-item'+(id===fotoCmp.a?' cmp-a':(id===fotoCmp.b?' cmp-b':''))+'">'+
-      '<button type="button" class="foto-open" data-fotozoom="'+id+'" aria-label="Ampliar a foto de '+fmtDateBR(f.iso)+'">'+
-        '<img src="'+src+'" alt="Foto de progresso de '+fmtDateBR(f.iso)+'" loading="lazy">'+
-        '<span class="foto-zoom-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></span>'+
-        '<span class="foto-date">'+fmtDateBR(f.iso)+'</span>'+
-      '</button>'+
-      (ids.length > 1 ? '<button type="button" class="foto-cmpbtn" data-fotosel="'+id+'" aria-label="Usar a foto de '+fmtDateBR(f.iso)+' no comparador">Comparar</button>' : '')+
-      '<button type="button" class="foto-remove" data-fotorm="'+id+'" aria-label="Remover foto">×</button>'+
+    const f = state.fotos[id], src = fotoSrc(f), on = fotoSel.includes(id), longa = dmZ(f.iso)+" "+f.iso.slice(0,4);
+    return '<div class="ph'+(on ? ' on' : '')+'">'+
+      '<button type="button" class="phb" data-fotopick="'+id+'" aria-pressed="'+on+'" aria-label="Foto de '+longa+(on ? ", selecionada para comparar" : "")+'">'+
+        '<span class="th">'+(src ? '<img src="'+src+'" alt="" loading="lazy" draggable="false">' : FOTO_ICO)+'</span>'+
+        '<b class="num">'+dmZ(f.iso)+'</b><span class="hint">'+fotoPesoTxt(f.iso)+'</span></button>'+
+      (on ? '<span class="sb" aria-hidden="true">'+(sel.length === 2 ? (sel[0] === id ? "Antes" : "Depois") : "1")+'</span>' : '')+
+      (src ? '<button type="button" class="zm" data-fotozoom="'+id+'" aria-label="Ampliar a foto de '+longa+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></button>' : '')+
+      '<button type="button" class="rm" data-fotorm="'+id+'" aria-label="Remover a foto de '+longa+'"><span class="rmi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></span></button>'+
     '</div>';
   }).join("");
   el.querySelectorAll("[data-fotorm]").forEach(btn=>{
@@ -14870,18 +14884,28 @@ function renderFotosProgresso(){
   el.querySelectorAll("[data-fotozoom]").forEach(btn=>{
     btn.addEventListener("click", ()=> abrirFotoZoom(ids, ids.indexOf(btn.dataset.fotozoom), btn));
   });
-  // v94 V5: "Comparar" numa miniatura a coloca no comparador (a mais antiga vira "antes", a mais nova "depois")
-  el.querySelectorAll("[data-fotosel]").forEach(it=>{
-    it.addEventListener("click", ()=>{
-      if(ids.length < 2) return;
-      const id = it.dataset.fotosel;
-      const iso = state.fotos[id].iso;
-      if(String(iso) <= String(state.fotos[fotoCmp.a].iso)) fotoCmp.a = id; else fotoCmp.b = id;
-      if(fotoCmp.a === fotoCmp.b) return;
-      renderFotosProgresso();
+  // tocar numa foto da linha do tempo a põe no comparador (máx. 2; o terceiro toque tira a mais antiga da escolha)
+  el.querySelectorAll("[data-fotopick]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = btn.dataset.fotopick, k = fotoSel.indexOf(id);
+      if(k >= 0) fotoSel.splice(k, 1); else { fotoSel.push(id); if(fotoSel.length > 2) fotoSel.shift(); }
+      playSound("tick"); renderFotosProgresso();
+      const novo = el.querySelector('[data-fotopick="'+id+'"]'); if(novo) novo.focus({preventScroll:true});
     });
   });
 }
+document.getElementById("fotos-encaixe").addEventListener("click", (e)=>{
+  const b = e.target.closest("button[data-fit]");
+  if(!b) return;
+  fotoEncaixe = b.dataset.fit; playSound("tick");
+  try{ localStorage.setItem("ng_foto_encaixe", fotoEncaixe); }catch(_){}
+  renderFotosProgresso();
+  const novo = document.querySelector('#fotos-encaixe [data-fit="'+fotoEncaixe+'"]'); if(novo) novo.focus({preventScroll:true});
+});
+document.getElementById("hist-fotos").addEventListener("load", (e)=>{   // foto bem diferente de 3:4 (paisagem, panorâmica) ganha "Foto inteira" sozinha
+  const im = e.target;
+  if(im.tagName === "IMG" && im.naturalWidth && Math.abs(im.naturalWidth/im.naturalHeight - 0.75) > 0.3){ const w = im.closest(".ph, .cf"); if(w) w.classList.add("fitc"); }
+}, true);
 document.getElementById("btn-add-foto").addEventListener("click", ()=> document.getElementById("foto-input").click());
 document.getElementById("foto-input").addEventListener("change", (e)=>{
   const file = e.target.files && e.target.files[0];

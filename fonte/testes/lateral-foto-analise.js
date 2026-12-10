@@ -70,7 +70,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
   if (!(await p.locator('#fotos-grid').isVisible())) { const subs = await p.locator('[data-subtab]').count(); for (let i = 0; i < subs && !(await p.locator('#fotos-grid').isVisible()); i++) { await p.locator('[data-subtab]').nth(i).click(); await p.waitForTimeout(400); } }
   await p.locator('#fotos-grid').scrollIntoViewIfNeeded();
   t('Fotos: cada miniatura é um botão "Ampliar a foto de …"', (await p.locator('#fotos-grid [data-fotozoom]').count()) === 2 && /Ampliar/.test(await p.getAttribute('#fotos-grid [data-fotozoom] >> nth=0', 'aria-label')));
-  t('Fotos: botão "Comparar" separado (só com 2 fotos ou mais)', (await p.locator('#fotos-grid .foto-cmpbtn').count()) === 2);
+  t('Fotos: comparar é tocar em duas fotos (cada miniatura é um botão que marca a foto)', (await p.locator('#fotos-grid [data-fotopick]').count()) === 2 && (await p.locator('#fotos-grid .foto-cmpbtn').count()) === 0);
   await p.click('#fotos-grid [data-fotozoom] >> nth=0'); await p.waitForTimeout(400);
   const dlg = p.locator('dialog.foto-zoom[open]');
   t('Clicar na foto abre a foto ampliada em tela cheia', (await dlg.count()) === 1 && (await p.evaluate(() => { const r = document.querySelector('dialog.foto-zoom').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })));
@@ -95,18 +95,18 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
   if (axeSrc) { await p.evaluate(axeSrc); const v = await p.evaluate(async () => (await axe.run('dialog.foto-zoom', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); t('axe: foto ampliada sem violações', v.length === 0, v.join(',')); }
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   t('Esc fecha e devolve o foco para a miniatura', (await p.locator('dialog.foto-zoom').count()) === 0 && (await p.evaluate(() => document.activeElement && document.activeElement.dataset.fotozoom != null)));
-  await p.click('#fotos-grid .foto-cmpbtn >> nth=0'); await p.waitForTimeout(300);
-  t('"Comparar" continua funcionando (sem abrir o zoom)', (await p.locator('dialog.foto-zoom').count()) === 0 && (await p.locator('.foto-cmp-stage').count()) >= 1);
+  await p.click('#fotos-grid [data-fotopick] >> nth=0'); await p.click('#fotos-grid [data-fotopick] >> nth=1'); await p.waitForTimeout(300);   // protótipo: tocar em duas fotos da linha do tempo
+  t('Comparar (tocar em duas fotos) continua funcionando, sem abrir o zoom', (await p.locator('dialog.foto-zoom').count()) === 0 && (await p.locator('.foto-cmp-stage').count()) >= 1 && (await p.locator('[data-fotolimpa]').isVisible()));
   await p.click('#fotos-grid [data-fotozoom] >> nth=1'); await p.waitForTimeout(300); await p.click('.fz-btn[data-fz=close]'); await p.waitForTimeout(200);
   t('botão × fecha', (await p.locator('dialog.foto-zoom').count()) === 0);
   t('sem erros de JS (fotos)', p.errs.length === 0, p.errs.join('|')); await c.close();
-  // uma foto só: sem setas e sem "Comparar"
+  // uma foto só: sem setas e sem sobreposição
   ({ c, p } = await mk(1440, 900, 1));
   await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(700);
   await p.evaluate(() => { const b = document.querySelector('[data-hist=fotos]'); if (b) b.click(); });
   if (!(await p.locator('#fotos-grid').isVisible())) { const subs = await p.locator('[data-subtab]').count(); for (let i = 0; i < subs && !(await p.locator('#fotos-grid').isVisible()); i++) { await p.locator('[data-subtab]').nth(i).click(); await p.waitForTimeout(400); } }
   await p.click('#fotos-grid [data-fotozoom]'); await p.waitForTimeout(300);
-  t('com 1 foto: abre o zoom, sem setas e sem "Comparar"', (await p.locator('dialog.foto-zoom[open]').count()) === 1 && (await p.locator('.fz-nav').first().isHidden()) && (await p.locator('#fotos-grid .foto-cmpbtn').count()) === 0);
+  t('com 1 foto: abre o zoom, sem setas e sem "Comparar"', (await p.locator('dialog.foto-zoom[open]').count()) === 1 && (await p.locator('.fz-nav').first().isHidden()) && (await p.locator('.foto-cmp-stage').count()) === 0);
   await c.close();
   // celular: zoom por toque cabe na tela
   { const c2 = await b.newContext({ viewport: { width: 400, height: 800 }, hasTouch: true, isMobile: true }); await c2.addInitScript(() => { try { localStorage.setItem('ng_dev_semnuvem', '1'); localStorage.setItem('ng_recup_pulo', '9999-12-31'); localStorage.setItem('bff_rest_auto', '0'); localStorage.setItem('ng_test_hooks', '1'); } catch (e) { } });

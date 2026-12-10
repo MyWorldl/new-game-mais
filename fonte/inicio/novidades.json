@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-132",
+    "data": "10/12/2026",
+    "titulo": "Corpo: aba Fotos e ordem das seções como no protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "A aba Fotos do Histórico ficou igual ao protótipo: contagem de fotos com o botão Adicionar foto, caixa Comparar com Antes e Depois (dias entre as fotos e variação de peso), opção de mostrar a foto inteira ou preenchida e linha do tempo em três colunas com o peso da época."
+      },
+      {
+        "t": "melhoria",
+        "x": "Na Corpo, a ordem agora é Registrar, Composição corporal, Evolução e Histórico, como no protótipo. Os quatro números, os hábitos e os músculos da semana continuam no app, logo depois do Histórico."
+      },
+      {
+        "t": "correcao",
+        "x": "Ao remover uma foto aparece o aviso com Desfazer, e o botão de remover tem área de toque de 44 pixels."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-131",
     "data": "10/12/2026",
     "titulo": "Corpo: títulos e cabeçalhos dos cartões como no protótipo",
