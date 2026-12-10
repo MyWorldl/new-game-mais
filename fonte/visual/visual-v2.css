@@ -3395,3 +3395,12 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .med-det > .table-scroll{ margin:0 14px; }
 .med-det > .med-det-n{ margin:8px 14px 14px; }
 #med-tools .seg.seg-slide, #med-tools .med-ordem-wrap > .seg.seg-slide{ flex:none; inline-size:100%; }
+/* ===== PR-31 · Corpo · títulos e cabeçalhos dos cartões e ícones do Histórico idênticos ao protótipo (Corpo.dc.html) ===== */
+:is(#registrar-card, #comp-card, #evolucao-card, #historico-card) :is(.card-head, summary.card-head) h2{ font:600 1rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; gap:10px; }
+:is(#registrar-card, #comp-card, #evolucao-card, #historico-card) :is(.card-head, summary.card-head) h2::before{ inline-size:3px; block-size:16px; border-radius:2px; box-shadow:none; }
+:is(#comp-card, #historico-card).sec-card > summary.card-head{ min-block-size:52px; padding:0 20px; margin:6px 0 0; gap:10px; border-bottom:0; }
+:is(#comp-card, #historico-card).sec-card[open] > summary.card-head{ margin-block-end:0; border-bottom:0; }
+:is(#comp-card, #historico-card).sec-card > summary.card-head .sec-sum{ font:500 .8125rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+:is(#comp-card, #historico-card).sec-card > summary.card-head .cc-chev{ inline-size:18px; block-size:18px; color:var(--muted); }
+#hist-seg > button{ display:flex; align-items:center; justify-content:center; gap:6px; }
+#hist-seg > button .ic, #registrar-card .reg-seg > button .ic{ inline-size:16px; block-size:16px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }

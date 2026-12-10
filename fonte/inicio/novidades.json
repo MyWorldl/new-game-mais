@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-131",
+    "data": "10/12/2026",
+    "titulo": "Corpo: títulos e cabeçalhos dos cartões como no protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Os títulos dos cartões da Corpo (Registrar, Composição corporal, Evolução e Histórico) ganharam o tamanho e o peso do protótipo, com a barrinha verde mais fina e sem brilho."
+      },
+      {
+        "t": "melhoria",
+        "x": "Composição corporal e Histórico têm o cabeçalho mais compacto: sem a linha embaixo do título, com o resumo à direita quando a seção está fechada e uma seta menor."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os botões Medições e Fotos do Histórico agora têm ícone (balança e câmera), e os ícones do Registrar ficaram no mesmo tamanho."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-130",
     "data": "10/12/2026",
     "titulo": "Corpo: Histórico de medições idêntico ao protótipo",
