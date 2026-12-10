@@ -81,31 +81,16 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await go('#tab-config'); await go('#subtab-corpo'); await p.evaluate(() => document.querySelector('[data-reg=habitos]').click());
     await p.evaluate(() => document.getElementById('habitos-card').scrollIntoView({ block: 'start' }));
     const hoje = iso(Date.now()), ontem = iso(Date.now() - 864e5);
-    const dp0 = await p.evaluate(() => { const d = document.getElementById('h-data'); const w = d._ngd; return { botao: !!w, rel: w && w.rel.textContent, val: w && w.txt.textContent, v: d.value, aria: w && w.btn.getAttribute('aria-label') }; });
-    t(L + 'calendário: botão do app no lugar do seletor nativo, mostra "Hoje"', dp0.botao && dp0.rel === 'Hoje' && /^\d{2}\/\d{2}\/\d{4}$/.test(dp0.val) && dp0.v === hoje, JSON.stringify(dp0));
-    await p.click('.ngd-btn'); await p.waitForTimeout(600);
-    const cal = await p.evaluate(() => {
-      const dias = [...document.querySelectorAll('.ngd-dia')];
-      const hab = dias.filter(d => !d.disabled).map(d => d.dataset.d);
-      const tam = dias.filter(d => !d.disabled).map(d => Math.round(d.getBoundingClientRect().height));
-      return { aberto: !!document.querySelector('.ngd-panel'), dias: dias.length, habilitados: hab, altura: Math.min(...tam), seta: [...document.querySelectorAll('.ngd-seta')].map(s => s.disabled), foco: document.activeElement && document.activeElement.className, sw: document.documentElement.scrollWidth - innerWidth };
-    });
-    t(L + 'calendário: só hoje e ontem escolhíveis (respeita min/max do campo)', cal.aberto && cal.habilitados.join() === [ontem, hoje].join(), JSON.stringify(cal.habilitados));
-    t(L + 'calendário: células ≥ 44px, foco dentro, sem rolagem lateral', cal.altura >= 44 && /ngd-dia/.test(cal.foco || '') && cal.sw <= 0, JSON.stringify(cal));
-    // escolhe ontem: valor, eventos e formulário
+    const dp0 = await p.evaluate(() => { const bs = [...document.querySelectorAll('#hab-dia-seg button')]; const d = document.getElementById('h-data'); return { n: bs.length, txt: bs.map(x => x.textContent), on: bs.map(x => x.getAttribute('aria-pressed')), v: d.value, alt: bs.map(x => Math.round(x.getBoundingClientRect().height)), sw: document.documentElement.scrollWidth - innerWidth }; });
+    t(L + 'dia dos hábitos: seletor Hoje/Ontem no lugar do calendário, hoje marcado', dp0.n === 2 && /^Hoje · \d{1,2} \w{3}$/.test(dp0.txt[0]) && /^Ontem · \d{1,2} \w{3}$/.test(dp0.txt[1]) && dp0.on.join() === 'true,false' && dp0.v === hoje, JSON.stringify(dp0));
+    t(L + 'dia dos hábitos: alvos ≥ 44px e sem rolagem lateral', Math.min(...dp0.alt) >= 44 && dp0.sw <= 0, JSON.stringify(dp0.alt));
+    // escolhe ontem: valor, evento e formulário
     await p.evaluate(() => { window.__ev = []; const d = document.getElementById('h-data'); ['input', 'change'].forEach(n => d.addEventListener(n, () => window.__ev.push(n))); });
-    await p.click('.ngd-dia[data-d="' + ontem + '"]'); await p.waitForTimeout(500);
-    const pos = await p.evaluate(() => { const d = document.getElementById('h-data'); return { v: d.value, ev: window.__ev.join(), rel: d._ngd.rel.textContent, fechou: !document.querySelector('.ngd-panel'), form: document.querySelector('#form-habitos button[type=submit]').disabled }; });
-    t(L + 'calendário: escolher ontem grava o valor, dispara input/change e mostra "Ontem"', pos.v === ontem && /input/.test(pos.ev) && /change/.test(pos.ev) && pos.rel === 'Ontem' && pos.fechou && !pos.form, JSON.stringify(pos));
-    // teclado: abre, Esc fecha e devolve o foco ao botão
-    await p.focus('.ngd-btn'); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
-    const abriuTeclado = await p.evaluate(() => !!document.querySelector('.ngd-panel'));
-    await p.keyboard.press('Escape'); await p.waitForTimeout(450);
-    const fechou = await p.evaluate(() => ({ painel: !!document.querySelector('.ngd-panel'), foco: document.activeElement && document.activeElement.classList.contains('ngd-btn') }));
-    t(L + 'calendário: Enter abre, Esc fecha e devolve o foco', abriuTeclado && !fechou.painel && fechou.foco, JSON.stringify(fechou));
-    // valor gravado por código atualiza o botão
-    await p.evaluate(d => { document.getElementById('h-data').value = d; }, hoje); await p.waitForTimeout(100);
-    t(L + 'calendário: valor gravado por código atualiza o botão', await p.evaluate(() => document.getElementById('h-data')._ngd.rel.textContent) === 'Hoje');
+    await p.click('#hab-dia-seg [data-hab-dia="1"]'); await p.waitForTimeout(500);
+    const pos = await p.evaluate(() => { const d = document.getElementById('h-data'); return { v: d.value, ev: window.__ev.join(), on: [...document.querySelectorAll('#hab-dia-seg button')].map(x => x.getAttribute('aria-pressed')).join(), form: document.querySelector('#form-habitos button[type=submit]').disabled }; });
+    t(L + 'dia dos hábitos: escolher ontem grava o valor, dispara change e marca "Ontem"', pos.v === ontem && /change/.test(pos.ev) && pos.on === 'false,true' && !pos.form, JSON.stringify(pos));
+    await p.click('#hab-dia-seg [data-hab-dia="0"]'); await p.waitForTimeout(300);
+    t(L + 'dia dos hábitos: voltar para hoje', await p.evaluate(() => document.getElementById('h-data').value) === hoje);
 
     // ---- Evolução
     const ev = await p.evaluate(() => {

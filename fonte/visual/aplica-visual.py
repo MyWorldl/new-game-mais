@@ -42,8 +42,8 @@ rep('Sem dado (antes do seu cadastro ou semana ainda não chegou)</div>\n      <
     'Sem dado (antes do seu cadastro ou semana ainda não chegou)</div>\n      </div>\n      </div>\n      <div id="constancia-mes" hidden></div>\n    </div>\n')
 
 # (3) hábitos: água opcional (dentro de checkins/<iso>.hab, sem mudar o formato do backup) + grade de 12 semanas
-rep('<div class="field-row hab-um">\n          <div class="field-ic-group"><label for="h-cardio">Cárdio leve (min)</label><div class="field-ic-wrap">\n            <input type="number" step="1" min="0" max="600" id="h-cardio" placeholder="30" inputmode="numeric"></div></div>\n        </div>',
-    '<div class="field-row hab-num">\n          <div class="field-ic-group"><label for="h-cardio">Cárdio leve (min)</label><div class="field-ic-wrap">\n            <input type="number" step="1" min="0" max="600" id="h-cardio" placeholder="30" inputmode="numeric"></div></div>\n          <div class="field-ic-group"><label for="h-agua">Água (litros)</label><div class="field-ic-wrap">\n            <input type="number" step="0.25" min="0" max="10" id="h-agua" placeholder="2" inputmode="decimal"></div></div>\n        </div>')
+rep('<div class="field-row hab-um">\n          <div class="field-ic-group"><label for="h-cardio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>Cárdio (min)</label><div class="field-ic-wrap">\n            <input type="number" step="1" min="0" max="600" id="h-cardio" placeholder="30" inputmode="numeric"></div></div>\n        </div>',
+    '<div class="field-row hab-num">\n          <div class="field-ic-group"><label for="h-cardio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>Cárdio (min)</label><div class="field-ic-wrap">\n            <input type="number" step="1" min="0" max="600" id="h-cardio" placeholder="30" inputmode="numeric"></div></div>\n          <div class="field-ic-group"><label for="h-agua"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-droplet"/></svg>Água (L)</label><div class="field-ic-wrap">\n            <input type="number" step="0.25" min="0" max="10" id="h-agua" placeholder="2" inputmode="decimal"></div></div>\n        </div>')
 rep('Sono, passos e cárdio leve ajudam na recuperação.','Sono, passos e cárdio leve ajudam na recuperação; a água entra só como registro.')
 rep('const sono = rd("h-sono"), passos = rd("h-passos"), cardio = rd("h-cardio");','const sono = rd("h-sono"), passos = rd("h-passos"), cardio = rd("h-cardio"), agua = rd("h-agua");')
 rep('if(cardio != null && !(cardio >= 0 && cardio <= 600)){ habMsg("Cárdio: informe entre 0 e 600 minutos."); return; }',
@@ -136,9 +136,7 @@ rep('function renderNivel(){\n', cfgjs+'function renderNivel(){\n')
 ngsel=open(base+'/ng-select.js',encoding='utf8').read()
 rep('function renderNivel(){\n', ngsel+'function renderNivel(){\n')
 
-# ===== Calendário próprio (no lugar do seletor de data do Android/iOS) =====
-ngdate=open(base+'/ng-datepicker.js',encoding='utf8').read()
-rep('function renderNivel(){\n', ngdate+'function renderNivel(){\n')
+# (PR-27) o calendário próprio saiu: o dia dos hábitos agora é o seletor Hoje/Ontem
 
 # ===== Teclado numérico próprio (folha com teclas; só em tela de toque) =====
 ngkb=open(base+'/ng-teclado.js',encoding='utf8').read()
