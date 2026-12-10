@@ -3512,6 +3512,8 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #dieta-como .indic-item{ gap:2px; justify-content:flex-start; }
 #dieta-como .indic-item .eyebrow{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--muted); margin:0; }
 #dieta-como .indic-item b{ font:600 1.5rem/1.1 'Barlow Condensed',sans-serif; color:var(--ink); }
+#dieta-como .indic-item b{ white-space:nowrap; overflow-wrap:normal; }   /* valor + unidade numa linha só: os 3 valores ficam alinhados */
+@media (max-width:379px){ #dieta-como .indic-item b{ font-size:1.25rem; } #dieta-como .indic-item b small{ font-size:.75rem; } }
 #dieta-como .indic-item b small{ font:400 .8125rem/1 'Work Sans',system-ui,sans-serif; color:var(--muted); }
 #dieta-como .indic-item .hint{ margin:0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
 #dieta-como > .hint{ margin-block:12px 0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
