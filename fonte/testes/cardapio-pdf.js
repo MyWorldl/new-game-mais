@@ -18,7 +18,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
       const mesmaLinha = l => Math.max(...l) - Math.min(...l) <= 2;
       const dias = [...document.querySelectorAll('.cdp-day')];
       return {
-        acoes: mesmaLinha(tops('.cdp-edit-btn')) && document.querySelectorAll('.cdp-edit-btn').length === 3,
+        acoes: document.querySelectorAll('.cdp-edit-btn').length === 3 && (innerWidth < 360 || mesmaLinha(tops('.cdp-edit-sec .cdp-edit-btn'))) && document.querySelector('.cdp-edit-main').getBoundingClientRect().width >= document.querySelector('.cdp-top').getBoundingClientRect().width - 44,   // principal em linha própria; os dois atalhos lado a lado (em coluna única abaixo de 360 px)
         dias: dias.length === 7 && mesmaLinha(tops('.cdp-day')),
         diasCabem: dias.every(d => d.querySelector('b').scrollWidth <= d.clientWidth + 1),
         chips: document.querySelectorAll('.cdp-tchip').length === 4 && [...document.querySelectorAll('.cdp-tchip')].every(c => c.scrollWidth <= c.clientWidth + 1),
@@ -26,7 +26,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
         semRolagem: document.documentElement.scrollWidth <= innerWidth,
       };
     });
-    t(L + 'Trocar alimentos, Meus alimentos e Refazer formulário lado a lado', g.acoes, JSON.stringify(g));
+    t(L + '"Trocar ou escolher alimentos" em linha própria; Meus alimentos e Refazer formulário lado a lado', g.acoes, JSON.stringify(g));
     t(L + 'os 7 dias numa só linha e com o texto dentro do botão', g.dias && g.diasCabem, JSON.stringify(g));
     t(L + 'Kcal, Prot., Carb. e Gord. em blocos organizados (sem texto cortado)', g.chips, JSON.stringify(g));
     t(L + 'jeito, rotina e refeições são botões dentro de "Como você come", cada grupo com uma opção marcada', g.selects);

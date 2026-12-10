@@ -32,13 +32,13 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     const { c, p } = await abre(w, h);
     // botão ao lado dos filtros
     const btn = p.locator('[data-cdp="editar"]');
-    t(L + 'botão "Trocar alimentos" existe no card', await btn.count() === 1 && /Trocar alimentos/.test(await btn.innerText()));
+    t(L + 'botão "Trocar alimentos" existe no card', await btn.count() === 1 && /Trocar ou escolher alimentos/.test(await btn.innerText()));
     const bb = await btn.boundingBox(), fb = await p.locator('.cdp-controls').boundingBox();
     t(L + 'botão fica dentro da área dos filtros', bb && fb && bb.y >= fb.y - 1 && bb.y + bb.height <= fb.y + fb.height + 1, JSON.stringify([bb, fb]));
     t(L + 'botão fica logo abaixo dos filtros e acima dos dias, com a frase ao lado', await p.evaluate(() => { const r = document.querySelector('.cdp-cfg').getBoundingClientRect(), b = document.querySelector('[data-cdp="editar"]').getBoundingClientRect(), d = document.querySelector('.cdp-days').getBoundingClientRect(); return b.top >= r.bottom - 1 && b.bottom <= d.top + 1; }));
     t(L + '"Como você come" começa recolhido com o resumo na linha e abre mostrando os quatro filtros', await p.evaluate(() => { const g = document.querySelector('details.cdp-cfg'); const fechado = !g.open && /·/.test(g.querySelector('[data-r="cfgresumo"]').textContent); g.open = true; const lbls = [...g.querySelectorAll('.cdp-field .cdp-lbl, .cdp-multi .cdp-lbl')].map(x => x.textContent.trim()); return fechado && ['Jeito de comer', 'Rotina', 'Refeições por dia', 'Restrições'].every(n => lbls.includes(n)); }));
     t(L + 'Rotina tem 5 botões, o primeiro é "Dia tradicional"', await p.locator('[data-cdp="rotina"]').count() === 5 && /Dia tradicional/.test(await p.locator('[data-cdp="rotina"]').first().textContent()));
-    t(L + 'card começa sem trocas', /Troque qualquer alimento/.test(await p.locator('[data-r="trocasinfo"]').innerText()));
+    t(L + 'card começa sem trocas', /nenhuma troca/.test(await p.locator('[data-r="trocasinfo"]').innerText()));
 
     await p.click('.cdp-day[data-v="1"]'); await p.waitForTimeout(150);
     const baseTer = await refeicaoTxt(p, 1);

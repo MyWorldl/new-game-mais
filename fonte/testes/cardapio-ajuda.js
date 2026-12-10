@@ -10,6 +10,12 @@ module.exports.abreCardapio = async (p, opts = {}) => {
   const form = p.locator('[data-form="salvar"]');
   if (await form.count()) { await form.click(); await p.waitForTimeout(900); }
 };
+// "Meus alimentos" e "Refazer formulário" ficam dentro de "Ajustar cardápio" (nasce recolhido): abre e espera o botão aparecer.
+module.exports.abreAjustar = async (p) => {
+  await p.waitForSelector('details.cdp-cfg', { state: 'attached' });
+  await p.evaluate(() => { const g = document.querySelector('details.cdp-cfg'); if (g) g.open = true; });
+  await p.waitForTimeout(250);
+};
 module.exports.escolhe = async (p, rot, v) => {
   if (rot === 'dia') { await p.click('[data-cdp="dia"][data-v="' + v + '"]'); return; }
   await p.evaluate(() => { const g = document.querySelector('details.cdp-cfg'); if (g) g.open = true; });   // "Como você come" nasce recolhido

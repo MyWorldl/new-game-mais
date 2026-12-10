@@ -5246,8 +5246,7 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .cdp-day[data-hoje="1"].on{ box-shadow:inset 0 -3px 0 var(--accent-fg, var(--accent)), 0 10px 20px -14px var(--accent); }
 /* DCA-02: a rolagem até um botão/foco não pode parar atrás do seletor de dias fixo (WCAG 2.4.11) */
 html[data-aba="dieta"]{ scroll-padding-top:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 12px + 76px); }
-.cdp-days{ position:sticky; inset-block-start:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 6px); z-index:6; padding-block:6px; margin-block:-6px 0;
-  background:color-mix(in srgb, var(--surface) 97%, transparent); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.cdp-days{ position:relative; }   /* PR-34: o seletor de dias fixo agora é a .cdp-daybar */
 
 /* HOJ-17 (ng-modular-111): cápsulas da semana tocáveis + painel do dia */
 .week-progress .dots button.dot{ font:inherit; cursor:pointer; min-block-size:max(52px, var(--touch-min,44px)); -webkit-tap-highlight-color:transparent; }
@@ -6401,3 +6400,116 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 :root[data-modo="claro"] #dieta-proteina, :root[data-theme="light"] #dieta-proteina{ background:#e8f1fb; border-color:#9cc3ea; color:#12406f; }
 :root[data-modo="claro"] #dieta-proteina > summary, :root[data-modo="claro"] #dieta-proteina .dtl-txt, :root[data-theme="light"] #dieta-proteina > summary, :root[data-theme="light"] #dieta-proteina .dtl-txt{ color:#12406f; }
 :root[data-modo="claro"] #dieta-proteina > summary svg, :root[data-theme="light"] #dieta-proteina > summary svg{ color:#1f57a8; }
+
+/* ===== PR-34 · Dieta › Cardápio (parte 1) igual ao protótipo (Dieta.dc.html): cartão "Cardápio da semana", Ajustar cardápio, barra de dias e cartão do dia ===== */
+#cardapio-card{ --mc-p:var(--s-blue); --mc-c:var(--s-yellow); --mc-g:var(--s-magenta); }
+:root:not([data-modo="claro"]):not([data-theme="light"]) #cardapio-card{ --mc-p:#5aa9ff; --mc-c:#e0a53a; --mc-g:#f472b6; }
+#cardapio-card.cdp-pronto{ padding:0; border:0; border-radius:0; background:none; box-shadow:none; }
+#cardapio-card.cdp-pronto > .card-head{ display:none; }
+#cardapio-card.cdp-pronto > #cardapio-body{ display:flex; flex-direction:column; gap:16px; }
+/* cartão do topo */
+#cardapio-card .cdp-top{ display:flex; flex-direction:column; gap:16px; padding:20px; border-radius:22px; border-color:var(--line-strong); }
+.cdp-top-head{ display:flex; flex-direction:column; gap:4px; }
+.cdp-top-head h2, .cdp-daycard .cdp-dn{ display:flex; align-items:center; gap:10px; margin:0; font:600 1rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; color:var(--ink); }
+.cdp-top-head h2::before, .cdp-daycard .cdp-dn::before{ content:""; flex:none; inline-size:3px; block-size:16px; border-radius:2px; background:var(--accent); }
+.cdp-top .cdp-sub{ margin:0; font:400 .8125rem/1.5 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+.cdp-top .cdp-controls.cdp-controls{ display:flex; flex-direction:column; align-items:stretch; gap:16px; }
+/* Ajustar cardápio: acordeão liso, sem caixa */
+.cdp-top .cdp-cfg{ border:0; border-radius:0; background:none; min-inline-size:0; }
+.cdp-top .cdp-controls > *{ min-inline-size:0; }
+.cdp-top .cdp-cfg > summary{ min-inline-size:0; }
+.cdp-top .cdp-cfg > summary{ min-block-size:52px; padding:0; gap:10px; font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; }
+.cdp-top .cdp-cfg > summary::after{ content:none; }
+.cdp-top .cdp-cfg > summary .cdp-lbl{ flex:none; white-space:nowrap; font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--ink-soft); }
+.cdp-top .cdp-cfg-val{ margin-inline-start:auto; min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:500 .8125rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+.cdp-cfg-chev{ display:inline-flex; flex:none; color:var(--muted); transition:transform .22s ease; }
+.cdp-cfg-chev svg{ inline-size:18px; block-size:18px; }
+.cdp-top .cdp-cfg:not([open]) > summary .cdp-cfg-chev{ margin-inline-start:0; }
+.cdp-top .cdp-cfg[open] > summary > .cdp-cfg-chev{ transform:rotate(180deg); margin-inline-start:auto; }
+.cdp-top .cdp-cfg[open] .cdp-cfg-val{ display:none; }
+.cdp-top .cdp-cfg-body{ display:flex; flex-direction:column; gap:16px; padding:14px 0 0; }
+.cdp-top .cdp-field{ display:flex; flex-direction:column; gap:8px; }
+.cdp-top .cdp-field > .cdp-lbl{ font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink-soft); }
+.cdp-top .cdp-note{ margin:0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+/* jeito de comer e rotina: cartões em 2 colunas com emoji e marca de selecionado */
+.cdp-pills-jeito, .cdp-pills-rotina{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.cdp-pills-jeito .cdp-pill, .cdp-pills-rotina .cdp-pill{ position:relative; display:flex; align-items:center; justify-content:flex-start; gap:8px; min-block-size:52px; padding:6px 26px 6px 10px; border-radius:12px; border:1px solid var(--line-strong); background:var(--bg); color:var(--ink); font:600 .8125rem/1.25 'Work Sans',system-ui,sans-serif; text-align:start; box-shadow:none; }
+.cdp-pills-jeito .cdp-pill:last-child:nth-child(odd), .cdp-pills-rotina .cdp-pill:last-child:nth-child(odd){ grid-column:1 / -1; }
+.cdp-pill .cdp-em{ flex:none; inline-size:22px; font-size:1.1875rem; line-height:1; text-align:center; }
+.cdp-pill .cdp-pt{ min-inline-size:0; overflow-wrap:break-word; hyphens:manual; }
+.cdp-pills-jeito .cdp-pill.on, .cdp-pills-jeito .cdp-pill[aria-pressed="true"], .cdp-pills-rotina .cdp-pill.on, .cdp-pills-rotina .cdp-pill[aria-pressed="true"]{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--bg)); color:var(--ink); }
+.cdp-pills-jeito .cdp-pill[aria-pressed="true"]::after, .cdp-pills-rotina .cdp-pill[aria-pressed="true"]::after{ content:""; position:absolute; inset-inline-end:11px; inset-block-start:50%; inline-size:6px; block-size:11px; border:solid var(--accent-fg,var(--accent)); border-width:0 2px 2px 0; transform:translateY(-62%) rotate(45deg); }
+/* refeições por dia: segmento de 4 botões */
+.cdp-pills-nref{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; padding:3px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface-2); }
+.cdp-pills-nref .cdp-pill{ min-block-size:44px; padding:0; border:0; border-radius:9px; background:none; color:var(--ink-soft); font:600 1.25rem/1 'Barlow Condensed',sans-serif; box-shadow:none; }
+.cdp-pills-nref .cdp-pill.on, .cdp-pills-nref .cdp-pill[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink,#06080a); }
+/* restrições */
+.cdp-top .cdp-multi{ border:1px solid var(--line-strong); border-radius:12px; background:var(--bg); }
+.cdp-top .cdp-multi > summary{ list-style:none; display:flex; align-items:center; gap:8px; min-block-size:44px; padding:0 14px; cursor:pointer; }
+.cdp-top .cdp-multi > summary::-webkit-details-marker{ display:none; }
+.cdp-top .cdp-multi > summary::after{ content:none; }
+.cdp-top .cdp-multi > summary .cdp-lbl{ font:600 .875rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink); text-transform:none; letter-spacing:0; }
+.cdp-top .cdp-multi-val{ margin-inline-start:auto; font:400 .8125rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.cdp-top .cdp-multi[open] > summary > .cdp-cfg-chev{ transform:rotate(180deg); }
+.cdp-top .cdp-multi .cdp-chk-list{ padding:0 14px 12px; }
+/* botão principal e atalhos */
+.cdp-top .cdp-edit-main{ inline-size:100%; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; min-block-size:48px; padding:0 14px; border:1px solid var(--line-strong); border-radius:12px; background:var(--bg); color:var(--ink); font:500 .8125rem/1.2 'Work Sans',system-ui,sans-serif; box-shadow:none; }
+.cdp-top .cdp-edit-main svg{ inline-size:18px; block-size:18px; color:var(--ink); }
+.cdp-top .cdp-edit-sec{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.cdp-top .cdp-edit-sec .cdp-edit-btn{ flex-direction:row; min-block-size:44px; padding:0 10px; font:500 .8125rem/1.2 'Work Sans',system-ui,sans-serif; border-radius:12px; gap:8px; }
+.cdp-top .cdp-edit-sec .cdp-edit-btn svg{ inline-size:16px; block-size:16px; color:var(--muted); }
+.cdp-top .cdp-hint{ margin:-4px 0 0; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+/* barra de dias */
+.cdp-daybar{ position:sticky; inset-block-start:calc(var(--tb-h, 0px) + var(--sn-h, 0px) + 6px); z-index:6; padding-block:8px; margin-block:-8px; background:color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.cdp-daybar .cdp-days.cdp-days{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.cdp-daybar .cdp-day{ position:relative; min-block-size:56px; padding:0; gap:2px; border-radius:12px; border:1px solid var(--line-strong); background:var(--bg); color:var(--ink-soft); overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:none; transform:none; }
+.cdp-daybar .cdp-day b{ font:700 .9375rem/1.2 'Barlow Condensed',sans-serif; letter-spacing:.02em; color:var(--ink); }
+.cdp-daybar .cdp-day small{ position:static; inline-size:auto; block-size:auto; overflow:visible; clip-path:none; font:400 .75rem/1.1 'Work Sans',system-ui,sans-serif; color:var(--ink); white-space:nowrap; }
+.cdp-daybar .cdp-day[data-treino="0"] small{ color:var(--muted); }
+.cdp-daybar .cdp-day::after{ content:none; }
+.cdp-daybar .cdp-day[data-hoje="1"]::after{ content:""; position:absolute; inset-block-start:6px; inset-inline-end:6px; inline-size:6px; block-size:6px; border:0; border-radius:50%; background:var(--accent-fg,var(--accent)); }
+.cdp-daybar .cdp-day[data-hoje="1"], .cdp-daybar .cdp-day[data-hoje="1"].on{ box-shadow:none; }
+.cdp-daybar .cdp-day.on, .cdp-daybar .cdp-day[aria-pressed="true"]{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--bg)); box-shadow:0 10px 26px -14px var(--accent); transform:none; }
+.cdp-daybar .cdp-day.on b{ color:var(--ink); }
+/* cartão do dia */
+#cardapio-card .cdp-daycard{ display:flex; flex-direction:column; gap:16px; padding:20px; border-radius:18px; }
+.cdp-daycard .cdp-total{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 10px; margin:0; }
+.cdp-daycard .cdp-dh{ grid-column:1 / -1; display:flex; align-items:baseline; justify-content:space-between; gap:6px 12px; margin-block-end:4px; font:inherit; color:inherit; }
+.cdp-dchip{ display:inline-flex; align-items:center; align-self:flex-start; min-block-size:28px; padding:0 10px; border-radius:999px; border:1px solid var(--line-strong); font:600 .75rem/1 'Work Sans',system-ui,sans-serif; white-space:nowrap; }
+.cdp-dchip.treino{ border-color:#1f5c45; color:#7fe6b4; }
+.cdp-dchip.folga{ color:var(--ink-soft); }
+/* quilocalorias do dia: número grande, meta ao lado e barra */
+.cdp-daycard .cdp-tchip{ display:flex; flex-direction:column; gap:2px; padding:0; border:0; border-radius:0; background:none; }
+.cdp-daycard .cdp-tchip.warn{ background:none; }
+.cdp-daycard .cdp-tchip b{ display:flex; align-items:center; gap:5px; font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--muted); }
+.cdp-daycard .cdp-tchip b .da-sw{ margin:0; inline-size:10px; block-size:10px; }
+.cdp-daycard .cdp-tchip strong{ font:600 1.375rem/1.1 'Barlow Condensed',sans-serif; color:var(--ink); }
+.cdp-daycard .cdp-tchip strong small{ font:inherit; margin-inline-start:4px; color:inherit; }
+.cdp-daycard .cdp-tchip i{ min-block-size:0; font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.cdp-daycard .cdp-tchip .cdp-tbar-f{ block-size:4px; margin-block-start:4px; background:var(--line); }
+.cdp-daycard .cdp-m-p .da-sw{ background:var(--mc-p); } .cdp-daycard .cdp-m-c .da-sw{ background:var(--mc-c); } .cdp-daycard .cdp-m-g .da-sw{ background:var(--mc-g); }
+.cdp-daycard .cdp-m-p .cdp-tbar-f::before, .cdp-daycard .cdp-m-p.warn .cdp-tbar-f::before{ background:var(--mc-p); }
+.cdp-daycard .cdp-m-c .cdp-tbar-f::before{ background:var(--mc-c); }
+.cdp-daycard .cdp-m-g .cdp-tbar-f::before{ background:var(--mc-g); }
+.cdp-daycard .cdp-kcal{ grid-column:1 / -1; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:baseline; gap:2px 12px; }
+.cdp-daycard .cdp-kcal b{ display:none; }
+.cdp-daycard .cdp-kcal strong{ font:800 2.5rem/1 'Big Shoulders Display','Barlow Condensed',sans-serif; letter-spacing:-.005em; }
+.cdp-daycard .cdp-kcal strong::after{ content:" kcal"; font:800 1.125rem/1 'Big Shoulders Display','Barlow Condensed',sans-serif; color:var(--muted); }
+.cdp-daycard .cdp-kcal i{ align-self:center; }
+.cdp-daycard .cdp-kcal .cdp-tbar-f{ grid-column:1 / -1; block-size:8px; margin-block-start:8px; background:var(--line); }
+.cdp-daycard .cdp-kcal .cdp-tbar-f::before{ background:var(--accent); }
+.cdp-daycard .cdp-kcal.warn .cdp-tbar-f::before{ background:var(--accent); }
+@media (prefers-reduced-motion: reduce){ .cdp-cfg-chev{ transition:none; } }
+#cardapio-proteina{ margin:0; border-radius:18px; border:1px solid #1d4a7a; background:#0b1620; color:#cfe4ff; }
+#cardapio-proteina > summary{ min-block-size:52px; padding:0 14px; gap:10px; font:600 .875rem/1.2 'Work Sans',system-ui,sans-serif; color:#cfe4ff; }
+#cardapio-proteina > summary svg{ color:#8cc4ff; inline-size:18px; block-size:18px; }
+#cardapio-proteina .dtl-txt{ margin:0; padding:0 14px 14px 42px; font:400 .8125rem/1.5 'Work Sans',system-ui,sans-serif; color:#cfe4ff; }
+:root[data-modo="claro"] #cardapio-proteina, :root[data-theme="light"] #cardapio-proteina{ background:#e8f1fb; border-color:#9cc3ea; color:#12406f; }
+:root[data-modo="claro"] #cardapio-proteina > summary, :root[data-modo="claro"] #cardapio-proteina .dtl-txt, :root[data-theme="light"] #cardapio-proteina > summary, :root[data-theme="light"] #cardapio-proteina .dtl-txt{ color:#12406f; }
+:root[data-modo="claro"] #cardapio-proteina > summary svg, :root[data-theme="light"] #cardapio-proteina > summary svg{ color:#1f57a8; }
+@media (max-width:359px){
+  .cdp-pills-jeito, .cdp-pills-rotina{ grid-template-columns:minmax(0,1fr); }
+  .cdp-top .cdp-edit-sec{ grid-template-columns:minmax(0,1fr); }
+  .cdp-daycard .cdp-total{ grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); column-gap:8px; }   /* "Carboidrato" é o rótulo mais largo */
+}
+:root[data-modo="claro"] .cdp-dchip.treino, :root[data-theme="light"] .cdp-dchip.treino{ color:#0a6b36; border-color:#8fd3ae; }

@@ -16,7 +16,7 @@ const axeSrc = process.env.SP && fs.existsSync(process.env.SP + '/axe/node_modul
     await p.waitForSelector('.cdp-cfg', { timeout: 20000 });
     const est = () => p.evaluate(() => { const g = document.querySelector('details.cdp-cfg'); return { aberto: g.open, resumo: g.querySelector('[data-r="cfgresumo"]').textContent, vis: getComputedStyle(g.querySelector('[data-r="cfgresumo"]')).display !== 'none' }; });
     const e0 = await est();
-    t(L + 'começa recolhido, com o resumo "jeito · rotina · refeições" na linha', !e0.aberto && e0.vis && /^.+ · .+ · \d refeições$/.test(e0.resumo), JSON.stringify(e0));
+    t(L + 'começa recolhido, com o resumo "jeito · rotina" na linha', !e0.aberto && e0.vis && /^.+ · .+$/.test(e0.resumo) && !/refeiç/.test(e0.resumo), JSON.stringify(e0));
     const altura = await p.evaluate(() => Math.round(document.querySelector('.cdp-cfg').getBoundingClientRect().height));
     t(L + 'recolhido ocupa uma linha (≤ 72 px)', altura <= 72, altura + ' px');
     await p.click('.cdp-cfg > summary'); await p.waitForTimeout(300);

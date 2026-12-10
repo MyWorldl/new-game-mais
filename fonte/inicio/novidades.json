@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-134",
+    "data": "10/12/2026",
+    "titulo": "Dieta: topo do Cardápio igual ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O Cardápio ganhou o cartão Cardápio da semana do protótipo, com o acordeão Ajustar cardápio (resumo na linha e seta), jeito de comer e rotina em cartões com emoji, refeições por dia em segmento 3, 4, 5, 6 e o botão Trocar ou escolher alimentos em linha própria."
+      },
+      {
+        "t": "melhoria",
+        "x": "A barra de dias ficou como no protótipo: sete botões com treino ou folga escritos, ponto no dia de hoje, dia ativo em destaque, e continua fixa ao rolar. O cartão do dia mostra o nome por extenso, o tipo de dia, as kcal em número grande com a meta do dia e Proteína, Carboidrato e Gordura em azul, âmbar e rosa."
+      },
+      {
+        "t": "melhoria",
+        "x": "O aviso Como distribuir a proteína no dia agora também aparece no topo da aba Cardápio. Meus alimentos e Refazer formulário continuam disponíveis, dentro de Ajustar cardápio."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-133",
     "data": "10/12/2026",
     "titulo": "Dieta: aba Metas igual ao protótipo",
