@@ -6124,3 +6124,47 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 @media (max-width:420px){ #humor-seg > button{ white-space:normal; min-inline-size:0; overflow-wrap:anywhere; line-height:1.15; } }
 /* PR-25: o título do cartão de peso (dentro de "Ver mais") encolhe e quebra linha em vez de empurrar a página para o lado quando a fonte está a 200 % */
 #cc-peso > .card-head h2{ flex:0 1 auto; min-inline-size:0; }
+
+/* ===== PR-26 · Corpo · cartão Registrar (aba Medição) igual ao protótipo (Corpo.dc.html) ===== */
+#registrar-card{ display:flex; flex-direction:column; gap:14px; }
+#registrar-card > .card-head{ margin:0; align-items:center; }
+#registrar-card .reg-ultima{ margin-inline-start:auto; font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--muted); }
+#registrar-card .reg-ultima[hidden]{ display:none; }
+#registrar-card .reg-seg{ margin:0; padding:3px; gap:2px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface-2); }
+#registrar-card .reg-seg > button{ min-block-size:44px; padding:0 6px; border-radius:9px; font:600 .8125rem/1.1 'Work Sans',system-ui,sans-serif; letter-spacing:0; }
+#registrar-card .reg-seg > button.active, #registrar-card .reg-seg > button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink,#06080a); border-color:transparent; box-shadow:none; }
+#registrar-card .reg-seg .hab-opt{ display:none; }
+#reg-medicao{ display:flex; flex-direction:column; gap:14px; }
+#reg-medicao[hidden]{ display:none; }
+#med-ultimo{ display:flex; flex-direction:column; gap:14px; margin:0; padding:0; border:0; background:none; }
+#med-ultimo[hidden]{ display:none; }
+#med-ultimo .mu-top{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+#med-ultimo .mu-big{ display:inline-flex; align-items:baseline; gap:6px; font-family:'Big Shoulders Display','Barlow Condensed',sans-serif; font-weight:800; letter-spacing:-.005em; }
+#med-ultimo .mu-big b{ font-size:2.75rem; line-height:1; font-weight:800; font-variant-numeric:tabular-nums; }
+#med-ultimo .mu-big i{ font-style:normal; font-size:1.375rem; line-height:1; color:var(--muted); }
+#med-ultimo .mu-chip{ display:inline-flex; align-items:center; min-block-size:28px; padding:0 10px; border:1px solid var(--line-strong); border-radius:999px; font:600 .75rem/1 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); white-space:nowrap; }
+#med-ultimo .mu-meta{ appearance:none; display:flex; align-items:center; gap:10px; inline-size:100%; min-block-size:44px; padding:8px 12px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface-2); color:var(--ink); font:500 .8125rem/1.4 'Work Sans',system-ui,sans-serif; text-align:start; cursor:pointer; }
+#med-ultimo .mu-meta > span{ flex:1 1 auto; min-inline-size:0; }
+#med-ultimo .mu-meta b{ color:var(--accent-fg,var(--accent)); font-weight:600; }
+#med-ultimo .mu-meta .ic{ flex:none; inline-size:16px; block-size:16px; }
+#med-ultimo .mu-seta{ flex:none; inline-size:14px; block-size:14px; color:var(--muted); }
+#med-ultimo .mu-meta:focus-visible{ outline:2px solid var(--focus,var(--accent)); outline-offset:2px; }
+@media (hover:hover){ #med-ultimo .mu-meta:hover{ border-color:var(--accent); } }
+#med-ultimo .mu-media{ margin:0; font-size:.75rem; line-height:1.45; color:var(--muted); }
+#reg-medicao .atalho-medidas{ margin:0; padding:10px 12px; gap:10px; border:1px solid #1d4a7a; border-radius:12px; background:#0b1620; color:#cfe4ff; font-size:.8125rem; line-height:1.5; }
+#reg-medicao .atalho-medidas[hidden]{ display:none; }
+#reg-medicao .atalho-medidas svg{ flex:none; inline-size:18px; block-size:18px; }
+#reg-medicao .atalho-medidas strong{ color:inherit; }
+#reg-medicao .como-medir{ margin:0; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb, var(--bg) 70%, #000); }
+#reg-medicao .como-medir > summary{ min-block-size:44px; padding:0 14px; display:flex; align-items:center; font:600 .875rem/1.2 'Work Sans',system-ui,sans-serif; cursor:pointer; }
+#form-medicao{ display:flex; flex-direction:column; gap:14px; }
+#form-medicao .field-row{ gap:14px 12px; }
+@media (max-width:379.98px){ #form-medicao .field-row{ grid-template-columns:minmax(0,1fr); } }   /* 320-379 px: um campo por linha, para o número não ficar espremido entre o − e o + */
+#form-medicao label{ font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink-soft); gap:6px; }
+#form-medicao .field-ic-group .stp{ margin:0; border-radius:12px; padding:0 3px; background:var(--surface-2); border:1px solid var(--line-strong); min-block-size:48px; }
+#form-medicao .stp-b{ inline-size:44px; min-block-size:44px; border:0 !important; border-radius:9px; background:transparent; color:var(--ink-soft); }
+#form-medicao .stp > input{ box-shadow:none !important; font:600 1.25rem/1 'Barlow Condensed',sans-serif; min-block-size:44px; }
+#form-medicao .med-opc{ margin:0; font-size:.75rem; line-height:1.45; color:var(--muted); }
+#form-medicao button[type="submit"]{ min-block-size:48px; border-radius:12px; font:700 .9375rem/1 'Work Sans',system-ui,sans-serif; box-shadow:none; }
+#reg-medicao .como-medir > summary{ color:var(--ink); }
+#form-medicao .med-nota input{ font-size:.875rem; min-block-size:44px; }

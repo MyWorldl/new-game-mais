@@ -11279,7 +11279,8 @@ function stepperiza(raiz, lista){
       b.addEventListener("click", ()=>{
         const min = op && op.min != null ? op.min : inp.min !== "" ? Number(inp.min) : -Infinity, max = op && op.max != null ? op.max : inp.max !== "" ? Number(inp.max) : Infinity;
         const lido = op && op.metros ? normalizarAlturaCm(inp.value).cm / 100 : Number(String(inp.value).replace(",", "."));
-        const atual = inp.value === "" ? (sinal === "+" ? (isFinite(min) ? min - passo : 0) : (isFinite(max) ? max + passo : 0)) : lido;
+        const semente = inp.value === "" && op && op.inicial ? op.inicial() : null;
+        const atual = inp.value === "" ? (semente != null ? semente : sinal === "+" ? (isFinite(min) ? min - passo : 0) : (isFinite(max) ? max + passo : 0)) : lido;
         const prox = Math.min(max, Math.max(min, atual + (sinal === "+" ? passo : -passo)));
         inp.value = op && op.metros ? prox.toFixed(2).replace(".", ",") : prox.toFixed(casas); playSound("tick");
         inp.dispatchEvent(new Event("input", {bubbles:true})); inp.dispatchEvent(new Event("change", {bubbles:true}));
@@ -11647,26 +11648,36 @@ function renderMedResumo(linhas){
   box.hidden = !html;
 }
 /* PR-7 (COR-03): no cartão Registrar, o último peso com a variação, a média dos últimos 7 dias e a meta de peso (com atalho para editar no Perfil). */
+const MES_CURTO = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function diaMesCurto(iso){ const [, m, d] = iso.split("-"); return Number(d)+" "+MES_CURTO[Number(m)-1]; }
 function renderMedUltimo(){
-  const el = document.getElementById("med-ultimo");
+  const el = document.getElementById("med-ultimo"), cab = document.getElementById("reg-ultima");
   if(!el) return;
   const arr = sortedMedicoes().filter(m=> m.pesoKg != null && isFinite(m.pesoKg));
-  if(!arr.length){ el.hidden = true; el.innerHTML = ""; return; }
+  if(!arr.length){ el.hidden = true; el.innerHTML = ""; if(cab){ cab.hidden = true; cab.textContent = ""; } return; }
   const ult = arr[arr.length-1], ant = arr.length > 1 ? arr[arr.length-2] : null;
+  if(cab){
+    const q = cargaQuando(ult.iso);
+    cab.textContent = q === "hoje" ? "Última: hoje" : "Última: "+diaMesCurto(ult.iso)+(/^(ontem|há )/.test(q) ? " · "+q : "");
+    cab.hidden = false;
+  }
   const d = ant ? ult.pesoKg - ant.pesoKg : null;
-  const varTxt = d == null ? "" : (Math.abs(d) < 0.05 ? ' <span class="hist-delta flat">igual a '+fmtDateBR(ant.iso)+'</span>' : ' <span class="hist-delta '+(d<0?'down':'up')+'">'+(d<0?'▼':'▲')+num(Math.abs(d),1)+' kg desde '+fmtDateBR(ant.iso)+'</span>');
+  const chip = d == null ? "" : (Math.abs(d) < 0.05 ? '<span class="mu-chip flat">igual a '+diaMesCurto(ant.iso)+'</span>' : '<span class="mu-chip '+(d<0?'down':'up')+'">'+(d<0?'▼':'▲')+' '+num(Math.abs(d),1)+' kg desde '+diaMesCurto(ant.iso)+'</span>');
   const corte = addDaysISO(todayISO(), -6);
   const sem = arr.filter(m=> m.iso >= corte);
-  const mediaTxt = sem.length >= 2 ? '<div class="mu-lin">Média dos últimos 7 dias: <b>'+num(sem.reduce((t,m)=> t+m.pesoKg, 0)/sem.length, 1)+' kg</b> <span class="mu-n">('+sem.length+' medições)</span></div>' : '';
+  const media = sem.length >= 2 ? '<p class="hint mu-media">Média da semana: '+num(sem.reduce((t,m)=> t+m.pesoKg, 0)/sem.length, 1)+' kg, em '+sem.length+' medições nos últimos 7 dias.</p>' : '';
   const meta = state.perfil && state.perfil.pesoMetaKg > 0 ? Number(state.perfil.pesoMetaKg) : null;
   const falta = meta != null ? Math.abs(ult.pesoKg - meta) : null;
+  const seta = '<svg class="mu-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const metaTxt = meta != null
-    ? '<div class="mu-lin mu-meta">'+ic("target")+'<span>Meta: <b>'+num(meta,1)+' kg</b>'+(falta != null && falta >= 0.05 ? ' · faltam '+num(falta,1)+' kg' : ' · meta atingida')+'</span> <button type="button" class="link-btn" data-med-meta>editar</button></div>'
-    : '<div class="mu-lin mu-meta">'+ic("target")+'<span>Sem meta de peso.</span> <button type="button" class="link-btn" data-med-meta>Definir meta</button></div>';
-  el.innerHTML = '<div class="mu-lin">Último peso: <b>'+num(ult.pesoKg,1)+' kg</b> em '+fmtDateBR(ult.iso)+varTxt+'</div>'+mediaTxt+metaTxt;
+    ? '<button type="button" class="mu-meta" data-med-meta aria-label="Editar a meta de peso">'+ic("target")+'<span>Meta '+num(meta,1)+' kg'+(falta != null && falta >= 0.05 ? ' · faltam '+num(falta,1)+' kg' : ' · meta atingida')+'</span>'+seta+'</button>'
+    : '<button type="button" class="mu-meta" data-med-meta>'+ic("target")+'<span>Sem meta de peso. <b>Definir meta</b></span>'+seta+'</button>';
+  el.innerHTML = '<div class="mu-top"><span class="mu-big"><b>'+num(ult.pesoKg,1)+'</b><i>kg</i></span>'+chip+'</div>'+metaTxt+media;
   el.hidden = false;
 }
 document.getElementById("med-ultimo").addEventListener("click", (ev)=>{ if(ev.target.closest("[data-med-meta]")) openPerfilEditor(); });
+/* PR-26 (Corpo · Registrar): os quatro campos da medição ganham − e +; o primeiro toque parte da última medição registrada */
+stepperiza(document.getElementById("form-medicao"), [["m-peso",0.1,"peso (kg)",{inicial:()=> (latestMedicao()||{}).pesoKg}],["m-cintura",0.5,"cintura (cm)",{inicial:()=> (latestMedicao()||{}).cinturaCm}],["m-quadril",0.5,"quadril (cm)",{inicial:()=> (latestMedicao()||{}).quadrilCm}],["m-pescoco",0.5,"pescoço (cm)",{inicial:()=> (latestMedicao()||{}).pescocoCm}]]);
 
 function renderTabelaMedicoes(){
   const tbody = document.querySelector("#tabela-medicoes tbody");
