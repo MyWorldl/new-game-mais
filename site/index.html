@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.4af539134f.css">
+<link rel="stylesheet" href="app.c76e38678f.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -499,28 +499,29 @@
 
     <div class="two-col">
       <div class="card" id="registrar-card">
-        <div class="card-head"><h2>Registrar</h2></div>
+        <div class="card-head"><h2>Registrar</h2><span class="hint reg-ultima" id="reg-ultima" hidden></span></div>
         <div class="seg seg-slide reg-seg" id="reg-seg" role="group" aria-label="O que registrar">
           <button type="button" data-reg="medicao" class="active" aria-pressed="true">Medição</button>
           <button type="button" data-reg="habitos" aria-pressed="false">Hábitos <span class="hab-opt">opcional</span></button>
         </div>
         <div class="reg-pane" id="reg-medicao" data-reg-pane="medicao">
+        <div class="med-ultimo" id="med-ultimo" hidden></div>
         <div class="callout atalho-medidas" id="medidas-atalho" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div><strong>Falta pouco para liberar RCQ e % de gordura.</strong> Cintura, quadril e pescoço são opcionais e você pode medir quando quiser. <button type="button" class="link-btn" id="btn-medidas-agora">Medir agora</button></div></div>
         <details class="como-medir" id="como-medir"><summary>Como medir, passo a passo</summary><div id="como-medir-body"></div></details>
-        <div class="med-ultimo" id="med-ultimo" hidden></div>
         <form id="form-medicao" class="grid u-gap10" novalidate>
           <div class="field-row">
             <div class="field-ic-group"><label for="m-peso">Peso (kg)</label><div class="field-ic-wrap">
               <input type="number" step="0.1" min="20" max="400" id="m-peso" placeholder="0,0" inputmode="decimal" required></div></div>
-            <div class="field-ic-group"><label for="m-cintura">Cintura (cm) <span class="opt-tag">opcional</span></label><div class="field-ic-wrap">
+            <div class="field-ic-group"><label for="m-cintura">Cintura (cm)</label><div class="field-ic-wrap">
               <input type="number" step="0.1" min="30" max="250" id="m-cintura" placeholder="0,0" inputmode="decimal"></div></div>
           </div>
           <div class="field-row">
-            <div class="field-ic-group"><label for="m-quadril">Quadril (cm) <span class="opt-tag">opcional</span></label><div class="field-ic-wrap">
+            <div class="field-ic-group"><label for="m-quadril">Quadril (cm)</label><div class="field-ic-wrap">
               <input type="number" step="0.1" min="30" max="250" id="m-quadril" placeholder="0,0" inputmode="decimal"></div></div>
-            <div class="field-ic-group"><label for="m-pescoco">Pescoço (cm) <span class="opt-tag">opcional</span></label><div class="field-ic-wrap">
+            <div class="field-ic-group"><label for="m-pescoco">Pescoço (cm)</label><div class="field-ic-wrap">
               <input type="number" step="0.1" min="15" max="100" id="m-pescoco" placeholder="0,0" inputmode="decimal"></div></div>
           </div>
+          <p class="hint med-opc">Cintura, quadril e pescoço são opcionais. Com cintura e pescoço, o app estima o % de gordura.</p>
           <div class="field-ic-group med-nota"><label for="m-nota">Observação <span class="opt-tag">opcional</span></label><div class="field-ic-wrap">
             <input type="text" id="m-nota" maxlength="140" placeholder="Ex.: em jejum, depois do treino" autocomplete="off" enterkeyhint="done"></div></div>
           <div class="med-aviso" id="medicao-aviso" role="alert" hidden></div>
@@ -1147,6 +1148,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.728d7e3c72.js"></script>
+<script defer src="app.e1f0737963.js"></script>
 
 </body></html>

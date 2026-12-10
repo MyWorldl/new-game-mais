@@ -30,9 +30,9 @@ async function mk(b, w, meta, medicoes) {
     // com meta: 3 medições na semana (82,4 hoje; 83,0 há 2 dias; 82,6 há 4 dias) e uma antiga
     const { c, p } = await mk(b, w, 80, [[dia(0), 82.4], [dia(2), 83.0], [dia(4), 82.6], [dia(20), 85]]);
     const r = await p.evaluate(() => { const e = document.getElementById('med-ultimo'); return { vis: !e.hidden && e.offsetParent !== null, txt: e.innerText.replace(/\s+/g, ' ').trim(), esc: document.documentElement.scrollWidth <= innerWidth, btn: !!e.querySelector('[data-med-meta]') }; });
-    t(L + 'último peso com variação desde a medição anterior', r.vis && /Último peso: 82,4 kg/.test(r.txt) && /▼0,6 kg desde/.test(r.txt), r.txt);
-    t(L + 'média dos últimos 7 dias (3 medições = 82,7 kg)', /Média dos últimos 7 dias: 82,7 kg \(3 medições\)/.test(r.txt), r.txt);
-    t(L + 'meta de peso com quanto falta e atalho para editar', /Meta: 80,0 kg · faltam 2,4 kg/.test(r.txt) && r.btn, r.txt);
+    t(L + 'peso grande (Big Shoulders 44 px) com a variação em pílula desde a medição anterior', r.vis && /^82,4 kg ▼ 0,6 kg desde \d+ \w{3}/.test(r.txt), r.txt);
+    t(L + 'média dos últimos 7 dias (3 medições = 82,7 kg)', /Média da semana: 82,7 kg, em 3 medições nos últimos 7 dias\./.test(r.txt), r.txt);
+    t(L + 'meta de peso com quanto falta e atalho para editar', /Meta 80,0 kg · faltam 2,4 kg/.test(r.txt) && r.btn, r.txt);
     t(L + 'sem rolagem horizontal', r.esc);
     const alvo = await p.evaluate(() => { const r = document.querySelector('#med-ultimo [data-med-meta]').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
     t(L + 'o atalho "editar" tem alvo de toque de ao menos 44 px de altura', alvo.h >= 44, JSON.stringify(alvo));

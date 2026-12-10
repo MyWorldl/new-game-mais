@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-126",
+    "data": "09/12/2026",
+    "titulo": "Corpo: cartão Registrar idêntico ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O cartão Registrar da aba Corpo ganhou o desenho do protótipo: \"Última: 9 nov · há 2 dias\" no topo, seletor Medição/Hábitos sólido, peso grande com a variação em pílula e a linha da meta com seta."
+      },
+      {
+        "t": "novo",
+        "x": "Os campos de peso, cintura, quadril e pescoço agora têm botões − e +. O primeiro toque parte da sua última medição (peso de 0,1 em 0,1 kg, medidas de 0,5 em 0,5 cm)."
+      },
+      {
+        "t": "melhoria",
+        "x": "A média da semana virou uma linha discreta abaixo da meta, e o aviso de medidas opcionais fica junto dos campos, sem rótulos em letras maiúsculas."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-125",
     "data": "06/12/2026",
     "titulo": "Barra do topo e faixa de treino idênticas ao protótipo",

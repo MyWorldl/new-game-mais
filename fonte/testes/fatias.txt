@@ -81,6 +81,7 @@
 3 hoje-semana-pr23
 2 hoje-prototipo-pr24
 3 topo-prototipo-pr25
+3 corpo-prototipo-pr26
 3 treino-polimento
 3 ranking-abas
 3 voltar-modal
