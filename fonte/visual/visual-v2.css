@@ -3316,3 +3316,27 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #comp-body .rce-l.good{ color:#7fe6b4; border-color:#1f5c45; }
 #comp-body .rce-l.warn{ color:var(--warn); border-color:color-mix(in srgb, var(--warn) 45%, transparent); }
 #comp-body .rce-n{ flex-basis:100%; font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+/* ===== PR-29 · Corpo › Evolução idêntica ao protótipo (Corpo.dc.html) ===== */
+#evolucao-card{ display:flex; flex-direction:column; gap:14px; padding:20px; }
+#evolucao-card > .card-head{ margin:0; }
+#evolucao-card .mgrid{ gap:8px; margin:0; }
+#evolucao-card .mgrid .metric-tab.mtl{ min-block-size:96px; padding:12px; border-radius:12px; border:1px solid var(--line-strong); background:var(--surface-2); font-size:inherit; gap:5px; }
+#evolucao-card .mgrid .metric-tab.mtl.active{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 9%, var(--surface-2)); }
+#evolucao-card .mtl .v{ letter-spacing:.01em; }
+#evolucao-card .mtl .sp{ inset-inline-end:11px; inset-block-start:15px; inline-size:58px; block-size:28px; }
+#evolucao-card .mgrid .metric-tab.mtl.wide{ min-block-size:60px; gap:12px; }
+#evolucao-card .mtl.wide .t, #evolucao-card .mtl.wide .t *{ font-weight:400; }
+#evolucao-card #evolucao-period{ margin:0; padding:3px; gap:2px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface-2); }
+#evolucao-card #evolucao-period::before{ display:none; }
+#evolucao-card #evolucao-period > button{ min-block-size:44px; padding:0 6px; border-radius:9px; font:600 .8125rem/1.1 'Work Sans',system-ui,sans-serif; letter-spacing:0; color:var(--ink-soft); }
+#evolucao-card #evolucao-period > button.active, #evolucao-card #evolucao-period > button[aria-pressed="true"]{ background:var(--accent); color:#06080a; box-shadow:none; }
+#evolucao-card .metric-callout{ display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; flex:none; gap:4px; margin:0; }
+#evolucao-card .metric-callout:empty{ display:none; }
+#evolucao-card .ev-top{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 12px; }
+#evolucao-card .ev-big{ font:800 2.125rem/1 'Big Shoulders Display','Barlow Condensed',sans-serif; letter-spacing:0; color:var(--ink); }
+#evolucao-card .ev-chip{ display:inline-flex; align-items:center; min-block-size:28px; padding:0 10px; border:1px solid var(--line-strong); border-radius:999px; font:600 .75rem/1 'Work Sans',system-ui,sans-serif; color:#d4dfd6; }
+#evolucao-card .ev-chip.flat{ color:var(--muted); }
+#evolucao-card .ev-hint{ font:400 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#evolucao-card .chart-wrap{ margin:0; }
+#evolucao-card .chart-wrap .chart-current-chip{ display:none !important; }
+#evolucao-card > *{ flex-shrink:0; }

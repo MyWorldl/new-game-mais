@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-129",
+    "data": "10/12/2026",
+    "titulo": "Corpo: Evolução idêntica ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "No cartão Evolução, o valor atual aparece grande (Big Shoulders) com um selo \"▼ 11,7 kg desde 8 out\" e, embaixo, a linha \"Menor … · maior … · N medições em N dias\"."
+      },
+      {
+        "t": "melhoria",
+        "x": "O gráfico ficou mais limpo: linha mais grossa, rótulos do eixo com a unidade (\"88 kg\"), só o primeiro e o último dia e uma bolinha no fim da linha, sem área sombreada nem pontos."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os quadradinhos de medida, o tile \"Comparar %\" e o seletor de período (3 meses, 6 meses, 12 meses, Tudo) agora têm as medidas e o visual plano do protótipo."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-128",
     "data": "10/12/2026",
     "titulo": "Corpo: Composição corporal idêntica ao protótipo",
