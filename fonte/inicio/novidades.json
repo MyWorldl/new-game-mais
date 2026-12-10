@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-124",
+    "data": "06/12/2026",
+    "titulo": "Seu ritmo, Registros, números rápidos e Ver mais idênticos ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "\"Seu ritmo\" agora mostra três números grandes: treinos do mês contra o mês passado no mesmo ponto, o maior ganho de carga das últimas semanas e a sua sequência com o recorde. A frase final só compara você com você."
+      },
+      {
+        "t": "melhoria",
+        "x": "\"Registros de hoje\" virou três linhas de toque (Sono, Passos, Cárdio) com caixa que marca sozinha ao preencher. O botão Salvar só aparece quando há algo novo para guardar."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os quatro números (Peso atual, IMC, RCQ e % Gordura) ganharam ícone e rótulo na primeira linha, número grande de 42 px e uma nota com filete embaixo."
+      },
+      {
+        "t": "melhoria",
+        "x": "\"Ver mais\" virou um cartão só com peso, resumo, recordes e o Ranking dentro. Fora do pódio, o ranking mostra também a sua linha, separada por reticências."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-123",
     "data": "06/12/2026",
     "titulo": "Sua semana idêntica ao protótipo: sequência, dias e meta",

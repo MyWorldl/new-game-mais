@@ -566,22 +566,9 @@ button{font-family:inherit;}
 .td-dia{display:flex; align-items:center; gap:8px; margin:0; padding:2px 4px; font-size:var(--fs-sm); color:var(--ink-soft, var(--muted));}
 .td-dia[hidden]{display:none;}
 .td-dia .ic{color:var(--good); font-size:var(--fs-md);}
-.ritmo-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
-.ritmo-t{display:flex; flex-direction:column; gap:2px; padding:10px; border-radius:var(--r-md,14px); background:var(--surface-2); border:1px solid var(--line); min-inline-size:0;}
-.ritmo-t.atual{border-color:var(--accent);}
-.ritmo-t span{font-size:var(--fs-xs); color:var(--muted);}
-.ritmo-t b{font-size:var(--fs-lg, 1.25rem); font-variant-numeric:tabular-nums; line-height:1.15;}
-.ritmo-t small{font-size:var(--fs-xs); color:var(--ink-soft, var(--muted));}
-.ritmo-frase{margin:10px 0 0; font-size:var(--fs-sm); color:var(--ink-soft, var(--muted));}
-.reg-campos{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;}
-.reg-c{display:flex; flex-direction:column; gap:4px; min-inline-size:0; font-size:var(--fs-xs); color:var(--muted);}
-.reg-in{display:flex; align-items:center; gap:6px; min-block-size:44px; padding-inline:10px; border-radius:var(--r-md,14px); background:var(--surface-2); border:1px solid var(--line-strong, var(--line));}
-.reg-in:focus-within{border-color:var(--accent); outline:2px solid var(--focus, var(--accent)); outline-offset:1px;}
-.reg-in input{flex:1; min-inline-size:0; inline-size:100%; min-block-size:40px; border:0; background:transparent; color:var(--ink); font:inherit; font-size:var(--fs-md); font-variant-numeric:tabular-nums; outline:none;}
-.reg-in small{color:var(--muted);}
-.reg-rodape{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap;}
+.ritmo-fecho,.ritmo-frase{margin:0; font-size:var(--fs-sm); color:var(--ink-soft, var(--muted));}
+.reg-rodape{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
 .reg-rodape .hint{flex:1 1 140px; min-inline-size:0;}
-@media (max-width:420px){ .reg-campos, .ritmo-grid{grid-template-columns:1fr;} }
 
 /* anéis de progresso (semana/mês) */
 .rings-row{display:flex; align-items:center; gap:22px;}
@@ -3052,17 +3039,18 @@ html.kb-open .sessao-faixa{ display:none; }
     </section>
 
     <section class="card ritmo-card" id="hoje-ritmo" aria-labelledby="ritmo-t" hidden>
-      <div class="card-head"><h2 id="ritmo-t">Seu ritmo</h2><span class="hint">só você contra você</span></div>
+      <div class="card-head"><h2 id="ritmo-t">Seu ritmo</h2><span class="hint">Comparado só com você mesmo</span></div>
       <div class="ritmo-grid" id="ritmo-grid"></div>
+      <p class="ritmo-fecho" id="ritmo-fecho"></p>
       <p class="ritmo-frase" id="ritmo-frase"></p>
     </section>
 
     <section class="card registros-card" id="hoje-registros" aria-labelledby="reg-t">
-      <div class="card-head"><h2 id="reg-t">Registros de hoje</h2><span class="hint">opcional · não conta XP</span></div>
+      <div class="card-head"><h2 id="reg-t">Registros de hoje</h2><span class="hint">Opcional: não vale XP nem mexe na sequência</span></div>
       <div class="reg-campos">
-        <label class="reg-c" for="rh-sono"><span>Sono</span><span class="reg-in"><input id="rh-sono" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7,5" enterkeyhint="next"><small>h</small></span></label>
-        <label class="reg-c" for="rh-passos"><span>Passos</span><span class="reg-in"><input id="rh-passos" type="number" inputmode="numeric" step="100" min="0" max="100000" placeholder="8000" enterkeyhint="next"></span></label>
-        <label class="reg-c" for="rh-cardio"><span>Cárdio</span><span class="reg-in"><input id="rh-cardio" type="number" inputmode="numeric" step="5" min="0" max="600" placeholder="30" enterkeyhint="done"><small>min</small></span></label>
+        <label class="reg-linha" for="rh-sono"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Sono</span><span class="reg-val"><input id="rh-sono" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="Registrar" aria-label="Sono, em horas" enterkeyhint="next"><small>h</small></span></label>
+        <label class="reg-linha" for="rh-passos"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Passos</span><span class="reg-val"><input id="rh-passos" type="number" inputmode="numeric" step="100" min="0" max="100000" placeholder="Registrar" aria-label="Passos, no dia" enterkeyhint="next"></span></label>
+        <label class="reg-linha" for="rh-cardio"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Cárdio</span><span class="reg-val"><input id="rh-cardio" type="number" inputmode="numeric" step="5" min="0" max="600" placeholder="Registrar" aria-label="Cárdio, em minutos" enterkeyhint="done"><small>min</small></span></label>
       </div>
       <div class="reg-rodape"><span class="hint" id="rh-msg" role="status"></span><button type="button" class="btn small primary" id="rh-salvar">Salvar</button></div>
     </section>
@@ -3072,11 +3060,6 @@ html.kb-open .sessao-faixa{ display:none; }
 
     <section class="card plano-porque" id="plano-porque-hoje" aria-labelledby="ppq-hoje-t" hidden></section>
 
-    <section class="card rk-hoje" id="hoje-ranking" aria-labelledby="rk-h-t" hidden>
-      <div class="card-head"><h2 id="rk-h-t">Ranking</h2><span class="hint" id="rk-h-sub"></span></div>
-      <ol class="rk-lista" id="rk-h-lista"></ol>
-      <div class="rk-rodape"><span id="rk-h-voce"></span><button type="button" class="btn small ghost" id="rk-h-ver">Ver ranking completo</button></div>
-    </section>
 
     <div class="narrator-card" id="narrator-card" hidden>
       <div class="narrator-avatar" id="narrator-avatar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bot"/></svg></div>
@@ -3086,7 +3069,8 @@ html.kb-open .sessao-faixa{ display:none; }
     </div>
 
     <details class="cc cc-group" id="cc-vermais" data-cc="vermais">
-      <summary class="card card-head"><h2>Ver mais</h2><span class="hint">peso, resumo e recordes</span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <summary class="card card-head"><h2>Ver mais</h2><span class="hint">resumo, recordes e ranking</span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="vm-corpo">
     <div class="callout" id="last-week-recap" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9M3 12h6M3 12l3-3M3 12l3 3"/></svg>
       <div id="last-week-recap-text"></div>
@@ -3120,6 +3104,12 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="card-head"><h2 id="recordes-t">Hall de recordes</h2><span class="hint">o recorde atual de cada exercício</span></div>
       <div id="recordes-body"></div>
     </section>
+    <section class="rk-hoje" id="hoje-ranking" aria-labelledby="rk-h-t" hidden>
+      <div class="card-head"><h2 id="rk-h-t">Ranking</h2><span class="hint" id="rk-h-sub"></span></div>
+      <ol class="rk-lista" id="rk-h-lista"></ol>
+      <div class="rk-rodape"><span id="rk-h-voce"></span><button type="button" class="btn small ghost" id="rk-h-ver">Ver ranking completo</button></div>
+    </section>
+    </div>
     </details>
   </section>
 
@@ -8400,12 +8390,41 @@ function renderHojeRitmo(){
   let soma = 0, n = 0;
   for(let i = 1; i <= 4; i++){ const s = statsSemana(addDaysISO(seg, -7*i)); if(s.cap > 0){ soma += s.feitos; n++; } }
   if(cur.cap === 0 && !n){ el.hidden = true; return; }
-  const num = x=> (Math.round(x*10)/10).toString().replace(".", ",");
-  const tile = (rot, val, sub, atual)=> '<div class="ritmo-t'+(atual ? ' atual' : '')+'"><span>'+rot+'</span><b>'+val+'</b><small>'+sub+'</small></div>';
-  document.getElementById("ritmo-grid").innerHTML =
-    tile("Esta semana", cur.feitos+" de "+cur.cap, cur.cap === 0 ? "sem treino previsto" : "treinos até agora", true)+
-    tile("Semana passada", ant.cap ? ant.feitos+" de "+ant.cap : "—", ant.cap ? "treinos" : "sem treino previsto", false)+
-    tile("Média recente", n ? num(soma/n) : "—", n ? "treinos por semana (últimas "+n+")" : "ainda sem semanas fechadas", false);
+  const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const hoje = todayISO(), ano = Number(hoje.slice(0, 4)), mes = Number(hoje.slice(5, 7)), dia = Number(hoje.slice(8, 10));
+  const pad = x=> String(x).padStart(2, "0");
+  const feitoEm = (de, ate)=> Object.keys(state.checkins || {}).filter(d=> d >= de && d <= ate && state.checkins[d] && state.checkins[d].concluido).length;
+  // treinos do mês até hoje x o mês anterior "no mesmo ponto" (mesmo dia do mês)
+  const nMes = feitoEm(ano+"-"+pad(mes)+"-01", hoje);
+  const aMes = mes === 1 ? 12 : mes - 1, aAno = mes === 1 ? ano - 1 : ano;
+  const ultAnt = new Date(aAno, aMes, 0).getDate(), ateAnt = aAno+"-"+pad(aMes)+"-"+pad(Math.min(dia, ultAnt));
+  const temAnt = getTrackingStartISO() <= ateAnt;
+  const nAnt = temAnt ? feitoEm(aAno+"-"+pad(aMes)+"-01", ateAnt) : null;
+  // maior ganho de carga nas últimas 4 semanas (primeira x última carga registrada de cada exercício)
+  const janela = addDaysISO(hoje, -28), porEx = {};
+  Object.keys(state.checkins || {}).sort().forEach(d=>{
+    const c = state.checkins[d]; if(d < janela || d > hoje || !c || !c.cargas) return;
+    Object.keys(c.cargas).forEach(nome=>{ const kg = Number(c.cargas[nome]); if(kg > 0) (porEx[nome] = porEx[nome] || []).push({d, kg}); });
+  });
+  let ganho = null;
+  Object.keys(porEx).forEach(nome=>{
+    const l = porEx[nome]; if(l.length < 2) return;
+    const dif = l[l.length-1].kg - l[0].kg;
+    if(dif > 0 && (!ganho || dif > ganho.dif)) ganho = {nome, dif, de:l[0].kg, para:l[l.length-1].kg, sem:Math.max(1, Math.round((Date.parse(l[l.length-1].d) - Date.parse(l[0].d)) / 604800000))};
+  });
+  const eng = computeStreakEngine();
+  const c1 = '<div class="ritmo-c"><span class="ritmo-big">'+nMes+'</span><span class="ritmo-tx">'+(nMes === 1 ? "treino" : "treinos")+' neste mês.'+(nAnt != null ? " Em "+MES[aMes-1]+", no mesmo ponto, "+(nAnt === 1 ? "foi 1." : "foram "+nAnt+".") : "")+'</span></div>';
+  const c2 = ganho
+    ? '<div class="ritmo-c dest"><span class="ritmo-big">+'+fmtKg(ganho.dif)+' kg</span><span class="ritmo-tx">na carga de '+escapeHtml(ganho.nome)+' em '+ganho.sem+(ganho.sem === 1 ? " semana" : " semanas")+' ('+fmtKg(ganho.de)+' → '+fmtKg(ganho.para)+' kg).</span></div>'
+    : '<div class="ritmo-c dest"><span class="ritmo-big">—</span><span class="ritmo-tx">Registre as cargas dos treinos para ver quanto você evoluiu.</span></div>';
+  const c3 = '<div class="ritmo-c"><span class="ritmo-big">'+eng.streak+'</span><span class="ritmo-tx">'+(eng.streak === 1 ? "dia seguido" : "dias seguidos")+'. O seu recorde é '+eng.best+'.</span></div>';
+  document.getElementById("ritmo-grid").innerHTML = c1 + c2 + c3;
+  let fecho = "Sem comparar com ninguém.";
+  if(nAnt != null && nAnt > 0){
+    const mp = MES[aMes-1];
+    fecho = (nMes > nAnt ? "Treinou mais que em "+mp+"." : nMes === nAnt ? "Mesmo ritmo de "+mp+"." : ganho ? "Treinou menos que em "+mp+", mas levantou mais." : "Treinou menos que em "+mp+".")+" Sem comparar com ninguém.";
+  }
+  document.getElementById("ritmo-fecho").textContent = fecho;
   let frase = "";
   if(ant.cap > 0 && cur.cap > 0){
     const d = cur.feitos - ant.feitos;
@@ -8644,8 +8663,9 @@ function statTileV2(o){
   return '<div class="card stat-v2" style="border-left-color:'+o.accent+';">'+
     '<div class="stat-v2-top">'+
       '<div class="stat-v2-ic" style="background:'+o.iconBg+'; color:'+o.iconColor+';">'+o.icon+'</div>'+
-      '<div><div class="eyebrow">'+o.eyebrow+'</div><div class="value">'+o.value+(o.unit?'<small>'+o.unit+'</small>':'')+'</div></div>'+
+      '<div class="eyebrow">'+o.eyebrow+'</div>'+
     '</div>'+
+    '<div class="value">'+o.value+(o.unit?'<small>'+o.unit+'</small>':'')+'</div>'+
     '<div class="stat-v2-trend'+(o.trendClass?(' '+o.trendClass):'')+'">'+o.trendHtml+'</div>'+
     '</div>';
 }
@@ -15483,7 +15503,7 @@ function resumoParaTreinador(){
 /* NG+ (ng-98): "Organizar a Hoje" — a pessoa escolhe a ordem dos cards da tela Hoje (por aparelho, em localStorage). O topo (treino de hoje e avisos) fica fixo. */
 (function(){
   const view = document.getElementById("view-painel"); if(!view) return;
-  const ROT = {"hoje-humor":"Como você está hoje","nivel-mini":"Patente e XP","cc-missoes":"Missões","plano-porque-hoje":"Por que este treino","hoje-metricas":"Resumo de hoje","hoje-ranking":"Ranking","narrator-card":"Recado do dia","cc-semana":"Sua semana","quick-stats":"Números rápidos","cc-vermais":"Ver mais: peso e recordes"};
+  const ROT = {"hoje-humor":"Como você está hoje","nivel-mini":"Patente e XP","cc-missoes":"Missões","plano-porque-hoje":"Por que este treino","hoje-metricas":"Resumo de hoje","narrator-card":"Recado do dia","cc-semana":"Sua semana","quick-stats":"Números rápidos","cc-vermais":"Ver mais: resumo, recordes e ranking"};
   const CH = "ng_hoje_ordem";
   const padrao = Array.from(view.children).filter(e=> ROT[e.id]).map(e=> e.id);
   let ordem = padrao.slice();

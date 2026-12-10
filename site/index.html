@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.35a862f914.css">
+<link rel="stylesheet" href="app.f9e78f2e83.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -213,17 +213,18 @@
     </section>
 
     <section class="card ritmo-card" id="hoje-ritmo" aria-labelledby="ritmo-t" hidden>
-      <div class="card-head"><h2 id="ritmo-t">Seu ritmo</h2><span class="hint">só você contra você</span></div>
+      <div class="card-head"><h2 id="ritmo-t">Seu ritmo</h2><span class="hint">Comparado só com você mesmo</span></div>
       <div class="ritmo-grid" id="ritmo-grid"></div>
+      <p class="ritmo-fecho" id="ritmo-fecho"></p>
       <p class="ritmo-frase" id="ritmo-frase"></p>
     </section>
 
     <section class="card registros-card" id="hoje-registros" aria-labelledby="reg-t">
-      <div class="card-head"><h2 id="reg-t">Registros de hoje</h2><span class="hint">opcional · não conta XP</span></div>
+      <div class="card-head"><h2 id="reg-t">Registros de hoje</h2><span class="hint">Opcional: não vale XP nem mexe na sequência</span></div>
       <div class="reg-campos">
-        <label class="reg-c" for="rh-sono"><span>Sono</span><span class="reg-in"><input id="rh-sono" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="7,5" enterkeyhint="next"><small>h</small></span></label>
-        <label class="reg-c" for="rh-passos"><span>Passos</span><span class="reg-in"><input id="rh-passos" type="number" inputmode="numeric" step="100" min="0" max="100000" placeholder="8000" enterkeyhint="next"></span></label>
-        <label class="reg-c" for="rh-cardio"><span>Cárdio</span><span class="reg-in"><input id="rh-cardio" type="number" inputmode="numeric" step="5" min="0" max="600" placeholder="30" enterkeyhint="done"><small>min</small></span></label>
+        <label class="reg-linha" for="rh-sono"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Sono</span><span class="reg-val"><input id="rh-sono" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="Registrar" aria-label="Sono, em horas" enterkeyhint="next"><small>h</small></span></label>
+        <label class="reg-linha" for="rh-passos"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Passos</span><span class="reg-val"><input id="rh-passos" type="number" inputmode="numeric" step="100" min="0" max="100000" placeholder="Registrar" aria-label="Passos, no dia" enterkeyhint="next"></span></label>
+        <label class="reg-linha" for="rh-cardio"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Cárdio</span><span class="reg-val"><input id="rh-cardio" type="number" inputmode="numeric" step="5" min="0" max="600" placeholder="Registrar" aria-label="Cárdio, em minutos" enterkeyhint="done"><small>min</small></span></label>
       </div>
       <div class="reg-rodape"><span class="hint" id="rh-msg" role="status"></span><button type="button" class="btn small primary" id="rh-salvar">Salvar</button></div>
     </section>
@@ -233,11 +234,6 @@
 
     <section class="card plano-porque" id="plano-porque-hoje" aria-labelledby="ppq-hoje-t" hidden></section>
 
-    <section class="card rk-hoje" id="hoje-ranking" aria-labelledby="rk-h-t" hidden>
-      <div class="card-head"><h2 id="rk-h-t">Ranking</h2><span class="hint" id="rk-h-sub"></span></div>
-      <ol class="rk-lista" id="rk-h-lista"></ol>
-      <div class="rk-rodape"><span id="rk-h-voce"></span><button type="button" class="btn small ghost" id="rk-h-ver">Ver ranking completo</button></div>
-    </section>
 
     <div class="narrator-card" id="narrator-card" hidden>
       <div class="narrator-avatar" id="narrator-avatar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bot"/></svg></div>
@@ -247,7 +243,8 @@
     </div>
 
     <details class="cc cc-group" id="cc-vermais" data-cc="vermais">
-      <summary class="card card-head"><h2>Ver mais</h2><span class="hint">peso, resumo e recordes</span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <summary class="card card-head"><h2>Ver mais</h2><span class="hint">resumo, recordes e ranking</span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="vm-corpo">
     <div class="callout" id="last-week-recap" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9M3 12h6M3 12l3-3M3 12l3 3"/></svg>
       <div id="last-week-recap-text"></div>
@@ -281,6 +278,12 @@
       <div class="card-head"><h2 id="recordes-t">Hall de recordes</h2><span class="hint">o recorde atual de cada exercício</span></div>
       <div id="recordes-body"></div>
     </section>
+    <section class="rk-hoje" id="hoje-ranking" aria-labelledby="rk-h-t" hidden>
+      <div class="card-head"><h2 id="rk-h-t">Ranking</h2><span class="hint" id="rk-h-sub"></span></div>
+      <ol class="rk-lista" id="rk-h-lista"></ol>
+      <div class="rk-rodape"><span id="rk-h-voce"></span><button type="button" class="btn small ghost" id="rk-h-ver">Ver ranking completo</button></div>
+    </section>
+    </div>
     </details>
   </section>
 
@@ -1141,6 +1144,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.8b37e806f2.js"></script>
+<script defer src="app.728d7e3c72.js"></script>
 
 </body></html>
