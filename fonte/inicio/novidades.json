@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-130",
+    "data": "10/12/2026",
+    "titulo": "Corpo: Histórico de medições idêntico ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O Histórico agora é uma lista de medições: data e ano à esquerda, peso com a variação (▲/▼ kg) e chips de Cintura, Quadril, IMC, RCQ e Gordura embaixo. O botão \"Mostrar mais 5 (restam N)\" traz mais cinco por vez."
+      },
+      {
+        "t": "novo",
+        "x": "Nova opção \"Ordenar por\" (Data, Peso, Cintura, Gordura): tocar de novo no mesmo botão inverte a ordem, e a seta ▼/▲ mostra o sentido."
+      },
+      {
+        "t": "melhoria",
+        "x": "O resumo do período virou três cartões (Peso, Cintura, Quadril) com a variação desde a primeira medição, e a tabela com todas as colunas ficou em \"Ver tabela completa\", recolhida."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-129",
     "data": "10/12/2026",
     "titulo": "Corpo: Evolução idêntica ao protótipo",

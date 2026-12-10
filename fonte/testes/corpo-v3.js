@@ -43,7 +43,7 @@ const mkCtl = async (b, w, comTreino) => {
       return { n: cards.length, rot: cards.map(x => x.querySelector('.ck-rot').textContent.trim()), val: cards.map(x => x.querySelector('.ck-val b').textContent.trim()), res, cols, minH: Math.min(...cards.map(x => x.getBoundingClientRect().height)), spark: cards.map(x => (x.querySelector('.ck-linha') ? x.querySelector('.ck-linha').getAttribute('points').trim().split(' ').length : 0)), lab: cards[0].getAttribute('aria-label'), esc: document.documentElement.scrollWidth <= innerWidth, pto: (() => { const q = cards[0].querySelector('.ck-ponto').getBoundingClientRect(); return Math.abs(q.width - q.height) < 1; })() };
     });
     t(w + ': 4 cartões KPI na ordem Peso, Cintura, % de gordura, IMC', JSON.stringify(k.rot) === JSON.stringify(['Peso', 'Cintura', '% de gordura', 'IMC']), JSON.stringify(k.rot));
-    t(w + ': valores iguais aos do resumo do histórico (mesma conta do app)', k.val.join('|') === k.res.map(s => s.replace(/\s*(kg|cm|%)$/, '')).join('|'), k.val.join('|') + ' vs ' + k.res.join('|'));
+    t(w + ': Peso e Cintura iguais aos do resumo do histórico (mesma conta do app)', k.val.slice(0, 2).join('|') === k.res.slice(0, 2).map(s => s.replace(/\s*(kg|cm|%)$/, '')).join('|'), k.val.join('|') + ' vs ' + k.res.join('|'));
     t(w + ': mini-gráfico com todos os pontos (9 medições)', k.spark.every(n => n === 9), k.spark.join(','));
     t(w + ': ponto final do mini-gráfico é redondo', k.pto);
     t(w + ': descrição por extenso (valor, variação, quando, últimas medições)', /^Peso: 74,5 kg, ▼ 11,8 kg desde \d\d\/\d\d, medido (hoje|ontem|há \d+ dias)\. Últimas 9 medições: de 86,3 a 74,5\.$/.test(k.lab) || /^Peso: 74,5 kg/.test(k.lab) && /Últimas 9 medições/.test(k.lab), k.lab);

@@ -6194,3 +6194,58 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #evolucao-card .chart-wrap{ margin:0; }
 #evolucao-card .chart-wrap .chart-current-chip{ display:none !important; }
 #evolucao-card > *{ flex-shrink:0; }
+/* ===== PR-30 · Corpo › Histórico › Medições idêntico ao protótipo (Corpo.dc.html): período, resumo em 3 cartões, contagem + CSV, "Ordenar por", lista de medições, "Mostrar mais N (restam M)" e "Ver tabela completa" ===== */
+#historico-card .sec-body{ display:flex; flex-direction:column; gap:14px; padding-top:14px; }
+#historico-card .sec-body > .reg-pane:not([hidden]){ display:flex; flex-direction:column; gap:14px; }
+#historico-card .sec-body > .reg-pane > *{ margin:0; }
+#hist-seg, #med-periodo, #med-ordem{ margin:0; padding:3px; gap:2px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface-2); }
+#hist-seg::before, #med-periodo::before, #med-ordem::before{ display:none; }
+#hist-seg > button, #med-periodo > button, #med-ordem > button{ min-block-size:44px; padding:0 6px; border-radius:9px; font:600 .8125rem/1.1 'Work Sans',system-ui,sans-serif; letter-spacing:0; color:var(--ink-soft); }
+#hist-seg > button.active, #med-periodo > button.active, #med-ordem > button.active, #hist-seg > button[aria-pressed="true"], #med-periodo > button[aria-pressed="true"], #med-ordem > button[aria-pressed="true"]{ background:var(--accent); color:#06080a; box-shadow:none; }
+#med-tools{ display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; justify-content:flex-start; gap:14px; margin:0; }
+#med-tools[hidden]{ display:none; }
+#med-tools > *{ margin:0; }
+#med-resumo{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#med-resumo[hidden]{ display:none; }
+#med-resumo .mr-i{ gap:2px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); }
+#med-resumo .mr-l{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--muted); }
+#med-resumo .mr-i b{ font:600 1.375rem/1.1 'Barlow Condensed',sans-serif; color:var(--ink); }
+#med-resumo .mr-d{ font:400 .75rem/1.3 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+#med-resumo, #med-lista{ --dl-good:#7fe6b4; --dl-warn:var(--warn); }
+:root[data-tema][data-modo="claro"] #med-resumo, :root[data-tema][data-modo="claro"] #med-lista, :root[data-theme="light"] #med-resumo, :root[data-theme="light"] #med-lista{ --dl-good:#0a6b36; --dl-warn:#8a5a00; }
+#med-resumo .mr-d.down{ color:var(--dl-good); } #med-resumo .mr-d.up{ color:var(--dl-warn); }
+#med-tools .med-bar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+#med-tools .med-count, #med-tools .med-eb{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; color:var(--muted); font-variant-numeric:tabular-nums; }
+#med-csv{ min-block-size:44px; padding:0 14px; border:1px solid transparent; border-radius:12px; background:transparent; color:var(--ink-soft); font:500 .8125rem/1.1 'Work Sans',system-ui,sans-serif; }
+#med-tools .med-ordem-wrap{ display:flex; flex-direction:column; gap:8px; }
+#med-lista{ background:var(--surface); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+#med-lista[hidden]{ display:none; }
+#med-lista .hrw{ display:grid; grid-template-columns:60px minmax(0,1fr); gap:10px; padding:12px 14px; }
+#med-lista .hrw + .hrw{ border-top:1px solid var(--line); }
+#med-lista .hd{ display:flex; flex-direction:column; align-self:start; font:600 1.0625rem/1.1 'Barlow Condensed',sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
+#med-lista .hd small{ font:400 .75rem/1.1 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#med-lista .hrw-c{ display:flex; flex-direction:column; gap:8px; min-inline-size:0; }
+#med-lista .hw{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#med-lista .hw .num{ font:600 1.5rem/1 'Barlow Condensed',sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
+#med-lista .hw .num small{ font:600 .8125rem/1 'Barlow Condensed',sans-serif; color:var(--muted); }
+#med-lista .dl{ font:600 .75rem/1.2 'Work Sans',system-ui,sans-serif; }
+#med-lista .dl.good{ color:var(--dl-good); } #med-lista .dl.warn{ color:var(--dl-warn); }
+#med-lista .hc{ display:flex; flex-wrap:wrap; gap:6px; }
+#med-lista .kv{ display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border:1px solid var(--line); border-radius:99px; background:var(--surface-2); font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
+#med-lista .kv small{ font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.med-pager{ display:flex; gap:8px; }
+.med-pager > button{ flex:1 1 0; inline-size:auto; margin:0; min-block-size:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); font:500 .8125rem/1.1 'Work Sans',system-ui,sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; }
+.med-pager > button.med-menos{ border-color:transparent; background:transparent; color:var(--ink-soft); }
+.med-pager > button[hidden]{ display:none; }
+.med-pager:not(:has(> button:not([hidden]))){ display:none; }
+.med-det{ background:var(--surface); border:1px solid var(--line); border-radius:12px; margin:0; overflow:hidden; }
+.med-det[hidden]{ display:none; }
+.med-det > summary{ display:flex; align-items:center; gap:8px; min-block-size:44px; padding:0 14px; cursor:pointer; list-style:none; font:600 .875rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--ink); }
+.med-det > summary::-webkit-details-marker{ display:none; }
+.med-det > summary .hint{ margin:0; font:600 .75rem/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.med-det > summary .cc-chev{ margin-inline-start:auto; inline-size:18px; block-size:18px; color:var(--muted); transition:transform .25s; }
+.med-det[open] > summary .cc-chev{ transform:rotate(180deg); }
+.med-det > summary:focus-visible{ outline:2px solid var(--focus,var(--accent)); outline-offset:-2px; }
+.med-det > .table-scroll{ margin:0 14px; }
+.med-det > .med-det-n{ margin:8px 14px 14px; }
+#med-tools .seg.seg-slide, #med-tools .med-ordem-wrap > .seg.seg-slide{ flex:none; inline-size:100%; }
