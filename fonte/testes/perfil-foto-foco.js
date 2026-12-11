@@ -35,8 +35,8 @@ const le = p => p.evaluate(async () => { const db = await window.claude.use('db'
     const { c, p } = await novo(b);
     await salva(p, Object.assign({ focos: ['costas'] }, PERFIL), med); await p.reload(); await p.waitForTimeout(1800); await semModal(p);
     await p.evaluate(() => document.getElementById('tab-perfil').click()); await p.waitForTimeout(700);
-    const txt = await p.evaluate(() => document.querySelector('.badge-grid') ? document.querySelector('.badge-grid').textContent.replace(/\s+/g, '') : '');
-    const f = /PrimeiraMedidaFeita/.test(txt);
+    const txt = await p.evaluate(() => { const b = document.querySelector('#achievements-grid .badge-item[aria-label^="Primeira Medida:"]'); return b ? b.getAttribute('aria-label') : ''; });
+    const f = /: desbloqueada/.test(txt);
     t('1) Primeira Medida com ' + rot + (feita ? ': conta como feita' : ': NÃO conta'), f === feita, txt.slice(0, 120));
     await c.close();
   }
@@ -61,7 +61,7 @@ const le = p => p.evaluate(async () => { const db = await window.claude.use('db'
     await clk(p, '#ob-next2'); await p.waitForTimeout(500); await clk(p, '#ob-finish'); await p.waitForTimeout(500);
     const pf = await le(p);
     t('2) perfil salvo com focos ["corpo_todo"]', JSON.stringify(pf && pf.focos) === '["corpo_todo"]', JSON.stringify(pf && pf.focos));
-    t('2) só o peso no cadastro: "Primeira Medida" não conta', !/PrimeiraMedidaFeita/.test(await p.evaluate(() => { document.getElementById('tab-perfil').click(); return document.querySelector('.badge-grid') ? document.querySelector('.badge-grid').textContent.replace(/\s+/g, '') : ''; })));
+    t('2) só o peso no cadastro: "Primeira Medida" não conta', !/: desbloqueada/.test(await p.evaluate(() => { document.getElementById('tab-perfil').click(); const b = document.querySelector('#achievements-grid .badge-item[aria-label^="Primeira Medida:"]'); return b ? b.getAttribute('aria-label') : 'sem selo'; })));
     t('2) sem erros de JS', p.errs.length === 0, p.errs.join('|')); await c.close(); }
 
   // 3) Editar perfil: foco obrigatório + foto de perfil

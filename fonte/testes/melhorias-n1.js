@@ -57,12 +57,11 @@ const VELHAS = ['Madeira', 'Ferro', 'Bronze', 'Prata', 'Ouro', 'Platina', 'Diama
     // cada conquista abre o detalhe com progresso (nada de 0 de 1 genérico para as novas)
     const det = await p.evaluate(async () => {
       const out = [];
-      const btns = [...document.querySelectorAll('#achievements-grid .badge-item')];
-      for (const bt of btns.slice(10)) {
-        bt.click(); await new Promise(r => setTimeout(r, 60));
-        const md = document.querySelector('#modal-root .modal'); const txt = md ? md.innerText : '';
+      const n = document.querySelectorAll('#achievements-grid .badge-item').length;
+      for (let k = 10; k < n; k++) {
+        document.querySelectorAll('#achievements-grid .badge-item')[k].click(); await new Promise(r => setTimeout(r, 60));
+        const txt = document.querySelector('#achievements-grid .ach-sel').innerText;
         out.push(/desbloqueada|\d+ de \d+/.test(txt));
-        const f = md && md.querySelector('#ach-close'); if (f) f.click(); await new Promise(r => setTimeout(r, 60));
       }
       return out;
     });

@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-140",
+    "data": "2026-12-11",
+    "titulo": "Perfil: Conquistas como no protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Conquistas com contador e barra de progresso, abas Todas, Desbloqueadas e Bloqueadas e uma grade compacta de selos."
+      },
+      {
+        "t": "novo",
+        "x": "Cartão \"Mais perto de desbloquear\": toque em qualquer selo para ver o que falta, sem abrir janela."
+      },
+      {
+        "t": "melhoria",
+        "x": "Filtro por categoria continua disponível, recolhido logo abaixo das abas."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-139",
     "data": "2026-12-11",
     "titulo": "Perfil: Ficha de personagem mais compacta",
