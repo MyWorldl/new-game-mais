@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-142",
+    "data": "2026-12-11",
+    "titulo": "App mais leve para carregar",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O arquivo de estilos do app ficou cerca de 25% menor para baixar (de 117 para 88 KB compactados), então a primeira abertura e a atualização no celular ficam mais rápidas."
+      },
+      {
+        "t": "melhoria",
+        "x": "Nada muda na aparência: só saíram comentários internos do arquivo publicado."
+      },
+      {
+        "t": "correcao",
+        "x": "Testes de medida do Perfil agora esperam a animação terminar, evitando falsos alarmes."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-141",
     "data": "2026-12-11",
     "titulo": "Perfil: Ranking e atalho para Corpo",

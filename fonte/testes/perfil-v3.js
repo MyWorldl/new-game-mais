@@ -21,6 +21,7 @@ const novo = async (b, w, { perfil = true, reduce = false } = {}) => {
   const b = await chromium.launch();
   for (const w of [320, 390, 1280]) {
     const { c, p } = await abre(b, w, 'dark'); await irPerfil(p);
+    await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 2500))]));   // mede só depois das animações de entrada (subpixel 79,99)
     const r = await p.evaluate(() => {
       const wrap = document.getElementById('perfil-avatar-wrap'), top = document.getElementById('top-avatar');
       const fill = Math.round(parseFloat(document.getElementById('nivel-xp-fill').style.getPropertyValue('--p')) * 100) + '%';
