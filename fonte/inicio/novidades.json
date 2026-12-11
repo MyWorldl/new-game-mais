@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-141",
+    "data": "2026-12-11",
+    "titulo": "Perfil: Ranking e atalho para Corpo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Cartão Ranking e privacidade com pílula de situação e botão para sair ou voltar ao ranking direto no Perfil."
+      },
+      {
+        "t": "novo",
+        "x": "Aviso com Desfazer ao sair ou voltar ao ranking."
+      },
+      {
+        "t": "melhoria",
+        "x": "Atalho para Corpo virou um cartão azul clicável, com seta, que leva direto à aba."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-140",
     "data": "2026-12-11",
     "titulo": "Perfil: Conquistas como no protótipo",
