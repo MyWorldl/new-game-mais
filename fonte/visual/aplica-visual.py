@@ -10,7 +10,7 @@ css=open(base+'/visual-v2.css',encoding='utf8').read()
 rep('</style>\n\n<div class="app">','</style>\n<style id="visual-v2">\n'+css+'</style>\n\n<div class="app">')
 # Fase 3 — radar da ficha de personagem
 js=open(base+'/radar.js',encoding='utf8').read()
-rep('<div class="attrs-grid" id="attrs-grid"></div>','<div class="attrs-radar" id="attrs-radar"></div>\n      <div class="attrs-grid" id="attrs-grid"></div>')
+rep('<div class="attrs-grid" id="attrs-grid"></div>','<p class="hint ficha-nota">Seus dados reais, contados como atributos de jogo.</p>\n      <div class="attrs-grid" id="attrs-grid"></div>\n      <div class="attrs-radar" id="attrs-radar"></div>')   # PR-39: os 3 cartões do protótipo vêm primeiro; radar e atributos (extras do app) ficam logo abaixo
 rep('function renderAttrs(){\n', js+'function renderAttrs(){\n')
 rep('perfil: [renderAttrs, renderPerfilSummary, renderAchievements]','perfil: [renderRadar, renderAttrs, renderPerfilSummary, renderAchievements]')
 

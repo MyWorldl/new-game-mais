@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-139",
+    "data": "2026-12-11",
+    "titulo": "Perfil: Ficha de personagem mais compacta",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Ficha de personagem com 3 cartões compactos (Maior carga, Recordes e Séries de ouro) e uma nota explicando que são seus dados reais."
+      },
+      {
+        "t": "melhoria",
+        "x": "Cabeçalhos dos blocos do Perfil (NG+, Ficha, Conquistas) em uma linha só, com a setinha sempre visível no fim."
+      },
+      {
+        "t": "melhoria",
+        "x": "O gráfico de radar agora aparece depois dos cartões, como no protótipo."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-138",
     "data": "11/12/2026",
     "titulo": "Perfil: card de patente e XP igual ao protótipo",

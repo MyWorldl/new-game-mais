@@ -3824,3 +3824,20 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 /* tema claro: cor de patente/bônus em texto pequeno precisa de mais contraste sobre o fundo claro */
 :root[data-modo="claro"] #nivel-card .nb-x{ color:color-mix(in srgb, var(--nb) 45%, var(--ink)); }
 :root[data-modo="claro"] #nivel-card .nivel-step:is(.done,.now){ color:color-mix(in srgb, var(--sc) 45%, var(--ink)); }
+
+/* PR-39 · Perfil › cabeçalhos recolhíveis numa linha só e Ficha de personagem com 3 cartões compactos, como no protótipo (Perfil.dc.html) */
+#view-perfil details.sec-card > summary.card-head{ flex-wrap:nowrap; gap:10px; }
+#view-perfil details.sec-card > summary.card-head h2{ flex:none; max-inline-size:calc(100% - 30px); min-inline-size:0; overflow-wrap:anywhere; }   /* com texto a 200 % o título quebra em vez de empurrar a seta para fora da tela; o resumo da direita encolhe primeiro */
+#view-perfil details.sec-card > summary.card-head .hint{ flex:0 1 auto; }
+#view-perfil details.sec-card > summary.card-head .hint{ min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:500; color:var(--ink-soft); }
+#view-perfil details.sec-card > summary.card-head .cc-chev{ flex:none; color:var(--muted); }
+#ficha-card #attrs-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin-block-end:var(--sp-4); }
+#ficha-card #attrs-grid > .attr-tile{ grid-row:auto; display:flex; flex-direction:column; gap:4px; min-inline-size:0; margin:0; padding:12px 10px; border-radius:12px; }
+#ficha-card #attrs-grid .attr-ic{ inline-size:20px; block-size:20px; margin:0; border-radius:0; clip-path:none; background:none; color:var(--warn); }
+#ficha-card #attrs-grid .attr-ic svg{ inline-size:20px; block-size:20px; }
+#ficha-card #attrs-grid > .attr-tile:nth-child(2) .attr-ic{ color:var(--t5); }
+#ficha-card #attrs-grid > .attr-tile:nth-child(3) .attr-ic{ color:var(--good); }
+#ficha-card #attrs-grid .attr-val{ font:800 26px/1.05 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; font-variant-numeric:lining-nums tabular-nums; overflow-wrap:anywhere; }
+#ficha-card #attrs-grid .attr-label{ font:600 12px/1.25 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); }
+#ficha-card #attrs-grid .attr-sub{ font-size:12px; line-height:1.45; color:var(--muted); overflow-wrap:anywhere; }
+#ficha-card .ficha-nota{ margin-block:14px; font-size:12px; line-height:1.45; color:var(--muted); }

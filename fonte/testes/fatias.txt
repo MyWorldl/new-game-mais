@@ -94,6 +94,7 @@
 3 dieta-prototipo-pr36
 3 perfil-prototipo-pr37
 3 perfil-prototipo-pr38
+3 perfil-prototipo-pr39
 3 treino-polimento
 3 ranking-abas
 3 voltar-modal
