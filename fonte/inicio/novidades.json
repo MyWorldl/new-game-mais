@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-137",
+    "data": "11/12/2026",
+    "titulo": "Perfil: \"Seus dados\" igual ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "\"Seus dados\" virou um cartão próprio, separado do card de patente, com avatar, nome grande, @usuário e botão Editar na mesma linha."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os campos aparecem em duas colunas, com o rótulo pequeno em cima do valor, na ordem do protótipo: Gênero, Idade, Altura, Meta de peso, Foco corporal e Treino."
+      },
+      {
+        "t": "melhoria",
+        "x": "A data do cadastro aparece curta, como em \"Cadastro criado em 13 set 2026.\""
+      }
+    ]
+  },
+  {
     "v": "ng-modular-136",
     "data": "11/12/2026",
     "titulo": "Dieta: painel Alimentos com a cara do protótipo",
