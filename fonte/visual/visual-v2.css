@@ -3850,3 +3850,24 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .ach-grid .badge-name{ position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 :root[data-modo="claro"] .ach-sel-tag{ color:color-mix(in srgb,var(--sc) 55%,var(--ink)); }
 :root[data-modo="claro"] .ach-grid .badge-item:not(.locked){ color:color-mix(in srgb,var(--bc) 55%,var(--ink)); }
+
+/* ---------- PR-41 · Ranking e privacidade + atalho para Corpo como no protótipo ---------- */
+#perfil-rk-card{ display:flex; flex-direction:column; gap:10px; }
+#perfil-rk-card .card-head{ margin:0; }
+#perfil-rk-card .note{ margin:0; font-size:14px; line-height:1.5; color:var(--ink-soft); }
+#perfil-rk-card .hint{ margin:0; font-size:12px; line-height:1.45; color:var(--muted); }
+.rk-acoes{ display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.rk-chip{ display:inline-flex; align-items:center; min-block-size:28px; padding:0 12px; border-radius:99px; border:1px solid color-mix(in srgb,var(--good) 45%,transparent); background:color-mix(in srgb,var(--good) 10%,transparent); color:var(--good); font:600 12px/1 'Work Sans',system-ui,sans-serif; }
+.rk-chip[data-s="fora"]{ border-color:var(--line-strong); background:transparent; color:var(--ink-soft); }
+.rk-chip[data-s="menor"]{ border-color:color-mix(in srgb,var(--warn) 45%,transparent); background:color-mix(in srgb,var(--warn) 10%,transparent); color:var(--warn); }
+#perfil-rk-toggle:disabled{ opacity:.5; }
+.rk-mais{ align-self:flex-start; color:var(--muted); font-size:12px; }
+.callout.callout-link{ inline-size:100%; min-block-size:56px; align-items:center; text-align:start; font:inherit; font-size:14px; line-height:1.4; cursor:pointer; color:var(--ink);
+  border:1px solid color-mix(in srgb,var(--s-blue) 45%,var(--line)); background:color-mix(in srgb,var(--s-blue) 10%,var(--surface)); }
+.callout.callout-link > svg:first-child{ inline-size:20px; block-size:20px; color:var(--s-blue); margin:0; }
+.callout.callout-link > span{ flex:1; min-inline-size:0; }
+.callout.callout-link .callout-chev{ inline-size:16px; block-size:16px; margin:0; color:var(--s-blue); flex:none; }
+.callout.callout-link:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+:root[data-modo="claro"] .rk-chip{ color:color-mix(in srgb,var(--good) 60%,var(--ink)); }
+:root[data-modo="claro"] .rk-chip[data-s="menor"]{ color:color-mix(in srgb,var(--warn) 55%,var(--ink)); }
+:root[data-modo="claro"] .callout.callout-link > svg{ color:color-mix(in srgb,var(--s-blue) 60%,var(--ink)); }

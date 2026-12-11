@@ -3603,15 +3603,21 @@ html.kb-open .sessao-faixa{ display:none; }
     <div class="card" id="perfil-rk-card">
       <div class="card-head">
         <h2>Ranking e privacidade</h2>
-        <span class="hint">só para maiores de 18 anos</span>
       </div>
-      <p class="hint" id="perfil-rk-status" role="status"></p>
-      <button type="button" class="btn small" id="perfil-rk-gerir">Gerenciar em Configurações</button>
+      <p class="note" id="perfil-rk-status" role="status"></p>
+      <p class="hint">O controle de privacidade do ranking fica aqui e em Configurações. No Treino aparece um atalho para ele.</p>
+      <div class="rk-acoes">
+        <span class="rk-chip" id="perfil-rk-chip"></span>
+        <button type="button" class="btn small ghost" id="perfil-rk-toggle"></button>
+      </div>
+      <p class="hint">O ranking é só para quem tem 18 anos ou mais. Sair apaga os seus números dele.</p>
+      <button type="button" class="btn small ghost rk-mais" id="perfil-rk-gerir">Gerenciar em Configurações</button>
     </div>
-    <div class="callout">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-      <div>Peso, cintura, quadril e pescoço ficam na aba <strong>Corpo</strong>, onde você registra novas medições ao longo do tempo e acompanha sua evolução.</div>
-    </div>
+    <button type="button" class="callout callout-link" id="perfil-corpo-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span>Peso, cintura, quadril e pescoço ficam em <strong>Corpo</strong>.</span>
+      <svg class="callout-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
   </section>
 
   <!-- ================= RECOMENDAÇÕES ================= -->

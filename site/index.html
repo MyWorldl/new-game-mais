@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.aaf25f053a.css">
+<link rel="stylesheet" href="app.70f69878c7.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -827,15 +827,21 @@
     <div class="card" id="perfil-rk-card">
       <div class="card-head">
         <h2>Ranking e privacidade</h2>
-        <span class="hint">só para maiores de 18 anos</span>
       </div>
-      <p class="hint" id="perfil-rk-status" role="status"></p>
-      <button type="button" class="btn small" id="perfil-rk-gerir">Gerenciar em Configurações</button>
+      <p class="note" id="perfil-rk-status" role="status"></p>
+      <p class="hint">O controle de privacidade do ranking fica aqui e em Configurações. No Treino aparece um atalho para ele.</p>
+      <div class="rk-acoes">
+        <span class="rk-chip" id="perfil-rk-chip"></span>
+        <button type="button" class="btn small ghost" id="perfil-rk-toggle"></button>
+      </div>
+      <p class="hint">O ranking é só para quem tem 18 anos ou mais. Sair apaga os seus números dele.</p>
+      <button type="button" class="btn small ghost rk-mais" id="perfil-rk-gerir">Gerenciar em Configurações</button>
     </div>
-    <div class="callout">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-      <div>Peso, cintura, quadril e pescoço ficam na aba <strong>Corpo</strong>, onde você registra novas medições ao longo do tempo e acompanha sua evolução.</div>
-    </div>
+    <button type="button" class="callout callout-link" id="perfil-corpo-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+      <span>Peso, cintura, quadril e pescoço ficam em <strong>Corpo</strong>.</span>
+      <svg class="callout-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
   </section>
 
   <!-- ================= RECOMENDAÇÕES ================= -->
@@ -1184,6 +1190,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.08e92ea708.js"></script>
+<script defer src="app.bb41948c6b.js"></script>
 
 </body></html>

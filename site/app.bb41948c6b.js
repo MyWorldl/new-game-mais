@@ -4107,6 +4107,11 @@ function renderRankingPerfil(){
   st.textContent = rkTextoSituacao(idade, adulto);
   const b = document.getElementById("perfil-rk-gerir");
   if(b) b.textContent = adulto ? (rkOculto() ? "Voltar ao ranking em Configurações" : "Gerenciar em Configurações") : "Ver em Configurações";
+  // PR-41 · como no protótipo: situação em pílula + botão Sair / Voltar ao ranking aqui mesmo (o interruptor de Configurações continua)
+  const chip = document.getElementById("perfil-rk-chip"), tg = document.getElementById("perfil-rk-toggle");
+  const fora = adulto && rkOculto();
+  if(chip){ chip.textContent = !adulto ? "Indisponível" : (fora ? "Fora do ranking" : "Aparece no ranking"); chip.dataset.s = !adulto ? "menor" : (fora ? "fora" : "dentro"); }
+  if(tg){ tg.textContent = fora ? "Voltar ao ranking" : "Sair do ranking"; tg.disabled = !adulto; tg.classList.toggle("primary", fora); tg.classList.toggle("ghost", !fora); }
 }
 function rkIrParaPrivacidade(){
   withTransition(()=>{
@@ -4144,6 +4149,15 @@ async function rkDefineVisivel(visivel){
   if(priv) priv.addEventListener("click", rkIrParaPrivacidade);
   const gerir = document.getElementById("perfil-rk-gerir");
   if(gerir) gerir.addEventListener("click", rkIrParaPrivacidade);
+  const tgl = document.getElementById("perfil-rk-toggle");
+  if(tgl) tgl.addEventListener("click", ()=>{
+    if(!rkAdulto()) return;
+    const estavaFora = rkOculto();
+    rkDefineVisivel(estavaFora);
+    showToast(estavaFora ? "Você voltou ao ranking." : "Você saiu do ranking. Seus números foram apagados.", {action:{label:"Desfazer", fn:()=> rkDefineVisivel(!estavaFora)}});
+  });
+  const corpo = document.getElementById("perfil-corpo-link");
+  if(corpo) corpo.addEventListener("click", ()=> withTransition(()=> showTab("corpo"), {nav:true, dir:null}));
   const ver = document.getElementById("rk-h-ver");
   if(ver) ver.addEventListener("click", ()=> withTransition(()=> setSub("treino", "ranking"), {nav:true, dir:null}));
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && rkNuvem() && rkAdulto() && !rkOculto()) rkAtualizar(false); });
