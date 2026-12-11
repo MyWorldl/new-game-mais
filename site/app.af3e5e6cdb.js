@@ -10952,8 +10952,14 @@ const PERFIL_ICONS = {
 function perfilIconRow(icon, label, value, unit){
   return '<div class="perfil-icon-row"><div class="perfil-ic">'+icon+'</div><div class="perfil-txt"><span>'+label+'</span><b>'+value+(unit?" "+unit:"")+'</b></div></div>';
 }
-function perfilRow(icon, label, value, accent){
-  return '<div class="perfil-row"><span class="k">'+icon+label+'</span><span class="v'+(accent?' accent':'')+'">'+value+'</span></div>';
+function perfilRow(icon, label, value, accent, largo){
+  return '<div class="perfil-row'+(largo?' largo':'')+'"><span class="k">'+icon+label+'</span><span class="v'+(accent?' accent':'')+'">'+value+'</span></div>';
+}
+/* PR-37: data do cadastro como no protótipo ("12 mar 2026"); aceita ISO (AAAA-MM-DD) e devolve o texto original se não reconhecer */
+function perfilDataCurta(v){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||"")); if(!m) return String(v||"");
+  const meses = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  return Number(m[3])+" "+meses[Number(m[2])-1]+" "+m[1];
 }
 function perfilInitials(nome){
   const parts = String(nome||"").trim().split(/\s+/).filter(Boolean);
@@ -11021,7 +11027,7 @@ function renderPerfilSummary(){
   if(header) header.textContent = p.nomeCompleto || "Seu perfil";
   const lvl = ACTIVITY_LEVELS.find(l=>l.v===p.nivelAtividade);
   if(metaEl){
-    metaEl.textContent = (p.nomeUsuario?("@"+p.nomeUsuario+" · "):"") + sexoLabel(p.sexo) + " · " + (lvl?lvl.label:"Sedentário");
+    metaEl.textContent = p.nomeUsuario ? "@"+p.nomeUsuario : sexoLabel(p.sexo) + " · " + (lvl?lvl.label:"Sedentário");   // PR-37: como no protótipo, só o @usuário (gênero e atividade já aparecem nos campos abaixo)
   }
   if(avatarEl){
     pintaAvatar(avatarEl, p, perfilInitials(p.nomeCompleto));
@@ -11032,15 +11038,15 @@ function renderPerfilSummary(){
     avatarEl.style.boxShadow = "0 0 0 3px color-mix(in srgb, "+tierColor+" 25%, transparent), 0 0 12px 1px color-mix(in srgb, "+tierColor+" 45%, transparent)";
   }
   el.innerHTML =
-    perfilRow(PERFIL_ICONS.genero, "Gênero para cálculo", sexoLabel(p.sexo)) +
+    perfilRow(PERFIL_ICONS.genero, "Gênero", sexoLabel(p.sexo)) +
     perfilRow(PERFIL_ICONS.idade, "Idade", p.idade+" anos") +
     perfilRow(PERFIL_ICONS.altura, "Altura", num(p.alturaCm/100,2)+" m") +
-    perfilRow(PERFIL_ICONS.atividade, "Nível de atividade", lvl?lvl.label:"Sedentário") +
-    perfilRow(PERFIL_ICONS.meta, "Foco corporal", focoNomes(p).join(" e ") || "—") +
-    (p.experiencia || p.diasSemana || p.local ? perfilRow(PERFIL_ICONS.meta, "Treino", [labelDe(OB_EXPERIENCIA,p.experiencia), p.diasSemana ? p.diasSemana+"×/semana" : "", labelDe(OB_LOCAL,p.local)].filter(Boolean).join(" · ")) : "") +
-    perfilRow(PERFIL_ICONS.meta, "Meta de peso", p.pesoMetaKg?(num(p.pesoMetaKg,1)+" kg"):"—", true);
+    perfilRow(PERFIL_ICONS.meta, "Meta de peso", p.pesoMetaKg?(num(p.pesoMetaKg,1)+" kg"):"—") +
+    perfilRow(PERFIL_ICONS.meta, "Foco corporal", focoNomes(p).join(" e ") || "—", false, true) +
+    (p.experiencia || p.diasSemana || p.local ? perfilRow(PERFIL_ICONS.meta, "Treino", [labelDe(OB_EXPERIENCIA,p.experiencia), p.diasSemana ? p.diasSemana+"×/semana" : "", labelDe(OB_LOCAL,p.local)].filter(Boolean).join(" · "), false, true) : "") +
+    perfilRow(PERFIL_ICONS.atividade, "Nível de atividade", lvl?lvl.label:"Sedentário", false, true);
   if(createdEl){
-    if(p.criadoEm){ createdEl.hidden = false; createdEl.textContent = "cadastro criado em "+p.criadoEm; }
+    if(p.criadoEm){ createdEl.hidden = false; createdEl.textContent = "Cadastro criado em "+perfilDataCurta(p.criadoEm)+"."; }
     else createdEl.hidden = true;
   }
 }
