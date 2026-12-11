@@ -3360,6 +3360,24 @@ function renderNgCard(info){
   if(card && info.isMax && !card.dataset.aberto){ card.open = true; card.dataset.aberto = "1"; }   // abre sozinha uma vez, quando a pessoa já está no NG+
 }
 
+/* PR-38 · Perfil › card de patente: bônus de XP da sequência (1,5x aos 7 dias, 2x aos 14), como no protótipo */
+function renderNivelBonus(info){
+  const box = document.getElementById("nivel-bonus"); if(!box) return;
+  const seq = computeStreakEngine().streak, mult = multiplicadorSequencia(seq, todayISO());
+  const plural = (n, a, b)=> n+" "+(n===1 ? a : b);
+  const titulo = mult >= 2 ? "Bônus de sequência no máximo" : (mult > 1 ? "Bônus de sequência ativo" : "Bônus de sequência");
+  const falta = mult > 1 ? 14-seq : 7-seq;
+  const texto = mult >= 2 ? "Sequência de "+plural(seq,"dia","dias")+": cada treino vale 2x. Se a sequência cair, o bônus recomeça aos 7 dias."
+    : mult > 1 ? "Sequência de "+plural(seq,"dia","dias")+": cada treino vale 1,5x. Faltam "+plural(falta,"dia","dias")+" para o 2x."
+    : "Com 7 dias seguidos cada treino passa a valer 1,5x; com 14, 2x."+(seq > 0 && todayISO() >= XP_NGPLUS_DESDE ? " Sequência atual: "+plural(seq,"dia","dias")+"; faltam "+plural(falta,"dia","dias")+"." : "");
+  const pct = Math.min(100, Math.round(seq/14*100));
+  box.className = "nivel-bonus"+(mult >= 2 ? " max" : (mult > 1 ? " on" : ""));
+  box.innerHTML =
+    '<div class="nb-top"><b class="nb-x">'+num(mult, mult % 1 ? 1 : 0)+'x</b><span class="nb-txt"><b>'+titulo+(mult > 1 ? '<span aria-hidden="true"> 🔥</span>' : '')+'</b><span>'+texto+'</span></span></div>'+
+    '<div class="nb-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
+    '<span class="nb-rule">Vale a partir de '+perfilDataCurta(XP_NGPLUS_DESDE).replace(/ \d{4}$/, "")+'; treinos anteriores não são recalculados. Dia de proteção e dia leve mantêm o bônus.</span>';
+}
+
 /* NG+ — topo e menu lateral (referência Kinora): título da seção + saudação, avatar, card de sequência no menu e
    botão de recolher o menu. Só leitura dos dados que o app já calcula; a única preferência guardada é a do menu
    (recolhido/expandido), no navegador (localStorage, com try/catch). */
@@ -5017,10 +5035,13 @@ function renderNivel(){
   if(card){
     card.style.setProperty("--tier-color", tc);
     setTxt("nivel-tier-name", info.tierName);
+    setTxt("nivel-eyebrow", info.isMax ? "Patente máxima" : "Patente "+n+" de "+NIVEL_TIERS.length);
     setTxt("nivel-shield-num", n);
     setTxt("nivel-tier-sub", sub);
     document.getElementById("nivel-xp-fill").style.setProperty("--p", pct/100);
-    animateNumberEl(document.getElementById("nivel-xp-frac"), info.isMax ? info.xpNoNg : info.xpInTier, {suffix:" XP"});
+    animateNumberEl(document.getElementById("nivel-xp-frac"), info.isMax ? info.xpNoNg : info.xpInTier);
+    setTxt("nivel-xp-need", "/ "+num(info.isMax ? info.ngNeed : info.tierNeed)+" XP");   // PR-38: "1.040 / 1.100 XP", como no protótipo
+    { const tr = document.getElementById("nivel-xp-track"); if(tr){ tr.setAttribute("aria-valuenow", pct); tr.setAttribute("aria-label", info.isMax ? "Progresso até NG+ "+(info.ngNivel+1) : "Progresso até "+(info.proximaTier || "a próxima patente")); } }
     setTxt("nivel-xp-remain", remain);
     animateNumberEl(document.getElementById("nivel-xp-total"), info.xp);
     setTxt("nivel-dias-patente", info.diasNaPatente);
@@ -5034,10 +5055,17 @@ function renderNivel(){
     }
     const lad = document.getElementById("nivel-ladder");
     if(lad){
-      lad.innerHTML = NIVEL_TIERS.map((t,i)=>
-        '<li class="nivel-step'+(i<info.tierIndex?' done':(i===info.tierIndex?' now':''))+'" style="--sc:var(--t'+(i+1)+')"'+(i===info.tierIndex?' aria-current="step"':'')+' title="'+escapeHtml(t.name)+(i>info.tierIndex?' (bloqueada)':'')+'">'+
-          '<i>'+(i+1)+'</i><small>'+escapeHtml(t.name.slice(0,4))+'</small></li>').join("");
+      lad.innerHTML = NIVEL_TIERS.map((t,i)=>{
+        const feita = i<info.tierIndex || (info.isMax && i===info.tierIndex && info.ngNivel>0), atual = i===info.tierIndex && !(info.isMax && info.ngNivel>0);
+        return '<li class="nivel-step'+(feita?' done':(atual?' now':''))+'" style="--sc:var(--t'+(i+1)+')"'+(atual?' aria-current="step"':'')+' title="'+escapeHtml(t.name)+(i>info.tierIndex?' (bloqueada)':'')+'">'+
+          '<span class="nivel-step-n">'+(i+1)+'</span><span class="nivel-step-nm">'+escapeHtml(t.name)+'</span><span class="nivel-step-st">'+(atual?'Atual':(feita?'Concluída':'Bloqueada'))+'</span></li>';
+      }).join("");
+      lad.dataset.alinhada = "";   // PR-38: a patente atual abre no meio da trilha; a aba Perfil começa escondida, então o alinhamento espera a trilha aparecer
+      const alinha = ()=>{ const cur = lad.querySelector(".now") || lad.querySelector(".done:last-of-type"); if(!cur || lad.dataset.alinhada || lad.clientWidth === 0) return; lad.dataset.alinhada = "1"; lad.scrollLeft = Math.max(0, cur.offsetLeft - (lad.clientWidth - cur.offsetWidth)/2); };
+      alinha();
+      if(!lad._ro && "ResizeObserver" in window){ lad._ro = new ResizeObserver(()=> alinha()); lad._ro.observe(lad); }   // dispara quando a aba Perfil aparece (a trilha sai de display:none)
     }
+    renderNivelBonus(info);
     const src = document.getElementById("nivel-src");
     if(src){
       src.innerHTML =

@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-138",
+    "data": "11/12/2026",
+    "titulo": "Perfil: card de patente e XP igual ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O card de patente ganhou escudo vazado, a patente em letras grandes, \"830 / 1.100 XP\" com barra de progresso e o aviso de quanto falta."
+      },
+      {
+        "t": "novo",
+        "x": "Novo cartão de bônus de sequência no Perfil: mostra se o treino vale 1x, 1,5x ou 2x, quantos dias faltam para o próximo nível e a regra."
+      },
+      {
+        "t": "melhoria",
+        "x": "A trilha das 10 patentes virou cartões com nome inteiro e estado (Concluída, Atual, Bloqueada), e abre já centralizada na sua patente."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-137",
     "data": "11/12/2026",
     "titulo": "Perfil: \"Seus dados\" igual ao protótipo",
