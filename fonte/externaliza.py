@@ -18,6 +18,31 @@ assert 'app.' not in re.findall(r'<link rel="stylesheet" href="(app\.[^"]+)"', h
 estilos = list(re.finditer(r'<style[^>]*>(.*?)</style>', html, re.S))
 assert estilos, 'nenhum <style> encontrado'
 css = '\n'.join(m.group(1).strip() + '\n' for m in estilos)
+
+def tira_comentarios_css(t):
+    """Remove /* ... */ do CSS publicado (os comentários continuam no fonte). Respeita aspas e url(); mantém /*! ... */ (licenças)."""
+    out = []; i = 0; n = len(t)
+    while i < n:
+        c = t[i]
+        if c in '"\'':
+            j = i + 1
+            while j < n and t[j] != c:
+                j += 2 if t[j] == '\\' else 1
+            out.append(t[i:j + 1]); i = j + 1
+        elif t.startswith('url(', i):
+            j = t.find(')', i); j = n - 1 if j < 0 else j
+            out.append(t[i:j + 1]); i = j + 1
+        elif t.startswith('/*', i):
+            j = t.find('*/', i + 2); j = n - 2 if j < 0 else j
+            if t.startswith('/*!', i): out.append(t[i:j + 2])
+            i = j + 2
+        else:
+            out.append(c); i += 1
+    r = ''.join(out)
+    r = re.sub(r'[ \t]+\n', '\n', r)      # espaço sobrando no fim da linha
+    return re.sub(r'\n{3,}', '\n\n', r)   # linhas em branco em sequência
+css_com_comentarios = css
+css = tira_comentarios_css(css)
 h_css = hashlib.sha256(css.encode('utf-8')).hexdigest()[:10]
 nome_css = 'app.%s.css' % h_css
 # monta de trás para frente para não invalidar posições

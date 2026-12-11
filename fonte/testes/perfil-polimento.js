@@ -13,12 +13,14 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const s0 = await p.evaluate(() => ['ficha-card', 'marcos-card', 'conquistas-card'].map(id => { const d = document.getElementById(id); return { id, tag: d.tagName, open: d.open, h2: d.querySelector('summary h2').textContent.trim(), alt: d.querySelector('summary').getBoundingClientRect().height }; }));
     t(L + '3 seções são <details> abertos por padrão, com título no resumo e alvo ≥ 44 px', s0.every(x => x.tag === 'DETAILS' && x.open && x.alt >= 44), JSON.stringify(s0));
     await p.click('#conquistas-card > summary'); await p.waitForTimeout(600);
+    await p.waitForFunction(() => !document.getElementById('achievements-grid').checkVisibility({ contentVisibilityAuto: true, checkVisibilityCSS: true }), null, { timeout: 4000 }).catch(() => {});   // espera a animação de recolher terminar
     const s1 = await p.evaluate(() => { const d = document.getElementById('conquistas-card'); const g = document.getElementById('achievements-grid'); return { open: d.open, vis: g.checkVisibility({ contentVisibilityAuto: true, checkVisibilityCSS: true }) }; });
     t(L + 'tocar no título recolhe Conquistas (a grade some)', !s1.open && !s1.vis, JSON.stringify(s1));
     await p.focus('#conquistas-card > summary'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
     t(L + 'Enter no título reabre (teclado)', await p.evaluate(() => document.getElementById('conquistas-card').open));
     // editor: steppers
     await p.evaluate(() => document.getElementById('btn-edit-perfil').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 2500))]));   // mede só depois que a janela terminou de abrir (escala da animação dava 43,1 px)
     const r0 = await p.evaluate(() => ({ n: document.querySelectorAll('.stp:not(#form-medicao .stp)').length, idade: document.getElementById('p-idade').value, alt: document.getElementById('p-altura').value, rot: [...document.querySelectorAll('.stp:not(#form-medicao .stp) .stp-b')].map(x => x.getAttribute('aria-label')).join('|'), tam: Math.min(...[...document.querySelectorAll('.stp:not(#form-medicao .stp) .stp-b')].map(x => x.getBoundingClientRect().height)) }));
     t(L + 'idade, altura e peso meta ganham botões − e + rotulados, com alvo ≥ 44 px', r0.n === 3 && /Diminuir idade\|Aumentar idade/.test(r0.rot) && r0.tam >= 44, JSON.stringify(r0));
     await p.click('.stp:has(#p-idade) .stp-b:last-child'); await p.click('.stp:has(#p-idade) .stp-b:last-child'); await p.click('.stp:has(#p-idade) .stp-b:first-child');
