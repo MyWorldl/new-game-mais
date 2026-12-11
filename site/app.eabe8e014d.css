@@ -6601,3 +6601,61 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #perfil-dados-card .perfil-row .v{ font:400 15px/1.35 'Work Sans',system-ui,sans-serif; color:var(--ink); overflow-wrap:anywhere; }
 #perfil-dados-card .perfil-created{ margin:0; padding-top:12px; border-top:1px solid var(--line); font:400 12px/1.45 'Work Sans',system-ui,sans-serif; color:var(--muted); }
 #view-perfil > .nivel-card{ margin-top:0; }
+
+/* PR-38 · Perfil › card de patente e XP com a cara do protótipo (Perfil.dc.html): escudo vazado, patente em Big Shoulders, "1.040 / 1.100 XP", bônus de sequência, trilha de 10 patentes em cartões */
+#nivel-card{ padding:20px; border-radius:18px; display:flex; flex-direction:column; gap:16px; box-shadow:none;
+  border-color:color-mix(in srgb, var(--tc) 40%, var(--line));
+  background:linear-gradient(180deg, color-mix(in srgb, var(--tc) 8%, var(--surface)) 0%, var(--surface) 100%); }
+#nivel-card > *{ margin:0; }
+:root[data-game="on"] #nivel-card{ clip-path:none; border-radius:18px; corner-shape:round; }
+#nivel-card .nivel-top{ gap:14px; align-items:center; }
+#nivel-card .nivel-shield{ inline-size:52px; block-size:58px; filter:none; color:var(--tc); }
+#nivel-card .nivel-shield svg{ fill:color-mix(in srgb, var(--tc) 14%, var(--surface)); stroke:currentColor; stroke-width:1; stroke-linejoin:round; }
+#nivel-card .nivel-shield b{ color:var(--tc); font:700 17px/1 'Barlow Condensed',sans-serif; padding:0 0 1px; }
+#nivel-card .nivel-who{ min-inline-size:0; display:flex; flex-direction:column; gap:3px; }
+#nivel-card .nivel-eyebrow{ font:500 12px/1.2 'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--tc); }
+#nivel-card .nivel-tier-name{ font:800 38px/1 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; letter-spacing:-.005em; text-shadow:none; overflow-wrap:anywhere; }
+#nivel-card .nivel-tier-sub{ margin:0; font:400 13px/1.3 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink-soft); }
+#nivel-card .nivel-xp-row{ margin:0; }
+#nivel-card .nivel-xp-top{ align-items:baseline; margin-bottom:8px; font:inherit; }
+#nivel-card .nivel-xp-val{ display:inline-flex; align-items:baseline; flex-wrap:wrap; }
+#nivel-card #nivel-xp-frac{ font:800 30px/1 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; font-variant-numeric:lining-nums tabular-nums; }
+#nivel-card #nivel-xp-need{ margin-inline-start:6px; font:800 18px/1 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; color:var(--muted); }
+#nivel-card .nivel-xp-val .info-tip{ margin-inline-start:6px; align-self:center; }
+#nivel-card .nivel-xp-top #nivel-xp-remain{ font:600 13px/1.2 'Work Sans',system-ui,sans-serif; color:var(--tc); }
+#nivel-card .nivel-xp-track{ block-size:10px; border:0; background:color-mix(in srgb, var(--tc) 14%, var(--surface-2)); }
+#nivel-card .nivel-xp-fill{ box-shadow:none; }
+#nivel-card .nivel-xp-row + .nivel-next{ margin-top:-8px; }
+#nivel-card .nivel-next{ font-size:13px; line-height:1.5; color:var(--ink-soft); }
+#nivel-card .nivel-bonus{ display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:12px; --nb:var(--muted);
+  background:color-mix(in srgb, var(--nb) 6%, var(--surface-2)); border:1px solid color-mix(in srgb, var(--nb) 30%, var(--line)); }
+#nivel-card .nivel-bonus.on{ --nb:var(--warn); }
+#nivel-card .nivel-bonus.max{ --nb:var(--accent); }
+#nivel-card .nb-top{ display:flex; align-items:center; gap:12px; }
+#nivel-card .nb-x{ font:800 40px/1 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; color:var(--nb); font-variant-numeric:lining-nums tabular-nums; }
+#nivel-card .nb-txt{ flex:1; min-inline-size:0; display:flex; flex-direction:column; gap:2px; }
+#nivel-card .nb-txt > b{ font:600 14px/1.3 'Work Sans',system-ui,sans-serif; }
+#nivel-card .nb-txt > span{ font-size:13px; line-height:1.4; color:var(--ink-soft); }
+#nivel-card .nb-bar{ block-size:6px; border-radius:6px; overflow:hidden; background:color-mix(in srgb, var(--nb) 16%, var(--surface-2)); }
+#nivel-card .nb-bar i{ display:block; block-size:100%; border-radius:6px; background:var(--nb); }
+#nivel-card .nb-rule{ font-size:12px; line-height:1.45; color:var(--muted); }
+#nivel-card .nivel-lad-h{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font:600 13px/1.3 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+#nivel-card .nivel-lad-h .hint{ margin:0; font-size:12px; font-weight:400; color:var(--muted); }
+#nivel-card .nivel-ladder{ display:flex; gap:8px; margin:0 -4px; padding:2px 4px 8px; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin; border-radius:12px;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); }
+#nivel-card .nivel-ladder:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+#nivel-card .nivel-step{ flex:0 0 96px; min-block-size:78px; padding:6px 4px; scroll-snap-align:center; justify-content:center; gap:3px; border-radius:12px;
+  border:1px solid var(--line); background:var(--surface-2); color:var(--muted); }
+#nivel-card .nivel-step-n{ font:600 22px/1 'Barlow Condensed',sans-serif; }
+#nivel-card .nivel-step-nm{ font-size:13px; line-height:1.15; font-weight:600; white-space:nowrap; }
+#nivel-card .nivel-step-st{ font-size:12px; line-height:1.1; }
+#nivel-card .nivel-step.done{ color:var(--sc); border-color:color-mix(in srgb, var(--sc) 28%, var(--line)); background:color-mix(in srgb, var(--sc) 6%, var(--surface)); }
+#nivel-card .nivel-step.now{ color:var(--sc); border-color:var(--sc); background:color-mix(in srgb, var(--sc) 12%, var(--surface)); }
+#nivel-card .nivel-stats{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+#nivel-card .nivel-stat{ flex:none; display:flex; flex-direction:column-reverse; gap:2px; padding:0; border:0; border-radius:0; background:none; text-align:start; }
+#nivel-card .nivel-stat span{ font:600 12px/1.3 'Work Sans',system-ui,sans-serif; letter-spacing:.01em; text-transform:none; color:var(--muted); }
+#nivel-card .nivel-stat b{ font:800 30px/1.05 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; font-variant-numeric:lining-nums tabular-nums; }
+#nivel-card .nivel-src{ padding-top:16px; border-top:1px solid color-mix(in srgb, var(--tc) 22%, var(--line)); }
+/* tema claro: cor de patente/bônus em texto pequeno precisa de mais contraste sobre o fundo claro */
+:root[data-modo="claro"] #nivel-card .nb-x{ color:color-mix(in srgb, var(--nb) 45%, var(--ink)); }
+:root[data-modo="claro"] #nivel-card .nivel-step:is(.done,.now){ color:color-mix(in srgb, var(--sc) 45%, var(--ink)); }
