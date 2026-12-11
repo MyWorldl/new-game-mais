@@ -3239,20 +3239,8 @@ svg.chart path{ stroke-linejoin:round; stroke-linecap:round; }
 }
 
 /* ---------- 24. Conquistas com progresso + Próximos marcos (derivados, nada novo é gravado) ---------- */
-button.badge-item{ font:inherit; color:inherit; background:none; border:0; padding:6px 2px 8px; border-radius:14px; cursor:pointer; width:100%; min-width:0; -webkit-appearance:none; appearance:none; }
-button.badge-item:active{ background:var(--surface-2); }
-button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
-.badge-bar, .ach-bar{ display:block; width:100%; max-width:64px; height:5px; border-radius:99px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden; }
-.badge-bar i, .ach-bar i{ display:block; height:100%; border-radius:99px; background:var(--accent); }
-.badge-prog{ font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:var(--fs-2xs); color:var(--ink-soft); font-variant-numeric:tabular-nums; line-height:1.2; }
-.badge-prog.done{ color:var(--ink); font-weight:700; }
-.ach-det{ margin:var(--sp-3) 0 var(--sp-2); }
-.ach-det-top{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-.ach-det-top b{ font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:var(--fs-lg,20px); font-variant-numeric:tabular-nums; }
-.ach-det-top span{ color:var(--ink-soft); font-size:var(--fs-sm); }
-.ach-det .ach-bar{ max-width:none; height:10px; }
-.ach-det-extra, .ach-det-ok{ margin:10px 0 0; font-size:var(--fs-sm); color:var(--ink-soft); line-height:1.45; }
-.ach-det-ok b{ color:var(--ink); }
+.ach-bar{ display:block; width:100%; max-width:64px; height:5px; border-radius:99px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden; }
+.ach-bar i{ display:block; height:100%; border-radius:99px; background:var(--accent); }
 .marcos-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; }
 .marco{ display:flex; flex-direction:column; gap:6px; min-width:0; }
 .marco-top{ display:flex; justify-content:space-between; align-items:baseline; gap:4px 12px; flex-wrap:wrap; }
@@ -3903,17 +3891,6 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 .marco.atual::after{ background:linear-gradient(var(--accent), var(--line-strong)); }
 
 /* vitrine de conquistas */
-#achievements-grid.badge-grid{ display:block; }
-.vit-sec + .vit-sec, .vit-vazia + .vit-sec{ margin-top:var(--sp-5,20px); }
-.vit-h{ margin:0 0 var(--sp-2); display:flex; align-items:baseline; gap:8px; font:700 var(--fs-sm,14px)/1.2 'Barlow Condensed',system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
-.vit-h span{ font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:var(--fs-xs); letter-spacing:0; color:var(--muted); }
-.vit-nota{ margin:0 0 var(--sp-2); font-size:var(--fs-xs); color:var(--muted); }
-.vit-lista{ display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:14px 10px; }
-.vit-shelf{
-  padding:var(--sp-3) var(--sp-2) var(--sp-2); border-radius:18px; border:1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
-  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface-2)) 0%, var(--surface-2) 100%);
-  box-shadow:inset 0 -6px 0 -3px color-mix(in srgb, var(--accent) 28%, transparent);
-}
 .vit-vazia{ margin:0 0 var(--sp-3); padding:var(--sp-3) var(--sp-4); border-radius:14px; border:1px dashed var(--line-strong); font-size:var(--fs-sm); color:var(--ink-soft); }
 
 /* radar da ficha: abertura suave só na primeira vez */
@@ -5157,8 +5134,6 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .ng-m-xp{ grid-column:2; font-size:var(--fs-xs); color:var(--muted); font-variant-numeric:tabular-nums; }
 .ng-marco.feito{ border-color:color-mix(in srgb,var(--accent) 45%,transparent); background:color-mix(in srgb,var(--accent) 10%,transparent); }
 .ach-total{ display:flex; flex-direction:column; gap:6px; margin:0 0 var(--sp-3); }
-.ach-total-top{ display:flex; justify-content:space-between; align-items:baseline; font-size:var(--fs-sm); color:var(--ink-soft); }
-.ach-total-top b{ color:var(--ink); font-variant-numeric:tabular-nums; }
 .ach-filtros{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 var(--sp-3); }
 .ach-chip{ display:inline-flex; align-items:center; gap:6px; min-block-size:var(--touch-min,44px); padding:0 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-soft); font:inherit; font-size:var(--fs-sm); cursor:pointer; }
 .ach-chip .ic{ inline-size:16px; block-size:16px; flex:none; }
@@ -6676,3 +6651,37 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #ficha-card #attrs-grid .attr-label{ font:600 12px/1.25 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); }
 #ficha-card #attrs-grid .attr-sub{ font-size:12px; line-height:1.45; color:var(--muted); overflow-wrap:anywhere; }
 #ficha-card .ficha-nota{ margin-block:14px; font-size:12px; line-height:1.45; color:var(--muted); }
+
+/* ---------- PR-40 · Conquistas como no protótipo (contador + barra, abas, cartão da selecionada, grade de 6) ---------- */
+#achievements-grid{ display:flex; flex-direction:column; gap:14px; }
+#achievements-grid .ach-total{ margin:0; flex-direction:row; }
+.ach-pill{ display:inline-flex; align-items:center; gap:6px; min-block-size:28px; padding:0 10px; border-radius:99px; border:1px solid var(--line-strong,var(--line)); background:var(--surface-2); font:600 12px/1 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); white-space:nowrap; }
+.ach-pill .ic{ inline-size:14px; block-size:14px; flex:none; }
+.ach-pill b{ color:var(--ink); font-weight:600; }
+#achievements-grid .ach-bar-total{ max-inline-size:none; block-size:4px; border:0; background:var(--line); }
+.ach-abas > button{ font:600 13px/1.15 'Work Sans',system-ui,sans-serif; padding:6px 2px; }
+.ach-cats > summary{ display:flex; align-items:center; min-block-size:var(--touch-min,44px); font-size:13px; color:var(--ink-soft); cursor:pointer; }
+.ach-cats > summary b{ color:var(--ink); margin-inline-start:4px; font-weight:600; }
+.ach-cats .ach-filtros{ margin:0; }
+.ach-sel{ --sc:var(--warn); min-block-size:92px; padding:12px 14px; border-radius:12px; background:var(--surface-2); border:1px solid color-mix(in srgb,var(--sc) 35%,var(--line)); display:flex; flex-direction:column; gap:6px; }
+.ach-sel-tag{ font:600 12px/1.2 'Work Sans',system-ui,sans-serif; color:var(--sc); }
+.ach-sel-nome{ display:flex; align-items:center; gap:8px; font:600 16px/1.25 'Work Sans',system-ui,sans-serif; color:var(--ink); overflow-wrap:anywhere; }
+.ach-sel-nome .ic{ inline-size:20px; block-size:20px; flex:none; color:var(--sc); }
+.ach-sel-nome span{ min-inline-size:0; }
+.ach-sel-desc{ font-size:13px; line-height:1.5; color:var(--ink-soft); }
+.ach-sel .ach-bar{ max-inline-size:none; block-size:5px; border:0; background:var(--line); }
+.ach-sel .ach-bar i{ background:var(--sc); }
+.ach-sel-prog{ font-size:12px; line-height:1.45; color:var(--muted); }
+.ach-grid{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; }
+.ach-grid .badge-item{ position:relative; aspect-ratio:1; min-block-size:44px; padding:0; border-radius:12px; border:1.5px solid var(--line); background:var(--surface-2); color:var(--muted); opacity:.85; display:flex; align-items:center; justify-content:center; cursor:pointer; font:inherit; -webkit-appearance:none; appearance:none; }
+.ach-grid .badge-item:not(.locked){ border-color:color-mix(in srgb,var(--bc) 45%,transparent); background:color-mix(in srgb,var(--bc) 16%,var(--surface-2)); color:var(--bc); opacity:1; }
+.ach-grid .badge-item.sel{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent); }
+.ach-grid .badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.ach-grid .badge-ic{ position:relative; display:block; inline-size:30px; block-size:30px; border:0; background:none; box-shadow:none; opacity:1; color:inherit; }
+.ach-grid .badge-ic svg{ inline-size:30px; block-size:30px; fill-opacity:.22; stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+.ach-grid .badge-cat .ic{ inline-size:14px; block-size:14px; color:currentColor; }
+.ach-grid .badge-lock{ inset:auto -4px -4px auto; inline-size:14px; block-size:14px; }
+.ach-grid .badge-lock svg{ inline-size:8px; block-size:8px; fill:none; stroke-width:2.5; }
+.ach-grid .badge-name{ position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+:root[data-modo="claro"] .ach-sel-tag{ color:color-mix(in srgb,var(--sc) 55%,var(--ink)); }
+:root[data-modo="claro"] .ach-grid .badge-item:not(.locked){ color:color-mix(in srgb,var(--bc) 55%,var(--ink)); }

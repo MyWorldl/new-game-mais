@@ -57,10 +57,11 @@ async function cenario(b, { inicio, fim, hoje, w = 390, idade = 30 }) {
     t(L + 'PER-11: toca no título e a seção abre', await p.evaluate(() => document.getElementById('ng-card').open && document.getElementById('ng-body').checkVisibility()));
     // PER-14: filtro por categoria
     const f = await p.evaluate(() => {
+      document.querySelector('#achievements-grid .ach-cats').open = true;
       const chips = [...document.querySelectorAll('#achievements-grid .ach-chip')];
       return { rot: chips.map(x => x.querySelector('span').textContent), alt: Math.min(...chips.map(x => x.getBoundingClientRect().height)), todas: chips[0].getAttribute('aria-pressed'),
         n: document.querySelectorAll('#achievements-grid .badge-item').length, glifo: [...document.querySelectorAll('#achievements-grid .badge-item')].every(x => x.querySelector('.badge-cat svg')),
-        barra: document.querySelector('#achievements-grid .ach-total .ach-bar i').style.width, cont: document.querySelector('#achievements-grid .ach-total-top').innerText.replace(/\s+/g, ' ') };
+        barra: document.querySelector('#achievements-grid .ach-bar-total i').style.width, cont: document.querySelector('#achievements-grid .ach-pill').innerText.replace(/\s+/g, ' ') };
     });
     t(L + 'PER-14: 6 filtros (Todas + 5 categorias) com alvo ≥ 44 px, "Todas" ativo', f.rot.length === 6 && f.rot[0] === 'Todas' && f.alt >= 44 && f.todas === 'true', JSON.stringify(f));
     t(L + 'PER-14: as 34 conquistas aparecem e cada uma tem o ícone da sua categoria', f.n === 34 && f.glifo, JSON.stringify([f.n, f.glifo]));

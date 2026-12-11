@@ -26,7 +26,8 @@ const novo = async (b, w, { perfil = true, reduce = false } = {}) => {
       const fill = Math.round(parseFloat(document.getElementById('nivel-xp-fill').style.getPropertyValue('--p')) * 100) + '%';
       const li = [...document.querySelectorAll('#marcos-list li')];
       const bi = [...document.querySelectorAll('#achievements-grid .badge-item')];
-      const sec = [...document.querySelectorAll('#achievements-grid .vit-sec')].map(s => ({ h: s.querySelector('.vit-h').textContent.replace(/\s+/g, ' ').trim(), n: s.querySelectorAll('.badge-item').length, lockedAll: [...s.querySelectorAll('.badge-item')].every(x => x.classList.contains('locked')), unlockedAll: [...s.querySelectorAll('.badge-item')].every(x => !x.classList.contains('locked')) }));
+      const abas = [...document.querySelectorAll('#achievements-grid .ach-abas button')].map(x => x.textContent.replace(/\s+/g, ' ').trim());
+      const sec = { desb: bi.filter(x => !x.classList.contains('locked')).length, bloq: bi.filter(x => x.classList.contains('locked')).length, abas, pill: document.querySelector('#achievements-grid .ach-pill').textContent.replace(/\s+/g, ' ').trim() };
       return {
         role: wrap.getAttribute('role'), label: wrap.getAttribute('aria-label'), m: wrap.dataset.moldura, xp: wrap.style.getPropertyValue('--xp'), mc: wrap.style.getPropertyValue('--mc'),
         shield: document.getElementById('nivel-shield-num').textContent.trim(), tier: document.getElementById('nivel-tier-name').textContent.trim(), fill, lv: wrap.querySelector('.pa-lv').textContent.trim(),
@@ -44,17 +45,16 @@ const novo = async (b, w, { perfil = true, reduce = false } = {}) => {
     t(w + ': moldura 80 px com avatar 52 px dentro', r.wrapBox === (w <= 360 ? 72 : 80) && r.avBox === (w <= 360 ? 46 : 52), r.wrapBox + '/' + r.avBox);
     t(w + ': caminho com 4 etapas numeradas 1–4 e a 1ª marcada como atual', r.marcos.length === 4 && r.marcos.every(x => /counter\(etapa\)/.test(x.num)) && r.marcos[0].cur === 'step' && /atual/.test(r.marcos[0].cls) && r.marcos.slice(1).every(x => /prox/.test(x.cls) && !x.cur), JSON.stringify(r.marcos.map(x => x.num + x.cur)));
     t(w + ': etapa 1 mostra a patente atual e o XP total do card', /^Você está aqui: patente /.test(r.marcos[0].tx) && r.marcos[0].tx.includes(r.xpTotal.replace(/\s/g, '')) || r.marcos[0].tx.replace(/\./g, '').includes(r.xpTotal.replace(/\./g, '')), r.marcos[0].tx + ' | ' + r.xpTotal);
-    t(w + ': vitrine separa desbloqueadas e em progresso sem perder nenhuma conquista', r.sec.length === 2 && /^Na vitrine/.test(r.sec[0].h) && r.sec[0].unlockedAll && /^Em progresso/.test(r.sec[1].h) && r.sec[1].lockedAll && r.total >= 30 && r.sec[0].n + r.sec[1].n === r.total, JSON.stringify(r.sec) + r.total);
-    t(w + ': contador "x de N desbloqueadas" bate com a vitrine', new RegExp('^' + r.sec[0].n + ' de \\d+').test(r.count), r.count + ' / ' + r.sec[0].n);
+    t(w + ': abas Todas/Desbloqueadas/Bloqueadas somam todas as conquistas, sem perder nenhuma', r.sec.abas.length === 3 && r.sec.abas[0] === 'Todas (' + r.total + ')' && r.sec.abas[1] === 'Desbloqueadas (' + r.sec.desb + ')' && r.sec.abas[2] === 'Bloqueadas (' + r.sec.bloq + ')' && r.total >= 30 && r.sec.desb + r.sec.bloq === r.total, JSON.stringify(r.sec) + r.total);
+    t(w + ': contador "x de N desbloqueadas" bate com a grade', new RegExp('^' + r.sec.desb + ' de \\d+').test(r.count) && r.sec.pill.startsWith(r.sec.desb + ' de'), r.count + ' / ' + r.sec.desb + ' / ' + r.sec.pill);
     t(w + ': conquistas com alvo ≥ 44 px e sem rolagem horizontal', r.minH >= 44 && r.esc, r.minH);
     t(w + ': sem erro de console', p.errs.length === 0, p.errs.join(' | '));
     if (w === 390) {
-      await p.evaluate(() => document.querySelector('#achievements-grid .vit-shelf .badge-item').click()); await p.waitForTimeout(500);
-      t('390: tocar numa conquista da vitrine ainda abre o detalhe', await p.evaluate(() => /Conquista desbloqueada/.test(document.body.innerText) && !!document.getElementById('ach-close')));
-      await p.evaluate(() => document.getElementById('ach-close').click()); await p.waitForTimeout(400);
-      await p.evaluate(() => document.querySelector('#achievements-grid .vit-grid .badge-item').click()); await p.waitForTimeout(500);
-      t('390: conquista em progresso mostra o quanto falta', await p.evaluate(() => /\d+ de \d+/.test(document.querySelector('.ach-det-top') ? document.querySelector('.ach-det-top').innerText : '')));
-      await p.evaluate(() => document.getElementById('ach-close').click()); await p.waitForTimeout(300);
+      t('390: o cartão começa em "Mais perto de desbloquear" com uma conquista bloqueada', await p.evaluate(() => document.querySelector('#achievements-grid .ach-sel-tag').textContent === 'Mais perto de desbloquear' && /\d+ de \d+/.test(document.querySelector('#achievements-grid .ach-sel-prog').innerText)));
+      await p.evaluate(() => document.querySelector('#achievements-grid .ach-grid .badge-item:not(.locked)').click()); await p.waitForTimeout(400);
+      t('390: tocar numa conquista feita troca o cartão para "Desbloqueada", sem abrir janela', await p.evaluate(() => document.querySelector('#achievements-grid .ach-sel-tag').textContent === 'Desbloqueada' && /Conquista desbloqueada/.test(document.querySelector('#achievements-grid .ach-sel-prog').innerText) && !document.getElementById('ach-close')));
+      await p.evaluate(() => document.querySelector('#achievements-grid .ach-grid .badge-item.locked').click()); await p.waitForTimeout(400);
+      t('390: conquista bloqueada mostra o quanto falta', await p.evaluate(() => document.querySelector('#achievements-grid .ach-sel-tag').textContent === 'Bloqueada' && /\d+ de \d+.*Faltam \d+/.test(document.querySelector('#achievements-grid .ach-sel-prog').innerText)));
     }
     await c.close();
   }
@@ -99,9 +99,9 @@ const novo = async (b, w, { perfil = true, reduce = false } = {}) => {
     await p.reload(); await p.waitForTimeout(1500); await irPerfil(p);
     const r = await p.evaluate(() => {
       const el = document.getElementById('achievements-grid');
-      return { m: document.getElementById('perfil-avatar-wrap').dataset.moldura, vazia: !!el.querySelector('.vit-vazia'), emProg: el.querySelectorAll('.vit-grid .badge-item').length, naVitrine: el.querySelectorAll('.vit-shelf .badge-item').length, total: el.querySelectorAll('.badge-item').length, marcos: document.querySelectorAll('#marcos-list li').length, ini: document.getElementById('perfil-avatar-initials').textContent.trim() };
+      return { m: document.getElementById('perfil-avatar-wrap').dataset.moldura, vazia: el.querySelector('.ach-sel-tag').textContent === 'Mais perto de desbloquear', emProg: el.querySelectorAll('.badge-item.locked').length, naVitrine: el.querySelectorAll('.badge-item:not(.locked)').length, total: el.querySelectorAll('.badge-item').length, marcos: document.querySelectorAll('#marcos-list li').length, ini: document.getElementById('perfil-avatar-initials').textContent.trim() };
     });
-    t('usuário novo (rotina, nenhum treino feito): moldura no nível 1, vitrine vazia acolhedora e todas as conquistas em progresso', r.m === '1' && r.vazia && r.emProg === r.total && r.naVitrine === 0 && r.total >= 30 && r.marcos >= 3 && r.ini.length > 0, JSON.stringify(r));
+    t('usuário novo (rotina, nenhum treino feito): moldura no nível 1, cartão "Mais perto de desbloquear" e todas as conquistas em progresso', r.m === '1' && r.vazia && r.emProg === r.total && r.naVitrine === 0 && r.total >= 30 && r.marcos >= 3 && r.ini.length > 0, JSON.stringify(r));
     t('usuário novo: sem erro de console', p.errs.length === 0, p.errs.join(' | '));
     await c.close();
     const s = await novo(b, 390, { perfil: false }); await irPerfil(s.p);

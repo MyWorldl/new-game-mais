@@ -50,24 +50,14 @@ const ACH_CAT_DE = {
 const achCatDe = nome => ACH_CAT_DE[nome] || "treino";
 let achFiltro = "todas";
 
-function abrirConquista(i){
-  const a = ACHIEVEMENTS[i]; if(!a) return;
-  const p = achProgressList()[a.nome] || {cur:0, max:1, un:"", extra:""};
-  const feita = a.check();
-  const body = document.createElement("div");
-  body.innerHTML =
-    '<h2>'+escapeHtml(a.nome)+'</h2>'+
-    '<div class="sub">'+escapeHtml(a.desc)+'</div>'+
-    '<div class="ach-det">'+
-      (feita
-        ? '<p class="ach-det-ok"><b>Conquista desbloqueada.</b> Ela fica com você, mesmo se a sequência quebrar.</p>'
-        : '<div class="ach-det-top"><b>'+achProgTxt(p)+'</b><span>'+escapeHtml(p.un)+'</span></div>'+
-          '<div class="ach-bar" aria-hidden="true"><i style="width:'+Math.round(p.cur/p.max*100)+'%"></i></div>'+
-          (p.extra ? '<p class="ach-det-extra">'+escapeHtml(p.extra)+'</p>' : ''))+
-    '</div>'+
-    '<div class="modal-actions"><button class="btn primary" type="button" id="ach-close">Fechar</button></div>';
-  openModal(body);
-  body.querySelector("#ach-close").addEventListener("click", closeModal);
+/* PR-40 · Conquistas como no protótipo: contador + barra, abas Todas/Desbloqueadas/Bloqueadas, cartão "Mais perto de desbloquear"
+   (toque num selo troca o cartão, sem abrir janela) e grade compacta de 6 colunas. As categorias (PER-14) continuam, fora do caminho. */
+let achAba = 0, achSel = -1;
+const ACH_ABAS = ["Todas", "Desbloqueadas", "Bloqueadas"];
+
+function achTextoProg(a, p, feita){
+  if(feita) return "Conquista desbloqueada. Ela fica com você, mesmo se a sequência quebrar.";
+  return achProgTxt(p)+" "+p.un+". Faltam "+(p.max - p.cur)+"."+(p.extra ? " "+p.extra : "");
 }
 
 function renderAchievements(){
@@ -82,46 +72,65 @@ function renderAchievements(){
   const vistas = renderAchievements._f;   // MOV-05: só o selo que acabou de abrir "pula"; ao redesenhar nada se repete
   renderAchievements._f = flags;
   const catIco = n => (ACH_CATS.find(c=> c.k === achCatDe(n)) || ACH_CATS[0]).ico;
-  const htmls = ACHIEVEMENTS.map((a,i)=>{
-    const unlocked = flags[i];
-    const p = prog[a.nome] || {cur:0, max:1, un:""};
+  const P = i => prog[ACHIEVEMENTS[i].nome] || {cur:0, max:1, un:"", extra:""};
+  // selecionada: a que a pessoa tocou; senão, a bloqueada mais perto de sair
+  let sel = achSel;
+  const porPerto = ACHIEVEMENTS.map((a,i)=> i).filter(i=> !flags[i]).sort((x,y)=> P(y).cur/P(y).max - P(x).cur/P(x).max);
+  const primeira = sel < 0;
+  if(sel < 0 || sel >= ACHIEVEMENTS.length) sel = porPerto.length ? porPerto[0] : 0;
+  const vis = i=> (achFiltro === "todas" || achCatDe(ACHIEVEMENTS[i].nome) === achFiltro) && (achAba === 0 || (achAba === 1 ? flags[i] : !flags[i]));
+  const itens = ACHIEVEMENTS.map((a,i)=> i).filter(vis);
+  const celulas = itens.map(i=>{
+    const a = ACHIEVEMENTS[i], unlocked = flags[i], p = P(i);
     const color = ACHIEVEMENT_COLORS[i % ACHIEVEMENT_COLORS.length];
-    const lbl = a.nome+": "+(unlocked ? "desbloqueada" : "bloqueada, "+achProgTxt(p)+" "+p.un)+". Toque para ver detalhes.";
+    const lbl = a.nome+": "+(unlocked ? "desbloqueada" : "bloqueada, "+achProgTxt(p)+" "+p.un)+".";
     const novo = !!(vistas && unlocked && !vistas[i]);
-    return '<button type="button" class="badge-item'+(unlocked?'':' locked')+(novo?' pop':'')+'" data-ach="'+i+'" aria-label="'+escapeHtml(lbl)+'">'+
-      '<span class="badge-ic" style="'+(unlocked?('background:color-mix(in srgb, '+color+' 20%, transparent); border-color:color-mix(in srgb, '+color+' 45%, transparent); color:'+color+'; box-shadow:0 0 12px 1px color-mix(in srgb, '+color+' 40%, transparent);'):'')+'">'+
-        BADGE_SHIELD_SVG +
-        '<span class="badge-cat" aria-hidden="true">'+ic(catIco(a.nome))+'</span>'+
-        (unlocked?'':'<span class="badge-lock">'+BADGE_LOCK_SVG+'</span>')+
-      '</span>'+
-      '<span class="badge-name">'+escapeHtml(a.nome)+'</span>'+
-      (unlocked
-        ? '<span class="badge-prog done" aria-hidden="true">Feita</span>'
-        : '<span class="badge-bar" aria-hidden="true"><i style="width:'+Math.round(p.cur/p.max*100)+'%"></i></span><span class="badge-prog" aria-hidden="true">'+achProgTxt(p)+'</span>')+
-    '</button>';
+    return '<button type="button" class="badge-item'+(unlocked?'':' locked')+(novo?' pop':'')+(i === sel ? ' sel' : '')+'" data-ach="'+i+'" aria-pressed="'+(i === sel)+'" aria-label="'+escapeHtml(lbl)+'"'+
+      (unlocked ? ' style="--bc:'+color+'"' : '')+'>'+
+      '<span class="badge-ic">'+BADGE_SHIELD_SVG+'<span class="badge-cat" aria-hidden="true">'+ic(catIco(a.nome))+'</span>'+
+      (unlocked ? '' : '<span class="badge-lock">'+BADGE_LOCK_SVG+'</span>')+'</span>'+
+      '<span class="badge-name">'+escapeHtml(a.nome)+'</span></button>';
   });
-  const secao = (titulo, lista, cls, nota)=> lista.length
-    ? '<section class="vit-sec"><h3 class="vit-h">'+titulo+' <span>'+lista.length+'</span></h3>'+(nota ? '<p class="vit-nota">'+nota+'</p>' : '')+'<div class="vit-lista '+cls+'">'+lista.join("")+'</div></section>' : '';
-  const vis = i=> achFiltro === "todas" || achCatDe(ACHIEVEMENTS[i].nome) === achFiltro;
-  const ganhas = htmls.filter((_,i)=> flags[i] && vis(i)), faltam = htmls.filter((_,i)=> !flags[i] && vis(i));
+  const as = ACHIEVEMENTS[sel], ps = P(sel), fs = flags[sel];
+  const tag = fs ? "Desbloqueada" : (primeira ? "Mais perto de desbloquear" : "Bloqueada");
+  const cor = fs ? ACHIEVEMENT_COLORS[sel % ACHIEVEMENT_COLORS.length] : "var(--warn)";
+  const pctSel = fs ? 100 : Math.round(ps.cur/ps.max*100);
   const pctTotal = Math.round(unlockedCount/ACHIEVEMENTS.length*100);
   const chip = (k, rot, ico, feitas, tot)=>
     '<button type="button" class="ach-chip" data-ach-f="'+k+'" aria-pressed="'+(achFiltro === k)+'">'+(ico ? ic(ico) : '')+'<span>'+escapeHtml(rot)+'</span><small>'+feitas+'/'+tot+'</small></button>';
-  const filtros =
-    '<div class="ach-total"><div class="ach-total-top"><b>'+unlockedCount+' de '+ACHIEVEMENTS.length+'</b><span>'+pctTotal+'%</span></div>'+
-      '<div class="ach-bar" aria-hidden="true"><i style="width:'+pctTotal+'%"></i></div></div>'+
+  const catAtiva = achFiltro === "todas" ? "" : (ACH_CATS.find(c=> c.k === achFiltro) || {}).rot;
+  const cats =
+    '<details class="ach-cats"'+(achFiltro !== "todas" ? ' open' : '')+'><summary>Filtrar por categoria'+(catAtiva ? ': <b>'+escapeHtml(catAtiva)+'</b>' : '')+'</summary>'+
     '<div class="ach-filtros" role="group" aria-label="Filtrar conquistas por categoria">'+
       chip("todas", "Todas", "", unlockedCount, ACHIEVEMENTS.length)+
       ACH_CATS.map(c=>{ const ids = ACHIEVEMENTS.map((a,i)=> achCatDe(a.nome) === c.k ? i : -1).filter(i=> i >= 0); return chip(c.k, c.rot, c.ico, ids.filter(i=> flags[i]).length, ids.length); }).join("")+
+    '</div></details>';
+  const nOk = unlockedCount;
+  const abas = [ACHIEVEMENTS.length, nOk, ACHIEVEMENTS.length - nOk];
+  const segs =
+    '<div class="seg seg-slide ach-abas" role="group" aria-label="Mostrar conquistas">'+
+      ACH_ABAS.map((r,k)=> '<button type="button" data-ach-aba="'+k+'" aria-pressed="'+(achAba === k)+'">'+r+' ('+abas[k]+')</button>').join("")+
     '</div>';
-  el.innerHTML = filtros + secao("Na vitrine", ganhas, "vit-shelf") +
-    (ganhas.length || achFiltro !== "todas" ? '' : '<p class="vit-vazia">A vitrine começa vazia: a primeira conquista aparece aqui assim que sair.</p>') +
-    secao("Em progresso", faltam, "vit-grid", "Toque para ver o quanto falta.");
+  el.innerHTML =
+    '<div class="ach-total"><span class="ach-pill">'+ic("trophy")+'<b>'+unlockedCount+' de '+ACHIEVEMENTS.length+'</b> desbloqueadas</span></div>'+
+    '<div class="ach-bar ach-bar-total" role="img" aria-label="'+unlockedCount+' de '+ACHIEVEMENTS.length+' desbloqueadas ('+pctTotal+'%)"><i style="width:'+pctTotal+'%"></i></div>'+
+    segs + cats +
+    '<div class="ach-sel'+(fs ? ' ok' : '')+'" aria-live="polite" style="--sc:'+cor+'">'+
+      '<span class="ach-sel-tag">'+tag+'</span>'+
+      '<span class="ach-sel-nome">'+ic(catIco(as.nome))+'<span>'+escapeHtml(as.nome)+'</span></span>'+
+      '<span class="ach-sel-desc">'+escapeHtml(as.desc)+'</span>'+
+      '<span class="ach-bar" aria-hidden="true"><i style="width:'+pctSel+'%"></i></span>'+
+      '<span class="ach-sel-prog">'+escapeHtml(achTextoProg(as, ps, fs))+'</span>'+
+    '</div>'+
+    (celulas.length ? '<div class="ach-grid" role="group" aria-label="Lista de conquistas">'+celulas.join("")+'</div>'
+      : '<p class="vit-vazia">'+(achAba === 1 ? 'A primeira conquista aparece aqui assim que sair.' : 'Nada por aqui neste filtro.')+'</p>');
   el.onclick = function(ev){
     const f = ev.target.closest && ev.target.closest("[data-ach-f]");
     if(f){ achFiltro = f.dataset.achF; renderAchievements(); const novo = el.querySelector('[data-ach-f="'+achFiltro+'"]'); if(novo) novo.focus({preventScroll:true}); return; }
+    const t = ev.target.closest && ev.target.closest("[data-ach-aba]");
+    if(t){ achAba = Number(t.dataset.achAba); renderAchievements(); const novo = el.querySelector('[data-ach-aba="'+achAba+'"]'); if(novo) novo.focus({preventScroll:true}); return; }
     const b = ev.target.closest && ev.target.closest("[data-ach]");
-    if(b) abrirConquista(Number(b.dataset.ach));
+    if(b){ achSel = Number(b.dataset.ach); renderAchievements(); const novo = el.querySelector('[data-ach="'+achSel+'"]'); if(novo) novo.focus({preventScroll:true}); }
   };
 }
 
