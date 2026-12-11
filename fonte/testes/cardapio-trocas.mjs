@@ -135,9 +135,9 @@ t('varredura: desvio de calorias do dia nunca passa de 25%', piorKcal <= 0.25, (
   for (const sl of ['cafe', 'almoco', 'lanche', 'jantar', 'ceia']) { const rv = montaPopup(ev, h, { slot: sl, itemId: null, escopo: 'dia' }); if (/frango|patinho|acém|sardinha|abadejo|pintado|ovo|queijo|iogurte|whey|pão/i.test(rv.html.split('3. Trocar por')[1] || '')) carne = true; }
   t('vegano sem lactose/glúten: nenhuma alternativa proibida em nenhuma refeição', !carne);
   const vis = montaVisao(e2, h);
-  t('card informa "2 trocas feitas."', /2 trocas feitas\./.test(vis.trocasinfo));
+  t('card informa "2 trocas feitas."', /^2 trocas feitas$/.test(vis.trocasinfo));
   const vis0 = montaVisao(e, h);
-  t('card sem trocas convida a trocar', /Troque qualquer alimento/.test(vis0.trocasinfo));
+  t('card sem trocas diz "nenhuma troca"', /^nenhuma troca$/.test(vis0.trocasinfo));
   const eign = mk({ jeito: 'vegan', rotina: 'marmita', restricoes: {}, trocas: [{ d: -1, s: 'almoco', de: 'tofu', para: 'frango' }] });
   t('card avisa troca guardada que não combina mais', /não combina/.test(montaVisao(eign, h).trocasinfo));
   t('orçamento enxuto: alternativa cara recebe aviso no pop-up', /fora do orçamento enxuto/.test(montaPopup(mk({ jeito: 'omni', rotina: 'budget', restricoes: {}, trocas: [] }), h, { slot: 'almoco', itemId: 'acem', escopo: 'dia' }).html));

@@ -1166,7 +1166,7 @@ function criaCardapio(ctx) {
   function monta(el) {
     const dias = DAYS.map((nome, i) => '<button type="button" class="cdp-day" data-cdp="dia" data-v="' + i + '" aria-pressed="false" aria-label="' + nome + (TRAIN[i] ? ", dia de treino" : ", dia de descanso") + '" data-treino="' + (TRAIN[i] ? "1" : "0") + '"><b>' + nome + "</b><small>" + (TRAIN[i] ? "treino" : "folga") + "</small></button>").join("");
     el.innerHTML = '<section class="card cdp-top" aria-labelledby="cdp-top-h"><div class="cdp-top-head"><h2 id="cdp-top-h">Cardápio da semana</h2><p class="cdp-sub" data-r="sub"></p></div><div class="cdp-controls"><details class="cdp-cfg" data-esqueleto="1"><summary><span class="cdp-lbl">Ajustar cardápio</span><span class="cdp-cfg-val" data-r="cfgresumo"></span><span class="cdp-cfg-chev" aria-hidden="true">' + ICO_CHEV + '</span></summary><div class="cdp-cfg-body"><div class="cdp-field"><span class="cdp-lbl">Jeito de comer</span>' + seletor("jeito", CDP_JEITOS, "Jeito de comer") + '</div><div class="cdp-field"><span class="cdp-lbl">Rotina</span>' + seletor("rotina", CDP_ROTINAS, "Rotina") + '<span class="cdp-note" data-r="rotdesc"></span></div><div class="cdp-field"><span class="cdp-lbl">Refeições por dia</span>' + seletor("nref", CDP_NREF.map((n) => [String(n), String(n), "", n + " refeições"]), "Refeições por dia") + '<span class="cdp-note" data-r="nrefinfo"></span></div><details class="cdp-field cdp-field-restr cdp-multi"><summary><span class="cdp-lbl">Restrições</span><span class="cdp-multi-val" data-r="restrinfo"></span><span class="cdp-cfg-chev" aria-hidden="true">' + ICO_CHEV + '</span></summary><div class="cdp-chk-list" role="group" aria-label="Restrições">' + CDP_RESTR.map((i) => '<label class="cdp-chk"><input type="checkbox" data-cdp-chk="restr" data-v="' + i[0] + '"><span>' + i[1] + "</span></label>").join("") + '</div></details><div class="cdp-edit cdp-edit-sec"><button type="button" class="btn small cdp-edit-btn" data-cdp="meus" aria-haspopup="dialog">' + ICO_MEUS + '<span>Meus alimentos</span></button><button type="button" class="btn small cdp-edit-btn" data-cdp="montar" aria-haspopup="dialog">' + ICO_REFAZ + '<span>Refazer formulário</span></button></div></div></details><button type="button" class="btn cdp-edit-btn cdp-edit-main" data-cdp="editar" aria-haspopup="dialog">' + ICO_TROCA + '<span>Trocar ou escolher alimentos</span></button><p class="cdp-hint"><span data-r="trocasinfo"></span> · <span data-r="meusinfo"></span></p></div></section><div class="cdp-daybar"><div class="cdp-days" role="group" aria-label="Dia da semana">' + dias + '</div></div><section class="card cdp-daycard" aria-label="Cardápio do dia"><div class="cdp-total" aria-label="Total do dia" data-r="total"></div><div data-r="avisos"></div><div class="cdp-meals" data-r="refeicoes"></div></section><details class="cdp-shop"><summary><span class="cdp-shop-ic">' + ICO_MEUS + '</span><span class="cdp-shop-t">Lista de compras da semana</span><span class="cdp-shop-n" data-r="comprasn"></span><span class="cdp-shop-chev">' + ICO_CHEV + '</span></summary><div class="cdp-shop-tools" role="group" aria-label="Exportar a lista"><button type="button" class="btn small primary" data-cdp="pdf">' + ICO_PDF + '<span>Exportar PDF</span></button><button type="button" class="btn small" data-cdp="compartilhar" hidden>' + ICO_SHARE + '<span>Compartilhar</span></button><button type="button" class="btn small" data-cdp="copiar">' + ICO_COPIA + '<span>Copiar</span></button><button type="button" class="btn small ghost" data-cdp="limpar-compras">Limpar marcações</button></div><div data-r="compras"></div></details><div data-r="rodape"></div>';
-    const cartao = el.closest("#cardapio-card");
+    const cartao = el.closest && el.closest("#cardapio-card");
     if (cartao) cartao.classList.add("cdp-pronto");
     for (const k in ultimo) delete ultimo[k];
     try {
@@ -1311,7 +1311,7 @@ function criaCardapio(ctx) {
     if (!kcalAlvo || !macros2) {
       cdpUltimo = null;
       montado = false;
-      const c0 = el.closest("#cardapio-card");
+      const c0 = el.closest && el.closest("#cardapio-card");
       if (c0) c0.classList.remove("cdp-pronto");
       el.innerHTML = CDP_SEM_META;
       return;
@@ -1321,7 +1321,7 @@ function criaCardapio(ctx) {
     if (!cfg.configurado) {
       montado = false;
       for (const k in ultimo) delete ultimo[k];
-      const c1 = el.closest("#cardapio-card");
+      const c1 = el.closest && el.closest("#cardapio-card");
       if (c1) c1.classList.remove("cdp-pronto");
       el.innerHTML = vazioHtml(kcalAlvo, macros2);
       if (!pediuForm && el.getClientRects().length > 0 && typeof ctx.abreModal === "function") {
@@ -1689,8 +1689,10 @@ function criaCardapio(ctx) {
       }
       const act = b.dataset.cdp, cfg = normalizaCfg(ctx.estado().settings);
       if (act === "dia") {
+        const yAntes = window.scrollY;
         cdpDia = Number(b.dataset.v) || 0;
         if (cdpUltimo) renderCardapio(cdpUltimo.k, cdpUltimo.m);
+        if (Math.abs(window.scrollY - yAntes) > 2) window.scrollTo({ top: yAntes, left: 0, behavior: "instant" });
         const reg = el.querySelector('[data-r="refeicoes"]');
         if (reg && reg.classList && typeof reg.classList.remove === "function") {
           reg.classList.remove("cdp-troca");

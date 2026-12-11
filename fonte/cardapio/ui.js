@@ -424,7 +424,7 @@ export function criaCardapio(ctx){
           '<button type="button" class="btn small ghost" data-cdp="limpar-compras">Limpar marcações</button></div>'+
         '<div data-r="compras"></div></details>'+
       '<div data-r="rodape"></div>';
-    const cartao = el.closest("#cardapio-card"); if(cartao) cartao.classList.add("cdp-pronto");
+    const cartao = el.closest && el.closest("#cardapio-card"); if(cartao) cartao.classList.add("cdp-pronto");
     for(const k in ultimo) delete ultimo[k];
     try{ const t = new File([""], "t.pdf", {type:"application/pdf"}); const bs = el.querySelector('[data-cdp="compartilhar"]'); if(bs && navigator.canShare && navigator.canShare({files:[t]})) bs.hidden = false; }catch(e){}
     montado = true;
@@ -507,7 +507,7 @@ export function criaCardapio(ctx){
     if(!el) return;
     if(!kcalAlvo || !macros){
       cdpUltimo = null; montado = false;
-      const c0 = el.closest("#cardapio-card"); if(c0) c0.classList.remove("cdp-pronto");
+      const c0 = el.closest && el.closest("#cardapio-card"); if(c0) c0.classList.remove("cdp-pronto");
       el.innerHTML = CDP_SEM_META;
       return;
     }
@@ -515,7 +515,7 @@ export function criaCardapio(ctx){
     const cfg = normalizaCfg(ctx.estado().settings);
     if(!cfg.configurado){
       montado = false; for(const k in ultimo) delete ultimo[k];
-      const c1 = el.closest("#cardapio-card"); if(c1) c1.classList.remove("cdp-pronto");
+      const c1 = el.closest && el.closest("#cardapio-card"); if(c1) c1.classList.remove("cdp-pronto");
       el.innerHTML = vazioHtml(kcalAlvo, macros);
       // primeira vez que a pessoa chega ao Cardápio: o formulário abre sozinho, numa caixa flutuante (uma vez por sessão)
       if(!pediuForm && el.getClientRects().length > 0 && typeof ctx.abreModal === "function"){ pediuForm = true; setTimeout(abreFormulario, 80); }
@@ -787,8 +787,10 @@ export function criaCardapio(ctx){
       const act = b.dataset.cdp, cfg = normalizaCfg(ctx.estado().settings);
       // (A rede de segurança de rolagem — minHeight do card + checagem no quadro seguinte — saiu no passo 3b: os nós são preservados e, no WebKit, a rolagem não muda; ver testes/rolagem-dieta-webkit.js)
       if(act === "dia"){
+        const yAntes = window.scrollY;   // PR-34: o cartão do dia agrupa total e refeições; ao trocá-las o WebKit mantém a distância até o FIM da página e a rolagem pula (testes/rolagem-dieta-webkit.js)
         cdpDia = Number(b.dataset.v) || 0;
         if(cdpUltimo) renderCardapio(cdpUltimo.k, cdpUltimo.m);
+        if(Math.abs(window.scrollY - yAntes) > 2) window.scrollTo({top:yAntes, left:0, behavior:"instant"});   // o navegador limita ao novo fim da página, se ela encolheu
         const reg = el.querySelector('[data-r="refeicoes"]');   // entrada suave das refeições do novo dia (CSS; desligada com movimento reduzido)
         if(reg && reg.classList && typeof reg.classList.remove === "function"){ reg.classList.remove("cdp-troca"); void reg.offsetWidth; reg.classList.add("cdp-troca"); setTimeout(()=> reg.classList.remove("cdp-troca"), 700); }
       } else {

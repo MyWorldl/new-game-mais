@@ -64,7 +64,7 @@ const v0 = montaVisao(base, h), v0b = montaVisao(base, h), v2 = montaVisao({ ...
 t('visão: determinística (mesma entrada, mesma saída)', JSON.stringify(v0) === JSON.stringify(v0b));
 t('visão: marmita tem 5 refeições', (v0.refeicoes.match(/class="cdp-meal"/g) || []).length === 5);
 t('visão: 4 chips de total', (v0.total.match(/cdp-tchip/g) || []).length === 4);
-t('visão: subtítulo usa o objetivo (Emagrecimento)', /Emagrecimento/.test(v0.sub));
+t('visão: subtítulo traz só a frase dos 7 dias com a meta (igual ao protótipo)', /^7 dias que fecham sua meta de 2000 kcal e 160 g de proteína por dia\.$/.test(v0.sub), v0.sub);
 t('visão: ligados refletem as escolhas', v0.ligados.jeito === 'omni' && v0.ligados.rotina === 'marmita' && v0.ligados.dia === '0' && v0.ligados.lactose === false);
 t('visão: trocar o dia muda refeições e total, não o subtítulo nem o rodapé', v2.refeicoes !== v0.refeicoes && v2.total !== v0.total && v2.sub === v0.sub && v2.rodape === v0.rodape && v2.ligados.dia === '2');
 t('visão: adulto não vê a nota de menores', !/menores de 18/.test(v0.rodape));
@@ -82,7 +82,7 @@ const m0 = el.montagens;
 cardapio.render(2000, macros);
 t('com meta: esqueleto montado', el.montagens === m0 + 1 && /data-cdp-sel="jeito"/.test(el.innerHTML) && /data-r="refeicoes"/.test(el.innerHTML));
 t('esqueleto tem os 7 dias', (el.innerHTML.match(/data-cdp="dia"/g) || []).length === 7);
-t('regiões preenchidas', /Emagrecimento/.test(R('sub').innerHTML) && /cdp-meal/.test(R('refeicoes').innerHTML) && /cdp-tchip/.test(R('total').innerHTML));
+t('regiões preenchidas', /7 dias que fecham sua meta/.test(R('sub').innerHTML) && /cdp-meal/.test(R('refeicoes').innerHTML) && /cdp-tchip/.test(R('total').innerHTML));
 t('campos e botões: onívoro, marmita, dia 1', S('jeito').value === 'omni' && S('rotina').value === 'marmita' && B('dia', '0').cls.has('on'));
 t('aria-pressed dos dias acompanha a classe "on"', B('dia', '0').attrs['aria-pressed'] === 'true' && B('dia', '1').attrs['aria-pressed'] === 'false');
 
