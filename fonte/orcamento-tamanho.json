@@ -1,6 +1,6 @@
 {
   "_nota": "Orçamento de tamanho do site. Mede o que o usuário baixa (gzip) e deixa o tamanho bruto só como alarme. Lido por fonte/tamanho.mjs (roda no build.sh) e por fonte/testes/auditoria-v3.js. Mudar um número aqui é uma decisão consciente: registre o motivo no PR.",
-  "app.js": { "gzipKB": 280, "brutoKB": 950 },
+  "app.js": { "gzipKB": 260, "brutoKB": 950 },
   "app.css": { "gzipKB": 112, "brutoKB": 560 },
   "dados.js": { "gzipKB": 60, "brutoKB": 400 },
   "cardapio.js": { "gzipKB": 40, "brutoKB": 150 },
@@ -9,6 +9,7 @@
   "_historico2": "06/12/2026 (ng-modular-123, PR-23): app.css 105->112 KB gzip (bruto 520->560). Motivo: a migracao tela a tela para o prototipo (Hoje, Topo, Corpo, Dieta, Perfil) acrescenta um bloco de CSS por tela por cima do legado; a limpeza do legado so e segura depois que as 5 telas estiverem migradas (um PR final de poda, medindo o que cada regra antiga ainda faz).",
   "_historico3": "10/12/2026 (ng-modular-133, PR-33): app.css 112->120 KB gzip (bruto 560->590). Motivo: Corpo (PR-26 a PR-32) consumiu a folga e faltam Dieta (3 PRs) e Perfil (2 a 3 PRs), cada um com seu bloco por cima do legado; o PR final de poda (medindo o que cada regra antiga ainda faz) devolve esse espaco e o orcamento volta a 112 KB.",
   "_historico4": "11/12/2026 (ng-modular-142, PR de poda): app.css 120->112 KB gzip (bruto 590->560), como prometido no historico3. Motivo: o build agora tira os comentarios do CSS publicado (491 blocos, ~58 KB brutos; ficam no fonte). Medido: 117 -> 88 KB gzip sem mexer em nenhuma regra; a prova e que o CSS antes e depois, minificado com esbuild, e byte a byte igual. A poda de regras antigas (por uso real) continua pendente e e opcional.",
+  "_historico5": "11/12/2026 (ng-modular-144, PR-44): app.js 280->260 KB gzip (bruto 950 mantido). Motivo: o build agora passa o app.js publicado pelo esbuild SEM minificar (mesmos nomes e mesma ordem; so sem comentarios e com espacos normalizados; os comentarios ficam em fonte/app.html). Medido: 276 -> 234 KB gzip (898 -> 867 KB brutos). O limite desce para devolver a folga ao projeto sem esconder crescimento: o aviso volta a aparecer perto de 234 KB.",
   "avisoPercentual": 90,
   "dadosNoApp": { "_nota": "Tabela de conteúdo (const X = [..] ou {..}) dentro de fonte/app.html. Acima do aviso, mover para fonte/dados/*.json.", "avisoKB": 12, "falhaKB": 25 },
   "carregarSobDemandaAcimaBrutoKB": 900

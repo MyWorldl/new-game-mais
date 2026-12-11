@@ -70,6 +70,18 @@ for cam in modulos:
     assert js.count(ref) == 1, 'esperava 1 referência %s no app.js, achei %d' % (ref, js.count(ref))
     js = js.replace(ref, '"./%s"' % nome_mod)
     nomes_modulos.append((base, nome_mod, cod))
+# 2b') PR-44: o app.js publicado passa pelo esbuild SEM minificar (mesmos nomes, mesma ordem, só sem comentários e com espaços normalizados):
+#      menos bytes na rede (o texto do fonte, com os comentários de explicação, continua em fonte/app.html). Se o esbuild não estiver
+#      instalado, publica o texto original (o CI instala as dependências e confere o resultado).
+import subprocess
+_esb = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'node_modules', '.bin', 'esbuild')
+if os.path.exists(_esb):
+    _r = subprocess.run([_esb, '--loader=js', '--target=es2020', '--charset=utf8', '--legal-comments=none', '--log-level=error'],
+                        input=js.encode('utf-8'), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    assert _r.returncode == 0 and _r.stdout, 'esbuild falhou ao reformatar o app.js: ' + _r.stderr.decode('utf-8', 'replace')[:400]
+    js = _r.stdout.decode('utf-8')
+else:
+    print('aviso: esbuild não encontrado; app.js publicado sem reformatar')
 h_js = hashlib.sha256(js.encode('utf-8')).hexdigest()[:10]
 nome_js = 'app.%s.js' % h_js
 # 2c) dados (exercícios e planos): dados.<hash>.js define window.NG_DADOS; carregado por <script src> síncrono ANTES do app.js
