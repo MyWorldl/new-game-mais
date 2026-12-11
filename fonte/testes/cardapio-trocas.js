@@ -51,14 +51,14 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.evaluate(() => document.querySelector('[data-cdp="editar"]').scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(150);
     const y0 = await p.evaluate(() => scrollY);
     await btn.evaluate(b => { b.focus({ preventScroll: true }); b.click(); }); await p.waitForTimeout(400); // clique via DOM: o click() do Playwright rola a página por conta própria e mascara a medição
-    t(L + 'pop-up abre como diálogo', await p.locator('#modal-root .modal[role="dialog"]').count() === 1 && /^Alimentos$/.test(await p.locator('#modal-root h2').innerText()) && /Trocar um item/.test(await p.locator('#cdp-aba-trocar[aria-selected="true"]').innerText()));
-    t(L + 'app fica inerte atrás do pop-up', await p.evaluate(() => document.querySelector('.app').inert === true));
+    t(L + 'o painel abre inline (cartão "Alimentos", sem diálogo)', await p.locator('#modal-root .modal').count() === 0 && await p.locator('#cdp-alim').isVisible() && /^Alimentos$/.test(await p.locator('#cdp-alim h2').innerText()) && /Trocar um item/.test(await p.locator('#cdp-aba-trocar[aria-selected="true"]').innerText()));
+    t(L + 'o app NÃO fica inerte (painel inline, não é diálogo)', await p.evaluate(() => document.querySelector('.app').inert !== true));
     t(L + 'tem 5 refeições (marmita), lista de alimentos e alternativas', await p.locator('[data-pop="refeicao"]').count() === 5 && await p.locator('[data-pop="alimento"]').count() >= 3 && await p.locator('[data-pop="para"]').count() >= 2);
     t(L + 'sem rolagem horizontal com o pop-up aberto', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-    t(L + 'pop-up cabe na tela (rolagem interna, não corta o botão Pronto)', await p.evaluate(() => { const m = document.querySelector('#modal-root .modal').getBoundingClientRect(); return m.top >= -1 && m.bottom <= innerHeight + 1; }));
+    t(L + 'o cartão cabe na largura da tela e o botão "Fechar alimentos" continua acessível', await p.evaluate(() => { const m = document.getElementById('cdp-alim').getBoundingClientRect(); return m.left >= -1 && m.right <= innerWidth + 1 && /Fechar alimentos/.test(document.querySelector('[data-cdp="editar"]').innerText); }));
     if (axeSrc && w === 390) {
       await p.evaluate(axeSrc);
-      const v = await p.evaluate(async () => (await axe.run(document.querySelector('#modal-root'), { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length));
+      const v = await p.evaluate(async () => (await axe.run(document.querySelector('#cdp-alim'), { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length));
       t(L + 'axe sem violações no pop-up', v.length === 0, v.join(','));
     }
 
@@ -73,15 +73,17 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.click('[data-pop="para"][data-v="' + alt.id + '"]'); await p.waitForTimeout(350);
     t(L + 'mensagem de confirmação (aria-live)', /Trocado:/.test(await p.locator('[data-pop-msg]').innerText()));
     t(L + 'item novo marcado como "trocado" e "Voltar ao sugerido" aparece', await p.locator('.cdp-pop-it.on .cdp-tag').count() === 1 && await p.locator('[data-pop="voltar"]').count() === 1);
-    t(L + 'foco continua num botão do pop-up', await p.evaluate(() => !!document.activeElement.closest('#modal-root')));
+    t(L + 'foco continua num botão do pop-up', await p.evaluate(() => !!document.activeElement.closest('#cdp-alim')));
     let sv = await salvo(p);
     t(L + 'troca salva em settings.cardapio.trocas (só deste dia)', sv && sv.trocas && sv.trocas.length === 1 && sv.trocas[0].de === prot.id && sv.trocas[0].para === alt.id && sv.trocas[0].d === 0 && sv.trocas[0].s === 'almoco', JSON.stringify(sv));
     t(L + 'filtros continuam salvos junto das trocas', sv && sv.jeito === 'omni' && sv.rotina === 'marmita');
     // Esc fecha, foco volta ao botão, o card mostra a troca e a rolagem não pulou
-    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-    t(L + 'Esc fecha o pop-up e o app deixa de ser inerte', await p.locator('#modal-root .modal').count() === 0 && await p.evaluate(() => document.querySelector('.app').inert === false));
+    await p.evaluate(() => document.querySelector('[data-cdp="editar"]').scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(100);
+    const yBotao0 = await p.evaluate(() => Math.round(document.querySelector('[data-cdp="editar"]').getBoundingClientRect().top));
+    await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(300);
+    t(L + '"Fechar alimentos" esconde o cartão e o app segue interativo', await p.locator('#cdp-alim').isHidden() && await p.evaluate(() => document.querySelector('.app').inert === false));
     t(L + 'foco volta ao botão "Trocar alimentos"', await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-cdp') === 'editar'));
-    { const y1 = await p.evaluate(() => scrollY); t(L + 'rolagem não pulou ao abrir/fechar', Math.abs(y1 - y0) <= 2, y0 + ' -> ' + y1); }
+    { const yb1 = await p.evaluate(() => Math.round(document.querySelector('[data-cdp="editar"]').getBoundingClientRect().top)); t(L + 'ao fechar, o botão não pula na tela (a rolagem acompanha)', Math.abs(yb1 - yBotao0) <= 2, yBotao0 + ' -> ' + yb1); }
     const depois = await refeicaoTxt(p, 1);
     t(L + 'card do almoço mostra o alimento novo', depois !== antes && depois.indexOf(alt.nome.replace(/\*$/, '')) >= 0, alt.nome);
     t(L + 'texto do card: "1 troca feita."', /1 troca feita/.test(await p.locator('[data-r="trocasinfo"]').innerText()));
@@ -104,7 +106,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.click('[data-pop="refeicao"][data-v="cafe"]'); await p.waitForTimeout(100);
     const cafe = await p.evaluate(() => { const r = [...document.querySelectorAll('[data-pop="alimento"]')].find(b => /ovo|iogurte|queijo|leite|tofu/i.test(b.innerText)); return r ? r.dataset.v : null; });
     if (cafe) {
-      await p.click('[data-pop="fechar"]'); await p.waitForTimeout(250);
+      await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(250);
       const baseCafe = [], nomesCafe = [];
       for (let d = 0; d < 7; d++) { await p.click('.cdp-day[data-v="' + d + '"]'); await p.waitForTimeout(100); baseCafe.push(await refeicaoTxt(p, 0)); nomesCafe.push(await p.evaluate(() => [...document.querySelectorAll('.cdp-meal')[0].querySelectorAll('.cdp-n')].map(x => x.innerText.replace(/\*$/, '').trim()))); }
       // com mais alimentos no cardápio, escolhe uma PROTEÍNA do café que apareça em pelo menos 2 dias (o teste não depende do dia da semana)
@@ -121,7 +123,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       await p.click('[data-pop="para"][data-v="' + a2.id + '"]'); await p.waitForTimeout(300);
       sv = await salvo(p);
       t(L + 'troca "todos os dias" salva com d=-1', sv && sv.trocas && sv.trocas.length === 1 && sv.trocas[0].d === -1 && sv.trocas[0].s === 'cafe', JSON.stringify(sv && sv.trocas));
-      await p.click('[data-pop="fechar"]'); await p.waitForTimeout(300);
+      await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(300);
       let comOriginal = 0, trocados = 0, naoTocados = 0;
       for (let d = 0; d < 7; d++) {
         await p.click('.cdp-day[data-v="' + d + '"]'); await p.waitForTimeout(120);
@@ -140,7 +142,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       await p.click('[data-pop="restaurar"]'); await p.waitForTimeout(300);
       sv = await salvo(p);
       t(L + 'restaurar apaga todas as trocas', sv && (!sv.trocas || sv.trocas.length === 0) && /desfeitas/.test(await p.locator('[data-pop-msg]').innerText()));
-      await p.click('[data-pop="fechar"]'); await p.waitForTimeout(200);
+      await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(200);
     }
 
     // atalho "Não quero mais este": tira o alimento de Meus alimentos e mostra o que entrou no lugar
@@ -161,7 +163,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       const msgAt = await p.locator('[data-pop-msg]').innerText();
       t(L + 'avisa o que saiu e o que entrou no lugar (aria-live)', /^Tirei .+ de Meus alimentos\. Agora aparece .+\.$/.test(msgAt) && msgAt.indexOf('Tirei ' + pr.nome) === 0, msgAt);
       t(L + 'o alimento tirado não aparece mais no pop-up', await p.locator('[data-pop="alimento"][data-v="' + pr.id + '"]').count() === 0 && await p.locator('[data-pop="para"][data-v="' + pr.id + '"]').count() === 0);
-      await p.click('[data-pop="fechar"]'); await p.waitForTimeout(250);
+      await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(250);
       let aindaAparece = false;
       for (let d = 0; d < 7; d++) { await p.click('.cdp-day[data-v="' + d + '"]'); await p.waitForTimeout(100); if ((await p.locator('[data-r="refeicoes"]').innerText()).indexOf(pr.nome) >= 0) aindaAparece = true; }
       t(L + 'cardápio dos 7 dias sem o alimento tirado (' + pr.nome + ')', !aindaAparece);
@@ -178,7 +180,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       sv = await salvo(p);
       t(L + 'recusa quando sobraria menos de 2 da categoria: explica em texto e não grava', /Não dá para tirar .+ menos de 2 opções de proteínas/.test(await p.locator('[data-pop-msg]').innerText()) && sv.meus.length === 12 && sv.meus.includes(pr2), await p.locator('[data-pop-msg]').innerText());
       t(L + 'depois da recusa o foco volta ao botão e o alimento segue na lista', await p.evaluate(() => document.activeElement && document.activeElement.dataset.pop) === 'naoquero' && await p.locator('[data-pop="alimento"][data-v="' + pr2 + '"]').count() === 1);
-      await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+      await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(200);
     }
 
     // restrição: com troca por carne salva, virar vegano ignora a troca
@@ -192,7 +194,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       await p.click('[data-pop="refeicao"][data-v="almoco"]'); await p.waitForTimeout(100);
       const nomes = await p.evaluate(() => [...document.querySelectorAll('[data-pop="para"] .cdp-n')].map(e => e.innerText).join('|'));
       t(L + 'no vegano as alternativas não trazem carne, ovo, laticínio', !/frango|patinho|acém|sardinha|abadejo|pintado|ovo|queijo|iogurte|whey/i.test(nomes), nomes);
-      await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+      await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(200);
     }
     if (SHOTS) { await p.locator('#cardapio-card').scrollIntoViewIfNeeded(); await p.locator('#cardapio-card').screenshot({ path: SHOTS + '/card-' + w + '.png' }); }   // por último: a captura de um elemento alto mexe na rolagem
     t(L + 'sem erros de JS', p.errs.length === 0, p.errs.join(' | '));
@@ -211,10 +213,10 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.click('[data-pop="refeicao"][data-v="almoco"]'); await p.waitForTimeout(100);
     for (const tm of temas) {
       await ap(tm); await p.waitForTimeout(500);
-      const v = await p.evaluate(async () => (await axe.run(document.querySelector('#modal-root'), { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length));
+      const v = await p.evaluate(async () => (await axe.run(document.querySelector('#cdp-alim'), { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length));
       t('[axe] pop-up sem violações no tema ' + tm.join('/'), v.length === 0, v.join(','));
     }
-    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(200);
     for (const tm of temas) {
       await ap(tm); await p.waitForTimeout(500);
       const v = await p.evaluate(async () => (await axe.run(document.getElementById('cardapio-card'), { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map(x => x.id + ':' + x.nodes.length));

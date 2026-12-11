@@ -32,9 +32,9 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     t(L + 'por padrão a lista tem iogurte (o app escolhe)', /Iogurte natural/.test(antes), antes.slice(0, 200));
 
     await p.click('[data-cdp="meus"]'); await p.waitForTimeout(300);
-    const pop = p.locator('.modal'); 
-    t(L + 'abre o pop-up com os grupos e tudo marcado', /^Alimentos$/.test(await p.locator('.modal h2').first().innerText()) && /O que eu como/.test(await p.locator('#cdp-aba-meus[aria-selected="true"]').innerText()) && await p.locator('[data-meus="alimento"][aria-pressed="false"]').count() === 0 && await p.locator('[data-meus="alimento"]').count() > 40);
-    if (axeSrc) { await p.evaluate(axeSrc); const v = await p.evaluate(async () => (await axe.run('.modal', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); t(L + 'axe: pop-up sem violações', v.length === 0, v.join(',')); }
+    const pop = p.locator('#cdp-alim');
+    t(L + 'abre o pop-up com os grupos e tudo marcado', /^Alimentos$/.test(await p.locator('#cdp-alim h2').first().innerText()) && /O que eu como/.test(await p.locator('#cdp-aba-meus[aria-selected="true"]').innerText()) && await p.locator('[data-meus="alimento"][aria-pressed="false"]').count() === 0 && await p.locator('[data-meus="alimento"]').count() > 40);
+    if (axeSrc) { await p.evaluate(axeSrc); const v = await p.evaluate(async () => (await axe.run('#cdp-alim', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); t(L + 'axe: pop-up sem violações', v.length === 0, v.join(',')); }
 
     // desmarca os dois iogurtes
     await p.click('[data-meus="alimento"][data-v="iogurte"]'); await p.waitForTimeout(250);
@@ -46,7 +46,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     t(L + 'Limpar o grupo desliga todas as frutas', await p.locator('[data-meus="alimento"][aria-pressed="true"]').evaluateAll(els => els.every(e => !/Banana|Maçã|Manga|Uva|Mamão|Laranja|Morango/.test(e.textContent))));
     await p.click('[data-meus="grupo-todos"][data-v="fruit"]'); await p.waitForTimeout(250);
     t(L + 'Marcar todos religa o grupo', await p.locator('[data-meus="alimento"][data-v="banana"]').getAttribute('aria-pressed') === 'true');
-    await p.click('[data-meus="fechar"]'); await p.waitForTimeout(400);
+    await p.click('[data-cdp="editar"]'); await p.waitForTimeout(400);
 
     const depois = await lista();
     t(L + 'lista de compras sem nenhum iogurte', !/Iogurte/.test(depois), depois.slice(0, 300));
@@ -72,7 +72,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     t(L + 'favorito sobrevive ao recarregar', ((await salvo()).favoritos || []).includes('salmao') && await p.locator('[data-meus="fav"][data-v="salmao"]').getAttribute('aria-pressed') === 'true');
     await p.locator('[data-meus="fav"][data-v="salmao"]').click(); await p.waitForTimeout(200);
     t(L + 'tocar de novo tira o favorito', !((await salvo()).favoritos || []).includes('salmao'));
-    await p.click('[data-meus="fechar"]'); await p.waitForTimeout(300);
+    await p.click('[data-cdp="editar"]'); await p.waitForTimeout(300);
 
     // não deixa desmarcar tudo
     await p.click('[data-cdp="meus"]'); await p.waitForTimeout(300);
@@ -81,7 +81,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     // proteína zerada: aviso do motor no pop-up
     await p.click('[data-meus="auto"]'); await p.waitForTimeout(250);
     t(L + '"Voltar ao automático" limpa a escolha', (await salvo()).meus === null && await p.locator('[data-meus="alimento"][aria-pressed="false"]').count() === 0);
-    await p.click('[data-meus="fechar"]'); await p.waitForTimeout(300);
+    await p.click('[data-cdp="editar"]'); await p.waitForTimeout(300);
     t(L + 'automático: iogurte volta à lista', /Iogurte natural/.test(await lista()));
     t(L + 'sem erros de página', p.errs.length === 0, p.errs.slice(0, 3).join(' | '));
     await c.close();
