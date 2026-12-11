@@ -37,7 +37,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
         const tag = document.querySelector('.cdp-total .cdp-total-tag');
         return { tag: tag ? tag.textContent.replace(/\s+/g, ' ').trim() : null, emo: tag ? !!tag.querySelector('[aria-hidden="true"]') : null, chips: document.querySelectorAll('.cdp-tchip').length };
       });
-      t(L + 'total do dia (' + (treino ? 'treino' : 'descanso') + '): etiqueta com o dia e o tipo' + (treino ? '' : ' e 😴 decorativo'), r.chips === 4 && r.tag && (treino ? /^\S+ · dia de treino$/.test(r.tag) && !r.emo : /😴/.test(r.tag) && /· dia de descanso$/.test(r.tag) && r.emo === true), JSON.stringify(r));
+      t(L + 'total do dia (' + (treino ? 'treino' : 'descanso') + '): etiqueta com o dia por extenso e o tipo', r.chips === 4 && r.tag && (treino ? /^\S+Dia de treino$/.test(r.tag) : /^\S+Dia de folga$/.test(r.tag)), JSON.stringify(r));
     }
     const chips = await p.evaluate(() => [...document.querySelectorAll('.cdp-tchip')].map(e => {
       const bar = e.querySelector('.cdp-tbar-f'), sw = e.querySelector('b .da-sw');
@@ -49,7 +49,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     const ok4 = chips.length === 4 && chips.every(c => c.p != null && c.p >= 0 && c.p <= 1 && c.hid === 'true' && c.barW >= 3);
     t(L + 'total do dia: cada chip tem uma barra de progresso escondida dos leitores de tela', ok4, JSON.stringify(chips.map(c => [c.rot, c.p])));
     const pk = chips[0], pc = chips[2], pg = chips[3];
-    const metaK = parseFloat((pk.meta.match(/meta\s*([\d.]+)/) || [])[1].replace(/\./g, '')) || 0;
+    const metaK = parseFloat((pk.meta.match(/meta(?:\s+do\s+dia)?\s*([\d.]+)/) || [])[1].replace(/\./g, '')) || 0;
     t(L + 'barra de calorias = calorias do dia ÷ meta (limitada a 100%)', metaK > 0 && Math.abs(pk.p - Math.min(1, pk.val / metaK)) < 0.02, JSON.stringify([pk.val, metaK, pk.p]));
     const pctTxt = c => parseFloat((c.meta.match(/(\d+)%/) || [])[1]);
     t(L + 'barras de carboidrato e gordura = parte das calorias do dia', Math.abs(pc.p * 100 - pctTxt(pc)) <= 1.2 && Math.abs(pg.p * 100 - pctTxt(pg)) <= 1.2, JSON.stringify([pc.p, pctTxt(pc), pg.p, pctTxt(pg)]));
@@ -95,19 +95,19 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       const idx = (new Date().getDay() + 6) % 7;
       const b = [...document.querySelectorAll('.cdp-day')];
       const marcados = b.filter(e => e.getAttribute('data-hoje') === '1');
-      const sombra = marcados[0] ? getComputedStyle(marcados[0]).boxShadow : '';
-      return { idx, marcados: marcados.map(e => e.dataset.v), aria: marcados[0] ? marcados[0].getAttribute('aria-label') : null, outros: b.filter(e => e.getAttribute('data-hoje') !== '1').every(e => !/hoje/.test(e.getAttribute('aria-label'))), alt: Math.round(b[0].getBoundingClientRect().height), sombra: /inset/.test(sombra) };
+      const sombra = marcados[0] ? getComputedStyle(marcados[0], '::after') : null;
+      return { idx, marcados: marcados.map(e => e.dataset.v), aria: marcados[0] ? marcados[0].getAttribute('aria-label') : null, outros: b.filter(e => e.getAttribute('data-hoje') !== '1').every(e => !/hoje/.test(e.getAttribute('aria-label'))), alt: Math.round(b[0].getBoundingClientRect().height), sombra: !!sombra && sombra.content !== 'none' && parseFloat(sombra.width) >= 6 && sombra.borderRadius.includes('50%') };
     });
     t(L + 'hoje: um só dia marcado, o certo, com "hoje" no nome falado e traço visível', hj.marcados.length === 1 && Number(hj.marcados[0]) === hj.idx && /, hoje$/.test(hj.aria) && hj.outros && hj.sombra, JSON.stringify(hj));
     t(L + 'hoje: botões de dia mantêm 44 px ou mais de altura', hj.alt >= 44, hj.alt);
 
     // ---- seletor de dias fixo ao rolar
-    const pos0 = await p.evaluate(() => { const d = document.querySelector('.cdp-days'); return { sticky: getComputedStyle(d).position, topAntes: Math.round(d.getBoundingClientRect().top) }; });
+    const pos0 = await p.evaluate(() => { const d = document.querySelector('.cdp-daybar'); return { sticky: getComputedStyle(d).position, topAntes: Math.round(d.getBoundingClientRect().top) }; });
     await p.evaluate(() => { const r = document.querySelector('.cdp-meals'); window.scrollTo({ top: r.getBoundingClientRect().top + scrollY + 200, behavior: 'instant' }); }); await p.waitForTimeout(500);
     const fx = await p.evaluate(() => {
-      const d = document.querySelector('.cdp-days').getBoundingClientRect(), tb = document.querySelector('.topbar').getBoundingClientRect(), sn = document.getElementById('subnav-host');
+      const d = document.querySelector('.cdp-daybar').getBoundingClientRect(), tb = document.querySelector('.topbar').getBoundingClientRect(), sn = document.getElementById('subnav-host');
       const snb = sn && !sn.hidden && ['sticky', 'fixed'].includes(getComputedStyle(sn).position) ? sn.getBoundingClientRect().bottom : 0;
-      const alvo = document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2);
+      const alvo = document.elementFromPoint(d.left + d.width / 2, d.top + d.height / 2);   // centro da barra (cai num botão de dia)
       return { top: Math.round(d.top), bottom: Math.round(d.bottom), tbBottom: Math.round(tb.bottom), snBottom: Math.round(snb), toca: !!(alvo && alvo.closest('.cdp-days')), sw: document.documentElement.scrollWidth - innerWidth, scroll: Math.round(scrollY) };
     });
     t(L + 'ao rolar o cardápio o seletor de dias gruda logo abaixo da barra do topo, visível e clicável', pos0.sticky === 'sticky' && fx.scroll > 300 && fx.top >= Math.max(fx.tbBottom, fx.snBottom) - 1 && fx.top < Math.max(fx.tbBottom, fx.snBottom) + 24 && fx.toca, JSON.stringify([pos0, fx]));

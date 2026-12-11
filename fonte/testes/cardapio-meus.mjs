@@ -65,7 +65,7 @@ const p1 = montaPopupMeus(ctx({ meus: ['frango', 'arroz'] }), h);
 t('pop-up com escolha: só os marcados ficam ligados', p1.marcados === 2 && /data-v="frango" aria-pressed="true"/.test(p1.html) && /data-v="iogurte" aria-pressed="false"/.test(p1.html));
 t('pop-up vegano não lista carne', !/data-v="frango"/.test(montaPopupMeus(ctx({ jeito: 'vegan' }), h).html));
 const v0 = montaVisao(ctx({}), h), v1 = montaVisao(ctx({ meus: ['frango', 'ovo', 'arroz', 'banana', 'brocolis'] }), h);
-t('card: frase do automático e da escolha', /o app escolhe entre todos/.test(v0.meusinfo) && /só os 5 alimentos/.test(v1.meusinfo), v1.meusinfo);
+t('card: frase do automático e da escolha', /alimentos: automático/.test(v0.meusinfo) && /alimentos: 5 marcados em Meus alimentos/.test(v1.meusinfo), v1.meusinfo);
 t('lista de compras no card: sem iogurte quando não marcado', !/Iogurte/.test(v1.compras) && /Frango grelhado/.test(v1.compras));
 t('lista de compras avisa a origem', /Só aparecem alimentos de Meus alimentos/.test(v1.compras) && /marque em Meus alimentos/.test(v0.compras));
 

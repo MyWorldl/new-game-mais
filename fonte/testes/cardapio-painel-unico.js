@@ -54,7 +54,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(250);
     t(L + 'teclado: seta esquerda volta a "Trocar um item"', await aba(p) === 'trocar');
     // 5) geometria
-    const geo = await p.evaluate(() => { const m = document.querySelector('#modal-root .modal').getBoundingClientRect(); return { sobra: document.documentElement.scrollWidth > innerWidth + 1, abas: [...document.querySelectorAll('#modal-root [role="tab"]')].every(t => { const r = t.getBoundingClientRect(); return r.left >= m.left - 0.5 && r.right <= m.right + 0.5; }) }; });
+    const geo = await p.evaluate(() => { const m = document.querySelector('#modal-root .modal').getBoundingClientRect(); return { sobra: document.documentElement.scrollWidth > innerWidth + 1, abas: [...document.querySelectorAll('#modal-root [role="tab"]')].every(t => { const r = t.getBoundingClientRect(); return r.left >= m.left - 0.5 && r.right <= m.right + 0.5; }), fora: [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 1; }).slice(0, 6).map(e => e.tagName + '.' + String(e.className).slice(0, 40) + ' ' + Math.round(e.getBoundingClientRect().right)) }; });
     t(L + 'sem rolagem lateral e abas dentro do diálogo', !geo.sobra && geo.abas, JSON.stringify(geo));
     // 6) fecha com "Pronto" e o foco volta ao botão de origem
     await p.click('#modal-root [data-pop="fechar"]'); await p.waitForTimeout(350);

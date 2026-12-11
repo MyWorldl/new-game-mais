@@ -1,7 +1,7 @@
 // PR-6b (DCA-10 e DCA-16): emoji por grupo de alimento no "Meus alimentos", no "Monte seu cardápio" e na lista de compras.
 // O emoji é só decorativo (aria-hidden) e o nome do grupo continua escrito. Uso: node cardapio-emoji-grupos.js http://localhost:8791
 const { chromium } = require('playwright');
-const { abreCardapio } = require('./cardapio-ajuda.js');
+const { abreCardapio, abreAjustar } = require('./cardapio-ajuda.js');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };
 const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
@@ -33,7 +33,7 @@ const ESPERADO = { 'Proteínas': '🍗', 'Carboidratos': '🍚', 'Leguminosas': 
     const salvar = p.locator('[data-form="salvar"]'); if (await salvar.count()) { await salvar.click(); await p.waitForTimeout(900); }
 
     // 2) pop-up "Meus alimentos"
-    await abreCardapio(p);
+    await abreCardapio(p); await abreAjustar(p);
     await p.click('[data-cdp="meus"]'); await p.waitForTimeout(400);
     const meus = await p.evaluate(() => [...document.querySelectorAll('.modal .cdp-pop-sec .cdp-lbl')].map(l => ({ txt: l.textContent.replace(/\s+/g, ' ').trim(), emo: (l.querySelector('.cdp-ge') || {}).textContent || '', grupoAria: (l.nextElementSibling && l.nextElementSibling.getAttribute('aria-label')) || '' })));
     t(L + 'Meus alimentos: 6 grupos, cada um com o emoji certo e "n de N" mantido', meus.length === 6 && meus.every(g => { const nome = Object.keys(ESPERADO).find(n => g.txt.includes(n)); return nome && g.emo === ESPERADO[nome] && /\(\d+ de \d+\)/.test(g.txt); }), JSON.stringify(meus));

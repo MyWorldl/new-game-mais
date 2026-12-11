@@ -89,6 +89,7 @@
 3 corpo-prototipo-pr31
 3 corpo-prototipo-pr32
 3 dieta-prototipo-pr33
+3 dieta-prototipo-pr34
 3 treino-polimento
 3 ranking-abas
 3 voltar-modal

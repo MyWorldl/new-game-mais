@@ -1,6 +1,6 @@
 // "Meus alimentos" no navegador. Uso: SP=/tmp/sp node fonte/testes/cardapio-meus.js http://localhost:8791
 const { chromium } = require('playwright');
-const { abreCardapio, escolhe, valorDe } = require('./cardapio-ajuda.js'); const fs = require('fs');
+const { abreCardapio, abreAjustar, escolhe, valorDe } = require('./cardapio-ajuda.js'); const fs = require('fs');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };
 const axeSrc = process.env.SP && fs.existsSync(process.env.SP + '/axe/node_modules/axe-core/axe.min.js') ? fs.readFileSync(process.env.SP + '/axe/node_modules/axe-core/axe.min.js', 'utf8') : null;
@@ -22,11 +22,12 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     }, hoje);
     await p.reload(); await p.waitForTimeout(1800);
     await abreCardapio(p);
+    await abreAjustar(p);   // "Meus alimentos" fica dentro de "Ajustar cardápio"
     const salvo = () => p.evaluate(async () => { const db = await window.claude.use('db'); const d = await db.doc('config/settings').get(); return d.exists ? (d.data().cardapio || null) : null; });
     const lista = async () => { await p.evaluate(() => { document.querySelector('.cdp-shop').open = true; }); return p.locator('[data-r="compras"]').innerText(); };
 
-    t(L + 'botão "Meus alimentos" ao lado de "Trocar alimentos"', await p.locator('[data-cdp="meus"]').count() === 1 && /Meus alimentos/.test(await p.locator('[data-cdp="meus"]').innerText()));
-    t(L + 'sem escolha: frase do automático', /o app escolhe entre todos/.test(await p.locator('[data-r="meusinfo"]').innerText()));
+    t(L + 'botão "Meus alimentos" dentro de "Ajustar cardápio"', await p.locator('[data-cdp="meus"]').count() === 1 && /Meus alimentos/.test(await p.locator('[data-cdp="meus"]').innerText()));
+    t(L + 'sem escolha: frase do automático', /alimentos: automático/.test(await p.locator('[data-r="meusinfo"]').innerText()));
     const antes = await lista();
     t(L + 'por padrão a lista tem iogurte (o app escolhe)', /Iogurte natural/.test(antes), antes.slice(0, 200));
 
@@ -50,10 +51,10 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     const depois = await lista();
     t(L + 'lista de compras sem nenhum iogurte', !/Iogurte/.test(depois), depois.slice(0, 300));
     t(L + 'cardápio dos 7 dias sem iogurte', await (async () => { let ruim = false; for (let d = 0; d < 7; d++) { await p.click('.cdp-day[data-v="' + d + '"]'); await p.waitForTimeout(120); if (/Iogurte/.test(await p.locator('[data-r="refeicoes"]').innerText())) ruim = true; } return !ruim; })());
-    t(L + 'frase do card mostra a escolha e a lista avisa a origem', /só os \d+ alimentos/.test(await p.locator('[data-r="meusinfo"]').innerText()) && /Só aparecem alimentos de Meus alimentos/.test(depois));
+    t(L + 'frase do card mostra a escolha e a lista avisa a origem', /alimentos: \d+ marcados em Meus alimentos/.test(await p.locator('[data-r="meusinfo"]').innerText()) && /Só aparecem alimentos de Meus alimentos/.test(depois));
 
     // continua valendo depois de recarregar
-    await p.reload(); await p.waitForTimeout(1800); await abreCardapio(p);
+    await p.reload(); await p.waitForTimeout(1800); await abreCardapio(p); await abreAjustar(p);
     t(L + 'escolha sobrevive ao recarregar', !/Iogurte/.test(await lista()) && Array.isArray((await salvo()).meus));
 
     // favoritos: estrela só nos alimentos marcados; grava em settings.cardapio.favoritos e sobrevive ao recarregar
@@ -66,7 +67,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     t(L + 'tocar na estrela liga o favorito e grava', await p.locator('[data-meus="fav"][data-v="salmao"]').getAttribute('aria-pressed') === 'true' && ((await salvo()).favoritos || []).includes('salmao'));
     t(L + 'tocar na estrela não desmarca o alimento', await p.locator('[data-meus="alimento"][data-v="salmao"]').getAttribute('aria-pressed') === 'true');
     t(L + 'anuncia o favorito no aviso do pop-up', /Favorito: Salmão/.test(await p.locator('[data-meus-msg]').innerText()));
-    await p.reload(); await p.waitForTimeout(1800); await abreCardapio(p);
+    await p.reload(); await p.waitForTimeout(1800); await abreCardapio(p); await abreAjustar(p);
     await p.click('[data-cdp="meus"]'); await p.waitForTimeout(300);
     t(L + 'favorito sobrevive ao recarregar', ((await salvo()).favoritos || []).includes('salmao') && await p.locator('[data-meus="fav"][data-v="salmao"]').getAttribute('aria-pressed') === 'true');
     await p.locator('[data-meus="fav"][data-v="salmao"]').click(); await p.waitForTimeout(200);
