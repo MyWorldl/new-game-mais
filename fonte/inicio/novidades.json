@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-136",
+    "data": "11/12/2026",
+    "titulo": "Dieta: painel Alimentos com a cara do protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O painel Alimentos (Trocar um item | O que eu como) ganhou o título com a barrinha lima, as abas em segmento com a ativa em lima e os passos \"1. Refeição\", \"2. Alimento que quer trocar\" e \"3. Trocar por\" escritos em frase."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os botões de refeição, alimento e alternativa ficaram com cantos de 12 px, pelo menos 44 px de altura e a borda lima no item escolhido."
+      },
+      {
+        "t": "melhoria",
+        "x": "Em O que eu como, o nome de cada grupo mostra a contagem (23 de 23) na mesma linha, em texto normal e não mais em caixa alta."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-135",
     "data": "11/12/2026",
     "titulo": "Dieta: refeições e lista de compras iguais ao protótipo",

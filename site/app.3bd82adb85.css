@@ -6567,3 +6567,20 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .cdp-grp .cdp-buy:last-child{ border-block-end:0; }
 .cdp-grp .cdp-buy .cdp-q b{ font:600 .875rem/1.4 'Work Sans',system-ui,sans-serif; }
 @media (prefers-reduced-motion:reduce){ .cdp-gall svg, .cdp-grp-chev{ transition:none; } }
+
+/* ===== PR-36 · Dieta › Cardápio (parte 3): painel "Alimentos" (Trocar um item | O que eu como) com a cara do protótipo ===== */
+.modal:has(.cdp-abas) h2{ display:flex; align-items:center; gap:10px; margin:0 0 4px; font:600 1rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); }
+.modal:has(.cdp-abas) h2::before{ content:""; flex:none; inline-size:3px; block-size:16px; border-radius:2px; background:var(--accent); }
+.modal .cdp-abas{ gap:4px; padding:4px; border-radius:12px; border:1px solid var(--line); background:var(--surface-2); }
+.modal .cdp-aba{ min-block-size:44px; border-radius:9px; font:600 .8125rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; color:var(--ink-soft); }
+.modal .cdp-aba.on{ background:var(--accent); color:var(--on-accent,#0b1204); box-shadow:none; }
+.modal .cdp-pan .sub, .modal .cdp-pan > .cdp-note:first-child{ font:400 .875rem/1.5 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+.modal .cdp-pan .cdp-lbl{ font:600 .8125rem/1.3 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink-soft); }
+.modal .cdp-pan .cdp-lbl small{ font:400 .75rem/1.3 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.modal .cdp-pan .cdp-chip{ min-block-size:44px; padding:6px 14px; border-radius:12px; font:600 .8125rem/1.25 'Work Sans',system-ui,sans-serif; background:var(--surface); }
+.modal .cdp-pan .cdp-chip.on{ background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color:var(--accent); color:var(--ink); }
+.modal .cdp-pan .cdp-pop-it, .modal .cdp-pan .cdp-pop-alt{ border-radius:12px; min-block-size:48px; font:400 .875rem/1.4 'Work Sans',system-ui,sans-serif; }
+.modal .cdp-pan .cdp-pop-it .cdp-q b, .modal .cdp-pan .cdp-pop-alt .cdp-q b{ font:600 .875rem/1.4 'Work Sans',system-ui,sans-serif; }
+.modal .cdp-pan .cdp-pop-it.on, .modal .cdp-pan .cdp-pop-alt.on{ background:color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color:var(--accent); color:var(--ink); }
+.modal .cdp-pan .cdp-pop-it.on .cdp-n, .modal .cdp-pan .cdp-pop-alt.on .cdp-n{ color:var(--ink); font-weight:600; }
+.modal .cdp-pan .cdp-total{ gap:8px; }
