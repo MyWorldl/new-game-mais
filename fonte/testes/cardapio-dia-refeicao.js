@@ -66,7 +66,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       const tot = [...document.querySelectorAll('.cdp-tchip strong')].map(e => parseFloat(e.textContent.replace(/\./g, '').replace(',', '.')));
       return { meals, tot };
     });
-    t(L + 'cada refeição mostra Prot., Carb. e Gord. com a forma de cada macro', mm.meals.length === 5 && mm.meals.every(m => m && m.role === 'group' && /Macros da refeição/.test(m.aria) && m.itens.length === 3 && m.itens.map(i => i.cls.match(/da-([pcg])\b/)[1]).join() === 'p,c,g' && /^Prot\. \d+ g$/.test(m.itens[0].rot) && /^Carb\. \d+ g$/.test(m.itens[1].rot) && /^Gord\. \d+ g$/.test(m.itens[2].rot)), JSON.stringify(mm.meals && mm.meals[0]));
+    t(L + 'cada refeição mostra P, C e G com a forma de cada macro (PR-35: chips curtos como no protótipo)', mm.meals.length === 5 && mm.meals.every(m => m && m.role === 'group' && /Macros da refeição/.test(m.aria) && m.itens.length === 3 && m.itens.map(i => i.cls.match(/da-([pcg])\b/)[1]).join() === 'p,c,g' && /^P \d+ g$/.test(m.itens[0].rot) && /^C \d+ g$/.test(m.itens[1].rot) && /^G \d+ g$/.test(m.itens[2].rot)), JSON.stringify(mm.meals && mm.meals[0]));
     const soma = [0, 1, 2].map(k => mm.meals.reduce((a, m) => a + m.itens[k].v, 0));
     t(L + 'macros das refeições somam o total do dia (±5 g por arredondamento)', Math.abs(soma[0] - mm.tot[1]) <= 5 && Math.abs(soma[1] - mm.tot[2]) <= 5 && Math.abs(soma[2] - mm.tot[3]) <= 5, JSON.stringify([soma, mm.tot]));
     t(L + 'sem troca ainda: nenhum item marcado como trocado', await p.locator('.cdp-it[data-troca]').count() === 0);
