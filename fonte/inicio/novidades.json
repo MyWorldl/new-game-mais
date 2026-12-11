@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-135",
+    "data": "11/12/2026",
+    "titulo": "Dieta: refeições e lista de compras iguais ao protótipo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Cada refeição do Cardápio mostra o emoji, o horário sugerido, as calorias grandes à direita com a parte do dia embaixo, a barra e os itens com a medida caseira em cima e as gramas embaixo."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os macros de cada refeição ficaram em chips curtos no rodapé do bloco: P (proteína), C (carboidrato) e G (gordura), com a forma e a cor de cada macro."
+      },
+      {
+        "t": "melhoria",
+        "x": "A Lista de compras virou um cartão com PDF, Copiar e Limpar lado a lado, grupos que abrem e fecham com a contagem de comprados (0 de 11) e o botão Recolher todos."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-134",
     "data": "10/12/2026",
     "titulo": "Dieta: topo do Cardápio igual ao protótipo",

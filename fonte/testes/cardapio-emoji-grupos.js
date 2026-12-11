@@ -44,7 +44,7 @@ const ESPERADO = { 'Proteínas': '🍗', 'Carboidratos': '🍚', 'Leguminosas': 
     // 3) lista de compras
     const compras = await p.evaluate(() => { document.querySelector('.cdp-shop').open = true; return [...document.querySelectorAll('.cdp-shop .cdp-gh')].map(h => ({ txt: h.querySelector('span').textContent.trim(), emo: (h.querySelector('.cdp-ge') || {}).textContent || '', n: h.querySelector('small').textContent.trim() })); });
     const ESP_COMPRA = { 'Proteínas': '🍗', 'Carboidratos e leguminosas': '🍚', 'Frutas e vegetais': '🍎', 'Gorduras': '🥑' };
-    t(L + 'Lista de compras: grupos com emoji, nome e contagem', compras.length >= 3 && compras.every(g => { const nome = Object.keys(ESP_COMPRA).find(n => g.txt.includes(n)); return nome && g.emo === ESP_COMPRA[nome] && /^\d+$/.test(g.n); }), JSON.stringify(compras));
+    t(L + 'Lista de compras: grupos com emoji, nome e contagem (n de N comprados)', compras.length >= 3 && compras.every(g => { const nome = Object.keys(ESP_COMPRA).find(n => g.txt.includes(n)); return nome && g.emo === ESP_COMPRA[nome] && /^\d+ de \d+$/.test(g.n); }), JSON.stringify(compras));
     // o texto compartilhado/copiado não carrega emoji (continua só com o nome do grupo)
     const copia = await p.evaluate(() => { const t = document.querySelector('[data-r="compras"]').innerText; return t; });
     t(L + 'sem erro de página', p.errs.length === 0, p.errs.join('|'));

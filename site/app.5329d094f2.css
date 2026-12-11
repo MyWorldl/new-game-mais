@@ -3951,8 +3951,6 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 @media (prefers-reduced-motion:reduce){ .dieta-anel.da-anim .da-anel svg{ animation:none; } }
 
 .cdp-mh h3{ display:flex; align-items:center; gap:8px; }
-.cdp-ic{ flex:none; inline-size:26px; block-size:26px; border-radius:50%; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent-fg,var(--accent)); }
-.cdp-ic svg{ inline-size:15px; block-size:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .cdp-share{ display:flex; align-items:center; gap:10px; padding:8px 0 4px; }
 .cdp-share-bar{ flex:1 1 auto; block-size:6px; border-radius:6px; background:var(--line-strong); overflow:hidden; }
 .cdp-share-bar i{ display:block; block-size:100%; border-radius:6px; background:var(--accent-fg,var(--accent)); }
@@ -4066,7 +4064,6 @@ button.badge-item:focus-visible{ outline:2px solid var(--accent); outline-offset
 .cdp-chip:disabled{ opacity:.55; cursor:not-allowed; }
 .cdp-mh h3{ flex-wrap:wrap; row-gap:4px; }
 .cdp-hr{ display:inline-flex; align-items:center; gap:4px; font:600 var(--fs-2xs) 'IBM Plex Mono',monospace; color:var(--ink-soft); padding:2px 8px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--line); font-variant-numeric:tabular-nums; letter-spacing:0; }
-.cdp-hr svg{ inline-size:12px; block-size:12px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .cdp-hr time{ color:var(--ink); }
 @media (pointer:coarse){ .cdp-chip{ min-block-size:44px; } }
 
@@ -6513,3 +6510,60 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   .cdp-daycard .cdp-total{ grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); column-gap:8px; }   /* "Carboidrato" é o rótulo mais largo */
 }
 :root[data-modo="claro"] .cdp-dchip.treino, :root[data-theme="light"] .cdp-dchip.treino{ color:#0a6b36; border-color:#8fd3ae; }
+
+/* ===== PR-35 · Dieta › Cardápio (parte 2) igual ao protótipo: blocos de refeição (emoji, horário, kcal e % do dia, itens em duas linhas, chips P/C/G) ===== */
+#cardapio-card .cdp-meals{ gap:10px; }
+#cardapio-card .cdp-meal{ display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:18px; border:1px solid var(--line); background:var(--surface-2); }
+.cdp-meal .cdp-mh{ display:flex; flex-wrap:nowrap; align-items:flex-start; justify-content:space-between; gap:10px; padding:0; border:0; }
+.cdp-mhl{ min-inline-size:0; display:flex; flex-direction:column; gap:2px; }
+.cdp-meal .cdp-mh h3{ margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font:600 1rem/1.25 'Work Sans',system-ui,sans-serif; letter-spacing:0; color:var(--ink); }
+.cdp-em{ flex:none; font-size:1.125rem; line-height:1; }
+.cdp-meal .cdp-hr{ display:block; padding:0; border:0; border-radius:0; background:none; font:400 .75rem/1.3 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.cdp-meal .cdp-hr time{ color:inherit; font-variant-numeric:tabular-nums; }
+.cdp-mk{ flex:none; display:flex; flex-direction:column; align-items:flex-end; text-align:end; }
+.cdp-meal .cdp-mt{ font:600 1.375rem/1 'Barlow Condensed',sans-serif; color:var(--ink); white-space:nowrap; }
+.cdp-meal .cdp-share-txt{ margin-block-start:3px; font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.cdp-meal .cdp-share{ padding:0; }
+.cdp-meal .cdp-it{ padding:9px 0; border:0; border-block-start:1px solid var(--line); font:400 .875rem/1.4 'Work Sans',system-ui,sans-serif; gap:12px; }
+.cdp-meal .cdp-share + .cdp-it{ border-block-start:0; }
+.cdp-meal .cdp-q b{ font:600 .875rem/1.4 'Work Sans',system-ui,sans-serif; color:var(--ink); }
+.cdp-meal .cdp-q small{ font-size:.75rem; color:var(--muted); }
+.cdp-meal .cdp-it[data-troca] .cdp-n::after{ color:var(--accent-fg,var(--accent)); }
+.cdp-meal .cdp-tip{ margin:0; }
+.cdp-meal .cdp-mm{ gap:6px 16px; padding:10px 0 0; border-block-start:1px solid var(--line); font:600 .75rem/1.3 'Work Sans',system-ui,sans-serif; color:var(--ink-soft); }
+.cdp-meal .cdp-mm-i{ gap:6px; }
+.cdp-meal .cdp-mm-i b{ font-weight:600; }
+.cdp-meal .cdp-mm abbr{ text-decoration:none; }
+.cdp-meal .cdp-mm .da-p{ background:var(--mc-p); } .cdp-meal .cdp-mm .da-c{ background:var(--mc-c); } .cdp-meal .cdp-mm .da-g{ background:var(--mc-g); }
+.cdp-daycard .cdp-taco{ margin:0; font:400 .75rem/1.5 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+.cdp-meal .cdp-mm .da-sw{ inline-size:12px; block-size:12px; }
+/* Lista de compras como no protótipo: cartão com título, 3 botões iguais, resumo, grupos recolhíveis */
+#cardapio-card .cdp-shop{ padding:20px; border-radius:18px; border:1px solid var(--line); background:var(--surface); overflow:visible; }
+#cardapio-card .cdp-shop > summary{ min-block-size:44px; padding:0; gap:8px; }
+#cardapio-card .cdp-shop[open] > summary{ border-block-end:0; }
+#cardapio-card .cdp-shop-t{ font:600 1.125rem/1.25 'Work Sans',system-ui,sans-serif; letter-spacing:0; }
+#cardapio-card .cdp-shop-n{ padding:0; border:0; border-radius:0; background:none; font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); white-space:nowrap; }
+#cardapio-card .cdp-shop > [data-r="compras"]{ padding:12px 0 0; display:flex; flex-direction:column; gap:12px; }
+#cardapio-card .cdp-shop-tools{ display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:8px; padding:12px 0 0; }
+#cardapio-card .cdp-shop-tools .btn{ justify-content:center; min-block-size:44px; padding-inline:8px; border-radius:12px; }
+#cardapio-card .cdp-shop .cdp-note{ margin:0; font:400 .75rem/1.5 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#cardapio-card .cdp-buy-sum{ margin:0; }
+#cardapio-card .cdp-buy-txt{ font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); }
+#cardapio-card .cdp-buy-bar{ block-size:6px; }
+#cardapio-card .cdp-buy-bar i{ background:var(--accent); }
+.cdp-gall{ display:flex; align-items:center; gap:8px; align-self:flex-start; min-block-size:44px; padding:0 4px; border:0; background:none; color:var(--ink-soft); font:600 .8125rem/1 'Work Sans',system-ui,sans-serif; cursor:pointer; }
+.cdp-gall svg{ inline-size:16px; block-size:16px; flex:none; transition:transform .2s ease; }
+.cdp-gall.fechado svg{ transform:rotate(-90deg); }
+.cdp-grp{ border:1px solid var(--line); border-radius:14px; background:var(--surface-2); }
+.cdp-grp > summary{ list-style:none; display:flex; align-items:center; gap:8px; min-block-size:48px; padding:0 12px; cursor:pointer; }
+.cdp-grp > summary::-webkit-details-marker{ display:none; }
+.cdp-grp-chev{ display:inline-flex; flex:none; color:var(--muted); transition:transform .2s ease; }
+.cdp-grp-chev svg{ inline-size:16px; block-size:16px; }
+.cdp-grp:not([open]) .cdp-grp-chev{ transform:rotate(-90deg); }
+#cardapio-card .cdp-grp .cdp-gh{ flex:1; min-inline-size:0; margin:0; padding:0; border:0; font:600 .9375rem/1.2 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); }
+#cardapio-card .cdp-grp .cdp-gh small{ font:400 .75rem/1.2 'Work Sans',system-ui,sans-serif; color:var(--muted); font-variant-numeric:tabular-nums; }
+.cdp-grp-b{ display:flex; flex-direction:column; border-block-start:1px solid var(--line); padding:0 12px; }
+.cdp-grp .cdp-buy{ font:400 .875rem/1.4 'Work Sans',system-ui,sans-serif; border-block-end:1px solid var(--line); }
+.cdp-grp .cdp-buy:last-child{ border-block-end:0; }
+.cdp-grp .cdp-buy .cdp-q b{ font:600 .875rem/1.4 'Work Sans',system-ui,sans-serif; }
+@media (prefers-reduced-motion:reduce){ .cdp-gall svg, .cdp-grp-chev{ transition:none; } }

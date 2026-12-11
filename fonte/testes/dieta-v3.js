@@ -53,9 +53,9 @@ const irDieta = async p => { await p.evaluate(() => document.getElementById('tab
     await abreCardapio(p, { espera: 1500 });
     Object.assign(r, await p.evaluate(() => {
       const meals = [...document.querySelectorAll('.cdp-meal')];
-      return { nM: meals.length, ic: meals.map(m => !!m.querySelector('.cdp-ic svg[aria-hidden], .cdp-ic[aria-hidden="true"]')), pct: meals.map(m => parseInt(m.querySelector('.cdp-share-txt').textContent, 10)), barras: meals.map(m => parseFloat(m.querySelector('.cdp-share-bar i').style.width)) };
+      return { nM: meals.length, ic: meals.map(m => !!m.querySelector('.cdp-em[aria-hidden="true"]')), pct: meals.map(m => parseInt(m.querySelector('.cdp-share-txt').textContent, 10)), barras: meals.map(m => parseFloat(m.querySelector('.cdp-share-bar i').style.width)) };
     }));
-    t(w + ': 5 refeições, todas com ícone decorativo', r.nM === 5 && r.ic.every(Boolean), r.ic.join());
+    t(w + ': 5 refeições, todas com emoji decorativo (PR-35)', r.nM === 5 && r.ic.every(Boolean), r.ic.join());
     t(w + ': fatias das refeições somam 100% (±2) e barra = texto', Math.abs(r.pct.reduce((s, x) => s + x, 0) - 100) <= 2 && r.pct.every((x, i) => x === Math.round(r.barras[i])), r.pct.join('+'));
     t(w + ': sem rolagem horizontal e anel ≥ 120 px', r.esc && r.anelW >= 120, r.anelW);
     t(w + ': sem erro de console', p.errs.length === 0, p.errs.join(' | '));
