@@ -35,11 +35,11 @@ const ESPERADO = { 'Proteínas': '🍗', 'Carboidratos': '🍚', 'Leguminosas': 
     // 2) pop-up "Meus alimentos"
     await abreCardapio(p); await abreAjustar(p);
     await p.click('[data-cdp="meus"]'); await p.waitForTimeout(400);
-    const meus = await p.evaluate(() => [...document.querySelectorAll('.modal .cdp-pop-sec .cdp-lbl')].map(l => ({ txt: l.textContent.replace(/\s+/g, ' ').trim(), emo: (l.querySelector('.cdp-ge') || {}).textContent || '', grupoAria: (l.nextElementSibling && l.nextElementSibling.getAttribute('aria-label')) || '' })));
+    const meus = await p.evaluate(() => [...document.querySelectorAll('#cdp-alim .cdp-pop-sec .cdp-lbl')].map(l => ({ txt: l.textContent.replace(/\s+/g, ' ').trim(), emo: (l.querySelector('.cdp-ge') || {}).textContent || '', grupoAria: (l.nextElementSibling && l.nextElementSibling.getAttribute('aria-label')) || '' })));
     t(L + 'Meus alimentos: 6 grupos, cada um com o emoji certo e "n de N" mantido', meus.length === 6 && meus.every(g => { const nome = Object.keys(ESPERADO).find(n => g.txt.includes(n)); return nome && g.emo === ESPERADO[nome] && /\(\d+ de \d+\)/.test(g.txt); }), JSON.stringify(meus));
     t(L + 'Meus alimentos: o rótulo acessível do grupo não leva emoji', meus.every(g => !/\p{Extended_Pictographic}/u.test(g.grupoAria) && g.grupoAria.length > 3), meus.map(g => g.grupoAria).join('|'));
     t(L + 'Meus alimentos: sem rolagem horizontal', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await p.click('[data-meus="fechar"]'); await p.waitForTimeout(300);
+    await p.click('[data-cdp="editar"]'); await p.waitForTimeout(300);
 
     // 3) lista de compras
     const compras = await p.evaluate(() => { document.querySelector('.cdp-shop').open = true; return [...document.querySelectorAll('.cdp-shop .cdp-gh')].map(h => ({ txt: h.querySelector('span').textContent.trim(), emo: (h.querySelector('.cdp-ge') || {}).textContent || '', n: h.querySelector('small').textContent.trim() })); });

@@ -72,7 +72,7 @@ async function somaSemana(p) {
       await p.evaluate(() => document.querySelector('[data-cdp="meus"]').click()); await p.waitForTimeout(350);
       const tem = await p.locator('[data-meus="alimento"][data-v="iogurte"]').count();
       if (tem) { await p.evaluate(() => document.querySelector('[data-meus="alimento"][data-v="iogurte"]').click()); await p.waitForTimeout(250); }
-      await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(500);
       const r3 = await somaSemana(p);
       const txt = await p.locator('[data-r="compras"]').innerText();
       t(L + 'Meus alimentos: sem iogurte nos 7 dias e na lista; lista = soma dos dias', (!tem || !/Iogurte/.test(txt)) && r3.dif.length === 0, r3.dif.slice(0, 3).join(' | '));
@@ -82,7 +82,7 @@ async function somaSemana(p) {
       const trocou = await p.evaluate(() => { const r = [...document.querySelectorAll('[data-pop="alimento"]')].find(x => /arroz|feij|frango|ovo|lentilha|tofu/i.test(x.innerText)); if (!r) return false; r.click(); return true; });
       await p.waitForTimeout(200);
       const alt = await p.evaluate(() => { const a = document.querySelector('[data-pop="para"]:not(.on)'); if (!a) return false; a.click(); return true; }); await p.waitForTimeout(350);
-      await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(500);
       const r4 = await somaSemana(p);
       t(L + 'troca de alimento: a lista continua igual à soma dos 7 dias', trocou && alt && r4.dif.length === 0, r4.dif.slice(0, 3).join(' | ') + ' trocou=' + trocou + ' alt=' + alt);
       t(L + 'sem erro de script (escolhas antigas)', p.errs.length === 0, p.errs.join('|'));

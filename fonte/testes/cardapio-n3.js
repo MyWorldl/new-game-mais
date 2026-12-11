@@ -84,7 +84,7 @@ const PROIBIDOS = {
     await p.evaluate(() => document.querySelector('[data-pop="refeicao"][data-v="almoco"]').click()); await p.waitForTimeout(200);
     const alts = await p.evaluate(() => [...document.querySelectorAll('[data-pop="para"] .cdp-n')].map(x => x.innerText).join('|'));
     t(w + ': pop-up de trocas não oferece ovo nem carne vermelha quando filtrados', !/\bovo|patinho|acém|porco/i.test(alts), alts.slice(0, 160));
-    await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+    await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(250);
     if (axeSrc) {
       await p.evaluate(axeSrc);
       const v = await p.evaluate(async () => (await axe.run(document.getElementById('cardapio-card'), { runOnly: ['wcag2a', 'wcag2aa'] })).violations.flatMap(x => x.nodes.map(n => x.id + ' ' + n.target.join(' '))));

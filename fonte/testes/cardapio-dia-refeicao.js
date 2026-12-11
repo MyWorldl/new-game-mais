@@ -78,7 +78,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     await p.click('[data-pop="alimento"][data-v="' + prot + '"]'); await p.waitForTimeout(150);
     const alt = await p.evaluate(() => { const r = [...document.querySelectorAll('[data-pop="para"]:not(.on)')][0]; return r ? r.dataset.v : null; });
     await p.click('[data-pop="para"][data-v="' + alt + '"]'); await p.waitForTimeout(350);
-    await p.keyboard.press('Escape'); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(500);
     const tr = await p.evaluate(() => {
       const it = [...document.querySelectorAll('.cdp-it[data-troca]')];
       return { n: it.length, depois: it[0] ? getComputedStyle(it[0].querySelector('.cdp-n'), '::after').content : null, texto: it[0] ? it[0].querySelector('.cdp-n').innerText : null, marcaTexto: it[0] ? it[0].innerText : null };

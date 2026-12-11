@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-143",
+    "data": "2026-12-11",
+    "titulo": "Dieta: o painel Alimentos agora abre na própria página",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Trocar ou escolher alimentos (Dieta › Cardápio) deixou de ser uma folha que cobre a tela e virou um cartão que abre logo abaixo de Cardápio da semana, igual ao protótipo."
+      },
+      {
+        "t": "melhoria",
+        "x": "O botão passa a dizer Fechar alimentos enquanto o cartão está aberto, e o resumo (nenhuma troca, 3 trocas feitas, automático) aparece no topo do cartão."
+      },
+      {
+        "t": "melhoria",
+        "x": "Com o cartão aberto você pode mudar o dia da semana e ver o cardápio e as trocas acompanharem, sem fechar nada."
+      },
+      {
+        "t": "melhoria",
+        "x": "Sem diálogo: o resto do app continua tocável e não existe mais o botão Pronto, é só tocar em Fechar alimentos."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-142",
     "data": "2026-12-11",
     "titulo": "App mais leve para carregar",

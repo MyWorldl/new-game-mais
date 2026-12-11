@@ -35,10 +35,10 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     if (px > 16) await p.evaluate(px => { const sh = new CSSStyleSheet(); sh.replaceSync('html{font-size:' + px + 'px}'); document.adoptedStyleSheets = [sh]; }, px);
     await p.evaluate(() => document.querySelector('[data-cdp="editar"]').click()); await p.waitForTimeout(400);
     const n = await p.locator('.cdp-ativa').count();
-    t(L + 'lista "Trocas ativas (3)" com 3 linhas e 3 botões "Remover"', n === 3 && await p.locator('[data-pop="remover"]').count() === 3 && /trocas ativas \(3\)/i.test(await p.locator('#modal-root .cdp-lbl', { hasText: 'Trocas ativas' }).innerText()));
+    t(L + 'lista "Trocas ativas (3)" com 3 linhas e 3 botões "Remover"', n === 3 && await p.locator('[data-pop="remover"]').count() === 3 && /trocas ativas \(3\)/i.test(await p.locator('#cdp-alim .cdp-lbl', { hasText: 'Trocas ativas' }).innerText()));
     const txt = await p.locator('.cdp-ativas').innerText();
     t(L + 'cada linha diz refeição, alimentos e alcance', /Almoço/.test(txt) && /Café da manhã/.test(txt) && /Todos os dias/.test(txt) && /Só em Seg/.test(txt), txt.replace(/\s+/g, ' '));
-    const geo = await p.evaluate(() => { const m = document.querySelector('#modal-root .modal').getBoundingClientRect(); return { sobra: document.documentElement.scrollWidth > innerWidth + 1, btn: Math.min(...[...document.querySelectorAll('[data-pop="remover"]')].map(b => b.getBoundingClientRect().height)), dentro: [...document.querySelectorAll('.cdp-ativa')].every(e => { const r = e.getBoundingClientRect(); return r.right <= m.right + 0.5 && r.left >= m.left - 0.5; }) }; });
+    const geo = await p.evaluate(() => { const m = document.querySelector('#cdp-alim').getBoundingClientRect(); return { sobra: document.documentElement.scrollWidth > innerWidth + 1, btn: Math.min(...[...document.querySelectorAll('[data-pop="remover"]')].map(b => b.getBoundingClientRect().height)), dentro: [...document.querySelectorAll('.cdp-ativa')].every(e => { const r = e.getBoundingClientRect(); return r.right <= m.right + 0.5 && r.left >= m.left - 0.5; }) }; });
     t(L + 'sem rolagem lateral, linhas dentro do pop-up e "Remover" com 44 px de altura', !geo.sobra && geo.dentro && geo.btn >= 44, JSON.stringify(geo));
     // remover a 1ª troca leva a dependente junto (patinho→frango→sardinha)
     await p.locator('[data-pop="remover"]').first().click(); await p.waitForTimeout(400);
