@@ -2684,6 +2684,8 @@ html.treino-ao-vivo .brand > .mark{ box-shadow:0 0 0 2px var(--accent-fg, var(--
   body{ padding-block-end:calc(96px + env(safe-area-inset-bottom,0px)); }
 
   #view-painel{ padding-block-end:56px; }
+
+  #view-treino, #view-corpo, #view-perfil, #view-recomendacoes, #view-config, #view-sobre{ padding-block-end:40px; }
   .toast{ bottom:calc(98px + env(safe-area-inset-bottom,0px)); }
   html{ scroll-padding-bottom:calc(var(--bn-h, 0px) + 28px); }
 }

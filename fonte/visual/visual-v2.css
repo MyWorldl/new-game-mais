@@ -92,6 +92,9 @@ html.treino-ao-vivo .brand > .mark{ box-shadow:0 0 0 2px var(--accent-fg, var(--
   /* PR-2: o botão + flutuante avança 50 px acima da barra; no fim da Hoje o último botão (Organizar a Hoje) não pode ficar por baixo dele.
      Só na Hoje: aumentar a folga do body inteiro faz o WebKit mexer na rolagem da Dieta (rolagem-dieta-webkit). */
   #view-painel{ padding-block-end:56px; }
+  /* PR-45: o mesmo vale para as outras telas. A barra deixa 96 px de folga no fim, mas o + avança 125 px acima da base: sem isto os últimos 29 px
+     do conteúdo (ex.: o aviso "Peso, cintura... ficam em Corpo", no fim do Perfil) ficavam por baixo do botão quando a rolagem chega ao fim. */
+  #view-treino, #view-corpo, #view-perfil, #view-recomendacoes, #view-config, #view-sobre{ padding-block-end:40px; }
   .toast{ bottom:calc(98px + env(safe-area-inset-bottom,0px)); }
   html{ scroll-padding-bottom:calc(var(--bn-h, 0px) + 28px); }
 }
