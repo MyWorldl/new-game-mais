@@ -31,6 +31,7 @@
 2 espera-reenvio
 2 habitos-janela
 2 habitos-v3
+1 descanso-regra-dia-treino
 2 instalar
 2 missoes-hoje
 2 login-sem-app
@@ -55,6 +56,7 @@
 3 login-rapido
 3 banner-instalar
 3 cardapio-compras
+4 data-fixa
 3 cardapio-e2e
 3 cardapio-favoritos-motor
 3 cardapio-pdf
@@ -64,6 +66,7 @@
 3 cardapio-painel-unico
 3 config-grupos
 3 corpo-v3
+2 descanso-nav-acoes
 3 corpo-polimento
 3 perfil-polimento
 3 hoje-polimento
@@ -80,6 +83,7 @@
 2 hoje-painel-dia
 1 subabas-rolagem
 2 movimento-burst-pop
+1 descanso-topo-titulo-cabe
 1 topo-ao-vivo
 1 editar-rotina-busca
 3 hoje-semana-pr23
@@ -97,6 +101,7 @@
 3 dieta-prototipo-pr35
 3 dieta-prototipo-pr36
 3 perfil-prototipo-pr37
+4 descanso-sub-abas
 3 perfil-prototipo-pr38
 3 perfil-prototipo-pr39
 3 perfil-prototipo-pr40
@@ -112,6 +117,7 @@
 3 medicao
 3 melhorias-n1
 3 nivel-avancado
+2 descanso-texto-alvos
 3 perfil-v3
 3 conta-nova-topo
 3 login-retoma-codigo

@@ -12,6 +12,10 @@ python3 servidor-com-headers.py 8791 ../../site & S1=$!
 python3 servidor-com-headers.py 8792 ../../site & S2=$!
 trap 'kill $S1 $S2 2>/dev/null' EXIT
 sleep 1
+# Relógio fixo (ng-modular-149): a bateria roda sempre numa quarta-feira (dia de treino no seed), não no dia real do CI.
+# Para testar outra data: NG_DATA=2026-12-13T12:00:00Z sh rodar-todos.sh (domingo, dia de descanso). NG_DATA= (vazio) usa o dia real.
+export NG_DATA="${NG_DATA-2026-12-09T12:00:00Z}"
+export NODE_OPTIONS="${NODE_OPTIONS:-} --require $PWD/relogio-fixo.js"   # sem NG_DATA o arquivo não faz nada
 falhas=0
 FATIA="${FATIA:-}"
 quer() {   # este teste é da fatia atual?
@@ -35,6 +39,7 @@ for t in voltar-aba texto-alvos escala-controles treino-foco-alternador treino-s
   roda "$t" node "$t.js"
 done
 TEMPO=900; roda auditoria-v3 node auditoria-v3.js http://localhost:8791; TEMPO=280   # auditoria final do redesign v3 (~7 min)
+roda data-fixa node data-fixa.js http://localhost:8791
 roda redesign-r2 node redesign-r2.js http://localhost:8791
 roda troca-sem-repeticao node troca-sem-repeticao.js http://localhost:8791
 roda nivel-avancado node nivel-avancado.js http://localhost:8791
@@ -71,5 +76,11 @@ roda unit-treinador node --experimental-strip-types unit-treinador.mjs
 roda backend-pedir-acesso node --experimental-strip-types --import ./backend/registra.mjs backend/pedir-acesso.mjs
 roda backend-gerir-acesso node --experimental-strip-types --import ./backend/registra.mjs backend/gerir-acesso.mjs
 roda backend-delete-account node --experimental-strip-types --import ./backend/registra.mjs backend/delete-account.mjs
+# Dia de descanso (domingo): as telas que mudam sem treino em aberto precisam passar também nesse dia.
+NG_DATA_DO_CI="$NG_DATA"; export NG_DATA=2026-12-13T12:00:00Z
+for t in nav-acoes texto-alvos topo-titulo-cabe sub-abas regra-dia-treino; do
+  roda "descanso-$t" node "$t.js" http://localhost:8791
+done
+export NG_DATA="$NG_DATA_DO_CI"
 echo "------ testes com falha: $falhas"
 exit $falhas
