@@ -3816,28 +3816,45 @@
   }
   const NAV_TITULOS = { painel: "Hoje", treino: "Treino", dieta: "Dieta", corpo: "Corpo", recomendacoes: "Dicas", perfil: "Perfil", config: "Configurações" };
   const NAV_OLHO = { treino: "Sua rotina", dieta: "Sua alimentação", corpo: "Sua evolução", recomendacoes: "Sua evolução", perfil: "Sua conta", config: "Sua conta" };
+  const NAV_OLHO_CURTO = { treino: "Rotina", dieta: "Alimentação", corpo: "Evolução", recomendacoes: "Evolução", perfil: "Conta", config: "Conta" };
   function navTitulo(id) {
     const el = document.getElementById("top-sec");
     if (el) el.textContent = NAV_TITULOS[id] || "NG+";
     const g = document.getElementById("top-greet");
-    if (g) g.textContent = NAV_OLHO[id] || navSaudacao();
+    if (g) {
+      const longo = NAV_OLHO[id] || navSaudacao();
+      g.dataset.longo = longo;
+      g.dataset.curto = NAV_OLHO_CURTO[id] || longo.split(",")[0];
+      g.textContent = longo;
+    }
     navAjustaTopo();
   }
-  const NAV_TOPO_PISO = { "top-sec": 15, "top-greet": 10 };
+  const NAV_TOPO_PISO = { "top-sec": 15, "top-greet": 12 };
+  function navCabe(el) {
+    return el.scrollWidth <= el.clientWidth + 0.5;
+  }
+  function navEncolhe(el, piso) {
+    el.style.fontSize = "";
+    el.style.letterSpacing = "";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    if (!(fs > 0)) return true;
+    while (!navCabe(el) && fs > piso) {
+      fs = Math.max(piso, fs - 0.5);
+      el.style.fontSize = fs + "px";
+    }
+    if (!navCabe(el)) el.style.letterSpacing = "0";
+    return navCabe(el);
+  }
   function navAjustaTopo() {
-    Object.keys(NAV_TOPO_PISO).forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.style.fontSize = "";
-      el.style.letterSpacing = "";
-      let fs = parseFloat(getComputedStyle(el).fontSize);
-      if (!(fs > 0)) return;
-      while (el.scrollWidth > el.clientWidth + 0.5 && fs > NAV_TOPO_PISO[id]) {
-        fs = Math.max(NAV_TOPO_PISO[id], fs - 0.5);
-        el.style.fontSize = fs + "px";
-      }
-      if (el.scrollWidth > el.clientWidth + 0.5) el.style.letterSpacing = "0";
-    });
+    const sec = document.getElementById("top-sec");
+    if (sec) navEncolhe(sec, NAV_TOPO_PISO["top-sec"]);
+    const g = document.getElementById("top-greet");
+    if (!g) return;
+    if (g.dataset.longo) g.textContent = g.dataset.longo;
+    if (!navEncolhe(g, NAV_TOPO_PISO["top-greet"]) && g.dataset.curto && g.dataset.curto !== g.dataset.longo) {
+      g.textContent = g.dataset.curto;
+      navEncolhe(g, NAV_TOPO_PISO["top-greet"]);
+    }
   }
   let navTopoRaf = 0;
   function navAjustaTopoAgendado() {

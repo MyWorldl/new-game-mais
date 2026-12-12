@@ -4,32 +4,49 @@
 const NAV_TITULOS = {painel:"Hoje", treino:"Treino", dieta:"Dieta", corpo:"Corpo", recomendacoes:"Dicas", perfil:"Perfil", config:"Configurações"};
 /* Linha pequena acima do título (protótipo v40): em cada seção, o que ela é para você; na Hoje, a saudação. */
 const NAV_OLHO = {treino:"Sua rotina", dieta:"Sua alimentação", corpo:"Sua evolução", recomendacoes:"Sua evolução", perfil:"Sua conta", config:"Sua conta"};
+/* Versão curta da linha pequena, usada só quando a longa não cabe nem no tamanho mínimo (celular de 360 px ou texto ampliado). */
+const NAV_OLHO_CURTO = {treino:"Rotina", dieta:"Alimentação", corpo:"Evolução", recomendacoes:"Evolução", perfil:"Conta", config:"Conta"};
 function navTitulo(id){
   const el = document.getElementById("top-sec");
   if(el) el.textContent = NAV_TITULOS[id] || "NG+";
   const g = document.getElementById("top-greet");
-  if(g) g.textContent = NAV_OLHO[id] || navSaudacao();
+  if(g){
+    const longo = NAV_OLHO[id] || navSaudacao();
+    g.dataset.longo = longo;
+    g.dataset.curto = NAV_OLHO_CURTO[id] || longo.split(",")[0];   // na saudação, o curto é só "Bom dia" (sem o nome)
+    g.textContent = longo;
+  }
   navAjustaTopo();
 }
-/* ng-modular-147: ajuste fino do título do topo. Em tela estreita (360 px) ou com texto ampliado (escala 1,3 do Android),
+/* ng-modular-148: ajuste fino do título do topo. Em tela estreita (360 px) ou com texto ampliado (escala 1,3 do Android),
    "Configurações", "Sua alimentação" e "Boa madrugada, Nome" estouravam a largura e viravam "Config…" / "Sua alime…".
-   Analogia: a etiqueta de prateleira: se o nome não cabe, a letra diminui um pouco em vez de o nome ser cortado.
-   Reduz a fonte em passos de 0,5 px até caber (com piso, para não ficar ilegível); se nem no piso couber, vale a reticência do CSS.
+   Analogia: a etiqueta de prateleira: se o nome não cabe, a letra diminui um pouco; se nem assim, usa o nome abreviado.
+   Ordem: (1) reduz a fonte em passos de 0,5 px até o piso (título 15 px; linha pequena 12 px, o mínimo de texto do app);
+   (2) zera o espaçamento entre letras; (3) só na linha pequena, troca pela versão curta ("Alimentação"); (4) por fim vale a reticência do CSS.
    O estilo é aplicado pela CSSOM (el.style.fontSize), que a CSP permite; no desktop o título fica oculto e nada acontece. */
-const NAV_TOPO_PISO = {"top-sec":15, "top-greet":10};
+const NAV_TOPO_PISO = {"top-sec":15, "top-greet":12};
+function navCabe(el){ return el.scrollWidth <= el.clientWidth + 0.5; }
+function navEncolhe(el, piso){
+  el.style.fontSize = ""; el.style.letterSpacing = "";   // volta ao tamanho do CSS antes de medir de novo
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  if(!(fs > 0)) return true;
+  while(!navCabe(el) && fs > piso){
+    fs = Math.max(piso, fs - 0.5);
+    el.style.fontSize = fs + "px";
+  }
+  if(!navCabe(el)) el.style.letterSpacing = "0";
+  return navCabe(el);
+}
 function navAjustaTopo(){
-  Object.keys(NAV_TOPO_PISO).forEach(id=>{
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.style.fontSize = ""; el.style.letterSpacing = "";   // volta ao tamanho do CSS antes de medir de novo
-    let fs = parseFloat(getComputedStyle(el).fontSize);
-    if(!(fs > 0)) return;
-    while(el.scrollWidth > el.clientWidth + 0.5 && fs > NAV_TOPO_PISO[id]){
-      fs = Math.max(NAV_TOPO_PISO[id], fs - 0.5);
-      el.style.fontSize = fs + "px";
-    }
-    if(el.scrollWidth > el.clientWidth + 0.5) el.style.letterSpacing = "0";   // último recurso antes da reticência: tira o espaçamento entre letras
-  });
+  const sec = document.getElementById("top-sec");
+  if(sec) navEncolhe(sec, NAV_TOPO_PISO["top-sec"]);
+  const g = document.getElementById("top-greet");
+  if(!g) return;
+  if(g.dataset.longo) g.textContent = g.dataset.longo;   // sempre começa pela versão completa
+  if(!navEncolhe(g, NAV_TOPO_PISO["top-greet"]) && g.dataset.curto && g.dataset.curto !== g.dataset.longo){
+    g.textContent = g.dataset.curto;
+    navEncolhe(g, NAV_TOPO_PISO["top-greet"]);
+  }
 }
 let navTopoRaf = 0;
 function navAjustaTopoAgendado(){

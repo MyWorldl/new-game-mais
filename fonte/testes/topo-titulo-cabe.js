@@ -1,4 +1,5 @@
 // ng-modular-147: o título e a linha pequena do topo (celular) nunca ficam cortados com reticências ("Config…", "Sua evolu…").
+// A linha pequena respeita o mínimo de 12 px do app (texto-alvos): se não couber, troca pela versão curta ("Alimentação").
 // Antes: com tela de 360 px, ou texto ampliado (escala 1,3 do Android), "Configurações", "Sua alimentação" e "Boa madrugada, Nome" eram cortados.
 // Uso: node topo-titulo-cabe.js http://localhost:8798
 const { chromium } = require('playwright');
@@ -17,11 +18,11 @@ const ABAS = [['tab-painel'], ['tab-treino'], ['tab-dieta'], ['tab-corpo'], ['ta
       if (sub) { await p.evaluate(i => document.getElementById(i) && document.getElementById(i).click(), sub); await p.waitForTimeout(450); }
       await p.waitForTimeout(250);
       const r = await p.evaluate(() => [...document.querySelectorAll('.brand > .top-title > *')].map(k => ({
-        txt: k.textContent.trim(), cut: k.scrollWidth > k.clientWidth + 1, fs: parseFloat(getComputedStyle(k).fontSize) })));
-      r.forEach(k => { if (k.cut) cortes.push((sub || tab) + ': ' + k.txt + ' (' + k.fs + 'px)'); if (k.fs < 9.5) pequenos.push(k.txt + ' ' + k.fs + 'px'); });
+        txt: k.textContent.trim(), cut: k.scrollWidth > k.clientWidth + 1, fs: parseFloat(getComputedStyle(k).fontSize), greet: k.id === 'top-greet' })));
+      r.forEach(k => { if (k.cut) cortes.push((sub || tab) + ': ' + k.txt + ' (' + k.fs + 'px)'); if (k.fs < (k.greet ? 12 : 15) - 0.01) pequenos.push(k.txt + ' ' + k.fs + 'px'); });
     }
     t('[' + w + ' px, texto ' + Math.round(escala * 100) + '%] nenhum título do topo cortado', cortes.length === 0, cortes.join(' | '));
-    t('[' + w + ' px, texto ' + Math.round(escala * 100) + '%] nenhuma fonte encolhida a menos de 9,5 px', pequenos.length === 0, pequenos.join(' | '));
+    t('[' + w + ' px, texto ' + Math.round(escala * 100) + '%] linha pequena nunca abaixo de 12 px e título nunca abaixo de 15 px', pequenos.length === 0, pequenos.join(' | '));
     t('[' + w + ' px, texto ' + Math.round(escala * 100) + '%] sem erro de script', p.errs.length === 0, p.errs.join(' | '));
     await c.close();
   }
