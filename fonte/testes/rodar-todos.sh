@@ -39,6 +39,7 @@ for t in voltar-aba texto-alvos escala-controles treino-foco-alternador treino-s
   roda "$t" node "$t.js"
 done
 TEMPO=900; roda auditoria-v3 node auditoria-v3.js http://localhost:8791; TEMPO=280   # auditoria final do redesign v3 (~7 min)
+roda sequencia-unica node sequencia-unica.js http://localhost:8791
 roda data-fixa node data-fixa.js http://localhost:8791
 roda redesign-r2 node redesign-r2.js http://localhost:8791
 roda troca-sem-repeticao node troca-sem-repeticao.js http://localhost:8791
