@@ -3821,7 +3821,35 @@
     if (el) el.textContent = NAV_TITULOS[id] || "NG+";
     const g = document.getElementById("top-greet");
     if (g) g.textContent = NAV_OLHO[id] || navSaudacao();
+    navAjustaTopo();
   }
+  const NAV_TOPO_PISO = { "top-sec": 15, "top-greet": 10 };
+  function navAjustaTopo() {
+    Object.keys(NAV_TOPO_PISO).forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.style.fontSize = "";
+      el.style.letterSpacing = "";
+      let fs = parseFloat(getComputedStyle(el).fontSize);
+      if (!(fs > 0)) return;
+      while (el.scrollWidth > el.clientWidth + 0.5 && fs > NAV_TOPO_PISO[id]) {
+        fs = Math.max(NAV_TOPO_PISO[id], fs - 0.5);
+        el.style.fontSize = fs + "px";
+      }
+      if (el.scrollWidth > el.clientWidth + 0.5) el.style.letterSpacing = "0";
+    });
+  }
+  let navTopoRaf = 0;
+  function navAjustaTopoAgendado() {
+    if (navTopoRaf) return;
+    navTopoRaf = requestAnimationFrame(() => {
+      navTopoRaf = 0;
+      navAjustaTopo();
+    });
+  }
+  window.addEventListener("resize", navAjustaTopoAgendado);
+  window.addEventListener("orientationchange", navAjustaTopoAgendado);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(navAjustaTopoAgendado);
   function navPrimeiroNome() {
     const p = state.perfil;
     return p && p.nomeCompleto ? String(p.nomeCompleto).trim().split(/\s+/)[0] : "";

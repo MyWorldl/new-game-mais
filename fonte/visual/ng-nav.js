@@ -9,7 +9,36 @@ function navTitulo(id){
   if(el) el.textContent = NAV_TITULOS[id] || "NG+";
   const g = document.getElementById("top-greet");
   if(g) g.textContent = NAV_OLHO[id] || navSaudacao();
+  navAjustaTopo();
 }
+/* ng-modular-147: ajuste fino do título do topo. Em tela estreita (360 px) ou com texto ampliado (escala 1,3 do Android),
+   "Configurações", "Sua alimentação" e "Boa madrugada, Nome" estouravam a largura e viravam "Config…" / "Sua alime…".
+   Analogia: a etiqueta de prateleira: se o nome não cabe, a letra diminui um pouco em vez de o nome ser cortado.
+   Reduz a fonte em passos de 0,5 px até caber (com piso, para não ficar ilegível); se nem no piso couber, vale a reticência do CSS.
+   O estilo é aplicado pela CSSOM (el.style.fontSize), que a CSP permite; no desktop o título fica oculto e nada acontece. */
+const NAV_TOPO_PISO = {"top-sec":15, "top-greet":10};
+function navAjustaTopo(){
+  Object.keys(NAV_TOPO_PISO).forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.style.fontSize = ""; el.style.letterSpacing = "";   // volta ao tamanho do CSS antes de medir de novo
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    if(!(fs > 0)) return;
+    while(el.scrollWidth > el.clientWidth + 0.5 && fs > NAV_TOPO_PISO[id]){
+      fs = Math.max(NAV_TOPO_PISO[id], fs - 0.5);
+      el.style.fontSize = fs + "px";
+    }
+    if(el.scrollWidth > el.clientWidth + 0.5) el.style.letterSpacing = "0";   // último recurso antes da reticência: tira o espaçamento entre letras
+  });
+}
+let navTopoRaf = 0;
+function navAjustaTopoAgendado(){
+  if(navTopoRaf) return;
+  navTopoRaf = requestAnimationFrame(()=>{ navTopoRaf = 0; navAjustaTopo(); });
+}
+window.addEventListener("resize", navAjustaTopoAgendado);
+window.addEventListener("orientationchange", navAjustaTopoAgendado);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(navAjustaTopoAgendado);   // a fonte condensada muda a largura quando termina de carregar
 function navPrimeiroNome(){
   const p = state.perfil;
   return (p && p.nomeCompleto) ? String(p.nomeCompleto).trim().split(/\s+/)[0] : "";

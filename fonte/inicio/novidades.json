@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-148",
+    "data": "2026-12-12",
+    "titulo": "Os títulos do topo não são mais cortados",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "No celular, o título e a linha pequena acima dele (como \"Configurações\", \"Sua alimentação\" e a saudação) apareciam cortados, tipo \"Config…\" ou \"Sua alime…\". Agora a letra diminui só o necessário para o texto caber inteiro."
+      },
+      {
+        "t": "melhoria",
+        "x": "O ajuste vale também para quem usa texto ampliado no Android e acompanha a rotação ou a mudança de largura da tela."
+      },
+      {
+        "t": "melhoria",
+        "x": "Em telas largas nada muda: o tamanho original é mantido sempre que o texto já cabe."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-147",
     "data": "2026-12-12",
     "titulo": "A meta de peso agora respeita a direção do seu objetivo",
