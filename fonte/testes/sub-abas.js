@@ -53,8 +53,8 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'Sobre: agrupadas em Treino, Corpo e hábitos, Dieta e Dicas', sobre.grupos === 'Treino|Corpo e hábitos|Dieta|Dicas, suplementos e equipamento', sobre.grupos);
     t(L + 'Sobre: aviso de saúde e botão do tutorial', await vis('#sobre-aviso') && await vis('#sobre-tour'));
     // nenhum link de citação sobrou no fim das outras abas
-    const sobras = await p.evaluate(() => ['view-treino', 'view-dieta', 'view-corpo', 'view-recomendacoes', 'view-painel'].map(id => { const v = document.getElementById(id); return [id, v.querySelectorAll('a[target="_blank"]:not(.ex-video-link):not(.video)').length, v.querySelectorAll('.src a, .cm-fontes, .ajuste-src a').length]; }).filter(x => x[1] || x[2]));
-    t(L + 'abas sem rodapé de citações nem links de fonte (vídeos de exercício não contam)', sobras.length === 0, JSON.stringify(sobras));
+    const sobras = await p.evaluate(() => ['view-treino', 'view-dieta', 'view-corpo', 'view-recomendacoes', 'view-painel'].map(id => { const v = document.getElementById(id); return [id, v.querySelectorAll('a[target="_blank"]:not(.ex-video-link):not(.video):not([href^="https://www.youtube.com/results"])').length, v.querySelectorAll('.src a, .cm-fontes, .ajuste-src a').length]; }).filter(x => x[1] || x[2]));
+    t(L + 'abas sem rodapé de citações nem links de fonte (vídeos de exercício, inclusive o botão "Vídeo" da série em andamento, não contam)', sobras.length === 0, JSON.stringify(sobras));
     // os extras do menu lateral não aparecem mais (viraram sub-abas), mas o botão continua no DOM
     t(L + 'botões extras do menu lateral ocultos', await p.evaluate(() => ['tab-config'].every(i => { const e = document.getElementById(i); return e && e.getClientRects().length === 0; })));
     // barra de sub-abas some fora dos grupos

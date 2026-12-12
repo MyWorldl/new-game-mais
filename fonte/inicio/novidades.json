@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-146",
+    "data": "2026-12-12",
+    "titulo": "Botões das séries do Treino mais fáceis de tocar",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Na série em andamento do Treino, os botões − e + do peso e das repetições eram muito estreitos (20 a 26 px) e tinham 42 px de altura. Agora têm 44 px de altura e 24 a 28 px de largura, no padrão de acessibilidade WCAG 2.5.8."
+      },
+      {
+        "t": "melhoria",
+        "x": "O campo numérico de carga e repetições também passou a ter 44 px úteis de altura, o que reduz toques errados."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os cabeçalhos da tabela de séries (Sér., Carga, Reps, Feita) saíram de 10,5 px para 12 px no celular, o tamanho mínimo de texto do app."
+      },
+      {
+        "t": "melhoria",
+        "x": "A auditoria automática de toque agora cobre a série em andamento (o teste só enxergava isso em dias com treino)."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-145",
     "data": "2026-12-11",
     "titulo": "O botão + não cobre mais o fim da página",

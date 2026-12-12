@@ -71,6 +71,10 @@ const tema = async (p, k, modo) => {
           // exceção única e justificada: as 7 cápsulas da semana (Hoje) dividem uma linha de ~256 px; altura 44+ e largura >= 28 px (WCAG 2.5.8 pede 24) com 6 px de respiro
           // mesma exceção para a grade "Trilha da semana" do Treino (protótipo: 7 dias numa linha): altura 96 px, largura >= 28 px (WCAG 2.5.8)
           if (x.matches('.week-trail-node')) { if (r.height < 44 - 0.5 || r.width < 28) out.push('trilha ' + Math.round(r.width) + 'x' + Math.round(r.height)); return; }
+          // exceção justificada (ng-modular-147): a série em andamento do Treino tem 4 alvos lado a lado (nº, −, valor, +, ✓) em 320 a 390 px: altura >= 44 px e largura >= 24 px (WCAG 2.5.8, nível AA)
+          if (x.matches('.tr-stp button, .tr-tbtn, .tr-ck, .tr-numin')) { if (r.height < 44 - 0.5 || r.width < 24) out.push((x.className || x.tagName).toString().slice(0, 20) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); return; }
+          // interruptor (checkbox role=switch) dentro de <label>: o alvo de toque é o rótulo inteiro, que precisa ter >= 44 px de altura
+          if (x.matches('input[type=checkbox]') && x.closest('label')) { const lr = x.closest('label').getBoundingClientRect(); if (lr.height < 44 - 0.5) out.push('rótulo ' + Math.round(lr.width) + 'x' + Math.round(lr.height)); return; }
           if (x.matches('#week-dots .dot')) { if (r.height < 44 - 0.5 || r.width < 28) out.push('dot ' + Math.round(r.width) + 'x' + Math.round(r.height)); return; }
           if (Math.min(r.width, r.height) < 44 - 0.5 && !x.closest('.skip-link') && !(x.tagName === 'A' && getComputedStyle(x).display === 'inline')) out.push((x.id || x.className || x.tagName).toString().slice(0, 30) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
         });
