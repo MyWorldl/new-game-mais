@@ -71,6 +71,7 @@
 2 revisao-celular-pr18
 2 revisao-celular-pr19
 2 fab-folga-fim
+2 dieta-meta-direcao
 2 hoje-prototipo-pr22
 1 treino-alvos-toque
 3 treino-prototipo-pr21

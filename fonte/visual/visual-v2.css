@@ -3889,3 +3889,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 :root[data-modo="claro"] .rk-chip{ color:color-mix(in srgb,var(--good) 60%,var(--ink)); }
 :root[data-modo="claro"] .rk-chip[data-s="menor"]{ color:color-mix(in srgb,var(--warn) 55%,var(--ink)); }
 :root[data-modo="claro"] .callout.callout-link > svg{ color:color-mix(in srgb,var(--s-blue) 60%,var(--ink)); }
+
+/* ng-modular-146: aviso quando o objetivo calórico e a meta de peso apontam para lados opostos (borda e ícone de atenção, sem depender só da cor) */
+#dieta-meta .metaring-eta.aviso{ border-color:color-mix(in srgb, var(--warn) 65%, transparent); background:color-mix(in srgb, var(--warn) 10%, var(--bg)); }
+#dieta-meta .metaring-eta.aviso::before{ content:"Atenção · "; font-weight:700; color:var(--warn); }
