@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-149",
+    "data": "2026-12-12",
+    "titulo": "Sequência e patente passam a usar a mesma conta",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Por dentro, a sequência de dias seguidos e o cálculo de XP e patente agora usam uma contagem única. Antes eram duas contas separadas com as mesmas regras, o que abria espaço para números diferentes em telas diferentes."
+      },
+      {
+        "t": "correcao",
+        "x": "Com o treino do dia ainda em aberto, a sequência guardada junto ao nível deixou de contar o dia como perdido (aparecia 0 enquanto o resto do app mostrava a sequência real)."
+      },
+      {
+        "t": "melhoria",
+        "x": "Seu XP, sua patente, os marcos e os congelamentos não mudaram: o resultado novo foi comparado com o antigo em 150 histórias simuladas e deu igual em todas."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-148",
     "data": "2026-12-12",
     "titulo": "Os títulos do topo não são mais cortados",

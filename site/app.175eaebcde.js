@@ -3072,7 +3072,7 @@
   });
   const FREEZE_MAX = 2;
   const FREEZE_EARN_DAYS = 7;
-  function computeStreakEngine() {
+  function varrerSequencia(aoDia) {
     const start = getTrackingStartISO();
     const today = todayISO();
     const todayKey = treinoKey(today);
@@ -3080,32 +3080,46 @@
     const todayDone = state.checkins[today]?.concluido;
     const end = todayAtivo && !todayDone ? addDaysISO(today, -1) : today;
     let iso = start;
-    let cur = 0, best = 0, freezeBalance = 0, freezesUsedTotal = 0;
-    const freezeUsedDates = [];
-    let daysElapsed = 0;
-    let streakStartIso = null;
+    let cur = 0, freezeBalance = 0, daysElapsed = 0;
     while (iso <= end) {
       daysElapsed++;
       if (daysElapsed % FREEZE_EARN_DAYS === 0 && freezeBalance < FREEZE_MAX) freezeBalance++;
       const key = treinoKey(iso);
+      let evento = null;
       if (treinoAtivoKey(key)) {
         if (state.checkins[iso]?.concluido) {
           cur++;
-          if (cur === 1) streakStartIso = iso;
+          evento = "feito";
         } else if (freezeBalance > 0) {
           freezeBalance--;
-          freezesUsedTotal++;
-          freezeUsedDates.push(iso);
+          evento = "congelado";
         } else {
           cur = 0;
-          streakStartIso = null;
+          evento = "zerou";
         }
       }
-      if (cur > best) best = cur;
+      if (aoDia) aoDia(iso, evento, cur, freezeBalance);
       iso = addDaysISO(iso, 1);
     }
+    return { end, streak: cur, freezeBalance };
+  }
+  function computeStreakEngine() {
+    let best = 0, freezesUsedTotal = 0, streakStartIso = null;
+    const freezeUsedDates = [];
+    const v = varrerSequencia((iso, evento, cur2) => {
+      if (evento === "feito") {
+        if (cur2 === 1) streakStartIso = iso;
+      } else if (evento === "congelado") {
+        freezesUsedTotal++;
+        freezeUsedDates.push(iso);
+      } else if (evento === "zerou") {
+        streakStartIso = null;
+      }
+      if (cur2 > best) best = cur2;
+    });
+    const cur = v.streak;
     const perfect = cur > 0 && streakStartIso != null && !freezeUsedDates.some((d) => d >= streakStartIso);
-    return { streak: cur, best, freezeBalance, freezesUsedTotal, freezeUsedDates, end, streakStartIso, perfect };
+    return { streak: cur, best, freezeBalance: v.freezeBalance, freezesUsedTotal, freezeUsedDates, end: v.end, streakStartIso, perfect };
   }
   function computeStreak() {
     return computeStreakEngine().streak;
@@ -3700,38 +3714,27 @@
   function computeNivelInfo() {
     const boundaries = [0];
     NIVEL_TIERS.forEach((t) => boundaries.push(boundaries[boundaries.length - 1] + t.need));
-    let iso = getTrackingStartISO();
     const end = todayISO();
-    let cur = 0, treinos = 0, leves = 0, xp = 0, tierIndex = 0, freezeBalance = 0, xpTreinos = 0, xpBonusSeq = 0;
-    let tierStartDate = iso;
+    let treinos = 0, leves = 0, xp = 0, tierIndex = 0, xpTreinos = 0, xpBonusSeq = 0;
+    let tierStartDate = getTrackingStartISO();
     const milestonesHit = /* @__PURE__ */ new Set();
-    let daysElapsed = 0;
     const semanaRef = addDaysISO(end, -(((/* @__PURE__ */ new Date(end + "T00:00:00")).getDay() + 6) % 7)), mesRef = end.slice(0, 7);
     let xpSemana = 0, xpMes = 0, treinosSemana = 0, treinosMes = 0;
-    while (iso <= end) {
-      daysElapsed++;
-      if (daysElapsed % FREEZE_EARN_DAYS === 0 && freezeBalance < FREEZE_MAX) freezeBalance++;
-      const key = treinoKey(iso);
-      if (treinoAtivoKey(key)) {
-        if (state.checkins[iso]?.concluido) {
-          cur++;
-          if (state.checkins[iso].leve) leves++;
-          else {
-            treinos++;
-            if (iso >= semanaRef) treinosSemana++;
-            if (iso.slice(0, 7) === mesRef) treinosMes++;
-            const base = xpDoTreino(state.checkins[iso], state.rotina[key]), ganho = Math.round(base * multiplicadorSequencia(cur, iso));
-            xpTreinos += ganho;
-            xpBonusSeq += ganho - base;
-          }
-          STREAK_MILESTONES.forEach((m) => {
-            if (cur >= m) milestonesHit.add(m);
-          });
-        } else if (freezeBalance > 0) {
-          freezeBalance--;
-        } else {
-          cur = 0;
+    const seq = varrerSequencia((iso, evento, cur2) => {
+      if (evento === "feito") {
+        const key = treinoKey(iso);
+        if (state.checkins[iso].leve) leves++;
+        else {
+          treinos++;
+          if (iso >= semanaRef) treinosSemana++;
+          if (iso.slice(0, 7) === mesRef) treinosMes++;
+          const base = xpDoTreino(state.checkins[iso], state.rotina[key]), ganho = Math.round(base * multiplicadorSequencia(cur2, iso));
+          xpTreinos += ganho;
+          xpBonusSeq += ganho - base;
         }
+        STREAK_MILESTONES.forEach((m) => {
+          if (cur2 >= m) milestonesHit.add(m);
+        });
       }
       const newXp = xpTreinos + leves * NIVEL_XP_POR_LEVE + milestonesHit.size * NIVEL_XP_POR_MARCO;
       if (newXp > xp) {
@@ -3743,8 +3746,8 @@
           tierStartDate = iso;
         }
       }
-      iso = addDaysISO(iso, 1);
-    }
+    });
+    const cur = seq.streak;
     const isMax = tierIndex === NIVEL_TIERS.length - 1 && xp >= boundaries[boundaries.length - 1];
     const xpInTier = xp - boundaries[tierIndex];
     const tierNeed = NIVEL_TIERS[tierIndex].need;
@@ -15995,7 +15998,7 @@
     return isFinite(n) && n > 0 ? n : null;
   } };
   try {
-    if (localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = { sugestaoProgressao, TIPS, GLOSSARIO, state: () => state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart };
+    if (localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = { sugestaoProgressao, TIPS, GLOSSARIO, state: () => state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, computeStreakEngine, getTrackingStartISO, treinoAtivoKey, treinoKey, xpDoTreino, multiplicadorSequencia, FREEZE_EARN_DAYS, FREEZE_MAX, NIVEL_TIERS, STREAK_MILESTONES, MS_DAY, NIVEL_XP_POR_LEVE, NIVEL_XP_POR_MARCO, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart };
   } catch (e) {
   }
 })();
