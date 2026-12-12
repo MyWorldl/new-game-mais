@@ -4230,16 +4230,6 @@
   }
   function hojeMetricas() {
     const hoje = todayISO(), out = [];
-    const s = statsSemana(mondayOfISO(hoje)), alvo = s.meta || s.cap;
-    out.push({
-      id: "sem",
-      rot: "Treinos da semana",
-      valor: alvo ? s.feitos + "/" + alvo : "—",
-      unid: alvo ? "da meta" : "",
-      sub: !alvo ? "Sem treinos agendados" : s.ok ? "Meta da semana batida" : "Falta" + (alvo - s.feitos === 1 ? "" : "m") + " " + (alvo - s.feitos) + " para a meta",
-      ic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5 3 10l4 4M17.5 17.5 21 14l-4-4M14 4l6 6M4 14l6 6M8.5 15.5l7-7"/></svg>',
-      barra: alvo ? Math.min(100, Math.round(s.feitos / alvo * 100)) : 0
-    });
     const hb = hojeHabitosHoje();
     out.push({
       id: "hab",
@@ -4337,7 +4327,6 @@
         const id = b.dataset.hm;
         if (id === "peso") irParaPeso();
         else if (id === "hab") hojeIrHabitos();
-        else if (id === "sem") showTab("treino");
         else {
           const s = document.getElementById("cc-semana");
           if (s) s.scrollIntoView({ block: "start" });
@@ -7863,8 +7852,9 @@
     });
     renderWeekDayPanel();
     const wl = document.getElementById("week-label");
-    wl.textContent = done + " de " + total + " treinos concluídos";
-    wl.title = "Dias de treino desta semana, contados a partir do seu cadastro. A meta da semana (mensagem abaixo) pode ser menor que esse total: é o mínimo para manter a sequência.";
+    const metaSem = statsSemana(mondayOfISO(todayISO())).meta;
+    wl.textContent = done + " de " + total + " treinos concluídos" + (metaSem ? " · meta " + metaSem : "");
+    wl.title = "Dias de treino desta semana, contados a partir do seu cadastro (" + total + "). A meta da semana" + (metaSem ? " (" + metaSem + ")" : "") + " pode ser menor que esse total: é o mínimo para manter a sequência; os dias extras viram bônus.";
     const pct = total ? Math.round(done / total * 100) : 0;
     document.getElementById("week-pct").textContent = pct + "%";
     const iso = todayISO();
@@ -7906,9 +7896,9 @@
       } else if (smW.ok) {
         statusEl.textContent = "Meta da semana batida (" + smW.meta + ")" + (smW.bonus ? " e +" + smW.bonus + " de bônus!" : "!");
       } else {
-        const falta = smW.meta - smW.feitos;
-        statusEl.textContent = "Falta" + (falta === 1 ? "" : "m") + " " + falta + " treino" + (falta === 1 ? "" : "s") + " para fechar a meta de " + smW.meta + " desta semana.";
+        statusEl.textContent = "";
       }
+      statusEl.hidden = !statusEl.textContent;
     }
     renderMetaSemana();
   }

@@ -8626,8 +8626,10 @@ function renderWeekDots(){
   });
   renderWeekDayPanel();
   const wl = document.getElementById("week-label");
-  wl.textContent = done+" de "+total+" treinos concluídos";
-  wl.title = "Dias de treino desta semana, contados a partir do seu cadastro. A meta da semana (mensagem abaixo) pode ser menor que esse total: é o mínimo para manter a sequência.";
+  /* ng-modular-150: a diferença entre "dias agendados" (total) e "sua meta" fica à vista no texto, e não só no title (que não aparece no toque) */
+  const metaSem = statsSemana(mondayOfISO(todayISO())).meta;
+  wl.textContent = done+" de "+total+" treinos concluídos"+(metaSem ? " · meta "+metaSem : "");
+  wl.title = "Dias de treino desta semana, contados a partir do seu cadastro ("+total+"). A meta da semana"+(metaSem ? " ("+metaSem+")" : "")+" pode ser menor que esse total: é o mínimo para manter a sequência; os dias extras viram bônus.";
   const pct = total ? Math.round(done/total*100) : 0;
   document.getElementById("week-pct").textContent = pct+"%";
 
@@ -8671,9 +8673,10 @@ function renderWeekDots(){
     } else if(smW.ok){
       statusEl.textContent = "Meta da semana batida ("+smW.meta+")"+(smW.bonus ? " e +"+smW.bonus+" de bônus!" : "!");
     } else {
-      const falta = smW.meta - smW.feitos;
-      statusEl.textContent = "Falta"+(falta===1?"":"m")+" "+falta+" treino"+(falta===1?"":"s")+" para fechar a meta de "+smW.meta+" desta semana.";
+      // ng-modular-150: "Faltam N treinos para fechar a meta" repetia o contador "Meta da semana 2/5" e as barrinhas logo acima; fica só o estado vazio, batido ou sem treino
+      statusEl.textContent = "";
     }
+    statusEl.hidden = !statusEl.textContent;
   }
   renderMetaSemana();
 }
