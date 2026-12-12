@@ -14,6 +14,10 @@
       },
       {
         "t": "melhoria",
+        "x": "Os cabeçalhos da tabela de séries (Sér., Carga, Reps, Feita) saíram de 10,5 px para 12 px no celular, o tamanho mínimo de texto do app."
+      },
+      {
+        "t": "melhoria",
         "x": "A auditoria automática de toque agora cobre a série em andamento (o teste só enxergava isso em dias com treino)."
       }
     ]

@@ -2840,7 +2840,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   .tr-th, .tr-row{ grid-template-columns:28px minmax(0,1.2fr) minmax(0,1fr) 40px; gap:4px; }
   .tr-tab:has(.uni) .tr-th, .tr-row.uni{ grid-template-columns:28px minmax(0,1.2fr) minmax(0,1fr) 0; }
   .tr-row{ margin-inline:0; padding-inline:4px; }
-  .tr-th span{ letter-spacing:.02em; font-size:max(10.5px,.625rem); white-space:nowrap; }
+  .tr-th span{ letter-spacing:.02em; white-space:nowrap; }   /* ng-modular-146: sem font-size aqui; os cabeçalhos da tabela de séries ficam em 12 px (a regra base), não 10,5 px */
   .tr-th{ padding-inline:4px; }
   .tr-tbtn{ inline-size:28px; }
   .tr-ck{ inline-size:40px; }

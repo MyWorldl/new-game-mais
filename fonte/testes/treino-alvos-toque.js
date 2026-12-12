@@ -12,13 +12,18 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const r = await p.evaluate(() => {
       const med = s => [...document.querySelectorAll('#view-treino ' + s)].filter(x => x.getBoundingClientRect().width).map(x => { const q = x.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; });
       const sw = document.querySelector('#view-treino .rest-auto input'), lab = sw && sw.closest('label').getBoundingClientRect();
-      return { stp: med('.tr-stp button'), num: med('.tr-numin'), tb: med('.tr-tbtn'), esc: med('.tr-esc'), sw: sw ? [Math.round(sw.getBoundingClientRect().width), Math.round(sw.getBoundingClientRect().height)] : null, lab: lab ? Math.round(lab.height) : null };
+      const ths = [...document.querySelectorAll('#view-treino .tr-th')].filter(x => x.getBoundingClientRect().width).slice(0, 1).map(th => [...th.children].filter(k => k.textContent.trim()).map(k => { const g = document.createRange(); g.selectNodeContents(k); const q = g.getBoundingClientRect(); return { txt: k.textContent.trim(), fs: parseFloat(getComputedStyle(k).fontSize), l: q.left, r: q.right }; }));
+      return { th: ths[0] || null, stp: med('.tr-stp button'), num: med('.tr-numin'), tb: med('.tr-tbtn'), esc: med('.tr-esc'), sw: sw ? [Math.round(sw.getBoundingClientRect().width), Math.round(sw.getBoundingClientRect().height)] : null, lab: lab ? Math.round(lab.height) : null };
     });
     if (!r.stp.length) { console.log('AVISO [' + w + ' px] sem série em andamento hoje; checagem de botões pulada'); }
     else {
       t('[' + w + ' px] botões − e + com ≥ 24 px de largura e 44 px de altura', r.stp.every(([a, h]) => a >= 24 && h >= 44), JSON.stringify(r.stp.slice(0, 4)));
       t('[' + w + ' px] campos numéricos com 44 px de altura', r.num.every(([a, h]) => h >= 44), JSON.stringify(r.num.slice(0, 3)));
       t('[' + w + ' px] botão do tipo da série com 44 px de altura', r.tb.every(([a, h]) => h >= 44), JSON.stringify(r.tb.slice(0, 3)));
+    }
+    if (r.th) {
+      t('[' + w + ' px] cabeçalhos da tabela de séries com ≥ 12 px', r.th.every(k => k.fs >= 12), JSON.stringify(r.th.map(k => k.txt + ' ' + k.fs)));
+      t('[' + w + ' px] cabeçalhos da tabela de séries sem texto sobreposto', r.th.every((k, i) => i === 0 || r.th[i - 1].r <= k.l + 0.5), JSON.stringify(r.th.map(k => [k.txt, Math.round(k.l), Math.round(k.r)])));
     }
     if (r.esc.length) t('[' + w + ' px] "Escala 6–10 · trocar" com 44 px de altura', r.esc.every(([a, h]) => h >= 44), JSON.stringify(r.esc));
     if (r.sw) {
