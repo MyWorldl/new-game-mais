@@ -13703,13 +13703,21 @@ function renderMetaPeso(med, p, kcalAlvo, tdee){
   const atual = med.pesoKg;
   const meta = p.pesoMetaKg;
   const totalDist = Math.abs(meta - inicial) || 1;
-  const dist = Math.abs(atual - inicial);
+  const sentido = Math.sign(meta - inicial);
+  const dist = sentido ? Math.max(0, (atual - inicial) * sentido) : Math.abs(atual - inicial);   // ng-modular-146: andar para longe da meta não conta como progresso
   const pct = Math.max(0, Math.min(100, Math.round(dist/totalDist*100)));
   const restante = Math.abs(meta - atual);
   const deltaDiario = kcalAlvo - tdee; // negativo = déficit
-  let etaTxt = "";
+  let etaTxt = "", avisoDirecao = false;
   if(menorDeIdade(p.idade) && meta < atual){   // v98 F3: menor de 18 não recebe prazo nem caminho para perder peso
     etaTxt = "Sua meta é menor que o seu peso atual. Antes dos 18 anos o app não calcula prazo para perder peso: converse com um(a) nutricionista ou médico(a) para definir uma meta segura.";
+  } else if(Math.abs(deltaDiario) > 20 && restante >= 0.3 && (meta - atual) * deltaDiario < 0){
+    /* ng-modular-146: o objetivo calórico e a meta de peso apontam para lados opostos (ex.: déficit com meta acima do peso atual). Antes o app
+       somava o módulo dos dois e prometia "13 semanas" para algo que a dieta atual não entrega; agora avisa e indica as duas saídas. */
+    avisoDirecao = true;
+    etaTxt = deltaDiario < 0
+      ? "Seu objetivo é emagrecer (déficit calórico), mas a meta de "+num(meta,1)+" kg está acima do seu peso atual ("+num(atual,1)+" kg), então não há prazo a estimar. Escolha Hipertrofia acima ou ajuste a meta no Perfil."
+      : "Seu objetivo é ganhar massa (superávit calórico), mas a meta de "+num(meta,1)+" kg está abaixo do seu peso atual ("+num(atual,1)+" kg), então não há prazo a estimar. Escolha Emagrecimento acima ou ajuste a meta no Perfil.";
   } else if(Math.abs(deltaDiario) > 20){
     const kcalPorKg = 7700; // aproximação padrão de kcal por kg de tecido adiposo
     const diasEstimados = Math.round((restante*kcalPorKg) / Math.abs(deltaDiario));
@@ -13731,7 +13739,7 @@ function renderMetaPeso(med, p, kcalAlvo, tdee){
         '<div class="metaring-sub">De '+num(inicial,1)+' kg → meta '+num(meta,1)+' kg · faltam '+num(restante,1)+' kg</div>'+
       '</div>'+
     '</div>'+
-    '<p class="metaring-eta" role="note">'+etaTxt+'</p>'+
+    '<p class="metaring-eta'+(avisoDirecao ? ' aviso' : '')+'" role="note">'+etaTxt+'</p>'+
     '<button type="button" class="link-btn srcl" data-goto="perfil"><span>Meta definida no Perfil · editar</span>'+SRCL_CH+'</button>';
 }
 

@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-146",
+    "data": "2026-12-12",
+    "titulo": "A meta de peso agora respeita a direção do seu objetivo",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Em Dieta › Metas, se o objetivo era emagrecer mas a meta de peso estava acima do peso atual (ou o contrário, com ganho de massa), o app prometia um prazo que a dieta não entrega. Agora ele avisa o conflito e indica as duas saídas: trocar o objetivo ou ajustar a meta no Perfil."
+      },
+      {
+        "t": "correcao",
+        "x": "O anel de progresso da meta de peso deixou de contar como avanço o peso que andou para o lado oposto da meta."
+      },
+      {
+        "t": "melhoria",
+        "x": "O aviso de conflito aparece num quadro destacado com a palavra Atenção, para não passar despercebido."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-145",
     "data": "2026-12-11",
     "titulo": "O botão + não cobre mais o fim da página",
