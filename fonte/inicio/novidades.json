@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-145",
+    "data": "2026-12-11",
+    "titulo": "O botão + não cobre mais o fim da página",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "No fim do Perfil, do Treino, do Corpo, das Recomendações, das Configurações e do Sobre, o botão + ficava por cima das últimas linhas; agora sobra espaço e todo o texto fica livre."
+      },
+      {
+        "t": "melhoria",
+        "x": "A folga extra vale só para o celular e só no fim da rolagem: o resto das telas não muda de posição."
+      },
+      {
+        "t": "melhoria",
+        "x": "O botão continua se recolhendo ao descer a página e voltando ao subir, como antes."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-144",
     "data": "2026-12-11",
     "titulo": "App mais leve para abrir",
