@@ -1668,6 +1668,8 @@ svg.chart path{ stroke-linejoin:round; stroke-linecap:round; }
 .rk-switch input[type="checkbox"]:disabled{ opacity:.55; cursor:not-allowed; }
 /* o reset de toque (24 px, !important) vive na camada legacy; um !important de camada mais cedo só se vence dentro da mesma camada */
 @layer legacy{ @media (hover:none) and (pointer:coarse){ .rk-switch input[type="checkbox"]{ width:56px !important; height:44px !important; } } }
+/* ng-modular-146: o mesmo reset de toque (24 px) transformava o interruptor "Descanso automático" do Treino num círculo solto no celular; devolve o tamanho de interruptor (48×28; o alvo de toque é o rótulo, com 44 px ou mais) */
+@layer legacy{ @media (hover:none) and (pointer:coarse){ .rest-auto:not(.rk-switch) input[type="checkbox"]{ width:48px !important; height:28px !important; } } }
 
 /* 48. Editar rotina: seletor do treino do dia + cartão de exercício estruturado (número, prescrição rotulada, músculos, dica) */
 .re-treino{ display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
@@ -2753,7 +2755,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .tr-tchip.t-a, .tr-sg .t-a{ --tk:var(--warn); color:var(--warn); }
 .tr-tchip.t-d, .tr-sg .t-d{ --tk:var(--tr-d); color:var(--tr-d); }
 .tr-tchip.t-f, .tr-sg .t-f{ --tk:var(--good); color:var(--good); }
-.tr-stp{ inline-size:100%; block-size:44px; border:1px solid var(--line-strong); border-radius:var(--r-md,12px); background:var(--surface-2); display:flex; align-items:center; justify-content:space-between; padding:0 2px; transition:border-color .2s,box-shadow .2s; }
+.tr-stp{ inline-size:100%; block-size:46px; border:1px solid var(--line-strong); border-radius:var(--r-md,12px); background:var(--surface-2); display:flex; align-items:center; justify-content:space-between; padding:0 2px; transition:border-color .2s,box-shadow .2s; }
 .tr-stp:focus-within{ border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent); }
 .tr-stp button{ flex:none; inline-size:36px; block-size:100%; border:0; background:none; color:var(--ink-soft); display:grid; place-items:center; border-radius:var(--r-md,12px); cursor:pointer; }
 .tr-stp button:active{ background:var(--line); }
@@ -2782,7 +2784,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .tr-cfg{ display:flex; flex-direction:column; gap:10px; }
 .tr-blk{ display:flex; flex-direction:column; gap:10px; }
 .tr-lin{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
-.tr-esc{ font-size:12px; min-block-size:32px; color:var(--ink-soft); }
+.tr-esc{ font-size:12px; min-block-size:44px; color:var(--ink-soft); }
 .tr-sg{ display:grid; grid-template-columns:repeat(var(--cols,3),minmax(0,1fr)); gap:6px; }
 .tr-sg button{ min-block-size:44px; padding:0; border-radius:var(--r-md,12px); border:1.5px solid var(--line-strong); background:none; color:var(--ink-soft); font:600 13px 'Work Sans',system-ui,sans-serif; display:grid; place-items:center; cursor:pointer; transition:color .25s,border-color .25s,background-color .25s,transform .12s; }
 .tr-sg button:active{ transform:scale(.95); }
@@ -2842,7 +2844,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   .tr-th{ padding-inline:4px; }
   .tr-tbtn{ inline-size:28px; }
   .tr-ck{ inline-size:40px; }
-  .tr-stp button{ inline-size:26px; }
+  .tr-stp button{ inline-size:28px; }
   .tr-stp.xl button{ inline-size:44px; }
   .tr-focard{ padding:10px; }
   .tr-fgrid{ gap:8px; }
@@ -2857,7 +2859,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   .tr-tbtn{ inline-size:24px; }
   .tr-ck{ inline-size:36px; }
   .tr-stp{ padding:0; }
-  .tr-stp button{ inline-size:20px; }
+  .tr-stp button{ inline-size:24px; }
 }
 .tr-blk .rest-auto{ border:0; background:none; padding:0; min-block-size:44px; }
 
