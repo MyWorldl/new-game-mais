@@ -6217,3 +6217,24 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 
 #dieta-meta .metaring-eta.aviso{ border-color:color-mix(in srgb, var(--warn) 65%, transparent); background:color-mix(in srgb, var(--warn) 10%, var(--bg)); }
 #dieta-meta .metaring-eta.aviso::before{ content:"Atenção · "; font-weight:700; color:var(--warn); }
+
+@supports (transition-timing-function: linear(0, 1)){
+  :root{ --ease-spring: linear(0, 0.032, 0.114, 0.227, 0.356, 0.487, 0.612, 0.726, 0.824, 0.905, 0.969, 1.016, 1.05, 1.07, 1.081, 1.083, 1.08, 1.073, 1.063, 1.053, 1.042, 1.031, 1.022, 1.014, 1); }
+}
+
+.nav-fab svg{ transition-timing-function:var(--ease-spring); }
+.nav-acoes{ transition-property:opacity, transform; transition-timing-function:var(--ease-out), var(--ease-spring); }
+
+@supports (animation-delay: calc(sibling-index() * 1ms)){
+  .hg-anim .hg-c:nth-child(n){ animation-delay:calc((min(sibling-index(), 10) - 1) * 30ms); }
+  .corpo-kpis.ck-anim .ck-card:nth-child(n){ animation-delay:calc((min(sibling-index(), 8) - 1) * 50ms); }
+  .cdp-troca .cdp-meal:nth-child(n){ animation-delay:calc((min(sibling-index(), 8) - 1) * 40ms); }
+}
+
+@supports selector(::details-content){
+  @media (prefers-reduced-motion:no-preference){
+    :is(details.dtl, .formato-more, .como-medir, .med-det, .foco-item, .ob-opc, .biblio-cat){ interpolate-size:allow-keywords; }
+    :is(details.dtl, .formato-more, .como-medir, .med-det, .foco-item, .ob-opc, .biblio-cat)::details-content{ block-size:0; overflow:clip; transition:block-size .28s var(--ease-out), content-visibility .28s allow-discrete; }
+    :is(details.dtl, .formato-more, .como-medir, .med-det, .foco-item, .ob-opc, .biblio-cat)[open]::details-content{ block-size:auto; }
+  }
+}
