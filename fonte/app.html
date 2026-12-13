@@ -3488,8 +3488,9 @@ html.kb-open .sessao-faixa{ display:none; }
             <colgroup><col class="c1"><col><col><col></colgroup>
             <thead><tr><th scope="col">Macro</th><th scope="col" class="num">g por dia</th><th scope="col" class="num">g por kg</th><th scope="col" class="num">kcal</th></tr></thead>
             <tbody id="macro-table"></tbody>
-            <tfoot><tr><td colspan="3">Meta do dia</td><td class="num" id="macro-total">—</td></tr></tfoot>
+            <tfoot><tr><td colspan="3">Meta base por dia</td><td class="num" id="macro-total">—</td></tr></tfoot>
           </table>
+          <p class="dieta-obj-hint" id="macro-nota">No Cardápio, o dia de treino fica um pouco acima desta base e o dia de folga um pouco abaixo.</p>
         </div>
       </div>
       <details class="dtl" id="dieta-como">
@@ -11453,7 +11454,7 @@ function renderPainelDia(){
     h += '<div class="wtd-actions u-mt8"><button type="button" class="btn small primary" data-recup="'+info.dateForKey+'">Fazer este treino hoje</button></div>'+
       '<div class="empty-note">Você faz '+escapeHtml(day.nome||"este treino")+' hoje e o treino de hoje vai para amanhã, seguindo a ordem da semana.</div>';
   }
-  if(info.isToday && reagendaAtiva()) h += '<div class="wtd-actions u-mt8"><button type="button" class="link-btn" data-reagdesf="1">Voltar à rotina normal da semana</button></div>';
+  /* o botão "Voltar à rotina normal" mora só no cartão "Treino de hoje" (renderTreinoHoje); aqui ele repetia o mesmo botão na mesma tela */
   el.dataset.estado = info.status;
   el.innerHTML = h;
 }
@@ -11883,7 +11884,7 @@ function renderTreinoHoje(){
       '<div class="empty-note">Você faz '+escapeHtml(day.nome||"este treino")+' hoje e o treino de hoje vai para amanhã, seguindo a ordem da semana.</div>';
   }
   if(isToday && reagendaAtiva()){
-    bodyHtml += '<div class="wtd-actions u-mt8"><button type="button" class="link-btn" data-reagdesf="1">Voltar à rotina normal da semana</button></div>';
+    bodyHtml += '<div class="wtd-actions u-mt8"><button type="button" class="btn small" data-reagdesf="1">Voltar à rotina normal da semana</button></div>';
   }
   const temEx = status !== "rest" && (day.exercicios||[]).length;
   const resHead = resumoDia(state.checkins[iso], day);
@@ -13550,14 +13551,14 @@ function renderDieta(){
     indicField("TDEE", num(tdee,0),"kcal","gasto total, com a sua rotina") +
     indicField("Peso", num(med.pesoKg,1),"kg","medição de "+dmZ(med.iso));
 
-  document.getElementById("macro-hint").textContent = num(kcalAlvo,0)+" kcal/dia";
+  document.getElementById("macro-hint").textContent = "base de "+num(kcalAlvo,0)+" kcal/dia";
   const cs = document.getElementById("dieta-calc-sum"); if(cs) cs.textContent = "TDEE "+num(tdee,0)+" kcal";
   const rows = [
     {nome:"Proteína", cls:"p", color:"var(--mc-p)", d:macros.proteina},
     {nome:"Carboidrato", cls:"c", color:"var(--mc-c)", d:macros.carbo},
     {nome:"Gordura", cls:"g", color:"var(--mc-g)", d:macros.gordura},
   ];
-  /* Polimento das telas: a tabela ganhou "g por dia" (antes só aparecia no anel), a participação de cada macro e o total "Meta do dia".
+  /* Polimento das telas: a tabela ganhou "g por dia" (antes só aparecia no anel), a participação de cada macro e o total "Meta base por dia" (no Cardápio, o dia de treino fica acima dessa base e o de folga abaixo).
      As barras de % de antes (PR C, P3.1) continuam fora: aqui a barra é fina e mostra a fatia das calorias, a mesma do anel. */
   const totKcal = rows.reduce((t,r)=> t + r.d.kcal, 0) || 1;
   document.getElementById("macro-table").innerHTML = rows.map(r=>{

@@ -130,6 +130,9 @@ const HOJE = '2026-11-11', SEG = '2026-11-09', TER = '2026-11-10';
   // pela trilha
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(600);
   t('sem remanejamento ativo, o link "Voltar à rotina normal" da trilha não aparece', (await p.locator('.week-trail-node.selected').count()) >= 0);
+  // com a troca ainda ativa, Treino › Plano tem UM só botão "Voltar à rotina normal da semana" (no cartão Treino de hoje), em botão padrão
+  const btnsRev = await p.evaluate(() => [...document.querySelectorAll('#view-treino [data-reagdesf]')].filter(e => e.offsetParent).map(e => (e.closest('#treino-hoje-card') ? 'card' : 'outro') + ':' + e.className + ':' + e.textContent.trim()));
+  t('Treino › Plano: um único "Voltar à rotina normal da semana", no cartão de hoje e como botão padrão', btnsRev.length === 1 && /^card:btn small:Voltar à rotina normal da semana$/.test(btnsRev[0]), JSON.stringify(btnsRev));
   await c.close();
 
   // desktop: sem rolagem lateral e axe no aviso

@@ -11014,7 +11014,6 @@
     if (info.isPast && (info.status === "lost" || info.status === "frozen") && treinosPerdidos().some((p) => p.iso === info.dateForKey)) {
       h += '<div class="wtd-actions u-mt8"><button type="button" class="btn small primary" data-recup="' + info.dateForKey + '">Fazer este treino hoje</button></div><div class="empty-note">Você faz ' + escapeHtml(day.nome || "este treino") + " hoje e o treino de hoje vai para amanhã, seguindo a ordem da semana.</div>";
     }
-    if (info.isToday && reagendaAtiva()) h += '<div class="wtd-actions u-mt8"><button type="button" class="link-btn" data-reagdesf="1">Voltar à rotina normal da semana</button></div>';
     el.dataset.estado = info.status;
     el.innerHTML = h;
   }
@@ -11533,7 +11532,7 @@
       bodyHtml += '<div class="wtd-actions u-mt8"><button type="button" class="btn small primary" data-recup="' + info.dateForKey + '">Fazer este treino hoje</button></div><div class="empty-note">Você faz ' + escapeHtml(day.nome || "este treino") + " hoje e o treino de hoje vai para amanhã, seguindo a ordem da semana.</div>";
     }
     if (isToday && reagendaAtiva()) {
-      bodyHtml += '<div class="wtd-actions u-mt8"><button type="button" class="link-btn" data-reagdesf="1">Voltar à rotina normal da semana</button></div>';
+      bodyHtml += '<div class="wtd-actions u-mt8"><button type="button" class="btn small" data-reagdesf="1">Voltar à rotina normal da semana</button></div>';
     }
     const temEx = status !== "rest" && (day.exercicios || []).length;
     const resHead = resumoDia(state.checkins[iso], day);
@@ -13508,7 +13507,7 @@
     const proteinaGKg = objetivoAtual === "deficit" ? 2 : 1.8;
     const macros = calcMacros(med.pesoKg, kcalAlvo, proteinaGKg);
     stats.innerHTML = indicField("TMB", num(tmb, 0), "kcal", "gasto em repouso") + indicField("TDEE", num(tdee, 0), "kcal", "gasto total, com a sua rotina") + indicField("Peso", num(med.pesoKg, 1), "kg", "medição de " + dmZ(med.iso));
-    document.getElementById("macro-hint").textContent = num(kcalAlvo, 0) + " kcal/dia";
+    document.getElementById("macro-hint").textContent = "base de " + num(kcalAlvo, 0) + " kcal/dia";
     const cs = document.getElementById("dieta-calc-sum");
     if (cs) cs.textContent = "TDEE " + num(tdee, 0) + " kcal";
     const rows = [
