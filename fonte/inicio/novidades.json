@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-159",
+    "data": "2026-12-13",
+    "titulo": "Do card da Hoje direto ao Treino",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Ao tocar em \"Ver rotina\" no card de hoje, o card se transforma no \"Treino de hoje\" da aba Treino em vez de trocar de tela de repente."
+      },
+      {
+        "t": "melhoria",
+        "x": "A transformação só acontece nesse atalho; a barra inferior continua com a troca de abas de sempre."
+      },
+      {
+        "t": "melhoria",
+        "x": "Com \"reduzir movimento\" ligado ou em navegador sem suporte, a troca é imediata."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-158",
     "data": "2026-12-13",
     "titulo": "Gráfico da Evolução se desenha ao rolar",

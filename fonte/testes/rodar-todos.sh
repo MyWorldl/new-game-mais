@@ -46,6 +46,7 @@ roda veu-calculadoras node veu-calculadoras.js http://localhost:8791
 roda assimetria-nudge node assimetria-nudge.js http://localhost:8791
 roda hoje-reordenar-flip node hoje-reordenar-flip.js http://localhost:8791
 roda evolucao-rolagem node evolucao-rolagem.js http://localhost:8791
+roda treino-morph node treino-morph.js http://localhost:8791
 roda sequencia-unica node sequencia-unica.js http://localhost:8791
 roda data-fixa node data-fixa.js http://localhost:8791
 roda redesign-r2 node redesign-r2.js http://localhost:8791

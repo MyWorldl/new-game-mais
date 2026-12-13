@@ -2243,7 +2243,7 @@
       if (c) c.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
   }
-  function showTabAnimated(name) {
+  function showTabAnimated(name, extra) {
     if (String(name) === "glossario") return irAoGlossario();
     const curView = document.querySelector(".view:not([hidden])");
     const base = String(name).split(":")[0];
@@ -2258,7 +2258,7 @@
     return withTransition(() => {
       showTab(name);
       if (cur !== base) window.scrollTo(0, 0);
-    }, { nav: true, dir });
+    }, { nav: true, dir, morph: extra && extra.morph });
   }
   let tokenAba = null;
   function sincVoltaHoje(destino) {
@@ -2285,8 +2285,9 @@
       else showTabAnimated(b.dataset.subtab);
     });
   });
+  const MORPH_TREINO = { de: "#today-hero", para: "#treino-hoje-card", nome: "vt-treino" };
   document.querySelectorAll("[data-goto]").forEach((b) => {
-    b.addEventListener("click", () => showTabAnimated(b.dataset.goto));
+    b.addEventListener("click", () => showTabAnimated(b.dataset.goto, b.dataset.goto === "treino" && b.closest("#today-hero") ? { morph: MORPH_TREINO } : void 0));
   });
   const TAB_ORDER = ["painel", "treino", "dieta", "corpo", "perfil"];
   (function setupSwipeTabs() {
@@ -2487,13 +2488,35 @@
       const root = document.documentElement;
       if (opts.nav) root.classList.add("vt-nav");
       if (opts.dir) root.dataset.vt = opts.dir;
+      const mo = opts.morph || null;
+      const vis = (el) => !!(el && el.getClientRects().length);
+      const mDe = mo ? document.querySelector(mo.de) : null;
+      const mDeOk = vis(mDe);
+      let mPara = null;
+      if (mDeOk) mDe.style.viewTransitionName = mo.nome;
+      const limpaMorph = () => {
+        if (mDe) mDe.style.viewTransitionName = "";
+        if (mPara) mPara.style.viewTransitionName = "";
+      };
       const limpa = () => {
+        limpaMorph();
         root.classList.remove("vt-nav");
         delete root.dataset.vt;
         if (opts.after) opts.after();
       };
+      const runM = () => {
+        run();
+        if (mDeOk) {
+          mDe.style.viewTransitionName = "";
+          const alvo = document.querySelector(mo.para);
+          if (vis(alvo)) {
+            mPara = alvo;
+            alvo.style.viewTransitionName = mo.nome;
+          }
+        }
+      };
       try {
-        const vt = document.startViewTransition(run);
+        const vt = document.startViewTransition(runM);
         vt.ready.catch(() => {
         });
         vt.updateCallbackDone.catch(() => {
@@ -8733,7 +8756,7 @@
     const a = document.getElementById("btn-treino-ao-vivo").dataset.acao;
     if (a === "cadastro") openOnboarding();
     else if (a === "peso") irParaPeso();
-    else if (a === "semana") showTabAnimated("treino");
+    else if (a === "semana") showTabAnimated("treino", { morph: MORPH_TREINO });
     else if (a === "treino") openTreinoAoVivo();
   });
   document.getElementById("btn-hoje-extra").addEventListener("click", irParaPeso);
