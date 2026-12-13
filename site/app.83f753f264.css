@@ -6261,3 +6261,18 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .ngs-layer.is-pop.in .ngs-panel{ transition-duration:var(--dur-entra); transition-timing-function:cubic-bezier(.2,.9,.25,1); }
 
 .modal{ transition-duration:var(--dur-entra), var(--dur-3); }
+
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    .chart-wrap:has(> #evolucao-chart){ view-timeline:--ng-evo block; }
+    svg#evolucao-chart[data-desenha="1"] .chart-linha:not(.tracejada){
+      animation:grafico-desenha linear both; animation-timeline:--ng-evo; animation-range:entry 10% cover 45%; }
+    svg#evolucao-chart[data-desenha="1"] .chart-area{
+      animation:grafico-area linear both; animation-timeline:--ng-evo; animation-range:entry 30% cover 55%; }
+    svg#evolucao-chart[data-desenha="1"] .chart-fim{
+      animation:grafico-area linear both; animation-timeline:--ng-evo; animation-range:cover 40% cover 55%; }
+    #evolucao-legend:not([hidden]){
+      animation:ng-rola-sobe linear both; animation-timeline:view(block); animation-range:entry 20% cover 45%; }
+    @keyframes ng-rola-sobe{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+  }
+}

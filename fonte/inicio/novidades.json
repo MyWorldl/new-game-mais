@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-158",
+    "data": "2026-12-13",
+    "titulo": "Gráfico da Evolução se desenha ao rolar",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Em Corpo › Evolução, a linha do gráfico se desenha conforme ele entra na tela ao rolar, em vez de terminar o desenho antes de você chegar nele."
+      },
+      {
+        "t": "melhoria",
+        "x": "A legenda do gráfico sobe e aparece junto, no mesmo ritmo da rolagem."
+      },
+      {
+        "t": "melhoria",
+        "x": "Com \"reduzir movimento\" ligado, o gráfico aparece inteiro e parado; em navegadores sem suporte continua o desenho por tempo de antes."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-157",
     "data": "2026-12-13",
     "titulo": "Organizar a Hoje com cards que deslizam",
