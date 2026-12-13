@@ -3917,3 +3917,23 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .ngs-layer.is-pop.in .ngs-panel{ transition-duration:var(--dur-entra); transition-timing-function:cubic-bezier(.2,.9,.25,1); }
 /* pop-ups (modal): a entrada era 380 ms; agora 280 ms (a saída é imediata, o conteúdo é trocado na hora) */
 .modal{ transition-duration:var(--dur-entra), var(--dur-3); }
+
+/* P3-D (ng-modular-158) · Corpo › Evolução: o gráfico se desenha CONFORME ENTRA NA TELA (animation-timeline: view()).
+   Antes o desenho rodava por tempo assim que a aba abria, quase sempre fora da vista (o gráfico fica abaixo da dobra).
+   O .chart-wrap tem overflow-x:auto, então ele mesmo vira o "rolável" mais próximo do SVG; por isso a linha de tempo
+   nomeada (--ng-evo) é declarada no próprio .chart-wrap, que é medido contra a página.
+   Só onde há suporte e sem "reduzir movimento"; sem suporte vale o desenho por tempo de antes. */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion:no-preference){
+    .chart-wrap:has(> #evolucao-chart){ view-timeline:--ng-evo block; }
+    svg#evolucao-chart[data-desenha="1"] .chart-linha:not(.tracejada){
+      animation:grafico-desenha linear both; animation-timeline:--ng-evo; animation-range:entry 10% cover 45%; }
+    svg#evolucao-chart[data-desenha="1"] .chart-area{
+      animation:grafico-area linear both; animation-timeline:--ng-evo; animation-range:entry 30% cover 55%; }
+    svg#evolucao-chart[data-desenha="1"] .chart-fim{
+      animation:grafico-area linear both; animation-timeline:--ng-evo; animation-range:cover 40% cover 55%; }
+    #evolucao-legend:not([hidden]){
+      animation:ng-rola-sobe linear both; animation-timeline:view(block); animation-range:entry 20% cover 45%; }
+    @keyframes ng-rola-sobe{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+  }
+}
