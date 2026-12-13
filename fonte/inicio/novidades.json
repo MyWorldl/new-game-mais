@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-155",
+    "data": "2026-12-13",
+    "titulo": "Barra inferior sem fresta e dicas nas calculadoras",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "A barra inferior ganhou um véu em degradê por trás: o conteúdo não aparece mais pela fresta entre a barra e a borda da tela."
+      },
+      {
+        "t": "melhoria",
+        "x": "As Calculadoras rápidas (1RM, anilhas e aquecimento) mostram um exemplo de valor em cada campo, como \"ex.: 80\"."
+      },
+      {
+        "t": "melhoria",
+        "x": "Repetições da calculadora de 1RM lembram a faixa aceita (de 1 a 20)."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-154",
     "data": "2026-12-13",
     "titulo": "Movimento mais natural",

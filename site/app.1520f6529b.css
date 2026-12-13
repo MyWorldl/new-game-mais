@@ -6238,3 +6238,12 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
     :is(details.dtl, .formato-more, .como-medir, .med-det, .foco-item, .ob-opc, .biblio-cat)[open]::details-content{ block-size:auto; }
   }
 }
+
+@media (max-width:767px){
+  body::after{ content:""; position:fixed; inset-inline:0; inset-block-end:0; z-index:29; pointer-events:none;
+    block-size:calc(var(--bn-h, 64px) + 10px + env(safe-area-inset-bottom, 0px) + 20px);
+    background:linear-gradient(to top, var(--bg) 0, color-mix(in srgb, var(--bg) 88%, transparent) 45%, transparent 100%); }
+  html.kb-open body::after{ display:none; }
+}
+
+#view-treino .calc-block input::placeholder{ color:var(--muted); opacity:1; }
