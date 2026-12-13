@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-160",
+    "data": "2026-12-13",
+    "titulo": "Arraste para fechar, na velocidade do seu dedo",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Nos seletores (as listas que sobem de baixo) e nos pop-ups, no celular, dá para arrastar a alça ou o topo para baixo e fechar."
+      },
+      {
+        "t": "melhoria",
+        "x": "Ao soltar, ele fecha na velocidade do arrasto: puxão rápido fecha rápido, arrasto lento fecha com calma; se o arrasto for curto e lento, volta ao lugar."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os pop-ups ganharam uma alça no topo no celular; com \"reduzir movimento\" ligado eles fecham na hora, sem animar."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-159",
     "data": "2026-12-13",
     "titulo": "Do card da Hoje direto ao Treino",
