@@ -15825,12 +15825,22 @@
     } catch (e) {
     }
     const mudou = () => ordem.some((x, i) => x !== padrao[i]);
-    function aplica() {
+    function aplica(anima) {
       const kids = Array.from(view.children), fila = ordem.map((id) => document.getElementById(id)).filter(Boolean);
       let k = 0;
       const novo = kids.map((e) => ROT[e.id] ? fila[k++] : e);
       if (novo.every((e, i) => e === kids[i])) return;
+      const quer = anima === true && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const antes = /* @__PURE__ */ new Map();
+      if (quer) fila.forEach((e) => {
+        if (!e.hidden) antes.set(e, e.getBoundingClientRect().top);
+      });
       novo.forEach((e) => view.appendChild(e));
+      if (!quer) return;
+      antes.forEach((top, e) => {
+        const dy = top - e.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1 && typeof e.animate === "function") e.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)" });
+      });
     }
     function guarda() {
       try {
@@ -15883,7 +15893,7 @@
       }
       if (t === "restaura") {
         ordem = padrao.slice();
-        aplica();
+        aplica(true);
         guarda();
         live = "Ordem original restaurada.";
         desenha(null);
@@ -15896,7 +15906,7 @@
       const a = ordem.indexOf(id), c = ordem.indexOf(alvo);
       ordem[a] = alvo;
       ordem[c] = id;
-      aplica();
+      aplica(true);
       guarda();
       live = ROT[id] + " agora é o " + (visiveis().indexOf(id) + 1) + "º card, de " + v.length + ".";
       desenha({ tipo: t, id });
