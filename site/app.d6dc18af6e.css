@@ -1759,6 +1759,9 @@ html.vt-nav .bottomnav{view-transition-name:vt-bottomnav;}
 ::view-transition-old(root), ::view-transition-new(root){animation-duration:.2s; animation-timing-function:var(--ease);}
 ::view-transition-group(*){animation-duration:.32s; animation-timing-function:var(--ease);}
 ::view-transition-group(vt-topbar), ::view-transition-group(vt-bottomnav){animation-duration:0s;}
+
+::view-transition-group(vt-treino){animation-duration:.36s; animation-timing-function:cubic-bezier(.22,1,.36,1);}
+::view-transition-old(vt-treino), ::view-transition-new(vt-treino){block-size:100%; inline-size:100%; object-fit:cover; object-position:top;}
 html[data-vt="fwd"]::view-transition-old(root){animation:vt-out-l .2s var(--ease) both;}
 html[data-vt="fwd"]::view-transition-new(root){animation:vt-in-r .24s var(--ease) both;}
 html[data-vt="back"]::view-transition-old(root){animation:vt-out-r .2s var(--ease) both;}

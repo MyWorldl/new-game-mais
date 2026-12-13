@@ -1923,6 +1923,9 @@ html.vt-nav .bottomnav{view-transition-name:vt-bottomnav;}
 ::view-transition-old(root), ::view-transition-new(root){animation-duration:.2s; animation-timing-function:var(--ease);}
 ::view-transition-group(*){animation-duration:.32s; animation-timing-function:var(--ease);}
 ::view-transition-group(vt-topbar), ::view-transition-group(vt-bottomnav){animation-duration:0s;}
+/* P3-E: o card se transforma (posição e tamanho) em vez de cortar; as duas fotos ocupam a caixa inteira */
+::view-transition-group(vt-treino){animation-duration:.36s; animation-timing-function:cubic-bezier(.22,1,.36,1);}
+::view-transition-old(vt-treino), ::view-transition-new(vt-treino){block-size:100%; inline-size:100%; object-fit:cover; object-position:top;}
 html[data-vt="fwd"]::view-transition-old(root){animation:vt-out-l .2s var(--ease) both;}
 html[data-vt="fwd"]::view-transition-new(root){animation:vt-in-r .24s var(--ease) both;}
 html[data-vt="back"]::view-transition-old(root){animation:vt-out-r .2s var(--ease) both;}
@@ -5932,7 +5935,7 @@ function irAoGlossario(){
     if(c) c.scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   });
 }
-function showTabAnimated(name){
+function showTabAnimated(name, extra){
   if(String(name) === "glossario") return irAoGlossario();
   const curView = document.querySelector(".view:not([hidden])");
   const base = String(name).split(":")[0];
@@ -5942,7 +5945,7 @@ function showTabAnimated(name){
   const dir = (a === b || a < 0 || b < 0) ? null : (b > a ? "fwd" : "back");
   // trocar de tela abre no topo (como num app nativo); tocar na aba em que já está não mexe na rolagem
   sincVoltaHoje(base);
-  return withTransition(()=>{ showTab(name); if(cur !== base) window.scrollTo(0, 0); }, {nav:true, dir});
+  return withTransition(()=>{ showTab(name); if(cur !== base) window.scrollTo(0, 0); }, {nav:true, dir, morph: extra && extra.morph});
 }
 /* Voltar do Android fora da Hoje: leva à Hoje em vez de fechar o app (Hoje é a "casa"; na Hoje, Voltar sai como sempre).
    Só uma entrada de histórico para qualquer número de trocas de aba; voltar a tocar na Hoje devolve a entrada. */
@@ -5968,8 +5971,10 @@ document.querySelectorAll(".subtab-btn").forEach(b=>{
   });
 });
 /* v98 F3: a folha "Mais" foi removida (Glossário e Config ficam no card "Mais do app" do Perfil) */
+/* P3-E: o card "Quest de hoje" (Hoje) vira o card "Treino de hoje" (Treino): mesmo nome de transição nos dois */
+const MORPH_TREINO = {de:"#today-hero", para:"#treino-hoje-card", nome:"vt-treino"};
 document.querySelectorAll("[data-goto]").forEach(b=>{
-  b.addEventListener("click", ()=> showTabAnimated(b.dataset.goto));
+  b.addEventListener("click", ()=> showTabAnimated(b.dataset.goto, (b.dataset.goto === "treino" && b.closest("#today-hero")) ? {morph:MORPH_TREINO} : undefined));
 });
 
 /* gesto: arrastar (swipe) o dedo pra esquerda/direita troca de aba, do jeito
@@ -6124,9 +6129,22 @@ function withTransition(update, opts){
     const root = document.documentElement;
     if(opts.nav) root.classList.add("vt-nav");
     if(opts.dir) root.dataset.vt = opts.dir;
-    const limpa = ()=>{ root.classList.remove("vt-nav"); delete root.dataset.vt; if(opts.after) opts.after(); };
+    /* P3-E: elemento compartilhado. O nome só existe enquanto a transição roda e só em UM elemento por vez:
+       no lado "de" antes da foto antiga; no lado "para" depois que a tela nova foi montada. */
+    const mo = opts.morph || null;
+    const vis = (el)=> !!(el && el.getClientRects().length);
+    const mDe = mo ? document.querySelector(mo.de) : null;
+    const mDeOk = vis(mDe);
+    let mPara = null;
+    if(mDeOk) mDe.style.viewTransitionName = mo.nome;
+    const limpaMorph = ()=>{ if(mDe) mDe.style.viewTransitionName = ""; if(mPara) mPara.style.viewTransitionName = ""; };
+    const limpa = ()=>{ limpaMorph(); root.classList.remove("vt-nav"); delete root.dataset.vt; if(opts.after) opts.after(); };
+    const runM = ()=>{
+      run();
+      if(mDeOk){ mDe.style.viewTransitionName = ""; const alvo = document.querySelector(mo.para); if(vis(alvo)){ mPara = alvo; alvo.style.viewTransitionName = mo.nome; } }
+    };
     try{
-      const vt = document.startViewTransition(run);
+      const vt = document.startViewTransition(runM);
       vt.ready.catch(()=>{});
       vt.updateCallbackDone.catch(()=>{});
       vt.finished.then(limpa, limpa);
@@ -9414,7 +9432,7 @@ document.getElementById("btn-treino-ao-vivo").addEventListener("click", ()=>{
   const a = document.getElementById("btn-treino-ao-vivo").dataset.acao;
   if(a === "cadastro") openOnboarding();
   else if(a === "peso") irParaPeso();
-  else if(a === "semana") showTabAnimated("treino");
+  else if(a === "semana") showTabAnimated("treino", {morph:MORPH_TREINO});
   else if(a === "treino") openTreinoAoVivo();
 });
 document.getElementById("btn-hoje-extra").addEventListener("click", irParaPeso);
