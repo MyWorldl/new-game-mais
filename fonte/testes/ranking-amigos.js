@@ -62,24 +62,17 @@ async function instalaFalsa(p, xpEu) {
     t(L + 'publica XP, nível, sequência, treinos e períodos do aparelho', !!pc && pc.a.p_xp === pub.meus.xp && pc.a.p_nivel === pub.meus.nivel && pc.a.p_sequencia === pub.meus.sequencia && pc.a.p_treinos === pub.meus.treinos && pc.a.p_treinos_semana === pub.meus.treinos_semana && pc.a.p_treinos_mes === pub.meus.treinos_mes && pc.a.p_xp_semana === pub.meus.xp_semana && pc.a.p_xp_mes === pub.meus.xp_mes && pc.a.p_semana_ref === pub.meus.semana_ref && pc.a.p_mes_ref === pub.meus.mes_ref, JSON.stringify(pc));
     t(L + 'não envia nome, idade, peso, medidas nem fotos', pc && Object.keys(pc.a).sort().join() === 'p_mes_ref,p_nivel,p_semana_ref,p_sequencia,p_treinos,p_treinos_mes,p_treinos_semana,p_xp,p_xp_mes,p_xp_semana');
     await go('#tab-painel');
-    t(L + 'Hoje: card do ranking aparece', await vis('#hoje-ranking'));
-    const hoje = await p.evaluate(() => ({ nomes: [...document.querySelectorAll('#rk-h-lista .rk-nome')].map(x => x.textContent.replace(/^\d+º lugar: /, '').trim()), voce: document.getElementById('rk-h-voce').textContent, sw: document.documentElement.scrollWidth - innerWidth }));
-    t(L + 'Hoje: top 3 por XP (Caio, Ana, você)', hoje.nomes.length === 3 && /^Caio/.test(hoje.nomes[0]) && /^Ana/.test(hoje.nomes[1]) && /você/.test(hoje.nomes[2]), JSON.stringify(hoje.nomes));
-    t(L + 'Hoje: quem está no pódio vê mensagem de pódio', /pódio/.test(hoje.voce), hoje.voce);
-    t(L + 'Hoje: sem rolagem lateral', hoje.sw <= 0, hoje.sw);
-    // abaixo do carrossel de métricas
-    const ordem = await p.evaluate(() => { const a = document.getElementById('hoje-metricas'), r = document.getElementById('hoje-ranking'); return a && r ? !!(a.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) : null; });
-    t(L + 'Hoje: o card fica abaixo do carrossel de métricas', ordem === true, ordem);
-    const alvoVer = await p.evaluate(() => { const r = document.getElementById('rk-h-ver').getBoundingClientRect(); return Math.round(r.height); });
-    t(L + 'Hoje: botão "Ver todos" com 44 px ou mais', alvoVer >= 44, alvoVer);
+    t(L + 'Hoje não tem mais o card do ranking (ele mora em Treino › Ranking)', !(await vis('#hoje-ranking')) && (await p.locator('#view-painel [id^="rk-"]').count()) === 0);
+    await go('#tab-treino'); await go('#subtab-treino-ranking'); await p.waitForTimeout(500);
+    const top3 = await p.evaluate(() => [...document.querySelectorAll('#rk-t-lista .rk-nome')].slice(0, 3).map(x => x.textContent.replace(/^\d+º lugar: /, '').trim()));
+    t(L + 'Treino › Ranking: pódio por XP (Caio, Ana e o terceiro)', top3.length === 3 && /^Caio/.test(top3[0]) && /^Ana/.test(top3[1]), JSON.stringify(top3));
+    t(L + 'Treino › Ranking: sem rolagem lateral', (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
 
-    // ---- minha posição quando fora do pódio
+    // quem estava no topo cai para 50 XP (o resto dos checks parte daqui)
     await p.evaluate(() => { window.__rk.linhas[0].xp = 50; window.ngRanking.atualizar(true); }); await p.waitForTimeout(500);
-    t(L + 'Hoje: fora do pódio mostra "Você está em 5º de 5"', /5º de 5/.test(await p.textContent('#rk-h-voce')), await p.textContent('#rk-h-voce'));
 
     // ---- Treino › Ranking: métricas e empate
-    await go('#rk-h-ver');
-    t(L + 'Ver todos abre Treino › Ranking', await vis('#treino-ranking') && (await p.getAttribute('#subtab-treino-ranking', 'aria-selected')) === 'true');
+    t(L + 'Treino › Ranking está aberto', await vis('#treino-ranking') && (await p.getAttribute('#subtab-treino-ranking', 'aria-selected')) === 'true');
     const lista = (m) => p.evaluate(async (m) => { if (m) document.querySelector('[data-rk="' + m + '"]').click(); await new Promise(r => setTimeout(r, 200)); return [...document.querySelectorAll('#rk-t-lista .rk-item')].map(li => ({ pos: li.querySelector('.rk-pos,.rk-med').textContent.trim(), nome: li.querySelector('.rk-nome').textContent.replace(/^\d+º lugar: /, '').replace(' (você)', '').trim(), val: li.querySelector('.rk-val').textContent })); }, m);
     const xp = await lista('xp');
     t(L + 'XP: ordem Caio, Ana, Beto/Duda (empate), você', xp.map(x => x.nome).slice(0, 2).join() === 'Caio,Ana' && xp[4].nome === 'teste.v4', JSON.stringify(xp.map(x => x.pos + x.nome)));
@@ -119,7 +112,7 @@ async function instalaFalsa(p, xpEu) {
       const barras = [...document.querySelectorAll('#rk-t-lista .rk-barra i')].map(e => Math.round(e.getBoundingClientRect().width / e.parentElement.getBoundingClientRect().width * 100));
       const es = [...document.querySelectorAll('#rk-t-corpo .rk-es')];
       const extra = document.querySelector('#rk-t-lista .rk-extra');
-      return { t1: h('rk-t-t'), t2: h('rk-h-t'), pod, res, barras, esN: es.length, esEu: (document.querySelector('.rk-es-eu') || {}).textContent, extraVis: !!extra && getComputedStyle(extra).display !== 'none', antigo: /dos amigos/i.test(document.getElementById('view-treino').innerText + document.getElementById('hoje-ranking').innerText) };
+      return { t1: h('rk-t-t'), t2: 'Ranking', pod, res, barras, esN: es.length, esEu: (document.querySelector('.rk-es-eu') || {}).textContent, extraVis: !!extra && getComputedStyle(extra).display !== 'none', antigo: /dos amigos/i.test(document.getElementById('view-treino').innerText + document.getElementById('view-painel').innerText) };
     });
     t(L + 'títulos viram "Ranking" (sem "dos amigos")', rd.t1 === 'Ranking' && rd.t2 === 'Ranking' && !rd.antigo, rd.t1 + '/' + rd.t2);
     t(L + 'resumo: participantes, sua posição e sua patente', rd.res.length === 3 && /^Participantes5/.test(rd.res[0]) && /^Sua posição5ºde 5/.test(rd.res[1]) && /^Sua patenteAprendiz/.test(rd.res[2]), JSON.stringify(rd.res));

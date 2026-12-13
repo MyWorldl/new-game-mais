@@ -152,7 +152,7 @@ async function rkAtualizar(forca){
     }
   }catch(e){ rkErro = true; }
   rkCarregando = false;
-  renderRankingHoje(true); renderRankingTreino(true); renderRankingConfig();
+  renderRankingTreino(true); renderRankingConfig();
 }
 /* o ranking só existe para quem está na nuvem, é adulto e não saiu; em qualquer outro caso o cartão de Hoje fica escondido */
 function rkPrecisaAtualizar(){
@@ -279,19 +279,6 @@ function rkEscadaHtml(l, meu){
   }).join("");
   return '<details class="rk-escada"'+(rkEscadaAberta ? ' open' : '')+'><summary>Escada de patentes</summary><ol class="rk-es-lista">'+linhas+'</ol></details>';
 }
-function renderRankingHoje(semBusca){
-  const box = document.getElementById("hoje-ranking"); if(!box) return;
-  const ok = rkNuvem() && rkAdulto() && !rkOculto() && rkCache && rkCache.linhas.length;
-  if(!semBusca && rkPrecisaAtualizar() && rkAdulto() && !rkOculto()) rkAtualizar(false);
-  if(!ok){ box.hidden = true; return; }
-  const l = rkOrdena(rkCache.linhas, "xp", "geral"), eu = rkEu;
-  const topo = l.slice(0, 3), meu = l.find(r=> r.user_id === eu);
-  box.hidden = false;
-  document.getElementById("rk-h-sub").textContent = l.length + (l.length === 1 ? " pessoa" : " pessoas") + " · por XP";
-  document.getElementById("rk-h-lista").innerHTML = topo.map(r=> rkLinhaHtml(r, "xp", eu)).join("")+(meu && meu.pos > 3 ? '<li class="rk-gap" aria-hidden="true">···</li>'+rkLinhaHtml(meu, "xp", eu) : "");
-  document.getElementById("rk-h-voce").innerHTML = meu && meu.pos > 3
-    ? '<span class="rk-voce-txt">Você está em <b>'+meu.pos+'º</b> de '+l.length+'.</span>' : (meu ? '<span class="rk-voce-txt">Você está no pódio. Continue assim.</span>' : "");
-}
 function renderRankingTreino(semBusca){
   const box = document.getElementById("rk-t-corpo"); if(!box) return;
   renderRankingSeries();
@@ -376,7 +363,7 @@ async function rkDefineVisivel(visivel){
   state.settings = Object.assign({}, state.settings, {rankingOculto: !visivel});
   saveDoc("config/settings", state.settings);
   rkCache = null; rkSaidaOk = false; rkErro = false;
-  renderRankingConfig(); renderRankingTreino(true); renderRankingHoje(true);
+  renderRankingConfig(); renderRankingTreino(true);
   if(visivel){ await rkAtualizar(true); }
   else{
     const N = rkNuvem();
@@ -400,8 +387,6 @@ async function rkDefineVisivel(visivel){
   });
   const corpo = document.getElementById("perfil-corpo-link");
   if(corpo) corpo.addEventListener("click", ()=> withTransition(()=> showTab("corpo"), {nav:true, dir:null}));
-  const ver = document.getElementById("rk-h-ver");
-  if(ver) ver.addEventListener("click", ()=> withTransition(()=> setSub("treino", "ranking"), {nav:true, dir:null}));
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState === "visible" && rkNuvem() && rkAdulto() && !rkOculto()) rkAtualizar(false); });
 })();
 window.ngRanking = {atualizar: rkAtualizar, meus: rkMeus, ordena: rkOrdena, definirVisivel: rkDefineVisivel};

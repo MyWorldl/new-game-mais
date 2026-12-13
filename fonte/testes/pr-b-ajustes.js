@@ -74,20 +74,18 @@ async function abre(b, w, diasDeConta, touch) {
     t('conta de ' + dias + ' dias: total da semana = ' + esperaS + ' e do mês = ' + esperaM + ' (desde o cadastro)', new RegExp('de ' + esperaS + ' treinos').test(r.w) && new RegExp('de ' + esperaM + ' treinos').test(r.m), JSON.stringify(r));
     t('conta de ' + dias + ' dias: o rótulo da semana explica a diferença para a meta', /meta da semana/i.test(r.wt), r.wt);
     await c.close(); }
-  // 4) estados vazios compactos (gráfico de peso + Meta de peso + Ajuste pelo resultado, sem medições)
+  // 4) estados vazios compactos (Meta de peso + Ajuste pelo resultado, sem medições)
   { const { c, p } = await abre(b, 390, 3, true);
     await p.evaluate(async hoje => { const db = await window.claude.use('db'); await db.doc('medicoes/' + hoje).set({ pesoKg: 80, cinturaCm: 90, quadrilCm: 100, pescocoCm: 38 }); }, hoje);   // 1 medição: já há "peso considerado", mas ainda não há curva (<2) nem meta
     await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
     await p.evaluate(() => document.getElementById('tab-dieta').click()); await p.waitForTimeout(900);
     const r = await p.evaluate(() => {
-      const graf = document.querySelector('#weight-chart').closest('.chart-wrap');
-      const vaz = document.getElementById('weight-chart-empty');
       const meta = document.getElementById('meta-peso-body'), aj = document.getElementById('ajuste-body');
-      return { grafOculto: graf.hidden, cartaoNaoOculto: !vaz.hidden, view: (document.getElementById('cc-peso').closest('[id^=view-]') || {}).id,
+      return { grafico: !!document.getElementById('weight-chart'),
         metaCompacta: !!meta.querySelector('.empty-state.compact [data-empty-go="perfil"]'), metaTxt: meta.textContent.trim().slice(0, 80),
         ajusteCompacto: !!aj.querySelector('.empty-state.compact [data-empty-go="medir"]'), ajTxt: aj.textContent.trim().slice(0, 80) };
     });
-    t('sem medições: a área em branco do gráfico de peso some e o cartão com botão fica ativo', r.grafOculto && r.cartaoNaoOculto, JSON.stringify(r));
+    t('o gráfico de peso não existe mais na Hoje (a evolução do peso mora em Corpo)', !r.grafico, JSON.stringify(r));
     t('sem medições: "Meta de peso" usa cartão compacto com botão "Definir meta"', r.metaCompacta, JSON.stringify(r));
     t('sem medições: "Ajuste pelo resultado" usa cartão compacto com botão "Registrar peso"', r.ajusteCompacto, JSON.stringify(r));
     const alt = await p.evaluate(() => { const e = document.querySelector('#meta-peso-body .empty-state.compact'); return e ? Math.round(e.getBoundingClientRect().height) : null; });

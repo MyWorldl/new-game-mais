@@ -4579,7 +4579,6 @@
       rkErro = true;
     }
     rkCarregando = false;
-    renderRankingHoje(true);
     renderRankingTreino(true);
     renderRankingConfig();
   }
@@ -4722,22 +4721,6 @@
     }).join("");
     return '<details class="rk-escada"' + (rkEscadaAberta ? " open" : "") + '><summary>Escada de patentes</summary><ol class="rk-es-lista">' + linhas + "</ol></details>";
   }
-  function renderRankingHoje(semBusca) {
-    const box = document.getElementById("hoje-ranking");
-    if (!box) return;
-    const ok = rkNuvem() && rkAdulto() && !rkOculto() && rkCache && rkCache.linhas.length;
-    if (!semBusca && rkPrecisaAtualizar() && rkAdulto() && !rkOculto()) rkAtualizar(false);
-    if (!ok) {
-      box.hidden = true;
-      return;
-    }
-    const l = rkOrdena(rkCache.linhas, "xp", "geral"), eu = rkEu;
-    const topo = l.slice(0, 3), meu = l.find((r) => r.user_id === eu);
-    box.hidden = false;
-    document.getElementById("rk-h-sub").textContent = l.length + (l.length === 1 ? " pessoa" : " pessoas") + " · por XP";
-    document.getElementById("rk-h-lista").innerHTML = topo.map((r) => rkLinhaHtml(r, "xp", eu)).join("") + (meu && meu.pos > 3 ? '<li class="rk-gap" aria-hidden="true">···</li>' + rkLinhaHtml(meu, "xp", eu) : "");
-    document.getElementById("rk-h-voce").innerHTML = meu && meu.pos > 3 ? '<span class="rk-voce-txt">Você está em <b>' + meu.pos + "º</b> de " + l.length + ".</span>" : meu ? '<span class="rk-voce-txt">Você está no pódio. Continue assim.</span>' : "";
-  }
   function renderRankingTreino(semBusca) {
     const box = document.getElementById("rk-t-corpo");
     if (!box) return;
@@ -4848,7 +4831,6 @@
     rkErro = false;
     renderRankingConfig();
     renderRankingTreino(true);
-    renderRankingHoje(true);
     if (visivel) {
       await rkAtualizar(true);
     } else {
@@ -4879,8 +4861,6 @@
     });
     const corpo = document.getElementById("perfil-corpo-link");
     if (corpo) corpo.addEventListener("click", () => withTransition(() => showTab("corpo"), { nav: true, dir: null }));
-    const ver = document.getElementById("rk-h-ver");
-    if (ver) ver.addEventListener("click", () => withTransition(() => setSub("treino", "ranking"), { nav: true, dir: null }));
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && rkNuvem() && rkAdulto() && !rkOculto()) rkAtualizar(false);
     });
@@ -7950,55 +7930,6 @@
   const ICON_HOME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-5h4v5h3a1 1 0 0 0 1-1v-9"/></svg>';
   const ICON_TAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5 20 10.9a2 2 0 0 1 0 2.8l-6.3 6.3a2 2 0 0 1-2.8 0L3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6z"/><circle cx="8.2" cy="8.2" r="1.3"/></svg>';
   const CATEGORY_ICON = { "Peito, ombros e tríceps": ICON_PUSH, "Costas e bíceps": ICON_PULL, "Pernas": ICON_LEGS, "Core": ICON_CORE };
-  function statTileV2(o) {
-    return '<div class="card stat-v2" style="border-left-color:' + o.accent + ';"><div class="stat-v2-top"><div class="stat-v2-ic" style="background:' + o.iconBg + "; color:" + o.iconColor + ';">' + o.icon + '</div><div class="eyebrow">' + o.eyebrow + '</div></div><div class="value">' + o.value + (o.unit ? "<small>" + o.unit + "</small>" : "") + '</div><div class="stat-v2-trend' + (o.trendClass ? " " + o.trendClass : "") + '">' + o.trendHtml + "</div></div>";
-  }
-  function renderQuickStats() {
-    const el = document.getElementById("quick-stats");
-    const med = latestMedicao();
-    const perfil = state.perfil;
-    if (!med || !perfil) {
-      el.innerHTML = statTileV2({ eyebrow: "Peso atual", value: "—", unit: "kg", accent: "var(--line-strong)", iconBg: "var(--surface-2)", iconColor: "var(--muted)", icon: ICON_SCALE, trendHtml: "Registre uma medição para começar." }) + statTileV2({ eyebrow: "IMC", value: "—", unit: "", accent: "var(--line-strong)", iconBg: "var(--surface-2)", iconColor: "var(--muted)", icon: ICON_BODY, trendHtml: "—" }) + statTileV2({ eyebrow: "RCQ", value: "—", unit: "", accent: "var(--line-strong)", iconBg: "var(--surface-2)", iconColor: "var(--muted)", icon: ICON_RULER, trendHtml: "—" }) + statTileV2({ eyebrow: "% Gordura", value: "—", unit: "", accent: "var(--line-strong)", iconBg: "var(--surface-2)", iconColor: "var(--muted)", icon: ICON_BOLT, trendHtml: "—" });
-      return;
-    }
-    const imc = calcIMC(med.pesoKg, perfil.alturaCm);
-    const cImc = classIMC(imc, perfil);
-    const medRcq = ultimaComRCQ(), medBf = ultimaComBF(perfil);
-    const rcq = medRcq ? calcRCQ(medRcq.cinturaCm, medRcq.quadrilCm) : null;
-    const cRcq = rcq != null ? classRCQ(rcq, perfil.sexo) : null;
-    const bf = medBf ? calcBFNavy(perfil.sexo, medBf.cinturaCm, medBf.quadrilCm, medBf.pescocoCm, perfil.alturaCm) : null;
-    const ateData = (m) => m && m.iso !== med.iso ? " · medido em " + fmtDateBR(m.iso) : "";
-    const pedeMedidas = '<button type="button" class="link-btn" data-goto-medidas>Preencher medidas</button>';
-    const cutoff90 = addDaysISO(todayISO(), -90);
-    const pesoSerie = sortedMedicoes().filter((m) => m.iso >= cutoff90 && m.pesoKg != null);
-    let pesoTrendHtml, pesoTrendClass = "";
-    if (pesoSerie.length >= 2) {
-      const delta = pesoSerie[pesoSerie.length - 1].pesoKg - pesoSerie[0].pesoKg;
-      if (Math.abs(delta) >= 0.05) {
-        pesoTrendClass = delta < 0 ? "down" : "up";
-        pesoTrendHtml = (delta < 0 ? ARROW_DOWN : ARROW_UP) + "<span>" + (delta >= 0 ? "+" : "−") + num(Math.abs(delta), 1) + " kg nos últimos 90 dias</span>";
-      } else {
-        pesoTrendHtml = "Peso estável nos últimos 90 dias";
-      }
-    } else {
-      pesoTrendHtml = "Registre mais medições para ver a tendência.";
-    }
-    const todasMed = sortedMedicoes();
-    const prevMed = todasMed.length >= 2 ? todasMed[todasMed.length - 2] : null;
-    let imcTrendHtml, imcTrendClass = "";
-    if (prevMed) {
-      const deltaImc = imc - calcIMC(prevMed.pesoKg, perfil.alturaCm);
-      if (Math.abs(deltaImc) >= 0.05) {
-        imcTrendClass = deltaImc < 0 ? "down" : "up";
-        imcTrendHtml = (deltaImc < 0 ? ARROW_DOWN : ARROW_UP) + "<span>" + cImc.label + "</span>";
-      } else {
-        imcTrendHtml = cImc.label + " · estável";
-      }
-    } else {
-      imcTrendHtml = cImc.label;
-    }
-    el.innerHTML = statTileV2({ eyebrow: "Peso atual", value: num(med.pesoKg, 1), unit: "kg", accent: "var(--viz-1)", iconBg: "color-mix(in srgb, var(--viz-1) 18%, transparent)", iconColor: "var(--viz-1)", icon: ICON_SCALE, trendHtml: pesoTrendHtml, trendClass: pesoTrendClass }) + statTileV2({ eyebrow: "IMC", value: num(imc, 1), unit: "", accent: TONE_VAR[cImc.tone], iconBg: "color-mix(in srgb, " + TONE_VAR[cImc.tone] + " 18%, transparent)", iconColor: TONE_VAR[cImc.tone], icon: ICON_BODY, trendHtml: imcTrendHtml, trendClass: imcTrendClass }) + (cRcq ? statTileV2({ eyebrow: "RCQ", value: num(rcq, 2), unit: "", accent: TONE_VAR[cRcq.tone], iconBg: "color-mix(in srgb, " + TONE_VAR[cRcq.tone] + " 18%, transparent)", iconColor: TONE_VAR[cRcq.tone], icon: ICON_RULER, trendHtml: cRcq.label + (Number(perfil.idade) < 18 ? " · ref. de adultos" : "") + (sexoValido(perfil.sexo) ? "" : " · corte médio") + ateData(medRcq) }) : statTileV2({ eyebrow: "RCQ", value: "—", unit: "", accent: "var(--line-strong)", iconBg: "var(--surface-2)", iconColor: "var(--muted)", icon: ICON_RULER, trendHtml: "Precisa de cintura e quadril. " + pedeMedidas })) + (bf != null ? statTileV2({ eyebrow: "% Gordura", value: num(bf, 1), unit: "%", accent: "var(--accent)", iconBg: "var(--accent-soft)", iconColor: "var(--accent)", icon: ICON_BOLT, trendHtml: (Number(perfil.idade) < 18 ? "Estimativa aproximada: acompanhe a tendência" : "Classificação: " + classBF(bf, perfil.sexo)) + ateData(medBf) }) : statTileV2({ eyebrow: "% Gordura", value: "—", unit: "", accent: "var(--line-strong)", iconBg: "var(--surface-2)", iconColor: "var(--muted)", icon: ICON_BOLT, trendHtml: sexoValido(perfil.sexo) ? "Precisa de cintura, pescoço" + (perfil.sexo === "F" ? " e quadril" : "") + ". " + pedeMedidas : 'Precisa do gênero para cálculo (Perfil) e das medidas. <button type="button" class="link-btn" data-empty-go="perfil">Abrir perfil</button>' }));
-  }
   setupBuscas();
   (function setupFolhas() {
     const fechar = (sh) => {
@@ -8096,12 +8027,6 @@
           localStorage.setItem(KEY, JSON.stringify(saved));
         } catch (e) {
         }
-        if (d.open && (id === "peso" || id === "vermais")) {
-          try {
-            renderWeightChart();
-          } catch (e) {
-          }
-        }
       });
     });
   })();
@@ -8122,39 +8047,8 @@
       localStorage.setItem("bff_peso_periodo", pesoPeriodo);
     } catch (e) {
     }
-    renderWeightChart();
     renderResumoMes();
   });
-  function renderWeightChart() {
-    const svg = document.getElementById("weight-chart");
-    const empty = document.getElementById("weight-chart-empty");
-    const hint = document.getElementById("weight-trend-hint");
-    const cutoff = pesoPeriodo === "all" ? null : addDaysISO(todayISO(), -Number(pesoPeriodo));
-    const titleEl = document.getElementById("weight-title");
-    if (titleEl) titleEl.textContent = pesoPeriodo === "all" ? "Peso — histórico completo" : "Peso — últimos " + pesoPeriodo + " dias";
-    document.querySelectorAll("#weight-period button").forEach((b) => {
-      const on = b.dataset.p === pesoPeriodo;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    const data = sortedMedicoes().filter((m) => (!cutoff || m.iso >= cutoff) && m.pesoKg != null);
-    const areaGraf = svg.closest(".chart-wrap");
-    if (areaGraf) areaGraf.hidden = data.length < 2;
-    if (data.length < 2) {
-      svg.innerHTML = "";
-      empty.hidden = false;
-      hint.textContent = "—";
-      return;
-    }
-    empty.hidden = true;
-    const delta = data[data.length - 1].pesoKg - data[0].pesoKg;
-    hint.textContent = num(data[data.length - 1].pesoKg, 1) + " kg atual · " + (delta >= 0 ? "+" : "") + num(delta, 1) + " kg no período";
-    drawLineChart(svg, [{
-      label: "Peso",
-      color: "var(--viz-1)",
-      points: data.map((d) => ({ x: d.iso, y: d.pesoKg }))
-    }], "kg", { digits: 1 });
-  }
   const EVOLUCAO_METRICS = {
     peso: { label: "Peso", unit: "kg", color: "var(--viz-1)", dash: "", digits: 1, get: (m) => m.pesoKg },
     cintura: { label: "Cintura", unit: "cm", color: "var(--viz-2)", dash: "7 4", digits: 1, get: (m) => m.cinturaCm },
@@ -8238,7 +8132,6 @@
       if (Math.abs(window.innerWidth - _chartLastW) < 40) return;
       _chartLastW = window.innerWidth;
       try {
-        renderWeightChart();
         renderEvolucaoChart();
         renderCargaChart();
       } catch (e) {
@@ -15275,6 +15168,11 @@
   function renderResumoMes() {
     const el = document.getElementById("resumo-mes-body");
     if (!el) return;
+    document.querySelectorAll("#weight-period button").forEach((b) => {
+      const on = b.dataset.p === pesoPeriodo;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
     const r = computeResumoMes();
     const cfg = r.cfg;
     const tEl = document.getElementById("resumo-titulo"), hEl = document.getElementById("resumo-hint");
@@ -15672,8 +15570,8 @@
     if (t) t.addEventListener("click", () => iniciarTutorial(null));
   })();
   const SECTION_RENDERERS = {
-    painel: [renderPlanoPorque, renderStreak, renderNarrator, renderRankingHoje, renderLastWeekRecap, renderWeekDots, renderQuickStats, renderWeightChart, renderTodayCard, renderHojeMetricas, renderHojeMissoes, renderHojeHumor, corpoResumosSec, renderChallenges, renderResumoMes, renderRecordesPessoais, renderSemanaResumo],
-    treino: [renderRankingTreino, renderPlanoPorque, renderFormatoCard, renderWeekGrid, renderCargas, renderAnaliseTreino, renderVolume, renderHeatmap, renderBibliotecaExercicios],
+    painel: [renderPlanoPorque, renderStreak, renderNarrator, renderWeekDots, renderTodayCard, renderHojeMetricas, renderHojeMissoes, renderHojeHumor, corpoResumosSec, renderChallenges, renderSemanaResumo],
+    treino: [renderResumoMes, renderRecordesPessoais, renderLastWeekRecap, renderRankingTreino, renderPlanoPorque, renderFormatoCard, renderWeekGrid, renderCargas, renderAnaliseTreino, renderVolume, renderHeatmap, renderBibliotecaExercicios],
     corpo: [renderCorpoKpis, renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderMusculosSemana, renderEvolucaoChart, renderFotosProgresso, renderTabelaMedicoes],
     dieta: [renderDieta],
     recomendacoes: [renderRecomendacoes, renderSuplementos, renderPeriodizacaoStatus],
@@ -15889,7 +15787,7 @@
   (function() {
     const view = document.getElementById("view-painel");
     if (!view) return;
-    const ROT = { "hoje-humor": "Como você está hoje", "nivel-mini": "Patente e XP", "cc-missoes": "Missões", "plano-porque-hoje": "Por que este treino", "hoje-metricas": "Resumo de hoje", "narrator-card": "Recado do dia", "cc-semana": "Sua semana", "quick-stats": "Números rápidos", "cc-vermais": "Ver mais: resumo, recordes e ranking" };
+    const ROT = { "hoje-humor": "Como você está hoje", "nivel-mini": "Patente e XP", "cc-missoes": "Missões", "plano-porque-hoje": "Por que este treino", "hoje-metricas": "Resumo de hoje", "narrator-card": "Recado do dia", "cc-semana": "Sua semana" };
     const CH = "ng_hoje_ordem";
     const padrao = Array.from(view.children).filter((e) => ROT[e.id]).map((e) => e.id);
     let ordem = padrao.slice();

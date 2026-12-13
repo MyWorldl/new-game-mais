@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-152",
+    "data": "2026-12-13",
+    "titulo": "Hoje mais enxuta: cada informação no seu lugar",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "A aba Hoje ficou só com o que é do dia: treino, missões, hábitos, sua semana e registros. Peso, IMC, RCQ, % de gordura e o gráfico de peso ficam em Corpo, e o ranking fica em Treino › Ranking."
+      },
+      {
+        "t": "melhoria",
+        "x": "Resumo dos meses (com o botão Baixar PDF), Hall de recordes e o recado da semana passada foram para Treino › Progresso, junto com o resto da sua evolução nos treinos."
+      },
+      {
+        "t": "novo",
+        "x": "O Resumo dos meses agora tem seus próprios botões de período (30 dias, 90 dias e Tudo) no próprio cartão."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-151",
     "data": "2026-12-13",
     "titulo": "Dieta e Treino: rótulos claros e sem botão repetido",
