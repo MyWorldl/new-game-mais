@@ -15611,11 +15611,21 @@ function resumoParaTreinador(){
   let ordem = padrao.slice();
   try{ const j = JSON.parse(localStorage.getItem(CH) || "null"); if(Array.isArray(j)){ const ok = j.filter(x=> padrao.includes(x)); ordem = ok.concat(padrao.filter(x=> !ok.includes(x))); } }catch(e){}
   const mudou = ()=> ordem.some((x,i)=> x !== padrao[i]);
-  function aplica(){
+  /* ng-modular-157: FLIP ao reordenar (First, Last, Invert, Play). Mede onde cada card estava, move no DOM (o layout final já é o certo)
+     e anima do lugar antigo para o novo com transform. Analogia: trocar duas cadeiras de lugar sem teletransportar quem está sentado.
+     Só quando a pessoa move (anima=true); nunca na primeira montagem; "reduzir movimento" desliga. */
+  function aplica(anima){
     const kids = Array.from(view.children), fila = ordem.map(id=> document.getElementById(id)).filter(Boolean);
     let k = 0; const novo = kids.map(e=> ROT[e.id] ? fila[k++] : e);
     if(novo.every((e,i)=> e === kids[i])) return;
+    const quer = anima === true && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const antes = new Map(); if(quer) fila.forEach(e=>{ if(!e.hidden) antes.set(e, e.getBoundingClientRect().top); });
     novo.forEach(e=> view.appendChild(e));
+    if(!quer) return;
+    antes.forEach((top, e)=>{
+      const dy = top - e.getBoundingClientRect().top;
+      if(Math.abs(dy) > 1 && typeof e.animate === "function") e.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}], {duration:260, easing:"cubic-bezier(.22,1,.36,1)"});
+    });
   }
   function guarda(){ try{ if(mudou()) localStorage.setItem(CH, JSON.stringify(ordem)); else localStorage.removeItem(CH); }catch(e){} }
   const visiveis = ()=> ordem.filter(id=>{ const e = document.getElementById(id); return e && !e.hidden; });
@@ -15643,12 +15653,12 @@ function resumoParaTreinador(){
     const t = b.dataset.ho, id = b.dataset.id;
     if(t === "abrir"){ aberto = true; live = ""; desenha({tipo:"sobe", id:null}); return; }
     if(t === "fecha"){ aberto = false; desenha(true); return; }
-    if(t === "restaura"){ ordem = padrao.slice(); aplica(); guarda(); live = "Ordem original restaurada."; desenha(null); const r = box.querySelector('[data-ho="fecha"]'); if(r) r.focus({preventScroll:true}); return; }
+    if(t === "restaura"){ ordem = padrao.slice(); aplica(true); guarda(); live = "Ordem original restaurada."; desenha(null); const r = box.querySelector('[data-ho="fecha"]'); if(r) r.focus({preventScroll:true}); return; }
     const v = visiveis(), i = v.indexOf(id), alvo = v[i + (t === "sobe" ? -1 : 1)];
     if(i < 0 || !alvo) return;
     const a = ordem.indexOf(id), c = ordem.indexOf(alvo);
     ordem[a] = alvo; ordem[c] = id;
-    aplica(); guarda();
+    aplica(true); guarda();
     live = ROT[id]+" agora é o "+(visiveis().indexOf(id)+1)+"º card, de "+v.length+".";
     desenha({tipo:t, id:id});
   });

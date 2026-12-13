@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-157",
+    "data": "2026-12-13",
+    "titulo": "Organizar a Hoje com cards que deslizam",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Em \"Organizar a Hoje\", ao mover um card para cima ou para baixo, os dois cards trocados deslizam até o novo lugar em vez de pular."
+      },
+      {
+        "t": "melhoria",
+        "x": "\"Restaurar ordem original\" também desliza cada card de volta ao seu lugar."
+      },
+      {
+        "t": "melhoria",
+        "x": "Com \"reduzir movimento\" ligado no celular, a ordem muda na hora, sem deslizar."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-156",
     "data": "2026-12-13",
     "titulo": "Entradas e saídas com ritmos diferentes",
