@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-153",
+    "data": "2026-12-13",
+    "titulo": "Cardápio com ícones de linha",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "As refeições do Cardápio (café, almoço, jantar…) agora têm ícones desenhados em linha, no mesmo estilo do resto do app."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os grupos de alimentos (proteínas, carboidratos, frutas…) também trocaram os emojis por ícones: ficam iguais em qualquer celular."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os botões de jeito de comer e de rotina na montagem do Cardápio seguem o mesmo visual, com cor e tamanho do texto."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-152",
     "data": "2026-12-13",
     "titulo": "Hoje mais enxuta: cada informação no seu lugar",
