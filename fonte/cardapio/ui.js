@@ -21,8 +21,8 @@
    (botão ao lado dos filtros) escolhe refeição, alimento e alternativa; o card principal não ganha nenhum controle por alimento. */
 import * as CDPE from "./engine.js";
 import { montaPdf } from "./pdf.js";
-const CDP_JEITOS = [["omni","Onívoro","🍗"],["pesc","Pescetariano","🐟"],["veg","Vegetariano","🥗"],["vegan","Vegano","🌱"],["lowc","Low carb","🥓"]];
-const CDP_ROTINAS = [["tradicional","Dia tradicional","🍛"],["marmita","Marmita da semana","🍱"],["corrido","Dia corrido","⚡"],["budget","Orçamento enxuto","🪙"],["fora","Almoço fora","🍴"]];
+const CDP_JEITOS = [["omni","Onívoro","drumstick"],["pesc","Pescetariano","fish"],["veg","Vegetariano","salad"],["vegan","Vegano","sprout"],["lowc","Low carb","wheat-off"]];
+const CDP_ROTINAS = [["tradicional","Dia tradicional","utensils"],["marmita","Marmita da semana","package"],["corrido","Dia corrido","zap"],["budget","Orçamento enxuto","coins"],["fora","Almoço fora","plate"]];
 const CDP_DIA_NOME = ["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];   // nome por extenso no cartão do dia (CDPE.DAYS traz só a sigla)
 const CDP_RESTR = [["lactose","Sem lactose"],["gluten","Sem glúten"],["ovo","Sem ovo"],["soja","Sem soja"],["peixe","Sem peixe"],["castanhas","Sem amendoim e castanhas"],["porco","Sem carne de porco"],["vermelha","Sem carne vermelha"]];
 /* chave da tela -> chave do motor (engine.js) */
@@ -44,11 +44,13 @@ const ICO_PDF = svg24('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14h5M10
 const ICO_COPIA = svg24('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>');
 const ICO_SHARE = svg24('<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.8 7.4-4.4M8.3 13.2l7.4 4.4"/>');
 const ICO_CHEV = svg24('<path d="m6 9 6 6 6-6"/>');
-const CDP_EM_SLOT = {cafe:"☕", manha:"🍎", almoco:"🍛", lanche:"🥪", jantar:"🍽️", ceia:"🌙"};   /* emoji de cada refeição (decorativo; o nome fica escrito ao lado) */
+/* ícone de linha de cada refeição (decorativo; o nome fica escrito ao lado). O sprite de ícones é do app: o módulo só referencia o símbolo. */
+const CDP_ICO = (nome)=> '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-'+nome+'"/></svg>';
+const CDP_EM_SLOT = {cafe:"coffee", manha:"apple", almoco:"utensils", lanche:"sandwich", jantar:"plate", ceia:"moon"};
 const CDP_GRUPOS = [["Proteínas",["prot"]],["Carboidratos e leguminosas",["carb","leg"]],["Frutas e vegetais",["fruit","veg"]],["Gorduras",["fat"]]];
 /* PR-6b (DCA-10/DCA-16): um emoji por grupo de alimento, só decorativo (aria-hidden): o nome do grupo continua escrito ao lado. */
-const CDP_EMOJI_GRUPO = {prot:"🍗", carb:"🍚", leg:"🫘", fruit:"🍎", veg:"🥦", fat:"🥑"};
-const cdpEmojiGrupo = (role)=> '<span class="cdp-ge" aria-hidden="true">'+(CDP_EMOJI_GRUPO[role] || "")+'</span>';
+const CDP_EMOJI_GRUPO = {prot:"drumstick", carb:"wheat", leg:"bean", fruit:"apple", veg:"leafy", fat:"droplet"};
+const cdpEmojiGrupo = (role)=> '<span class="cdp-ge" aria-hidden="true">'+(CDP_EMOJI_GRUPO[role] ? CDP_ICO(CDP_EMOJI_GRUPO[role]) : "")+'</span>';
 const CDP_SEM_META = '<div class="empty-note">Complete seu perfil e registre seu peso para ver o cardápio da sua meta.</div>';
 
 /* Escolhas da pessoa -> configuração válida (aceita o formato antigo, com "vegetariano" em restricoes). */
@@ -128,7 +130,7 @@ export function montaVisao(e, h){
     const macrosHtml = '<div class="cdp-mm" role="group" aria-label="Macros da refeição">'+mm("p",["P","Proteína"],ml.m.P)+mm("c",["C","Carboidrato"],ml.m.C)+mm("g",["G","Gordura"],ml.m.F)+'</div>';
     const hr = CDPE.horarioDe(ml.slot, motor);
     const hrHtml = hr ? '<span class="cdp-hr" title="Horário sugerido"><span class="sr-only">Horário sugerido: </span><time>'+hr+'</time></span>' : "";
-    return '<section class="cdp-meal" data-slot="'+ml.slot+'"><header class="cdp-mh"><div class="cdp-mhl"><h3><span class="cdp-em" aria-hidden="true">'+(CDP_EM_SLOT[ml.slot] || "🍴")+'</span><span>'+escapeHtml(ml.name)+'</span></h3>'+hrHtml+'</div>'+
+    return '<section class="cdp-meal" data-slot="'+ml.slot+'"><header class="cdp-mh"><div class="cdp-mhl"><h3><span class="cdp-em" aria-hidden="true">'+CDP_ICO(CDP_EM_SLOT[ml.slot] || "utensils")+'</span><span>'+escapeHtml(ml.name)+'</span></h3>'+hrHtml+'</div>'+
       '<div class="cdp-mk"><span class="cdp-mt">'+num(ml.m.kcal,0)+' kcal</span><small class="cdp-share-txt">'+pct+'% do dia</small></div></header>'+
       '<div class="cdp-share"><div class="cdp-share-bar" role="img" aria-label="'+pct+'% das calorias do dia"><i style="width:'+pct+'%"></i></div></div>'+rows+dica+macrosHtml+'</section>';
   }).join("");
@@ -385,7 +387,7 @@ export function criaCardapio(ctx){
   const regiao = (el, nome)=> el.querySelector('[data-r="'+nome+'"]');
   const botao = (el, rot, v)=> el.querySelector('[data-cdp="'+rot+'"][data-v="'+v+'"]');
   /* Polimento 2: os botões (pílulas) são o controle visível; o <select> fica oculto só como espelho do valor (data-cdp-sel). */
-  const seletor = (rot, itens, titulo)=> '<div class="cdp-pills cdp-pills-'+rot+'" role="group" aria-label="'+titulo+'">'+itens.map(i=> '<button type="button" class="cdp-pill" data-cdp="'+rot+'" data-v="'+i[0]+'" aria-pressed="false"'+(i[3] ? ' aria-label="'+i[3]+'"' : '')+'>'+(i[2] ? '<span class="cdp-em" aria-hidden="true">'+i[2]+'</span>' : '')+'<span class="cdp-pt">'+i[1]+'</span></button>').join("")+'</div>'+
+  const seletor = (rot, itens, titulo)=> '<div class="cdp-pills cdp-pills-'+rot+'" role="group" aria-label="'+titulo+'">'+itens.map(i=> '<button type="button" class="cdp-pill" data-cdp="'+rot+'" data-v="'+i[0]+'" aria-pressed="false"'+(i[3] ? ' aria-label="'+i[3]+'"' : '')+'>'+(i[2] ? '<span class="cdp-em" aria-hidden="true">'+CDP_ICO(i[2])+'</span>' : '')+'<span class="cdp-pt">'+i[1]+'</span></button>').join("")+'</div>'+
     '<select class="cdp-sel" hidden aria-hidden="true" tabindex="-1" data-cdp-sel="'+rot+'">'+itens.map(i=> '<option value="'+i[0]+'">'+i[1]+'</option>').join("")+'</select>';
 
   /* Esqueleto: montado uma única vez enquanto houver meta. Dias e rótulos são fixos (CDPE.DAYS/TRAIN). */
