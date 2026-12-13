@@ -1259,6 +1259,7 @@ svg.chart path{ stroke-linejoin:round; stroke-linecap:round; }
 .ngs-layer.is-pop.in .ngs-panel{ opacity:1; transform:none; }
 .ngs-grab{ flex:none; inline-size:40px; block-size:4px; margin:8px auto 0; border-radius:99px; background:var(--line-strong); }
 .ngs-layer.is-pop .ngs-grab{ display:none; }
+.ngs-layer.is-sheet .ngs-grab, .ngs-layer.is-sheet .ngs-head{ touch-action:none; }   /* P3-F: o gesto de arrastar para fechar é nosso, não da rolagem */
 .ngs-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 8px 6px 18px; }
 .ngs-title{ font:700 var(--fs-xs,12px) 'IBM Plex Mono',monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
 .ngs-x{ display:grid; place-items:center; inline-size:36px; block-size:36px; border:0; border-radius:10px; background:transparent; color:var(--ink-soft); cursor:pointer; }

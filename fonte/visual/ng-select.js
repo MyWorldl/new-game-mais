@@ -92,6 +92,18 @@
     if(atual) marca(estado, atual, true);
     if(q && !celular()) q.focus({preventScroll:true}); else lista.focus({preventScroll:true});
 
+    /* P3-F: no celular o seletor é uma folha de baixo: arrastar a alça/cabeçalho para baixo fecha na velocidade do dedo */
+    if(window.ngArrastaFecha){
+      const scrim = root.querySelector(".ngs-scrim");
+      window.ngArrastaFecha(panel, {
+        zonaPx:56,
+        pode:()=> root.classList.contains("is-sheet") && aberto === estado,
+        atualiza:(f)=>{ scrim.style.transition = "none"; scrim.style.opacity = String(1 - f); },
+        sai:(dur)=>{ scrim.animate([{opacity:getComputedStyle(scrim).opacity}, {opacity:0}], {duration:dur, easing:"linear", fill:"forwards"}); },
+        volta:()=>{ scrim.style.transition = ""; scrim.style.opacity = ""; },
+        fecha:()=>{ scrim.style.opacity = "0"; fecha(); }
+      });
+    }
     root.addEventListener("click", e=>{
       if(e.target.closest("[data-ngs-fecha]")){ fecha(); return; }
       const o = e.target.closest(".ngs-op"); if(o && !o.hasAttribute("aria-disabled")) escolhe(estado, o.dataset.v);

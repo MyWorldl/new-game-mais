@@ -5446,6 +5446,28 @@
       if (atual) marca(estado, atual, true);
       if (q && !celular()) q.focus({ preventScroll: true });
       else lista.focus({ preventScroll: true });
+      if (window.ngArrastaFecha) {
+        const scrim = root.querySelector(".ngs-scrim");
+        window.ngArrastaFecha(panel, {
+          zonaPx: 56,
+          pode: () => root.classList.contains("is-sheet") && aberto === estado,
+          atualiza: (f) => {
+            scrim.style.transition = "none";
+            scrim.style.opacity = String(1 - f);
+          },
+          sai: (dur) => {
+            scrim.animate([{ opacity: getComputedStyle(scrim).opacity }, { opacity: 0 }], { duration: dur, easing: "linear", fill: "forwards" });
+          },
+          volta: () => {
+            scrim.style.transition = "";
+            scrim.style.opacity = "";
+          },
+          fecha: () => {
+            scrim.style.opacity = "0";
+            fecha();
+          }
+        });
+      }
       root.addEventListener("click", (e) => {
         if (e.target.closest("[data-ngs-fecha]")) {
           fecha();
@@ -13973,6 +13995,88 @@
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     el.animate([{ translate: "0 0" }, { translate: "-4px 0" }, { translate: "4px 0" }, { translate: "-2px 0" }, { translate: "0 0" }], { duration: 320, easing: "ease-in-out" });
   }
+  function ngArrastaFecha(el, o) {
+    if (!el || el._ngArr) return;
+    el._ngArr = true;
+    const reduz = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const interativo = (t) => !!(t && t.closest && t.closest("button, a, input, select, textarea, label, [role=option]"));
+    const topoOk = (y) => y - el.getBoundingClientRect().top <= (o.zonaPx || 48);
+    const pode = () => (!o.pode || o.pode()) && !(o.rolavel && el.scrollTop > 0);
+    let st = null;
+    if (o.travaToque) {
+      el.addEventListener("touchstart", (e) => {
+        const t = e.touches && e.touches[0];
+        if (t && pode() && topoOk(t.clientY) && !interativo(e.target)) e.preventDefault();
+      }, { passive: false });
+    }
+    el.addEventListener("pointerdown", (e) => {
+      if (st || !e.isPrimary || e.pointerType === "mouse" && e.button !== 0) return;
+      if (!pode() || !topoOk(e.clientY) || interativo(e.target)) return;
+      st = { id: e.pointerId, y0: e.clientY, dy: 0, vivo: false, h: 0, pts: [{ t: performance.now(), y: e.clientY }] };
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!st || e.pointerId !== st.id) return;
+      const dy = Math.max(0, e.clientY - st.y0);
+      if (!st.vivo) {
+        if (dy < 6) return;
+        st.vivo = true;
+        st.h = Math.max(1, el.getBoundingClientRect().height);
+        el.style.transition = "none";
+        el.style.userSelect = "none";
+        el.style.webkitUserSelect = "none";
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch (_) {
+        }
+      }
+      st.dy = dy;
+      el.style.transform = "translateY(" + dy + "px)";
+      if (o.atualiza) o.atualiza(Math.min(1, dy / st.h));
+      const t = performance.now();
+      st.pts.push({ t, y: e.clientY });
+      while (st.pts.length > 2 && t - st.pts[0].t > 100) st.pts.shift();
+    });
+    const solta = (e, cancelado) => {
+      if (!st || e.pointerId !== st.id) return;
+      const s0 = st;
+      st = null;
+      if (!s0.vivo) return;
+      const a = s0.pts[0], b = s0.pts[s0.pts.length - 1];
+      const v = Math.max(0, (b.y - a.y) / Math.max(1, b.t - a.t));
+      const fecha = !cancelado && (s0.dy > s0.h * 0.4 || v > 0.5 && s0.dy > 16);
+      const limpa = () => {
+        el.style.transition = "";
+        el.style.transform = "";
+        el.style.userSelect = "";
+        el.style.webkitUserSelect = "";
+        if (o.volta) o.volta();
+      };
+      if (fecha) {
+        const fim = () => {
+          el.style.transform = "translateY(" + s0.h + "px)";
+          o.fecha();
+        };
+        if (reduz()) {
+          fim();
+          return;
+        }
+        const dur = Math.round(Math.min(280, Math.max(110, (s0.h - s0.dy) / Math.max(v, 0.6))));
+        const an = el.animate([{ transform: "translateY(" + s0.dy + "px)" }, { transform: "translateY(" + s0.h + "px)" }], { duration: dur, easing: "linear", fill: "forwards" });
+        if (o.sai) o.sai(dur);
+        an.finished.then(fim, fim);
+      } else {
+        if (reduz()) {
+          limpa();
+          return;
+        }
+        const an = el.animate([{ transform: "translateY(" + s0.dy + "px)" }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.25,1)" });
+        an.finished.then(limpa, limpa);
+      }
+    };
+    el.addEventListener("pointerup", (e) => solta(e, false));
+    el.addEventListener("pointercancel", (e) => solta(e, true));
+  }
+  window.ngArrastaFecha = ngArrastaFecha;
   function openModal(contentEl, opts) {
     const dismissible = !opts || opts.dismissible !== false;
     const root = document.getElementById("modal-root");
@@ -13996,6 +14100,29 @@
       });
     }
     root.appendChild(backdrop);
+    if (dismissible) {
+      const corFundo = (k) => "rgb(3 6 14 / " + (0.62 * k).toFixed(3) + ")";
+      ngArrastaFecha(modal, {
+        travaToque: true,
+        rolavel: true,
+        pode: () => {
+          if (!modalDismissible) return false;
+          const r = modal.getBoundingClientRect(), bk = backdrop.getBoundingClientRect();
+          return r.height > 0 && Math.abs(bk.bottom - r.bottom) < 2;
+        },
+        // só quando o pop-up é uma folha encostada embaixo
+        atualiza: (f) => {
+          backdrop.style.backgroundColor = corFundo(1 - f);
+        },
+        sai: (dur) => {
+          backdrop.animate([{ backgroundColor: getComputedStyle(backdrop).backgroundColor }, { backgroundColor: corFundo(0) }], { duration: dur, easing: "linear", fill: "forwards" });
+        },
+        volta: () => {
+          backdrop.style.backgroundColor = "";
+        },
+        fecha: () => closeModal()
+      });
+    }
     const app = document.querySelector(".app");
     if (app) app.inert = true;
     if (!wasOpen) document.addEventListener("keydown", modalKeydown);
@@ -15943,7 +16070,7 @@
     return isFinite(n) && n > 0 ? n : null;
   } };
   try {
-    if (localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = { ngNudgeUmaVez, sugestaoProgressao, TIPS, GLOSSARIO, state: () => state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, computeStreakEngine, getTrackingStartISO, treinoAtivoKey, treinoKey, xpDoTreino, multiplicadorSequencia, FREEZE_EARN_DAYS, FREEZE_MAX, NIVEL_TIERS, STREAK_MILESTONES, MS_DAY, NIVEL_XP_POR_LEVE, NIVEL_XP_POR_MARCO, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart };
+    if (localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = { ngNudgeUmaVez, openModal, closeModal, sugestaoProgressao, TIPS, GLOSSARIO, state: () => state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, computeStreakEngine, getTrackingStartISO, treinoAtivoKey, treinoKey, xpDoTreino, multiplicadorSequencia, FREEZE_EARN_DAYS, FREEZE_MAX, NIVEL_TIERS, STREAK_MILESTONES, MS_DAY, NIVEL_XP_POR_LEVE, NIVEL_XP_POR_MARCO, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart };
   } catch (e) {
   }
 })();

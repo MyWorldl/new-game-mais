@@ -121,6 +121,7 @@
 4 hoje-reordenar-flip
 4 evolucao-rolagem
 4 treino-morph
+4 folha-arrasta
 4 veu-calculadoras
 4 movimento-mola
 3 medicao
