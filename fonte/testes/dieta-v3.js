@@ -43,7 +43,8 @@ const irDieta = async p => { await p.evaluate(() => document.getElementById('tab
         metaH3: meta && [...meta.querySelectorAll('h2,h3')].map(e => e.textContent.trim()), tabW: card.querySelector('.mxt').scrollWidth <= card.querySelector('.mxt').clientWidth + 1, barras: card.querySelectorAll('.mxt .pb i').length };
     });
     t(w + ': tabela com Macro, g por dia, g por kg e kcal', pol.th.join('|') === 'Macro|g por dia|g por kg|kcal' && pol.n === 3, JSON.stringify(pol.th));
-    t(w + ': total "Meta do dia" = kcal do anel e soma das linhas (±3)', pol.tot === pol.centro && Math.abs(pol.kcalLinhas - pol.tot) <= 3, pol.tot + '/' + pol.centro + '/' + pol.kcalLinhas);
+    t(w + ': total "Meta base por dia" = kcal do anel e soma das linhas (±3)', pol.tot === pol.centro && Math.abs(pol.kcalLinhas - pol.tot) <= 3, pol.tot + '/' + pol.centro + '/' + pol.kcalLinhas);
+    t(w + ': Metas explica que o Cardápio ajusta a base entre dia de treino e de folga', await p.evaluate(() => { const n = document.getElementById('macro-nota'); return !!n && n.offsetParent && /dia de treino fica um pouco acima/.test(n.textContent) && /^base de .* kcal\/dia$/.test(document.getElementById('macro-hint').textContent) && /^Meta base por dia$/.test(document.querySelector('.mxt tfoot td').textContent.trim()); }));
     t(w + ': % e gramas da tabela são os mesmos do anel', pol.pcAnel.join() === pol.pcTab.join() && pol.gAnel.join() === pol.gTab.join() && pol.barras === 3, JSON.stringify(pol));
     t(w + ': "Como calculamos" começa fechado e guarda os 3 indicadores', !pol.detAberto && pol.detInd === 3 && /^TDEE .* kcal$/.test(pol.sum), JSON.stringify([pol.detAberto, pol.detInd, pol.sum]));
     t(w + ': Metas tem 2 cartões (Calorias e macros; Meta de peso com Ritmo real) e a tabela cabe sem rolar', pol.cards.join('|') === 'Calorias e macros|Meta de peso' && pol.metaH3 && pol.metaH3.includes('Ritmo real do peso') && pol.tabW, JSON.stringify([pol.cards, pol.metaH3, pol.tabW]));

@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-151",
+    "data": "2026-12-13",
+    "titulo": "Dieta e Treino: rótulos claros e sem botão repetido",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Em Dieta › Metas, o total agora se chama \"Meta base por dia\" e uma nota explica que, no Cardápio, o dia de treino fica um pouco acima dessa base e o dia de folga um pouco abaixo. Antes os dois números diferentes pareciam um erro."
+      },
+      {
+        "t": "correcao",
+        "x": "Em Treino › Plano, o botão \"Voltar à rotina normal da semana\" aparecia duas vezes na mesma tela. Agora existe um só, no cartão \"Treino de hoje\"."
+      },
+      {
+        "t": "melhoria",
+        "x": "O botão \"Voltar à rotina normal da semana\" ganhou o visual dos demais botões do app, mais fácil de achar e de tocar."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-150",
     "data": "2026-12-12",
     "titulo": "Hoje: o progresso da semana sem repetição",
