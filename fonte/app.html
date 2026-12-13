@@ -13396,6 +13396,7 @@ function renderDietaVazio(p, med){
   document.querySelectorAll("#view-dieta [data-dieta-dados]").forEach(c=>{ c.hidden = semDados; });
   const aviso = document.getElementById("dieta-menor");
   if(aviso) aviso.hidden = !(p && menorDeIdade(p.idade));
+  if(aviso && !aviso.hidden && document.getElementById("view-dieta") && !document.getElementById("view-dieta").hidden) ngNudgeUmaVez("dieta-menor", aviso);
   if(!el) return;
   el.hidden = !semDados;
   if(!semDados){ el.innerHTML = ""; return; }
@@ -13645,6 +13646,8 @@ function renderMetaPeso(med, p, kcalAlvo, tdee){
     '</div>'+
     '<p class="metaring-eta'+(avisoDirecao ? ' aviso' : '')+'" role="note">'+etaTxt+'</p>'+
     '<button type="button" class="link-btn srcl" data-goto="perfil"><span>Meta definida no Perfil · editar</span>'+SRCL_CH+'</button>';
+
+  if(avisoDirecao) ngNudgeUmaVez("meta-aviso", el.querySelector(".metaring-eta.aviso"));
 }
 
 /* ============================================================
@@ -13882,6 +13885,15 @@ function wakeSync(){
   }
 }
 document.addEventListener("visibilitychange", wakeSync);
+/* ng-modular-156: "chamada de atenção" sutil (±4 px, 320 ms) para um aviso novo, uma única vez por sessão e por aviso.
+   Analogia: um toque leve no ombro, não um chacoalhão. A chave evita repetir a cada re-render; "reduzir movimento" desliga. */
+function ngNudgeUmaVez(chave, el){
+  const visto = (ngNudgeUmaVez.visto = ngNudgeUmaVez.visto || new Set());
+  if(!el || visto.has(chave) || typeof el.animate !== "function") return;
+  visto.add(chave);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.animate([{translate:"0 0"},{translate:"-4px 0"},{translate:"4px 0"},{translate:"-2px 0"},{translate:"0 0"}], {duration:320, easing:"ease-in-out"});
+}
 function openModal(contentEl, opts){
   const dismissible = !opts || opts.dismissible !== false;
   const root = document.getElementById("modal-root");
@@ -15645,7 +15657,7 @@ function resumoParaTreinador(){
   desenha(null);
 })();
 window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
-try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, computeStreakEngine, getTrackingStartISO, treinoAtivoKey, treinoKey, xpDoTreino, multiplicadorSequencia, FREEZE_EARN_DAYS, FREEZE_MAX, NIVEL_TIERS, STREAK_MILESTONES, MS_DAY, NIVEL_XP_POR_LEVE, NIVEL_XP_POR_MARCO, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart}; }catch(e){}
+try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {ngNudgeUmaVez, sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, computeStreakEngine, getTrackingStartISO, treinoAtivoKey, treinoKey, xpDoTreino, multiplicadorSequencia, FREEZE_EARN_DAYS, FREEZE_MAX, NIVEL_TIERS, STREAK_MILESTONES, MS_DAY, NIVEL_XP_POR_LEVE, NIVEL_XP_POR_MARCO, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart}; }catch(e){}
 })();
 </script>
 

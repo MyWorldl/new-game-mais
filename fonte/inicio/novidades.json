@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-156",
+    "data": "2026-12-13",
+    "titulo": "Entradas e saídas com ritmos diferentes",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Menu \"+\", seletores e painéis que sobem da base agora entram em 280 ms (dá para ver) e saem em 160 ms (não atrapalham)."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os pop-ups entram um pouco mais rápido do que antes, sem perder a sensação de mola."
+      },
+      {
+        "t": "melhoria",
+        "x": "Avisos novos de Dieta (meta em direção oposta ao objetivo, conta de menor de idade) dão um toquinho de atenção, uma única vez por visita. Com \"reduzir movimento\", nada se mexe."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-155",
     "data": "2026-12-13",
     "titulo": "Barra inferior sem fresta e dicas nas calculadoras",

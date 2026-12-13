@@ -3873,7 +3873,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 }
 /* 2) o "+" do menu: o ícone gira e o painel sobe com a mola (entra em cena); o repouso do botão continua sem overshoot */
 .nav-fab svg{ transition-timing-function:var(--ease-spring); }
-.nav-acoes{ transition-property:opacity, transform; transition-timing-function:var(--ease-out), var(--ease-spring); }
+
 /* 3) escalonado pela posição do irmão (sibling-index) onde há suporte; antes valiam só os 4 primeiros nth-child */
 @supports (animation-delay: calc(sibling-index() * 1ms)){
   .hg-anim .hg-c:nth-child(n){ animation-delay:calc((min(sibling-index(), 10) - 1) * 30ms); }
@@ -3900,3 +3900,20 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 }
 /* Placeholder dos campos das Calculadoras: dica de faixa típica, mais discreta que o valor digitado */
 #view-treino .calc-block input::placeholder{ color:var(--muted); opacity:1; }
+
+/* ===== ng-modular-156 · tempos assimétricos: entra devagar o bastante para ser visto (280 ms), sai rápido para não atrapalhar (160 ms) =====
+   Em cada par abre/fecha, a regra do estado fechado diz como SAI e a do estado aberto diz como ENTRA. Com "reduzir movimento" valem 0,01 ms. */
+:root{ --dur-entra:280ms; --dur-sai:160ms; --ease-sai:cubic-bezier(.4,0,1,1); }
+@media (prefers-reduced-motion:reduce){ :root{ --dur-entra:.01ms; --dur-sai:.01ms; } }
+/* menu "+": sai com ease-in; entra com a mola */
+.nav-acoes{ transition-property:opacity, transform; transition-duration:var(--dur-sai); transition-timing-function:var(--ease-sai); }
+.nav-acoes.on{ transition-duration:var(--dur-base), var(--dur-entra); transition-timing-function:var(--ease-out), var(--ease-spring); }
+/* seletores e sheets (ng-select): fundo e painel */
+.ngs-scrim{ transition-duration:var(--dur-sai); transition-timing-function:var(--ease-sai); }
+.ngs-layer.in .ngs-scrim{ transition-duration:var(--dur-entra); transition-timing-function:var(--ease-out); }
+.ngs-layer.is-sheet .ngs-panel{ transition-duration:var(--dur-sai); transition-timing-function:var(--ease-sai); }
+.ngs-layer.is-sheet.in .ngs-panel{ transition-duration:var(--dur-entra); transition-timing-function:cubic-bezier(.2,.9,.25,1); }
+.ngs-layer.is-pop .ngs-panel{ transition-duration:var(--dur-sai); transition-timing-function:var(--ease-sai); }
+.ngs-layer.is-pop.in .ngs-panel{ transition-duration:var(--dur-entra); transition-timing-function:cubic-bezier(.2,.9,.25,1); }
+/* pop-ups (modal): a entrada era 380 ms; agora 280 ms (a saída é imediata, o conteúdo é trocado na hora) */
+.modal{ transition-duration:var(--dur-entra), var(--dur-3); }
