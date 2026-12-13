@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-150",
+    "data": "2026-12-12",
+    "titulo": "Hoje: o progresso da semana sem repetição",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Na aba Hoje, o cartão \"Treinos da semana\" deixou de repetir o que já aparece em \"Sua semana\" (grade dos dias, anel e meta). O resumo no topo agora mostra só os Hábitos de hoje."
+      },
+      {
+        "t": "correcao",
+        "x": "O anel da semana agora diz, em texto visível, a diferença entre os dias agendados e a sua meta (por exemplo, \"2 de 6 treinos concluídos · meta 5\"). Antes essa explicação só aparecia ao segurar o dedo, que não funciona no toque."
+      },
+      {
+        "t": "melhoria",
+        "x": "A frase \"Faltam 3 treinos para fechar a meta\" saiu de baixo da meta da semana, porque repetia o contador e as barrinhas logo acima. Ela só volta nos casos que trazem informação nova (meta batida ou semana sem treino)."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-149",
     "data": "2026-12-12",
     "titulo": "Sequência e patente passam a usar a mesma conta",

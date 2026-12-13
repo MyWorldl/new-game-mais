@@ -38,7 +38,8 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
     const mt = await p.evaluate(() => { const g = document.getElementById('week-goal'), st = document.querySelector('#cc-semana .wg-step'), b = [...st.querySelectorAll('button')].map(x => Math.round(x.getBoundingClientRect().height)), pips = [...document.querySelectorAll('#wg-pips > *')].map(x => Math.round(x.getBoundingClientRect().height)); return { borda: getComputedStyle(g).borderTopWidth, btn: b, pips: pips.length, h: pips[0], val: getComputedStyle(document.getElementById('wg-val')).fontSize }; });
     t(L + 'Meta da semana: linha de separação, − e + de 44 px, barrinhas de 8 px e número de 24 px', mt.borda === '1px' && mt.btn.every(h => h === 44) && mt.pips >= 4 && mt.h === 8 && mt.val === '24px', JSON.stringify(mt));
     const st = await p.evaluate(() => document.getElementById('week-status').textContent);
-    t(L + 'frase final: "Faltam N treinos para fechar a meta de M desta semana."', /^Faltam? \d+ treinos? para fechar a meta de \d+ desta semana\.$/.test(st) || /Meta da semana batida/.test(st), st);
+    const stOculto = await p.evaluate(() => document.getElementById('week-status').hidden);
+    t(L + 'frase final: a frase "Faltam N treinos..." saiu (repetia o contador da meta); sobra só a de meta batida, e some quando vazia', !/Faltam? \d+ treinos?/.test(st) && (/Meta da semana batida/.test(st) || (st === '' && stOculto)), st + '|' + stOculto);
     const f = await p.evaluate(() => [...document.querySelectorAll('#cc-semana .eyebrow, #cc-semana .dot .d-n, #cc-semana .streak-card .value, #cc-semana .wg-count')].every(e => /rem|px/.test(getComputedStyle(e).fontSize)) && document.documentElement.scrollWidth <= innerWidth + 1);
     t(L + 'sem rolagem lateral', f);
     t(L + 'sem erros de script', p.errs.length === 0, p.errs.join('|'));

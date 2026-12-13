@@ -29,13 +29,8 @@ function hojeHabitosHoje(){
 function hojeMetricas(){
   const hoje = todayISO(), out = [];
   // PR D: sequência e peso saíram do carrossel (a sequência tem o cartão grande e a lateral; o peso tem o tile do Painel)
-  // 1) treinos da semana (meta)
-  const s = statsSemana(mondayOfISO(hoje)), alvo = s.meta || s.cap;
-  out.push({id:"sem", rot:"Treinos da semana", valor: alvo ? s.feitos+"/"+alvo : "—", unid: alvo ? "da meta" : "",
-    sub: !alvo ? "Sem treinos agendados" : s.ok ? "Meta da semana batida" : "Falta"+(alvo-s.feitos === 1 ? "" : "m")+" "+(alvo-s.feitos)+" para a meta",
-    ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5 3 10l4 4M17.5 17.5 21 14l-4-4M14 4l6 6M4 14l6 6M8.5 15.5l7-7"/></svg>',
-    barra: alvo ? Math.min(100, Math.round(s.feitos / alvo * 100)) : 0});
-  // 2) hábitos de hoje
+  // ng-modular-150: o cartão "Treinos da semana 2/5" saiu daqui: o progresso da semana mora em "Sua semana" (grade, anel e meta), sem repetir em outro cartão
+  // hábitos de hoje
   const hb = hojeHabitosHoje();
   out.push({id:"hab", rot:"Hábitos de hoje", valor:hb.length+"/3", unid:"registros", sub: hb.length ? hb.join(" · ") : "Nada registrado hoje (opcional)",
     ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>', barra: Math.round(hb.length/3*100)});
@@ -124,7 +119,6 @@ function renderHojeMissoes(){
       const id = b.dataset.hm;
       if(id === "peso") irParaPeso();
       else if(id === "hab") hojeIrHabitos();
-      else if(id === "sem") showTab("treino");
       else { const s = document.getElementById("cc-semana"); if(s) s.scrollIntoView({block:"start"}); }
     });
   }

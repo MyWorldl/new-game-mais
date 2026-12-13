@@ -34,7 +34,7 @@ const aba = async (p, n) => { await p.evaluate(a => document.getElementById('tab
     const { c, p } = await abre(b, w, touch);
     // carrossel da Hoje
     const ey = await p.evaluate(() => [...document.querySelectorAll('#hm-trilho .hm-card .eyebrow')].map(e => e.textContent.trim().toLowerCase()));
-    t(L + 'Hoje: o carrossel tem só Treinos da semana e Hábitos de hoje', JSON.stringify(ey) === JSON.stringify(['treinos da semana', 'hábitos de hoje']), JSON.stringify(ey));
+    t(L + 'Hoje: o resumo tem só Hábitos de hoje (a semana vive em Sua semana)', JSON.stringify(ey) === JSON.stringify(['hábitos de hoje']), JSON.stringify(ey));
     const txt = await p.evaluate(() => document.getElementById('hoje-metricas').innerText);
     t(L + 'Hoje: o carrossel não repete sequência nem peso', !/sequência|peso atual/i.test(txt), txt.replace(/\s+/g, ' '));
     // chip de sequência da faixa de patente: escondido quando não há risco
