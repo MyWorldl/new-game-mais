@@ -84,10 +84,6 @@ async function instala(p) {
     // sub-aba: Ranking → Progresso (a caixa some, a barra também)
     await go(p, '#subtab-treino-progresso'); await p.waitForTimeout(500);
     t(L + 'trocando a sub-aba do Treino a barra some', await p.evaluate(() => { const e = document.getElementById('rk-fixa'); return !e || e.hidden || e.getBoundingClientRect().height === 0; }));
-    // cartão do Ranking na Hoje
-    await go(p, '#tab-painel'); await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(400);
-    const hoje = await p.evaluate(() => [...document.querySelectorAll('#rk-h-lista .rk-item')].map(li => { const n = li.querySelector('.rk-nome'), rn = n.getBoundingClientRect(), lh = parseFloat(getComputedStyle(n).lineHeight) || 20; return { w: Math.round(rn.width), linhas: Math.round(rn.height / lh) }; }));
-    t(L + 'cartão de Ranking na Hoje: nomes em até 2 linhas e coluna larga', hoje.length > 0 && hoje.every(n => n.w >= 120 && n.linhas <= 2), JSON.stringify(hoje));
     t(L + 'sem erros de JS', p.errs.length === 0, p.errs.join('|'));
     await c.close();
   }

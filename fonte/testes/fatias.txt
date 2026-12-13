@@ -94,6 +94,7 @@
 2 corpo-prototipo-pr27
 3 corpo-prototipo-pr28
 2 hoje-semana-unica
+1 progresso-resumo
 3 corpo-prototipo-pr29
 3 corpo-prototipo-pr30
 3 corpo-prototipo-pr31

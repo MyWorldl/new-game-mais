@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.2ed08eb1eb.css">
+<link rel="stylesheet" href="app.342205f958.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -232,7 +232,6 @@
       <div class="reg-rodape"><span class="hint" id="rh-msg" role="status"></span><button type="button" class="btn small primary" id="rh-salvar">Salvar</button></div>
     </section>
 
-    <div class="grid grid-4" id="quick-stats"></div>
 
 
     <section class="card plano-porque" id="plano-porque-hoje" aria-labelledby="ppq-hoje-t" hidden></section>
@@ -245,49 +244,6 @@
       </div>
     </div>
 
-    <details class="cc cc-group" id="cc-vermais" data-cc="vermais">
-      <summary class="card card-head"><h2>Ver mais</h2><span class="hint">resumo, recordes e ranking</span><svg class="cc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-    <div class="vm-corpo">
-    <div class="callout" id="last-week-recap" hidden>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9M3 12h6M3 12l3-3M3 12l3 3"/></svg>
-      <div id="last-week-recap-text"></div>
-    </div>
-
-    <section class="card cc-fixo-card" id="cc-peso" aria-labelledby="weight-title">
-      <div class="card-head"><h2 id="weight-title">Peso — últimos 90 dias</h2><span class="hint" id="weight-trend-hint">—</span></div>
-      <div class="seg seg-slide period-seg" id="weight-period" role="group" aria-label="Período do gráfico de peso">
-        <button type="button" data-p="30" aria-pressed="false">30 dias</button>
-        <button type="button" data-p="90" class="active" aria-pressed="true">90 dias</button>
-        <button type="button" data-p="all" aria-pressed="false">Tudo</button>
-      </div>
-      <div class="chart-wrap"><svg class="chart" id="weight-chart" viewBox="0 0 640 200" preserveAspectRatio="xMidYMid meet"></svg></div>
-      <div class="empty-state" id="weight-chart-empty" hidden><div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-line-chart"/></svg></div><div class="empty-title">Sua curva de peso começa aqui</div><div class="empty-text">Registre pelo menos duas medições na aba Corpo para ver sua evolução.</div><button type="button" class="btn small primary" data-empty-go="medir">Registrar medição</button></div>
-    
-      <!-- v98 F9 — Resumo unido ao gráfico de peso: acompanha o período escolhido (30 dias = "Resumo do mês"; 90 dias/Tudo = "Resumo dos meses") -->
-      <div class="peso-resumo" id="cc-resumo" role="group" aria-labelledby="resumo-titulo">
-        <div class="peso-resumo-head">
-          <h3 id="resumo-titulo">Resumo do mês</h3>
-          <span class="hint" id="resumo-hint">últimos 30 dias vs. mês anterior</span>
-          <button class="btn small ghost" id="btn-export-resumo-pdf" type="button" title="Abre a janela de impressão do navegador — escolha 'Salvar como PDF'">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 18h4"/></svg>
-            Baixar PDF
-          </button>
-        </div>
-        <div class="attrs-grid cols-4" id="resumo-mes-body"></div>
-      </div>
-</section>
-
-    <section class="card cc-fixo-card" id="cc-recordes" aria-labelledby="recordes-t">
-      <div class="card-head"><h2 id="recordes-t">Hall de recordes</h2><span class="hint">o recorde atual de cada exercício</span></div>
-      <div id="recordes-body"></div>
-    </section>
-    <section class="rk-hoje" id="hoje-ranking" aria-labelledby="rk-h-t" hidden>
-      <div class="card-head"><h2 id="rk-h-t">Ranking</h2><span class="hint" id="rk-h-sub"></span></div>
-      <ol class="rk-lista" id="rk-h-lista"></ol>
-      <div class="rk-rodape"><span id="rk-h-voce"></span><button type="button" class="btn small ghost" id="rk-h-ver">Ver ranking completo</button></div>
-    </section>
-    </div>
-    </details>
   </section>
 
   <!-- ================= TREINO ================= -->
@@ -327,6 +283,11 @@
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Editar rotina</span>
         <svg class="er-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
       </button>
+    </div>
+
+    <div class="callout" data-sub="progresso" id="last-week-recap" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9M3 12h6M3 12l3-3M3 12l3 3"/></svg>
+      <div id="last-week-recap-text"></div>
     </div>
 
     <div class="card" data-sub="progresso">
@@ -405,6 +366,30 @@
       <div id="volume-adjust" hidden></div>
       <div class="foot-note u-mt4">Faixas gerais de referência (MEV–MRV) — ajuste conforme sua experiência e recuperação.</div>
     </div>
+
+    <section class="card" id="cc-peso" data-sub="progresso" aria-labelledby="resumo-titulo">
+      <div class="peso-resumo" id="cc-resumo">
+        <div class="peso-resumo-head">
+          <h2 id="resumo-titulo">Resumo do mês</h2>
+          <span class="hint" id="resumo-hint">últimos 30 dias vs. mês anterior</span>
+          <button class="btn small ghost" id="btn-export-resumo-pdf" type="button" title="Abre a janela de impressão do navegador — escolha 'Salvar como PDF'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 18h4"/></svg>
+            Baixar PDF
+          </button>
+        </div>
+        <div class="seg seg-slide period-seg" id="weight-period" role="group" aria-label="Período do resumo">
+          <button type="button" data-p="30" aria-pressed="false">30 dias</button>
+          <button type="button" data-p="90" class="active" aria-pressed="true">90 dias</button>
+          <button type="button" data-p="all" aria-pressed="false">Tudo</button>
+        </div>
+        <div class="attrs-grid cols-4" id="resumo-mes-body"></div>
+      </div>
+    </section>
+
+    <section class="card" id="cc-recordes" data-sub="progresso" aria-labelledby="recordes-t">
+      <div class="card-head"><h2 id="recordes-t">Hall de recordes</h2><span class="hint">o recorde atual de cada exercício</span></div>
+      <div id="recordes-body"></div>
+    </section>
 
     <div class="card" data-sub="plano" id="biblioteca-card">
       <div class="card-head">
@@ -1191,6 +1176,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.a20087c8e2.js"></script>
+<script defer src="app.c3c0df5eb9.js"></script>
 
 </body></html>

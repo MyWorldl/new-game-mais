@@ -67,12 +67,12 @@ const vai = async (p, tab) => { await p.evaluate(id => document.getElementById(i
     } else {
       t(L + 'no computador a faixa continua um cartão arredondado sob o topo, com o mesmo conteúdo', f.shown && parseFloat(f.radius) >= 12 && f.w < w && f.tag === 'BUTTON' && f.h >= 48, JSON.stringify([f.w, f.radius, f.tag, f.h]));
     }
-    if (w === 360) {   // texto a 200 %: o humor (visível só em certos horários) e o cartão de peso do "Ver mais" não empurram a página para o lado
-      await p.evaluate(() => { document.getElementById('hoje-humor').hidden = false; const d = document.getElementById('cc-vermais'); d.open = true; const sh = new CSSStyleSheet(); sh.replaceSync('html{font-size:32px}'); document.adoptedStyleSheets = [sh]; });
+    if (w === 360) {   // texto a 200 %: o humor (visível só em certos horários) não empurra a página para o lado
+      await p.evaluate(() => { document.getElementById('hoje-humor').hidden = false; const sh = new CSSStyleSheet(); sh.replaceSync('html{font-size:32px}'); document.adoptedStyleSheets = [sh]; });
       await p.waitForTimeout(500);
       const sw2 = await p.evaluate(() => document.documentElement.scrollWidth);
-      t(L + 'a 200 % de fonte, com humor visível e "Ver mais" aberto, a Hoje não ganha rolagem lateral', sw2 <= 360, sw2);
-      await p.evaluate(() => { document.adoptedStyleSheets = []; document.getElementById('cc-vermais').open = false; });
+      t(L + 'a 200 % de fonte, com humor visível, a Hoje não ganha rolagem lateral', sw2 <= 360, sw2);
+      await p.evaluate(() => { document.adoptedStyleSheets = []; });
     }
     await vai(p, 'tab-treino');
     const noTreino = await p.evaluate(() => getComputedStyle(document.getElementById('sessao-faixa')).display);

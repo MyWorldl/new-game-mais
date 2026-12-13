@@ -108,13 +108,7 @@ async function nuvem(p) {
     const dois = await p.evaluate(() => [...document.querySelectorAll('#rk-t-corpo .rk-pd .rk-pd-av')].map(e => e.textContent));
     t(L + 'pódio com 2 pessoas: apelido vazio ou só emoji vira "?" (sem quebrar)', dois.length === 2 && dois.every(x => x === '?'), JSON.stringify(dois));
 
-    // ---- Hoje: texto do link
-    await nuvem(p); await p.evaluate(() => ngRanking.atualizar(true)); await p.waitForTimeout(500);
-    await go('#tab-painel');
-    const ver = await p.evaluate(() => { const e = document.getElementById('rk-h-ver'); return { txt: e.textContent.trim(), h: Math.round(e.getBoundingClientRect().height), sw: document.documentElement.scrollWidth - innerWidth }; });
-    t(L + 'Hoje: o link diz "Ver ranking completo", com 44 px ou mais e sem rolagem lateral', ver.txt === 'Ver ranking completo' && ver.h >= 44 && ver.sw <= 0, JSON.stringify(ver));
-    await go('#rk-h-ver');
-    t(L + 'Hoje: o link abre Treino › Ranking', (await p.getAttribute('#subtab-treino-ranking', 'aria-selected')) === 'true');
+    await go('#tab-treino'); await go('#subtab-treino-ranking');
 
     if (axeSrc) {
       await p.waitForTimeout(700);

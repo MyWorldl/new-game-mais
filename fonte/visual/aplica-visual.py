@@ -15,9 +15,6 @@ rep('function renderAttrs(){\n', js+'function renderAttrs(){\n')
 rep('perfil: [renderAttrs, renderPerfilSummary, renderAchievements]','perfil: [renderRadar, renderAttrs, renderPerfilSummary, renderAchievements]')
 
 # (a bolinha das paletas agora nasce em app.html: PALETAS.lima/violeta/ouro)
-# Fase 6 — gráfico/tile de peso usam a série 1 (limão no tema padrão; azul nos demais)
-rep('label:"Peso", color:"var(--s-blue)",','label:"Peso", color:"var(--viz-1)",')
-rep('statTileV2({eyebrow:"Peso atual", value:num(med.pesoKg,1), unit:"kg", accent:"var(--s-blue)", iconBg:"color-mix(in srgb, var(--s-blue) 18%, transparent)", iconColor:"var(--s-blue)"','statTileV2({eyebrow:"Peso atual", value:num(med.pesoKg,1), unit:"kg", accent:"var(--viz-1)", iconBg:"color-mix(in srgb, var(--viz-1) 18%, transparent)", iconColor:"var(--viz-1)"')
 
 # Ficha de personagem: remove o subtítulo "seus dados reais, com metáfora de RPG" (pedido do Gabriel)
 rep('\n        <span class="hint">seus dados reais, com metáfora de RPG</span>','')
