@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-154",
+    "data": "2026-12-13",
+    "titulo": "Movimento mais natural",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O botão \"+\" e os controles que comemoram ou entram em cena agora usam uma mola de verdade: passam um pouquinho do ponto e assentam, como um objeto físico."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os cartões que aparecem em sequência (semana, Corpo, refeições do Cardápio) entram um depois do outro, em qualquer quantidade."
+      },
+      {
+        "t": "melhoria",
+        "x": "Mais blocos que abrem e fecham (como se medir, ver tabela, lista de compras, bibliotecas) agora deslizam em vez de pular. Com \"reduzir movimento\" ligado no celular, tudo continua parado."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-153",
     "data": "2026-12-13",
     "titulo": "Cardápio com ícones de linha",

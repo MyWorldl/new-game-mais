@@ -111,6 +111,7 @@ const exs = [{ nome: 'Supino reto', series: 2, reps: '8-12', metaReps: 20, muscu
   // ---------- E) formato 3×4 ----------
   ({ c, p } = await mk({ w: 360 }));
   await p.evaluate(() => { const d = document.getElementById('formato-details'); if (d) d.open = true; });
+  await p.waitForFunction(() => { const e = document.querySelector('#formato-opts .formato-opt .fx'); return !!e && e.innerText.trim().length > 0; });   // o bloco abre com altura animada: o texto só conta depois de visível
   const fo = await p.evaluate(() => [...document.querySelectorAll('#formato-opts .formato-opt')].map(e => e.querySelector('.fx').innerText.replace(/\s+/g, ' ').trim().slice(0, 4)));
   t('Formato da semana tem 4 opções: 3×4, 4×3, 5×2 e 6×1', fo.length === 4 && /3×4/.test(fo[0]) && /4×3/.test(fo[1]) && /6×1/.test(fo[3]), JSON.stringify(fo));
   await p.evaluate(() => document.querySelector('[data-formato="3"]').click()); await p.waitForTimeout(300);
