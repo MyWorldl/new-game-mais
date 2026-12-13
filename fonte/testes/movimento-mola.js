@@ -17,10 +17,14 @@ const le = () => {
   const dl = s => [...document.querySelectorAll(s)].map(e => parseFloat(getComputedStyle(e).animationDelay) * 1000);
   const det = [...document.querySelectorAll('#fx details')].map(e => getComputedStyle(e, '::details-content').transitionProperty);
   const nav = document.querySelector('.nav-acoes'), fab = document.querySelector('.nav-fab svg');
+  // a mola vale na ENTRADA (.on); a saída usa a curva rápida do P3-B
+  const eraOn = nav && nav.classList.contains('on'); if (nav) nav.classList.add('on');
+  const navTfOn = nav ? getComputedStyle(nav).transitionTimingFunction : '';
+  if (nav && !eraOn) nav.classList.remove('on');
   return {
     spring: getComputedStyle(document.documentElement).getPropertyValue('--ease-spring').trim(),
     hg: dl('#fx .hg-c'), ck: dl('#fx .ck-card'), meal: dl('#fx .cdp-meal'), det,
-    navTf: nav ? getComputedStyle(nav).transitionTimingFunction : '', navDur: nav ? getComputedStyle(nav).transitionDuration : '',
+    navTf: navTfOn, navDur: nav ? getComputedStyle(nav).transitionDuration : '',
     fabTf: fab ? getComputedStyle(fab).transitionTimingFunction : '', fabDur: fab ? getComputedStyle(fab).transitionDuration : ''
   };
 };

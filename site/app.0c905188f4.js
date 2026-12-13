@@ -13365,6 +13365,7 @@
     });
     const aviso = document.getElementById("dieta-menor");
     if (aviso) aviso.hidden = !(p && menorDeIdade(p.idade));
+    if (aviso && !aviso.hidden && document.getElementById("view-dieta") && !document.getElementById("view-dieta").hidden) ngNudgeUmaVez("dieta-menor", aviso);
     if (!el) return;
     el.hidden = !semDados;
     if (!semDados) {
@@ -13582,6 +13583,7 @@
     const r = 42, c = 2 * Math.PI * r;
     const off = c * (1 - pct / 100);
     el.innerHTML = '<div class="metaring-wrap"><div class="metaring-svg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--teal)" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><div class="metaring-label">' + pct + '%</div></div><div class="metaring-info"><div><b>' + num(atual, 1) + '<small> kg</small></b> <span style="font-size:var(--fs-14); color:var(--muted); font-weight:600;">atual</span></div><div class="metaring-sub">De ' + num(inicial, 1) + " kg → meta " + num(meta, 1) + " kg · faltam " + num(restante, 1) + ' kg</div></div></div><p class="metaring-eta' + (avisoDirecao ? " aviso" : "") + '" role="note">' + etaTxt + '</p><button type="button" class="link-btn srcl" data-goto="perfil"><span>Meta definida no Perfil · editar</span>' + SRCL_CH + "</button>";
+    if (avisoDirecao) ngNudgeUmaVez("meta-aviso", el.querySelector(".metaring-eta.aviso"));
   }
   const TOUR_PASSOS = [
     { aba: "painel", alvo: null, t: "Bem-vindo(a) ao NG+", x: "Em cerca de 1 minuto mostramos onde fica cada coisa. Você pode pular quando quiser e rever depois em Configurações." },
@@ -13941,6 +13943,13 @@
     }
   }
   document.addEventListener("visibilitychange", wakeSync);
+  function ngNudgeUmaVez(chave, el) {
+    const visto = ngNudgeUmaVez.visto = ngNudgeUmaVez.visto || /* @__PURE__ */ new Set();
+    if (!el || visto.has(chave) || typeof el.animate !== "function") return;
+    visto.add(chave);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    el.animate([{ translate: "0 0" }, { translate: "-4px 0" }, { translate: "4px 0" }, { translate: "-2px 0" }, { translate: "0 0" }], { duration: 320, easing: "ease-in-out" });
+  }
   function openModal(contentEl, opts) {
     const dismissible = !opts || opts.dismissible !== false;
     const root = document.getElementById("modal-root");
@@ -15901,7 +15910,7 @@
     return isFinite(n) && n > 0 ? n : null;
   } };
   try {
-    if (localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = { sugestaoProgressao, TIPS, GLOSSARIO, state: () => state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, computeStreakEngine, getTrackingStartISO, treinoAtivoKey, treinoKey, xpDoTreino, multiplicadorSequencia, FREEZE_EARN_DAYS, FREEZE_MAX, NIVEL_TIERS, STREAK_MILESTONES, MS_DAY, NIVEL_XP_POR_LEVE, NIVEL_XP_POR_MARCO, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart };
+    if (localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = { ngNudgeUmaVez, sugestaoProgressao, TIPS, GLOSSARIO, state: () => state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, computeStreakEngine, getTrackingStartISO, treinoAtivoKey, treinoKey, xpDoTreino, multiplicadorSequencia, FREEZE_EARN_DAYS, FREEZE_MAX, NIVEL_TIERS, STREAK_MILESTONES, MS_DAY, NIVEL_XP_POR_LEVE, NIVEL_XP_POR_MARCO, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart };
   } catch (e) {
   }
 })();

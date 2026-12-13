@@ -6223,7 +6223,6 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 }
 
 .nav-fab svg{ transition-timing-function:var(--ease-spring); }
-.nav-acoes{ transition-property:opacity, transform; transition-timing-function:var(--ease-out), var(--ease-spring); }
 
 @supports (animation-delay: calc(sibling-index() * 1ms)){
   .hg-anim .hg-c:nth-child(n){ animation-delay:calc((min(sibling-index(), 10) - 1) * 30ms); }
@@ -6247,3 +6246,18 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 }
 
 #view-treino .calc-block input::placeholder{ color:var(--muted); opacity:1; }
+
+:root{ --dur-entra:280ms; --dur-sai:160ms; --ease-sai:cubic-bezier(.4,0,1,1); }
+@media (prefers-reduced-motion:reduce){ :root{ --dur-entra:.01ms; --dur-sai:.01ms; } }
+
+.nav-acoes{ transition-property:opacity, transform; transition-duration:var(--dur-sai); transition-timing-function:var(--ease-sai); }
+.nav-acoes.on{ transition-duration:var(--dur-base), var(--dur-entra); transition-timing-function:var(--ease-out), var(--ease-spring); }
+
+.ngs-scrim{ transition-duration:var(--dur-sai); transition-timing-function:var(--ease-sai); }
+.ngs-layer.in .ngs-scrim{ transition-duration:var(--dur-entra); transition-timing-function:var(--ease-out); }
+.ngs-layer.is-sheet .ngs-panel{ transition-duration:var(--dur-sai); transition-timing-function:var(--ease-sai); }
+.ngs-layer.is-sheet.in .ngs-panel{ transition-duration:var(--dur-entra); transition-timing-function:cubic-bezier(.2,.9,.25,1); }
+.ngs-layer.is-pop .ngs-panel{ transition-duration:var(--dur-sai); transition-timing-function:var(--ease-sai); }
+.ngs-layer.is-pop.in .ngs-panel{ transition-duration:var(--dur-entra); transition-timing-function:cubic-bezier(.2,.9,.25,1); }
+
+.modal{ transition-duration:var(--dur-entra), var(--dur-3); }

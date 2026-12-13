@@ -43,6 +43,7 @@ roda hoje-semana-unica node hoje-semana-unica.js http://localhost:8791
 roda progresso-resumo node progresso-resumo.js http://localhost:8791
 roda movimento-mola node movimento-mola.js http://localhost:8791
 roda veu-calculadoras node veu-calculadoras.js http://localhost:8791
+roda assimetria-nudge node assimetria-nudge.js http://localhost:8791
 roda sequencia-unica node sequencia-unica.js http://localhost:8791
 roda data-fixa node data-fixa.js http://localhost:8791
 roda redesign-r2 node redesign-r2.js http://localhost:8791
