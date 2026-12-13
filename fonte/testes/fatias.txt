@@ -117,6 +117,7 @@
 3 desfazer-polimento
 3 cardapio-polimento
 3 formato-semana-auto
+4 veu-calculadoras
 4 movimento-mola
 3 medicao
 3 melhorias-n1
