@@ -15,7 +15,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     await p.evaluate(() => document.getElementById('tab-perfil').click()); await p.waitForTimeout(1600);
     const a = await p.evaluate(() => {
       const cs = (e, ps) => getComputedStyle(e, ps), q = s => document.querySelector(s), rr = e => e.getBoundingClientRect(), fam = e => cs(e).fontFamily.split(',')[0].replace(/["']/g, '');
-      const heads = ['#ng-card', '#ficha-card', '#conquistas-card'].map(id => { const s = q(id + ' > summary'), h2 = s.querySelector('h2'), ch = s.querySelector('.cc-chev'), hint = s.querySelector('.hint'); return { id, umaLinha: rr(h2).height < parseFloat(cs(h2).fontSize) * 1.6, mid: Math.abs((rr(ch).top + rr(ch).height / 2) - (rr(h2).top + rr(h2).height / 2)), sameRow: rr(ch).top < rr(h2).bottom, hintOneLine: !hint || rr(hint).height < 24, h: Math.round(rr(s).height), hfs: hint ? cs(hint).fontSize : null }; });
+      const heads = ['#ng-card', '#ficha-card', '#conquistas-card'].map(id => { const s = q(id + ' > summary'), h2 = s.querySelector('h2'), ch = s.querySelector('.cc-chev'), hint = s.querySelector('.hint'); return { id, umaLinha: rr(h2).height < parseFloat(cs(h2).fontSize) * 1.6, mid: Math.abs((rr(ch).top + rr(ch).height / 2) - (rr(h2).top + rr(h2).height / 2)), sameRow: rr(ch).top < rr(h2).bottom, hintOneLine: !hint || (rr(hint).height < 24 || hint.scrollWidth <= hint.clientWidth + 1), h: Math.round(rr(s).height), hfs: hint ? cs(hint).fontSize : null }; });
       const f = q('#ficha-card'), nota = f.querySelector('.ficha-nota'), g = q('#attrs-grid'), rad = q('#attrs-radar'), tiles = [...g.children];
       const t0 = tiles[0];
       return {
@@ -28,7 +28,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
         over: document.documentElement.scrollWidth - document.documentElement.clientWidth
       };
     });
-    t(L + 'cabeçalhos NG+, Ficha e Conquistas: título em uma linha e seta na mesma linha, no fim', a.heads.every(h => h.umaLinha && h.sameRow && h.mid < 6 && h.hintOneLine), JSON.stringify(a.heads));
+    t(L + 'cabeçalhos NG+, Ficha e Conquistas: título em uma linha, seta na mesma linha e subtítulo inteiro (quebra para a linha de baixo, sem reticências)', a.heads.every(h => h.umaLinha && h.sameRow && h.mid < 6 && h.hintOneLine), JSON.stringify(a.heads));
     t(L + 'nota "Seus dados reais, contados como atributos de jogo." (12 px) logo no início da Ficha', a.nota.txt === 'Seus dados reais, contados como atributos de jogo.' && a.nota.fs === '12px', JSON.stringify(a.nota));
     t(L + 'ordem na Ficha: nota, depois os 3 cartões, depois o radar (extra do app)', a.ordem);
     t(L + '3 cartões lado a lado, de larguras iguais e dentro do card', a.grid.cols === 3 && a.grid.n === 3 && a.grid.mesmaLinha && Math.max(...a.grid.w) - Math.min(...a.grid.w) <= 1 && a.grid.dentro, JSON.stringify(a.grid));

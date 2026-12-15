@@ -41,6 +41,7 @@ done
 TEMPO=900; roda auditoria-v3 node auditoria-v3.js http://localhost:8791; TEMPO=280   # auditoria final do redesign v3 (~7 min)
 roda hoje-semana-unica node hoje-semana-unica.js http://localhost:8791
 roda hoje-meta-unica node hoje-meta-unica.js http://localhost:8791
+roda texto-cortado node texto-cortado.js http://localhost:8791
 roda progresso-resumo node progresso-resumo.js http://localhost:8791
 roda movimento-mola node movimento-mola.js http://localhost:8791
 roda veu-calculadoras node veu-calculadoras.js http://localhost:8791

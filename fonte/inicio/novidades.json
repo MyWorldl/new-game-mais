@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-162",
+    "data": "2026-12-15",
+    "titulo": "Nada mais cortado no celular",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Com letra grande no celular, os subtítulos dos cartões do Perfil (\"libera ao fechar o Titã\", \"15 de 34 desbloqueadas\") agora quebram para a linha de baixo em vez de terminar em reticências."
+      },
+      {
+        "t": "correcao",
+        "x": "Os campos de busca (Biblioteca e Glossário) e o campo de observação da medição ganharam placeholders curtos, que cabem inteiros; o seletor \"Onde você treina\" empilha as 3 opções em tela estreita."
+      },
+      {
+        "t": "melhoria",
+        "x": "Nas Configurações, os textos de apoio mais longos ficaram atrás de \"Saiba mais\", e a tela ficou bem mais curta."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-161",
     "data": "2026-12-15",
     "titulo": "Uma meta só na semana",
