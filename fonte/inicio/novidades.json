@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-161",
+    "data": "2026-12-15",
+    "titulo": "Uma meta só na semana",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Na Hoje, o anel da semana agora conta treinos feitos ÷ sua meta (por exemplo, 2 de 5 = 40%). Antes ele dividia pelos dias do formato da semana e mostrava um número diferente."
+      },
+      {
+        "t": "melhoria",
+        "x": "No Treino, o número grande da trilha também usa a meta, e os traços embaixo passam a se chamar \"dias planejados\" (o formato A–F da sua rotina), separados da meta."
+      },
+      {
+        "t": "correcao",
+        "x": "O cabeçalho \"Sua semana\" ficou curto (\"2 de 5 na meta\") e não corta mais no celular com letra grande."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-160",
     "data": "2026-12-13",
     "titulo": "Arraste para fechar, na velocidade do seu dedo",

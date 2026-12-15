@@ -7894,9 +7894,10 @@
     renderWeekDayPanel();
     const wl = document.getElementById("week-label");
     const metaSem = statsSemana(mondayOfISO(todayISO())).meta;
-    wl.textContent = done + " de " + total + " treinos concluídos" + (metaSem ? " · meta " + metaSem : "");
-    wl.title = "Dias de treino desta semana, contados a partir do seu cadastro (" + total + "). A meta da semana" + (metaSem ? " (" + metaSem + ")" : "") + " pode ser menor que esse total: é o mínimo para manter a sequência; os dias extras viram bônus.";
-    const pct = total ? Math.round(done / total * 100) : 0;
+    const bonusSem = metaSem ? Math.max(0, done - metaSem) : 0;
+    wl.textContent = metaSem ? Math.min(done, metaSem) + " de " + metaSem + " treinos da meta" + (bonusSem ? " · +" + bonusSem + " bônus" : "") : done + " de " + total + " treinos concluídos";
+    wl.title = "Meta da semana: " + (metaSem || total) + " treino" + ((metaSem || total) === 1 ? "" : "s") + " (o mínimo para manter a sequência; os dias extras viram bônus). Dias planejados na sua rotina: " + total + " — é o formato da semana, e não a meta.";
+    const pct = metaSem ? Math.round(Math.min(done, metaSem) / metaSem * 100) : total ? Math.round(done / total * 100) : 0;
     document.getElementById("week-pct").textContent = pct + "%";
     const iso = todayISO();
     const [y, m] = iso.split("-");
@@ -8511,8 +8512,8 @@
     } catch (e) {
       ngReporta(e, "streak");
     }
-    const base = lab ? lab.textContent.replace(" concluídos", "").replace(" concluído", "") : "";
-    el.textContent = base;
+    const m = lab ? lab.textContent.match(/^(\d+) de (\d+) treinos da meta/) : null;
+    el.textContent = m ? m[1] + " de " + m[2] + " na meta" : lab ? lab.textContent.replace(" concluídos", "").replace(" concluído", "") : "";
   }
   function hojeFonteTitulo(nome) {
     const n = String(nome || "").length;
@@ -10942,8 +10943,8 @@
     if (dt) dt.textContent = ddmm(seg) + " – " + ddmm(addDaysISO(seg, 6));
     const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
     const dias = DAYS.map((k) => trailDayStatus(k, wdKey, iso, freezeUsedSet)).filter((i) => i.status !== "rest");
-    const txt = !st.cap ? "Sem treinos nesta semana" : st.ok ? "Meta da semana batida" : "Faltam " + (st.meta - st.feitos) + " para a meta da semana";
-    box.innerHTML = '<span class="big" aria-hidden="true">' + st.feitos + "<small>/" + st.cap + '</small></span><div class="tx"><span>' + txt + '</span><div class="wk-seg" role="img" aria-label="' + st.feitos + " de " + st.cap + ' treinos da semana feitos">' + dias.map((i) => '<i class="' + (i.status === "done" ? "on" : i.status === "frozen" ? "frz" : i.status === "lost" ? "miss" : i.status === "today" ? "hoje" : "") + '"></i>').join("") + "</div></div>";
+    const txt = !st.cap ? "Sem treinos nesta semana" : st.ok ? "Meta da semana batida" + (st.bonus ? " · +" + st.bonus + " de bônus" : "") : "Faltam " + (st.meta - st.feitos) + " para a meta da semana";
+    box.innerHTML = '<span class="big" aria-hidden="true">' + Math.min(st.feitos, st.meta || st.cap) + "<small>/" + (st.meta || st.cap) + '</small></span><div class="tx"><span>' + txt + '</span><div class="wk-seg" role="img" aria-label="' + st.feitos + " de " + st.cap + ' dias planejados feitos">' + dias.map((i) => '<i class="' + (i.status === "done" ? "on" : i.status === "frozen" ? "frz" : i.status === "lost" ? "miss" : i.status === "today" ? "hoje" : "") + '"></i>').join("") + "</div></div>";
   }
   function renderPainelDia() {
     const el = document.getElementById("week-trail-pane");
