@@ -53,8 +53,8 @@ rep("  const jobs = [];\n  if(d.perfil){ const fx = corrigirPerfilAltura(d.perfi
     "  const jobs = [];\n  if(window.bffRuntime && d.fotosArquivos && Object.keys(d.fotosArquivos).length){ try{ await window.bffRuntime.importarFotos(d.fotosArquivos); }catch(e){} }   // A1: restaura as imagens antes dos registros\n  if(d.perfil){ const fx = corrigirPerfilAltura(d.perfil);")
 
 # 6) texto do card Seus dados
-rep('em um arquivo .json — ou restaure um backup feito antes. Importar nunca apaga nada',
-    'em um arquivo .json — ou restaure um backup feito antes. Importar nunca apaga nada')
+rep('A cópia leva perfil, rotina, check-ins, medições e a referência das fotos, em um arquivo .json.',
+    'A cópia leva perfil, rotina, check-ins, medições e as fotos, em um arquivo .json.')
 rep('<div class="data-actions">\n        <button class="btn" id="cfg-export-btn"',
     '<div class="hint u-mb10" id="cfg-aviso-local" hidden>Seus dados ficam guardados neste aparelho e neste navegador. Faça um backup de vez em quando (e antes de trocar de celular ou limpar os dados do navegador): o arquivo leva também as fotos.</div>\n      <div class="data-actions">\n        <button class="btn" id="cfg-export-btn"')
 rep('document.getElementById("cfg-export-btn").addEventListener("click", exportarDadosJSON);',

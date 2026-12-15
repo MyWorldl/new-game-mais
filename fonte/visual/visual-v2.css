@@ -3938,3 +3938,27 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
     @keyframes ng-rola-sobe{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
   }
 }
+
+/* ng-modular-162: textos que cortavam a 360 px com letra a 130% (achados da revisão de 15/12). */
+/* Perfil: o subtítulo dos cartões recolhíveis quebra para a linha de baixo quando não cabe ao lado do título (antes virava "libera ao fe…"); o chevron fica fixo à direita. */
+#view-perfil details.sec-card > summary.card-head{ position:relative; flex-wrap:wrap; row-gap:2px; padding-inline-end:calc(var(--sp-5) + 26px); }
+#view-perfil details.sec-card > summary.card-head .cc-chev{ position:absolute; inset-inline-end:var(--sp-5); inset-block-start:calc(var(--sp-4) + .65rem - 9px); margin:0; }   /* alinhada ao centro da 1ª linha (o título: 1,125rem x 1,15) */
+#view-perfil details.sec-card > summary.card-head .hint{ flex:1 1 auto; overflow:visible; text-overflow:clip; white-space:normal; text-wrap:balance; text-align:end; }
+/* campos de busca: o botão de limpar só existe com texto, então sem texto o campo ganha o espaço do placeholder; placeholder um pouco menor */
+.search-box input:placeholder-shown{ padding-inline-end:12px; }
+.search-box input::placeholder{ font-size:.875em; }
+/* seletores de 3 opções com rótulo comprido ("Pouco equipamento"): em tela estreita ficam um embaixo do outro, como o filtro do Ranking */
+@media (max-width:479.98px){
+  #cfg-local-seg.seg-slide{ grid-auto-flow:row; grid-template-columns:minmax(0,1fr); }
+  #cfg-local-seg.seg-slide::before{ display:none; }
+  #cfg-local-seg.seg-slide > button.active, #cfg-local-seg.seg-slide > button[aria-pressed="true"]{ background:color-mix(in srgb, var(--accent) 16%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+}
+/* Configurações: o texto de apoio comprido fica atrás de "Saiba mais" (eram 8 a 11 linhas com letra grande) */
+.cfg-saiba{ margin-block-start:2px; }
+.cfg-saiba > summary{ display:flex; align-items:center; min-block-size:44px; cursor:pointer; list-style:none; font-weight:700; color:var(--accent-fg,var(--accent)); }
+.cfg-saiba > summary::-webkit-details-marker{ display:none; }
+.cfg-saiba > summary::after{ content:""; inline-size:7px; block-size:7px; margin-inline-start:8px; border-inline-end:2px solid currentColor; border-block-end:2px solid currentColor; rotate:45deg; translate:0 -2px; transition:rotate .2s; }
+.cfg-saiba[open] > summary::after{ rotate:225deg; translate:0 2px; }
+.cfg-saiba > summary:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; border-radius:8px; }
+.cfg-saiba > p{ margin:0 0 6px; color:var(--ink-soft); }
+@media (prefers-reduced-motion: reduce){ .cfg-saiba > summary::after{ transition:none; } }
