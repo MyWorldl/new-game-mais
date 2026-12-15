@@ -6320,4 +6320,4 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   }
 }
 
-#med-ultimo .mu-chip{ white-space:normal; max-inline-size:100%; padding-block:6px; line-height:1.25; border-radius:14px; text-wrap:balance; }
+#med-ultimo .mu-chip{ white-space:normal; max-inline-size:100%; padding-block:4px; line-height:1.25; text-wrap:balance; }
