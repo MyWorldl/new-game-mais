@@ -8651,10 +8651,13 @@ function renderWeekDots(){
   renderWeekDayPanel();
   const wl = document.getElementById("week-label");
   /* ng-modular-150: a diferença entre "dias agendados" (total) e "sua meta" fica à vista no texto, e não só no title (que não aparece no toque) */
+  /* ng-modular-161: UM número manda na semana — a META. O anel, a barra e o texto contam "feitos ÷ meta" (2 de 5 = 40%); os dias planejados (formato A–F)
+     aparecem à parte, como "dias planejados", e o que passa da meta vira bônus. */
   const metaSem = statsSemana(mondayOfISO(todayISO())).meta;
-  wl.textContent = done+" de "+total+" treinos concluídos"+(metaSem ? " · meta "+metaSem : "");
-  wl.title = "Dias de treino desta semana, contados a partir do seu cadastro ("+total+"). A meta da semana"+(metaSem ? " ("+metaSem+")" : "")+" pode ser menor que esse total: é o mínimo para manter a sequência; os dias extras viram bônus.";
-  const pct = total ? Math.round(done/total*100) : 0;
+  const bonusSem = metaSem ? Math.max(0, done - metaSem) : 0;
+  wl.textContent = metaSem ? Math.min(done, metaSem)+" de "+metaSem+" treinos da meta"+(bonusSem ? " · +"+bonusSem+" bônus" : "") : done+" de "+total+" treinos concluídos";
+  wl.title = "Meta da semana: "+(metaSem || total)+" treino"+((metaSem || total) === 1 ? "" : "s")+" (o mínimo para manter a sequência; os dias extras viram bônus). Dias planejados na sua rotina: "+total+" — é o formato da semana, e não a meta.";
+  const pct = metaSem ? Math.round(Math.min(done, metaSem)/metaSem*100) : (total ? Math.round(done/total*100) : 0);
   document.getElementById("week-pct").textContent = pct+"%";
 
   // mês
@@ -9210,8 +9213,9 @@ function renderSemanaResumo(){
   const el = document.getElementById("semana-resumo"), lab = document.getElementById("week-label");
   if(!el) return;
   let streak = 0; try{ streak = computeStreakEngine().streak; }catch(e){ ngReporta(e,"streak"); }
-  const base = lab ? lab.textContent.replace(" concluídos","").replace(" concluído","") : "";
-  el.textContent = base;   /* PR C (P3.1): a sequência já aparece logo abaixo, no cartão grande */
+  /* ng-modular-161: cabeçalho curto ("2 de 5 na meta") — o texto longo do anel cortava a 360 px com fonte 130% */
+  const m = lab ? lab.textContent.match(/^(\d+) de (\d+) treinos da meta/) : null;
+  el.textContent = m ? m[1]+" de "+m[2]+" na meta" : (lab ? lab.textContent.replace(" concluídos","").replace(" concluído","") : "");   /* PR C (P3.1): a sequência já aparece logo abaixo, no cartão grande */
 }
 /* o título do cartão Quest encolhe conforme o tamanho do nome do treino (40, 30 ou 24 px), como no protótipo */
 function hojeFonteTitulo(nome){ const n = String(nome || "").length; return n > 34 ? "1.5rem" : n > 22 ? "1.875rem" : "2.5rem"; }
@@ -11349,9 +11353,10 @@ function renderTrilhaResumo(){
   const dt = document.getElementById("trilha-datas"); if(dt) dt.textContent = ddmm(seg)+" – "+ddmm(addDaysISO(seg, 6));
   const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
   const dias = DAYS.map(k=> trailDayStatus(k, wdKey, iso, freezeUsedSet)).filter(i=> i.status !== "rest");
-  const txt = !st.cap ? "Sem treinos nesta semana" : st.ok ? "Meta da semana batida" : "Faltam "+(st.meta - st.feitos)+" para a meta da semana";
-  box.innerHTML = '<span class="big" aria-hidden="true">'+st.feitos+'<small>/'+st.cap+'</small></span>'+
-    '<div class="tx"><span>'+txt+'</span><div class="wk-seg" role="img" aria-label="'+st.feitos+' de '+st.cap+' treinos da semana feitos">'+
+  const txt = !st.cap ? "Sem treinos nesta semana" : st.ok ? "Meta da semana batida"+(st.bonus ? " · +"+st.bonus+" de bônus" : "") : "Faltam "+(st.meta - st.feitos)+" para a meta da semana";
+  /* ng-modular-161: o número grande é feitos ÷ META (igual ao anel da Hoje); os traços abaixo são os dias planejados */
+  box.innerHTML = '<span class="big" aria-hidden="true">'+Math.min(st.feitos, st.meta || st.cap)+'<small>/'+(st.meta || st.cap)+'</small></span>'+
+    '<div class="tx"><span>'+txt+'</span><div class="wk-seg" role="img" aria-label="'+st.feitos+' de '+st.cap+' dias planejados feitos">'+
     dias.map(i=> '<i class="'+(i.status === "done" ? 'on' : i.status === "frozen" ? 'frz' : i.status === "lost" ? 'miss' : i.status === "today" ? 'hoje' : '')+'"></i>').join("")+'</div></div>';
 }
 function renderPainelDia(){

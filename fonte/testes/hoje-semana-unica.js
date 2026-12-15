@@ -23,7 +23,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     });
     t(L + 'o resumo de Hoje não tem mais o cartão "Treinos da semana"', r.semCartaoSemana && !r.eyebrows.includes('treinos da semana'), JSON.stringify(r.eyebrows));
     t(L + 'a frase "Faltam N treinos para fechar a meta" não aparece mais', r.faltamFechar === 0, r.faltamFechar);
-    t(L + 'o texto do anel mostra a meta à vista ("N de M treinos concluídos · meta K")', r.labelVisivel && new RegExp('^\\d+ de \\d+ treinos concluídos · meta ' + r.meta + '$').test(r.label), r.label + ' | meta ' + r.meta);
+    t(L + 'o texto do anel conta feitos ÷ meta ("N de K treinos da meta")', r.labelVisivel && new RegExp('^\\d+ de ' + r.meta + ' treinos da meta( · \\+\\d+ bônus)?$').test(r.label), r.label + ' | meta ' + r.meta);
     t(L + 'a linha de status da meta some quando não há nada novo a dizer (sem faixa vazia)', r.statusOculto || /Meta da semana batida|Nenhum treino/.test(r.status), JSON.stringify([r.status, r.statusOculto]));
     t(L + 'sem rolagem lateral', r.pagina);
     t(L + 'sem erros de JS', p.errs.length === 0, p.errs.join('|'));

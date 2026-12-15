@@ -71,7 +71,7 @@ async function abre(b, w, diasDeConta, touch) {
     const seg = new Date(hoje + 'T00:00:00'); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
     let esperaS = 0; for (let i = 0; i < 7; i++) { const d = new Date(seg); d.setDate(seg.getDate() + i); if (iso(d) >= criado) esperaS++; }
     let esperaM = 0; const [y, m] = hoje.split('-'); for (let d = 1; d <= Number(hoje.split('-')[2]); d++) { const di = y + '-' + m + '-' + String(d).padStart(2, '0'); if (di >= criado) esperaM++; }
-    t('conta de ' + dias + ' dias: total da semana = ' + esperaS + ' e do mês = ' + esperaM + ' (desde o cadastro)', new RegExp('de ' + esperaS + ' treinos').test(r.w) && new RegExp('de ' + esperaM + ' treinos').test(r.m), JSON.stringify(r));
+    t('conta de ' + dias + ' dias: dias planejados da semana = ' + esperaS + ' e do mês = ' + esperaM + ' (desde o cadastro)', new RegExp('Dias planejados na sua rotina: ' + esperaS + ' ').test(r.wt) && new RegExp('de ' + esperaM + ' treinos').test(r.m), JSON.stringify(r));
     t('conta de ' + dias + ' dias: o rótulo da semana explica a diferença para a meta', /meta da semana/i.test(r.wt), r.wt);
     await c.close(); }
   // 4) estados vazios compactos (Meta de peso + Ajuste pelo resultado, sem medições)

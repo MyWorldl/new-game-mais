@@ -57,6 +57,7 @@
 3 banner-instalar
 3 cardapio-compras
 4 data-fixa
+4 hoje-meta-unica
 3 cardapio-e2e
 3 cardapio-favoritos-motor
 3 cardapio-pdf
