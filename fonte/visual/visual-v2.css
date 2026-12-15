@@ -3977,3 +3977,6 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
     svg#evolucao-chart[data-desenha="1"] .chart-fim{ animation-range:entry 60% entry 90%; }
   }
 }
+
+/* ng-modular-163 (correção): o chip "▼ 11,8 kg desde a última medição (25 nov)" é mais longo que o antigo; com letra grande quebra de linha em vez de empurrar a página. */
+#med-ultimo .mu-chip{ white-space:normal; max-inline-size:100%; padding-block:6px; line-height:1.25; border-radius:14px; text-wrap:balance; }

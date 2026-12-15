@@ -28,6 +28,13 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
       return { off: parseFloat(getComputedStyle(l).strokeDashoffset), dentro: r.top >= 0 && r.bottom <= innerHeight + 1, y: Math.round(r.top), vh: innerHeight };
     });
     t(L + 'gráfico todo dentro da tela, rente à borda de baixo: a linha está completa (dashoffset 0)', off.dentro && off.off < 0.02, JSON.stringify(off));
+    // letra a 150 % e 200 %: o chip do peso quebra de linha em vez de empurrar a página para o lado
+    for (const pct of [150, 200]) {
+      await p.evaluate(pct => { const sh = new CSSStyleSheet(); sh.replaceSync('html{font-size:' + pct + '%}'); document.adoptedStyleSheets = [sh]; }, pct);
+      await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(400);
+      const e = await p.evaluate(() => { const c = document.querySelector('.mu-chip'); const r = c && c.getBoundingClientRect(); return { sw: document.documentElement.scrollWidth, iw: innerWidth, chipDir: r ? Math.round(r.right) : null }; });
+      t(L + 'letra a ' + pct + ' %: sem rolagem lateral e o chip do peso cabe na tela', e.sw <= e.iw + 1 && e.chipDir !== null && e.chipDir <= e.iw, JSON.stringify(e));
+    }
     t(L + 'sem erros de JS', p.errs.length === 0, p.errs.join('|'));
     await c.close();
   }
