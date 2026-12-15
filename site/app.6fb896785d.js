@@ -5128,7 +5128,7 @@
       const fnum = (x) => num(x, cfg.digits);
       const bom = k === "peso" ? isFinite(meta) && isFinite(ultimoPeso) ? dv > 0 === meta >= last.v : null : dv < 0;
       v.innerHTML = fnum(last.v) + (cfg.unit ? "<small>" + cfg.unit + "</small>" : "");
-      dl.textContent = pts.length < 2 ? "só 1 medida" : flat ? "igual no período" : (dv > 0 ? "▲ " : "▼ ") + fnum(Math.abs(dv)) + (cfg.unit ? " " + cfg.unit : "");
+      dl.textContent = pts.length < 2 ? "só 1 medida" : flat ? "igual desde " + diaMesCurto(first.iso) : (dv > 0 ? "▲ " : "▼ ") + fnum(Math.abs(dv)) + (cfg.unit ? " " + cfg.unit : "") + " desde " + diaMesCurto(first.iso);
       dl.className = "dl " + (pts.length < 2 || flat || bom == null ? "flat" : bom ? "good" : "warn");
       btn.setAttribute("aria-label", cfg.label + ": " + fnum(last.v) + (cfg.unit ? " " + cfg.unit : "") + ", " + dl.textContent + (pts.length > 1 ? " desde " + fmtDateBR(first.iso) : ""));
       if (pts.length >= 2) {
@@ -13065,7 +13065,7 @@
       cab.hidden = false;
     }
     const d = ant ? ult.pesoKg - ant.pesoKg : null;
-    const chip = d == null ? "" : Math.abs(d) < 0.05 ? '<span class="mu-chip flat">igual a ' + diaMesCurto(ant.iso) + "</span>" : '<span class="mu-chip ' + (d < 0 ? "down" : "up") + '">' + (d < 0 ? "▼" : "▲") + " " + num(Math.abs(d), 1) + " kg desde " + diaMesCurto(ant.iso) + "</span>";
+    const chip = d == null ? "" : Math.abs(d) < 0.05 ? '<span class="mu-chip flat">igual à última medição (' + diaMesCurto(ant.iso) + ")</span>" : '<span class="mu-chip ' + (d < 0 ? "down" : "up") + '">' + (d < 0 ? "▼" : "▲") + " " + num(Math.abs(d), 1) + " kg desde a última medição (" + diaMesCurto(ant.iso) + ")</span>";
     const corte = addDaysISO(todayISO(), -6);
     const sem = arr.filter((m) => m.iso >= corte);
     const media = sem.length >= 2 ? '<p class="hint mu-media">Média da semana: ' + num(sem.reduce((t, m) => t + m.pesoKg, 0) / sem.length, 1) + " kg, em " + sem.length + " medições nos últimos 7 dias.</p>" : "";

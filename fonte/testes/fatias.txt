@@ -59,6 +59,7 @@
 4 data-fixa
 4 hoje-meta-unica
 2 texto-cortado
+2 corpo-bases
 3 cardapio-e2e
 3 cardapio-favoritos-motor
 3 cardapio-pdf

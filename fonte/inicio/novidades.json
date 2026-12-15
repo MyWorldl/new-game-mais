@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-163",
+    "data": "2026-12-15",
+    "titulo": "Corpo: cada variação diz de onde parte",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Os números de variação do Corpo agora dizem a base por escrito: os cartões da Evolução mostram \"desde 7 out\" (início do período escolhido) e o peso de cima diz \"desde a última medição (25 nov)\". Assim \"11,7 kg\" e \"11,8 kg\" deixam de parecer um erro."
+      },
+      {
+        "t": "correcao",
+        "x": "O gráfico de Evolução termina de se desenhar assim que entra na tela; antes, com o gráfico baixo na página, a linha podia ficar incompleta."
+      },
+      {
+        "t": "correcao",
+        "x": "Com letra grande, o seletor de período da Evolução e o \"Ordenar por\" do Histórico passam para duas linhas de dois botões, sem quebrar \"Data ▼\" nem cortar \"Gordura\"."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-162",
     "data": "2026-12-15",
     "titulo": "Nada mais cortado no celular",

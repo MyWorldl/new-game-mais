@@ -194,7 +194,7 @@ function renderEvolucaoTiles(){
     // peso: bom é ir em direção à meta (se houver); as demais medidas: bom é diminuir
     const bom = k === "peso" ? (isFinite(meta) && isFinite(ultimoPeso) ? ((dv > 0) === (meta >= last.v)) : null) : dv < 0;
     v.innerHTML = fnum(last.v)+(cfg.unit ? "<small>"+cfg.unit+"</small>" : "");
-    dl.textContent = pts.length < 2 ? "só 1 medida" : flat ? "igual no período" : (dv > 0 ? "▲ " : "▼ ")+fnum(Math.abs(dv))+(cfg.unit ? " "+cfg.unit : "");
+    dl.textContent = pts.length < 2 ? "só 1 medida" : flat ? "igual desde "+diaMesCurto(first.iso) : (dv > 0 ? "▲ " : "▼ ")+fnum(Math.abs(dv))+(cfg.unit ? " "+cfg.unit : "")+" desde "+diaMesCurto(first.iso);   /* ng-modular-163: base escrita (1ª medição do período) */
     dl.className = "dl "+((pts.length < 2 || flat || bom == null) ? "flat" : bom ? "good" : "warn");
     btn.setAttribute("aria-label", cfg.label+": "+fnum(last.v)+(cfg.unit ? " "+cfg.unit : "")+", "+dl.textContent+(pts.length > 1 ? " desde "+fmtDateBR(first.iso) : ""));
     if(pts.length >= 2){
