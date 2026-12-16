@@ -1,7 +1,7 @@
 // PR-34: Dieta › Cardápio (parte 1) igual ao protótipo (Dieta.dc.html): proteína também na aba Cardápio, cartão "Cardápio da semana" (raio 22, respiro 20, título Work Sans 16/600 com barrinha),
 // "Ajustar cardápio" como acordeão liso com resumo e seta, jeito/rotina em cartões com emoji, refeições por dia em segmento 3|4|5|6, botão "Trocar ou escolher alimentos" em linha própria,
 // barra de dias (treino/folga, hoje com ponto, ativo em lima, fixa ao rolar) e cartão do dia com kcal grande, meta do dia e Proteína/Carboidrato/Gordura em azul/âmbar/rosa.
-// Uso: node dieta-prototipo-pr34.js http://localhost:8791
+// Uso: node dieta-cardapio-topo.js http://localhost:8791
 const { chromium } = require('playwright'); const fs = require('fs');
 const { abreCardapio, abreAjustar } = require('./cardapio-ajuda.js');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';

@@ -1,6 +1,6 @@
 // PR-31: os cartões da Corpo (Registrar, Composição corporal, Evolução, Histórico) têm o título do protótipo (Corpo.dc.html): Work Sans 16/600 com a barrinha verde de 3 × 16 (cantos 2, sem brilho);
 // Composição e Histórico recolhíveis com cabeçalho de 52 px, sem linha embaixo do título, resumo 13/500 e seta de 18 px; os botões Medições/Fotos do Histórico e do Registrar têm ícones de 16 px.
-// Uso: node corpo-prototipo-pr31.js http://localhost:8791
+// Uso: node corpo-titulos-cartoes.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };

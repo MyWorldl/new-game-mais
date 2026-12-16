@@ -1,6 +1,6 @@
 // PR-30: o Histórico (aba Medições) da Corpo tem as medidas do protótipo (Corpo.dc.html): Medições/Fotos e período em controles planos de 44 px, resumo em 3 cartões
 // (Peso, Cintura, Quadril), contagem + Exportar CSV, "Ordenar por" (Data/Peso/Cintura/Gordura), lista de medições com chips, "Mostrar mais N (restam M)" e "Ver tabela completa" recolhida.
-// Uso: node corpo-prototipo-pr30.js http://localhost:8791
+// Uso: node corpo-historico-medicoes.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };

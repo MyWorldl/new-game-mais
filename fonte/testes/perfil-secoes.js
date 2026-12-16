@@ -1,6 +1,6 @@
 // PR-39: Perfil (parte 3) igual ao protótipo (Perfil.dc.html): cabeçalhos das seções recolhíveis (NG+, Ficha, Conquistas) numa linha só, com a seta no fim,
 // e "Ficha de personagem" com a nota "Seus dados reais, contados como atributos de jogo." e os 3 cartões compactos (Maior carga, Recordes, Séries de ouro) lado a lado, antes do radar.
-// Uso: node perfil-prototipo-pr39.js http://localhost:8791
+// Uso: node perfil-secoes.js http://localhost:8791
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');

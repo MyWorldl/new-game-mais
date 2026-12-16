@@ -1,5 +1,5 @@
 // PR-24: "Seu ritmo", "Registros de hoje", da Hoje têm a estrutura do protótipo
-// (Main.dc.html #ritmo, #registros). Uso: node hoje-prototipo-pr24.js http://localhost:8791
+// (Main.dc.html #ritmo, #registros). Uso: node hoje-ritmo-registros-medidas.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 360) : '')); };

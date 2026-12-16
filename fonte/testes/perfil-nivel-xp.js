@@ -1,6 +1,6 @@
 // PR-38: Perfil (parte 2) igual ao protótipo (Perfil.dc.html): card "Nível e XP" com escudo vazado, patente em Big Shoulders, "830 / 1.100 XP" + "faltam N XP" com barra de progresso,
 // card de bônus de sequência (1x / 1,5x / 2x), trilha de 10 patentes em cartões de 96 px (Concluída / Atual / Bloqueada) abrindo na patente atual, e "XP total | Dias na patente" sem caixas.
-// Uso: node perfil-prototipo-pr38.js http://localhost:8791
+// Uso: node perfil-nivel-xp.js http://localhost:8791
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');

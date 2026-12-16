@@ -1,5 +1,5 @@
 // PR-27: o painel Hábitos do cartão Registrar (Corpo) tem as medidas do protótipo (Corpo.dc.html): ícones no segmentado, seletor Hoje/Ontem, três campos com ícone,
-// botão de 48 px e o mapa dos últimos 7 dias dentro do cartão. Uso: node corpo-prototipo-pr27.js http://localhost:8791
+// botão de 48 px e o mapa dos últimos 7 dias dentro do cartão. Uso: node corpo-registrar-habitos.js http://localhost:8791
 const { chromium } = require('playwright');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };

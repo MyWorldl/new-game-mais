@@ -1,5 +1,5 @@
 // PR-26: o cartão Registrar (aba Medição) da Corpo tem as medidas do protótipo (Corpo.dc.html): cabeçalho com "Última", segmentado sólido, peso grande com pílula,
-// linha da meta, média da semana, "Como medir", campos com − e + e botão de 48 px. Uso: node corpo-prototipo-pr26.js http://localhost:8791
+// linha da meta, média da semana, "Como medir", campos com − e + e botão de 48 px. Uso: node corpo-registrar-medicao.js http://localhost:8791
 const { chromium } = require('playwright');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };

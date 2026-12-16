@@ -1,6 +1,6 @@
 // PR-40: Conquistas igual ao protótipo (Perfil.dc.html): contador em pílula + barra, abas Todas/Desbloqueadas/Bloqueadas,
 // cartão "Mais perto de desbloquear" que troca ao tocar num selo (sem abrir janela) e grade compacta de 6 colunas.
-// As categorias (PER-14) ficam num "Filtrar por categoria" recolhido. Uso: node perfil-prototipo-pr40.js http://localhost:8791
+// As categorias (PER-14) ficam num "Filtrar por categoria" recolhido. Uso: node perfil-conquistas-prototipo.js http://localhost:8791
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');

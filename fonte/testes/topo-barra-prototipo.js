@@ -1,5 +1,5 @@
 // PR-25: a barra do topo (logo, saudação, título, sincronização, cartão de XP com anel no avatar) e a faixa "Treino em andamento"
-// têm as medidas do protótipo (TopBar.dc.html). Uso: node topo-prototipo-pr25.js http://localhost:8791
+// têm as medidas do protótipo (TopBar.dc.html). Uso: node topo-barra-prototipo.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 360) : '')); };

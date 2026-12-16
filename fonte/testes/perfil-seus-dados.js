@@ -1,6 +1,6 @@
 // PR-37: Perfil (parte 1) igual ao protótipo (Perfil.dc.html): "Seus dados" e o card de patente viram dois cartões separados;
 // "Seus dados" tem avatar + nome 28 px + @usuário + botão Editar à direita, campos em grade de 2 colunas com rótulo de 12 px acima do valor de 15 px, e a nota "Cadastro criado em 13 set 2026.".
-// Uso: node perfil-prototipo-pr37.js http://localhost:8791
+// Uso: node perfil-seus-dados.js http://localhost:8791
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');

@@ -1,5 +1,5 @@
 // PR-43 · Dieta › Cardápio: o painel "Alimentos" é INLINE (cartão logo abaixo de "Cardápio da semana"), como no protótipo, e não mais uma folha inferior (diálogo).
-// Uso: node fonte/testes/dieta-prototipo-pr43.js http://localhost:8791
+// Uso: node fonte/testes/dieta-cardapio-alimentos-inline.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abreCardapio, abreAjustar } = require('./cardapio-ajuda.js'); const fs = require('fs');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';
