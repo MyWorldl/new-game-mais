@@ -1,7 +1,7 @@
 // PR-29: o cartão Evolução da Corpo tem as medidas do protótipo (Corpo.dc.html): cartão com respiro 20 e vão 14, tiles de 96 px com minigráfico de 58 px,
 // tile "Comparar %" de 60 px com texto 12/400, seletor de período plano (44 px, ativo em verde com texto #06080a), destaque com valor em Big Shoulders 34/800,
 // selo "▲/▼ X desde DD mmm", linha "Menor … · maior … · N medições em N dias" e gráfico limpo (rótulos com unidade, só primeiro e último dia, bolinha de 12 px no fim, sem área nem pontos).
-// Uso: node corpo-prototipo-pr29.js http://localhost:8791
+// Uso: node corpo-evolucao.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };

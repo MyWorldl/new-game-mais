@@ -1,6 +1,6 @@
 // PR-35: Dieta › Cardápio (parte 2) igual ao protótipo (Dieta.dc.html): blocos de refeição (emoji + nome, horário embaixo, kcal à direita com "% do dia",
 // barra, itens com medida caseira e gramas em duas linhas, chips P/C/G no rodapé), nota da TACO e Lista de compras como cartão (PDF/Copiar/Limpar, grupos recolhíveis com "n de N").
-// Uso: node dieta-prototipo-pr35.js http://localhost:8791
+// Uso: node dieta-cardapio-refeicoes.js http://localhost:8791
 const { chromium } = require('playwright'); const fs = require('fs');
 const { abreCardapio, abreAjustar } = require('./cardapio-ajuda.js');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';

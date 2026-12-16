@@ -1,6 +1,6 @@
 // PR-22: a tela Hoje (do cartão Quest às Missões e aos cartões de meta) tem a estrutura do protótipo Main.dc.html.
 // Ordem: Quest > "Como você está hoje?" > avisos | patente > Missões | cartões de meta > Sua semana; extras do app só no fim.
-// Uso: node hoje-prototipo-pr22.js http://localhost:8791
+// Uso: node hoje-estrutura-prototipo.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 320) : '')); };

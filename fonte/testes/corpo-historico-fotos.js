@@ -1,6 +1,6 @@
 // PR-32: Corpo › Histórico › Fotos igual ao protótipo (Corpo.dc.html): contagem + "Adicionar foto", "Comparar" (Antes/Depois), "Como mostrar as fotos" e linha do tempo em 3 colunas;
 // ordem da Corpo = Registrar → Composição → Evolução → Histórico, e os extras do app (4 números, hábitos, músculos) ficam DEPOIS do Histórico.
-// Uso: SP=... node corpo-prototipo-pr32.js http://localhost:8791
+// Uso: SP=... node corpo-historico-fotos.js http://localhost:8791
 const { chromium } = require('playwright'); const fs = require('fs');
 const { abre } = require('./telas-dados-seed.js');
 const axeSrc = process.env.SP ? fs.readFileSync(process.env.SP + '/axe/node_modules/axe-core/axe.min.js', 'utf8') : null;

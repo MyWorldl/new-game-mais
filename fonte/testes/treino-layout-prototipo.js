@@ -1,5 +1,5 @@
 // PR-21 (ng-modular-121): o Treino do app idêntico ao protótipo v40 (cartão, Lista com tabela de séries, Foco compacto, trilha em grade, formato) (topo, sub-abas, ordem dos blocos do Plano, cartão do treino, Modo Foco, lista de exercícios).
-// Uso: node treino-prototipo-pr21.js http://localhost:8791
+// Uso: node treino-layout-prototipo.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };

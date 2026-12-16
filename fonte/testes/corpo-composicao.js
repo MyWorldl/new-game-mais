@@ -1,6 +1,6 @@
 // PR-28: o cartão Composição corporal da Corpo tem as medidas do protótipo (Corpo.dc.html): rosca 132 px com % em Big Shoulders 34/800, "gordura" em minúsculas,
 // legenda com quadradinho e bolinha de 12 px, nota "Classificação: X." e linha cintura ÷ altura com o valor ao lado do rótulo e o selo verde de 28 px.
-// Uso: node corpo-prototipo-pr28.js http://localhost:8791
+// Uso: node corpo-composicao.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
 let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };

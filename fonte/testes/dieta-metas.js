@@ -1,7 +1,7 @@
 // PR-33: Dieta › Metas igual ao protótipo (Dieta.dc.html): cartões Calorias e macros e Meta de peso (padding/raio/título Work Sans 16/600 com barrinha 3 × 16),
 // seletor de objetivo em 3 botões de 44 px com o ativo em lima, anel de 140 px com a lista ao lado, cores azul/âmbar/rosa das macros (sem fundo nos arcos do SVG),
 // tabela de distribuição com barras, "Como calculamos" com 3 indicadores e "TDEE N kcal" no resumo, links de origem com seta, Meta de peso com anel e caixa da estimativa,
-// ritmo real com selo da faixa e proteína com o visual do protótipo. Uso: node dieta-prototipo-pr33.js http://localhost:8791
+// ritmo real com selo da faixa e proteína com o visual do protótipo. Uso: node dieta-metas.js http://localhost:8791
 const { chromium } = require('playwright'); const fs = require('fs');
 const { abre } = require('./telas-dados-seed.js');
 const axeSrc = process.env.SP && fs.existsSync(process.env.SP + '/axe/node_modules/axe-core/axe.min.js') ? fs.readFileSync(process.env.SP + '/axe/node_modules/axe-core/axe.min.js', 'utf8') : null;

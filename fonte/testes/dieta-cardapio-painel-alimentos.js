@@ -1,6 +1,6 @@
 // PR-36: Dieta › Cardápio (parte 3) igual ao protótipo (Dieta.dc.html): painel "Alimentos" com título Work Sans 16/600 e barrinha lima, abas "Trocar um item" | "O que eu como"
 // em segmento de 12 px de raio com a ativa em lima, rótulos "1. Refeição" em frase (sem caixa alta), botões de refeição/alimento com raio 12 e 44 px, item ativo com borda lima.
-// Uso: node dieta-prototipo-pr36.js http://localhost:8791
+// Uso: node dieta-cardapio-painel-alimentos.js http://localhost:8791
 const { chromium } = require('playwright'); const fs = require('fs');
 const { abreCardapio, abreAjustar } = require('./cardapio-ajuda.js');
 const URL_ = (process.argv[2] || 'http://localhost:8791') + '/index.html';

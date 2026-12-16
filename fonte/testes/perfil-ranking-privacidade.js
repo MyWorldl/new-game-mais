@@ -1,6 +1,6 @@
 // PR-41: Perfil igual ao protótipo (Perfil.dc.html), parte final: cartão "Ranking e privacidade" (texto, pílula de situação, botão Sair/Voltar ao ranking,
 // nota de rodapé) e o atalho "Peso, cintura, quadril e pescoço ficam em Corpo." como cartão azul clicável com seta, que leva à aba Corpo.
-// Uso: node perfil-prototipo-pr41.js http://localhost:8791
+// Uso: node perfil-ranking-privacidade.js http://localhost:8791
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
