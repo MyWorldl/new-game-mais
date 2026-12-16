@@ -29,3 +29,10 @@
     setTimeout(function () { if (!document.querySelector('.ng-login')) d.classList.remove('ng-sem-sessao'); }, 8000);   // rede lenta ou script bloqueado: nunca deixa a tela em branco
   } catch (e) { }
 })();
+/* Modo economia: mesma regra de visual/ng-economia.js, aplicada antes do primeiro desenho (ng_economia = 1 liga, 0 desliga; sem escolha segue o Save-Data do aparelho). */
+(function () {
+  try {
+    var p = window.localStorage.getItem('ng_economia'), sd = !!(navigator.connection && navigator.connection.saveData);
+    document.documentElement.setAttribute('data-economia', (p === '1' || (p !== '0' && sd)) ? '1' : '0');
+  } catch (e) { }
+})();

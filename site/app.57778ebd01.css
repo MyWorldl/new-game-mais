@@ -6321,3 +6321,15 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 }
 
 #med-ultimo .mu-chip{ white-space:normal; max-inline-size:100%; padding-block:4px; line-height:1.25; text-wrap:balance; }
+
+:root[data-economia="1"] body{ background-image:none !important; }
+:root[data-economia="1"] *, :root[data-economia="1"] *::before, :root[data-economia="1"] *::after{
+  animation:none !important; transition-duration:.01ms !important; transition-delay:0s !important; text-shadow:none !important; scroll-behavior:auto !important;
+}
+:root[data-economia="1"][data-game="on"] .brand .mark, :root[data-economia="1"][data-game="on"] .btn.primary{ box-shadow:none !important; }
+:root[data-economia="1"][data-game="on"] .tab-btn[aria-selected="true"]{ box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent) !important; }
+.cfg-economia{ margin-top:var(--sp-3); }
+
+.brand > .mark{ min-inline-size:44px; min-block-size:44px; display:grid; place-items:center; }
+.week-progress .dots button.dot, #cc-semana .week-progress .dots button.dot{ min-inline-size:44px; }
+.rest-pre{ min-inline-size:44px; }

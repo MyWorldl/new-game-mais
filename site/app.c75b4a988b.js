@@ -6030,6 +6030,48 @@
     ligaInterruptor();
     document.querySelectorAll(SEL).forEach(prepara);
   })();
+  (function() {
+    const lsGet = () => {
+      try {
+        return localStorage.getItem("ng_economia");
+      } catch (e) {
+        return null;
+      }
+    };
+    const lsSet = (v) => {
+      try {
+        if (v == null) localStorage.removeItem("ng_economia");
+        else localStorage.setItem("ng_economia", v);
+      } catch (e) {
+      }
+    };
+    const pedido = () => {
+      try {
+        return !!(navigator.connection && navigator.connection.saveData);
+      } catch (e) {
+        return false;
+      }
+    };
+    const liga = () => {
+      const p = lsGet();
+      return p === "1" || p !== "0" && pedido();
+    };
+    const aplica = () => {
+      document.documentElement.setAttribute("data-economia", liga() ? "1" : "0");
+    };
+    aplica();
+    function ligaInterruptor() {
+      const sw = document.getElementById("cfg-economia");
+      if (!sw || sw.dataset.ngEcoOk) return;
+      sw.dataset.ngEcoOk = "1";
+      sw.checked = liga();
+      sw.addEventListener("change", () => {
+        lsSet(sw.checked ? "1" : "0");
+        aplica();
+      });
+    }
+    ligaInterruptor();
+  })();
   function renderNivel() {
     const info = computeNivelInfo();
     const n = info.tierIndex + 1;
@@ -15933,7 +15975,7 @@
       a = new URLSearchParams(location.search).get("atalho") || "";
     } catch (_) {
     }
-    if (a !== "treino" && a !== "medicao") return;
+    if (a !== "treino" && a !== "medicao" && a !== "dieta") return;
     try {
       history.replaceState(history.state, "", location.pathname + location.hash);
     } catch (_) {
@@ -15946,7 +15988,9 @@
       }
       if (!(state && state.perfil) || document.querySelector("#modal-root .modal")) return;
       clearInterval(t);
-      if (a === "medicao") {
+      if (a === "dieta") {
+        showTab("dieta");
+      } else if (a === "medicao") {
         showTab("corpo");
         setTimeout(() => {
           const el = document.getElementById("m-peso");

@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-168",
+    "data": "2026-12-16",
+    "titulo": "Celular: toques maiores, modo economia e atalho da Dieta",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Modo economia em Configurações > Personalização: tira linhas de tela, brilhos e animações para poupar bateria. Liga sozinho se o aparelho pedir economia de dados."
+      },
+      {
+        "t": "novo",
+        "x": "Novo atalho no ícone do app: segurar o ícone e escolher \"Ver a dieta\" abre direto a Dieta de hoje."
+      },
+      {
+        "t": "melhoria",
+        "x": "Logo do topo, dias da semana, atalhos de descanso agora têm pelo menos 44 px de toque, mais fáceis de acertar com o polegar."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-167",
     "data": "2026-12-16",
     "titulo": "Dieta mais robusta com backups antigos",
