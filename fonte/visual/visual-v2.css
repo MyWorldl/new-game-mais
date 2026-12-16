@@ -3992,7 +3992,5 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 :root[data-economia="1"][data-game="on"] .tab-btn[aria-selected="true"]{ box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent) !important; }
 .cfg-economia{ margin-top:var(--sp-3); }
 
-/* ng-modular-168 — alvos de toque de 44 px (medidos no celular virtual): logo/botão do topo, dias da semana, e atalhos de descanso */
-.brand > .mark{ min-inline-size:44px; min-block-size:44px; display:grid; place-items:center; }
-.week-progress .dots button.dot, #cc-semana .week-progress .dots button.dot{ min-inline-size:44px; }
+/* ng-modular-168 — alvos de toque de 44 px nos atalhos de descanso (medidos no celular virtual: 40 px de largura) */
 .rest-pre{ min-inline-size:44px; }

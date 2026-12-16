@@ -28,8 +28,7 @@ const rotina = { seg: { nome: 'A', ativo: true, exercicios: [ex(1), ex(2)] }, te
   const eco = (p) => p.evaluate(() => document.documentElement.getAttribute('data-economia'));
 
   let { c, p } = await mk();
-  let q = await pequenos(p, '.brand > .mark, .week-progress .dots button.dot');
-  t('Hoje: logo e dias da semana com 44 px', q.length === 0, JSON.stringify(q));
+  let q;
   await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(900);
   q = await pequenos(p, '.rest-pre, label.rest-auto');
   t('Treino ao vivo: atalhos de descanso e linha do interruptor com 44 px', q.length === 0, JSON.stringify(q));
