@@ -73,7 +73,7 @@ const escala = (p, e) => p.evaluate(e => { const sh = new CSSStyleSheet(); sh.re
     const { c, p } = await abre(b, 360, 'dark', true);
     const man = await p.evaluate(() => fetch('manifest.webmanifest').then(r => r.json()));
     const sc = man.shortcuts || [];
-    t('manifest: dois atalhos (Começar treino, Registrar medição) dentro do escopo, com ícone', sc.length === 2 && sc.every(s => /^\.\/\?atalho=(treino|medicao)$/.test(s.url) && s.name && s.icons && s.icons.length), JSON.stringify(sc.map(s => [s.name, s.url])));
+    t('manifest: três atalhos (Começar treino, Registrar medição, Ver a dieta) dentro do escopo, com ícone', sc.length === 3 && sc.every(s => /^\.\/\?atalho=(treino|medicao|dieta)$/.test(s.url) && s.name && s.icons && s.icons.length), JSON.stringify(sc.map(s => [s.name, s.url])));
     await p.goto(BASE + '/index.html?atalho=medicao'); await p.waitForTimeout(3500);
     const m = await p.evaluate(() => ({ corpo: !document.getElementById('view-corpo').hidden, foco: document.activeElement && document.activeElement.id, q: location.search }));
     t('atalho ?atalho=medicao abre Corpo com o foco no campo de peso e limpa o endereço', m.corpo && m.foco === 'm-peso' && m.q === '', JSON.stringify(m));

@@ -141,4 +141,8 @@ rep('function renderNivel(){\n', ngsel+'function renderNivel(){\n')
 ngkb=open(base+'/ng-teclado.js',encoding='utf8').read()
 rep('function renderNivel(){\n', ngkb+'function renderNivel(){\n')
 
+# ===== Modo economia =====
+ngeco=open(base+'/ng-economia.js',encoding='utf8').read()
+rep('function renderNivel(){\n', ngeco+'function renderNivel(){\n')
+
 open(sys.argv[2],'w',encoding='utf8').write(src); print("ok",len(src))
