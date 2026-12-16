@@ -60,6 +60,7 @@
 4 hoje-meta-unica
 2 texto-cortado
 2 corpo-bases
+2 sw-cache-primeiro
 2 medicao-ritmo
 3 cardapio-e2e
 3 cardapio-favoritos-motor

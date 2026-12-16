@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-165",
+    "data": "2026-12-15",
+    "titulo": "O app abre direto do aparelho",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O app agora guarda uma cópia completa de cada versão no aparelho e abre dela, sem esperar a internet. Em rede lenta, a tela inicial aparece cerca de 4 vezes mais rápido."
+      },
+      {
+        "t": "melhoria",
+        "x": "Ao atualizar, só o que mudou é baixado: mapa do corpo, cardápio, dados e fontes que não mudaram são reaproveitados."
+      },
+      {
+        "t": "novo",
+        "x": "Quando sai versão nova, o aviso \"Nova versão disponível\" oferece recarregar. A versão antiga continua funcionando até você tocar em Atualizar."
+      },
+      {
+        "t": "correcao",
+        "x": "O mapa do corpo passou a ser guardado pelo navegador por um ano, como o resto do app."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-164",
     "data": "2026-12-15",
     "titulo": "Peso: o app desconfia de variação rápida demais",
