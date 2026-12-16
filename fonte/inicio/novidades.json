@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-166",
+    "data": "2026-12-16",
+    "titulo": "O app Android passa a ser baixado do GitHub",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O botão \"Baixar o app Android\" agora leva à página de downloads do projeto no GitHub, que guarda cada versão do app com segurança e sem pesar no site."
+      },
+      {
+        "t": "melhoria",
+        "x": "O site ficou cerca de 7,7 MB mais leve: os dois arquivos do app Android saíram da pasta do site, e quem usa o app pelo navegador não percebe diferença."
+      },
+      {
+        "t": "correcao",
+        "x": "Foi retirado do site um arquivo antigo do app Android que não era mais usado por nenhum botão, para não haver duas versões soltas e confundir."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-165",
     "data": "2026-12-15",
     "titulo": "O app abre direto do aparelho",
