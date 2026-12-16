@@ -1,0 +1,41 @@
+{
+  "app.html": {
+    "2593112249": "callout.innerHTML = '<div class=\"ev-top\"><b class=\"ev-big\">'+num(last,cfg.digits)+un+'</b>",
+    "fe8645e87c": "el.innerHTML = focoBoxHtml() + catsHtml + balHtml +",
+    "76b355ab91": "b.innerHTML = ic(L.ic)+'<span class=\"sync-txt\">'+L.txt+'</span>';",
+    "ea44949123": "el.innerHTML = '<button type=\"button\" class=\"hp-resumo\" id=\"hp-resumo\" aria-expanded=\"'+ab",
+    "859127c269": "box.innerHTML = '<details class=\"hab-det\"><summary>Ver dia a dia</summary><ul class=\"hab-l",
+    "9a67856c59": "msg.innerHTML = '<span class=\"risk-note\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curr",
+    "45c479ceab": "document.getElementById(\"ritmo-grid\").innerHTML = c1 + c2 + c3;",
+    "3f5616dcc2": "el.innerHTML = '<span class=\"d-n\">'+DAY_LABEL[wd]+'</span><span class=\"d-s\" aria-hidden=\"t",
+    "5265f292a6": "callout.innerHTML = '<div class=\"ev-top\">'+series.map(s=>'<span class=\"ev-chip '+(Math.abs",
+    "99b2b902e3": "legend.innerHTML = series.map(s=>'<span><i class=\"lg-line'+(s.dash ? (s.dash.indexOf(\"1.5\"",
+    "c99391cb3b": "currentChip.innerHTML = '<strong>'+fmtV(lastPt.y)+' '+unit+'</strong><span>atual</span>';",
+    "5e846fc6c5": "live.innerHTML = icone+'<span id=\"today-primary-label\">'+label+'</span>';",
+    "0f0d53ea92": "box.innerHTML = '<span class=\"big\" aria-hidden=\"true\">'+Math.min(st.feitos, st.meta || st.",
+    "43463f72bd": "bar.innerHTML = '<span class=\"db-ring\" role=\"img\" aria-label=\"Descanso: faltam '+mm+':'+ss",
+    "c85dc197ec": "wrapCol.innerHTML = '<span class=\"heatc-pct\">'+pct+'%</span><div class=\"'+cls+'\" style=\"he",
+    "53dd668983": "tabsWrap.innerHTML = DAYS.map(k=> '<button type=\"button\" class=\"re-tab\" data-dia=\"'+k+'\" a",
+    "0f5adb545d": "sel.innerHTML = ACTIVITY_LEVELS.filter(l=>l.v!==\"sedentario\").map(l=>'<option value=\"'+l.v",
+    "81d0ff1c74": "el.innerHTML = '<div class=\"mu-top\"><span class=\"mu-big\"><b>'+num(ult.pesoKg,1)+'</b><i>kg",
+    "74b6824264": "el.innerHTML = topo.replace(\"@@SELO@@\", rapido ? '<span class=\"ajuste-selo warn\">Ritmo for",
+    "936e214cdd": "if(reps === 1){ out.innerHTML = \"1RM estimado: <strong>\"+fmtKg(peso)+\" kg</strong>\"; retur",
+    "f452d9b6d9": "out.innerHTML = \"1RM estimado: <strong>\"+fmtKg(oneRM)+\" kg</strong> <span class=\\\"calc-hin",
+    "c305059e66": "out.innerHTML = steps.map(s=>fmtKg(peso*s.pct)+\" kg × \"+s.reps).join(\" → \")+",
+    "a7ed59b4ab": "pn.innerHTML = '<h3>Importando…</h3><div class=\"import-bar\" aria-hidden=\"true\"><i id=\"impo",
+    "3e5f78fad8": "pn.innerHTML = '<h3>Backup importado</h3><div class=\"hint\">'+jobs.length+' registro(s) mes"
+  },
+  "visual/ng-config.js": {
+    "fc1201b45f": "sec.innerHTML = '<header class=\"cfg-grupo-h\"><span class=\"cfg-grupo-ic\">'+g.ic+'</span><di"
+  },
+  "visual/ng-corpo.js": {
+    "91d3e54475": "box.innerHTML = corpoRadarSvg(axes) + lista + ins;",
+    "581cf04335": "v.innerHTML = fnum(last.v)+(cfg.unit ? \"<small>\"+cfg.unit+\"</small>\" : \"\");"
+  },
+  "visual/ng-select.js": {
+    "b085e131e3": "btn.innerHTML = '<span class=\"ngs-val\"></span><span class=\"ngs-chev\" aria-hidden=\"true\">' "
+  },
+  "visual/radar.js": {
+    "23b241002a": "el.innerHTML = head + svg + list + hall;"
+  }
+}
