@@ -12926,6 +12926,11 @@
           const d = vals[c.key] - antes;
           if (Math.abs(d) >= c.salto) avisos.push(c.nome + " " + num(vals[c.key], 1) + " " + c.un + " é " + num(Math.abs(d), 1) + " " + c.un + (d > 0 ? " a mais" : " a menos") + " que em " + fmtDateBR(prev.iso) + " (" + num(antes, 1) + " " + c.un + ").");
         });
+        const pAntes = Number(prev.pesoKg);
+        if (!avisos.length && dias >= 5 && isFinite(pAntes) && pAntes > 0 && isFinite(peso)) {
+          const dP = peso - pAntes, pctSem = Math.abs(dP) / pAntes * 100 / (dias / 7);
+          if (Math.abs(dP) >= 1 && pctSem > 1) avisos.push("Peso " + num(peso, 1) + " kg é " + num(Math.abs(dP), 1) + " kg " + (dP > 0 ? "a mais" : "a menos") + " que em " + fmtDateBR(prev.iso) + " (" + num(pAntes, 1) + " kg): " + num(pctSem, 1) + "% do peso por semana, um ritmo difícil de sustentar de verdade. Pode ser água, outra balança ou um dígito trocado.");
+        }
       }
       if (avisos.length) {
         medAviso(
@@ -13593,7 +13598,9 @@
     } else {
       corpo = '<div class="ajuste-msg">Esse é o ritmo real do seu peso na manutenção. Variações pequenas semana a semana são normais (água, sal, ciclo hormonal); olhe a tendência de 3 a 4 semanas, não um dia isolado.</div>';
     }
-    el.innerHTML = topo.replace("@@SELO@@", selo) + corpo;
+    const rapido = Math.abs(t.pctSemana) > 1;
+    const alerta = rapido ? '<div class="ajuste-box warn ajuste-rapido">Esse ritmo (' + sinal + num(t.pctSemana, 2) + "% por semana) é mais rápido do que o corpo costuma sustentar. Antes de ajustar calorias, confira se as medições estão certas (balança, horário, dígito trocado) e se houve retenção de líquido, jejum longo ou doença. Se o ritmo se mantiver por 2 semanas, converse com um(a) nutricionista ou médico(a).</div>" : "";
+    el.innerHTML = topo.replace("@@SELO@@", rapido ? '<span class="ajuste-selo warn">Ritmo fora do comum</span>' : selo) + alerta + (rapido ? "" : corpo);
   }
   const SRCL_CH = '<svg class="ic srcl-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
   function renderMetaPeso(med, p, kcalAlvo, tdee) {

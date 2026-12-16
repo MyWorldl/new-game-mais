@@ -49,7 +49,7 @@ const preparar = async p => {
     t(L + 'Como calculamos: fechado, 3 indicadores (sem "Meta calórica") e resumo "TDEE N kcal"', !m.comoAberto && m.comoInd === 3 && /^TDEE [\d.]+ kcal$/.test(m.comoSum || '') && !/Meta calórica/.test(m.comoTxt), JSON.stringify([m.comoAberto, m.comoInd, m.comoSum]));
     t(L + 'links de origem viram botões com seta (Peso vem de Corpo; Meta definida no Perfil)', m.srcl.length >= 2 && m.srcl.every(x => x[1]) && m.srcl.some(x => /Corpo/.test(x[2])) && m.srcl.some(x => /Perfil/.test(x[2])), JSON.stringify(m.srcl));
     t(L + 'Meta de peso: anel de 7 rem (112 px)', m.metaAnel === 112, m.metaAnel);
-    t(L + 'ritmo real: selo "Abaixo da faixa" em aviso e taxa em Big Shoulders', !!m.selo && /Abaixo da faixa/.test(m.selo[0]) && /warn/.test(m.selo[1]) && m.taxaFont === 'Big Shoulders Display', JSON.stringify([m.selo, m.taxaFont]));
+    t(L + 'ritmo real: selo de aviso ("Abaixo da faixa" ou, acima de 1%/semana, "Ritmo fora do comum") e taxa em Big Shoulders', !!m.selo && /Abaixo da faixa|Ritmo fora do comum/.test(m.selo[0]) && /warn/.test(m.selo[1]) && m.taxaFont === 'Big Shoulders Display', JSON.stringify([m.selo, m.taxaFont]));
     t(L + 'proteína: cabeçalho de 52 px e raio 18', m.protSum === 52 && m.protRad === '18px', JSON.stringify([m.protSum, m.protRad]));
     t(L + 'sem rolagem horizontal', m.over <= 0, m.over);
     await p.evaluate(() => { document.getElementById('dieta-como').open = true; }); await p.waitForTimeout(300);

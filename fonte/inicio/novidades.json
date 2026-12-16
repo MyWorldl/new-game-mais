@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-164",
+    "data": "2026-12-15",
+    "titulo": "Peso: o app desconfia de variação rápida demais",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Ao registrar o peso, uma mudança acima de 1% do seu peso por semana (com pelo menos 1 kg) pede confirmação, mesmo quando ela é menor que o salto de 4 kg. Pode ser água, outra balança ou um dígito trocado."
+      },
+      {
+        "t": "melhoria",
+        "x": "Em Dieta › Ajuste pelo resultado, um ritmo acima de 1% por semana agora aparece como \"Ritmo fora do comum\", com uma explicação, em vez de um conselho de calorias."
+      },
+      {
+        "t": "correcao",
+        "x": "O ritmo de peso muito rápido deixou de ser apresentado como se fosse um ritmo normal de ganho ou perda."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-163",
     "data": "2026-12-15",
     "titulo": "Corpo: cada variação diz de onde parte",

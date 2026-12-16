@@ -63,7 +63,9 @@ const mkCtl = async (b, w, comTreino) => {
   // nova medição atualiza os cartões
   {
     const { c, p } = await abre(b, 390, 'dark'); await irCorpo(p);
-    await p.fill('#m-peso', '73.1'); await p.evaluate(() => document.querySelector('#form-medicao button[type="submit"], #form-medicao .btn.primary').click()); await p.waitForTimeout(1200);
+    await p.fill('#m-peso', '73.1'); await p.evaluate(() => document.querySelector('#form-medicao button[type="submit"], #form-medicao .btn.primary').click()); await p.waitForTimeout(800);
+    // -1,4 kg em 7 dias passa de 1 % do peso por semana: o app pede confirmação (ng-modular-164); "Salvar mesmo assim" grava
+    await p.evaluate(() => { const f = document.querySelector('[data-med-forcar]'); if (f) f.click(); }); await p.waitForTimeout(1200);
     t('salvar nova medição atualiza o cartão de Peso', await p.evaluate(() => document.querySelector('#corpo-kpis [data-ck="peso"] .ck-val b').textContent.trim() === '73,1'), await p.evaluate(() => document.querySelector('#corpo-kpis [data-ck="peso"]').getAttribute('aria-label')));
     await c.close();
   }
