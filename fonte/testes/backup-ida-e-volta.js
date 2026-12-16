@@ -52,6 +52,13 @@ const hoje = iso(Date.now());
   t('Dieta restaurada mostra a meta de 72,5 kg', /72,5/.test(txt), txt.slice(0, 200));
   t('Dieta restaurada sem a palavra "undefined" na tela', !/undefined/.test(txt), txt.slice(0, 300));
   t('Dieta restaurada explica o déficit calórico', /Déficit calórico/.test(txt));
+  // objetivo inválido (arquivo de backup adulterado ou antigo): a Dieta cai no texto de manutenção, sem "undefined"
+  await p2.evaluate(async () => { const db = await window.claude.use('db'); const d = (await db.doc('config/perfil').get()).data(); d.objetivo = 'emagrecimento'; await db.doc('config/perfil').set(d); });
+  await p2.reload(); await p2.waitForTimeout(1800);
+  await p2.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
+  await p2.evaluate(() => document.getElementById('tab-dieta').click()); await p2.waitForTimeout(700);
+  const txt2 = await p2.evaluate(() => document.getElementById('objetivo-explicacao').innerText);
+  t('objetivo inválido: a explicação da Dieta cai em manutenção, sem "undefined"', /Calorias próximas ao gasto total/.test(txt2) && !/undefined/.test(txt2), txt2.slice(0, 160));
   const erros = p.errs.concat(p2.errs);
   t('sem erros de JS/console', erros.length === 0, erros.join(' | '));
   console.log(`\n${ok} ok, ${bad} falhas`);

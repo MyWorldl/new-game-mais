@@ -13440,7 +13440,7 @@
       b.classList.toggle("active", v === objetivoAtual);
       b.setAttribute("aria-pressed", String(v === objetivoAtual));
     });
-    document.getElementById("objetivo-explicacao").innerHTML = "<div>" + ((menor ? OBJETIVO_TXT_MENOR : OBJETIVO_TXT)[objetivoAtual] || OBJETIVO_TXT[objetivoAtual]) + "</div>";
+    document.getElementById("objetivo-explicacao").innerHTML = "<div>" + ((menor ? OBJETIVO_TXT_MENOR : OBJETIVO_TXT)[objetivoAtual] || OBJETIVO_TXT[objetivoAtual] || OBJETIVO_TXT.manutencao) + "</div>";
   }
   function renderDieta() {
     const p = state.perfil;

@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-167",
+    "data": "2026-12-16",
+    "titulo": "Dieta mais robusta com backups antigos",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Se um backup antigo ou editado trouxer um objetivo que o app não conhece, a Dieta agora mostra a explicação de manutenção em vez da palavra \"undefined\"."
+      },
+      {
+        "t": "correcao",
+        "x": "Nesse mesmo caso o cálculo de calorias segue como manutenção, sem quebrar a tela da Dieta."
+      },
+      {
+        "t": "melhoria",
+        "x": "Restaurar um backup mantém as metas da Dieta, Meus alimentos e as trocas do cardápio; um teste automático passou a conferir isso a cada versão."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-166",
     "data": "2026-12-16",
     "titulo": "O app Android passa a ser baixado do GitHub",
