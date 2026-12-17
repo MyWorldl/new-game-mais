@@ -1,0 +1,39 @@
+// Etapa 1 da migração para o design system: os valores de cor das famílias migradas deixam de ser
+// escritos à mão e passam a vir de fonte/ds/tokens.json. Em app.html e visual/visual-v2.css, cada trecho
+// entre /*ds:<familia>:<tema>*/ e /*ds:fim*/ tem os valores reescritos a partir do sistema (só o valor; o
+// resto do CSS, a ordem e a cascata não mudam).
+// Uso: node gera-temas.mjs          reescreve os arquivos
+//      node gera-temas.mjs --check  só confere (sai com 1 se algo estiver fora de sincronia)
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const aqui = path.dirname(fileURLToPath(import.meta.url));
+const ds = JSON.parse(fs.readFileSync(path.join(aqui, 'tokens.json'), 'utf8'));
+const checar = process.argv.includes('--check');
+const ARQUIVOS = ['../app.html', '../visual/visual-v2.css'].map((f) => path.join(aqui, f));
+// família -> nomes das variáveis do APP (o sistema às vezes usa outro nome: ver NOME)
+const FAMILIAS = {
+  superficie: ['bg', 'surface', 'surface-2', 'line', 'line-strong', 'rest', 'ink', 'ink-soft', 'muted'],
+};
+const NOME_DS = {}; // nome no app -> nome no sistema
+for (const [dsNome, app] of Object.entries({ 'accent-2': 'teal', 'accent-2-soft': 'teal-soft' })) NOME_DS[app] = dsNome;
+for (const c of ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'violet']) NOME_DS['s-' + c] = 'support-' + c;
+const tok = Object.fromEntries(ds.color.tokens.map((t) => [t.name, t]));
+let erros = 0, trocas = 0;
+const re = /\/\*ds:([a-z0-9-]+):([a-z0-9-]+)\*\/([\s\S]*?)\/\*ds:fim\*\//g;
+for (const arq of ARQUIVOS) {
+  const antes = fs.readFileSync(arq, 'utf8');
+  const depois = antes.replace(re, (todo, fam, tema, corpo) => {
+    const nomes = FAMILIAS[fam]; if (!nomes) { console.error(`${path.basename(arq)}: família desconhecida "${fam}"`); erros++; return todo; }
+    const novo = corpo.replace(/--([a-z0-9-]+):\s*([^;]+);/g, (m, nome, valor) => {
+      if (!nomes.includes(nome)) return m;
+      const t = tok[NOME_DS[nome] || nome]; const v = t && typeof t.value === 'object' ? t.value[tema] : undefined;
+      if (!v) { console.error(`${path.basename(arq)}: o sistema não tem --${nome} no tema ${tema}`); erros++; return m; }
+      if (v !== valor.trim()) trocas++;
+      return `--${nome}:${v};`;
+    });
+    for (const n of nomes) if (!new RegExp('--' + n + ':').test(novo)) { console.error(`${path.basename(arq)} (${tema}): falta --${n} no trecho`); erros++; }
+    return `/*ds:${fam}:${tema}*/${novo}/*ds:fim*/`;
+  });
+  if (depois !== antes) { if (checar) { console.error(`${path.basename(arq)} fora de sincronia com tokens.json (rode: node fonte/ds/gera-temas.mjs)`); erros++; } else fs.writeFileSync(arq, depois); }
+}
+console.log(checar ? (erros ? 'FALHA' : 'ok: app em sincronia com o sistema') : `gerado (${trocas} valores atualizados)`);
+process.exit(erros ? 1 : 0);

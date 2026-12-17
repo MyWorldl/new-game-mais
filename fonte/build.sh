@@ -11,6 +11,7 @@ mkdir -p .build
 ../node_modules/.bin/tsc -p mapa/tsconfig.json
 ../node_modules/.bin/esbuild mapa/entrada.tsx --bundle --format=esm --target=es2020 --charset=utf8 --minify --jsx=automatic --define:process.env.NODE_ENV='"production"' --log-level=warning --outfile=.build/mapa.js
 python3 gera-dados.py .build/dados.json
+node ds/gera-temas.mjs
 python3 visual/aplica-visual.py app.html /tmp/app-v2.html
 python3 aplica-standalone.py /tmp/app-v2.html ../site/index.html
 python3 externaliza.py ../site .build/cardapio.js .build/mapa.js .build/dados.json

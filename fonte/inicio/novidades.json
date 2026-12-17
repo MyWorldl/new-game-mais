@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-170",
+    "data": "2026-12-17",
+    "titulo": "Cores de fundo e texto vindas do design system",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "As cores de fundo, cartões, linhas e texto dos nove temas (Lima, Violeta, Ouro e os pastel) passam a ser geradas a partir do design system do NG+."
+      },
+      {
+        "t": "melhoria",
+        "x": "Nada muda na aparência: os valores são os mesmos de antes e um teste automático confere isso tema por tema."
+      },
+      {
+        "t": "melhoria",
+        "x": "Se o app e o sistema divergirem, a verificação automática acusa antes de a mudança ir ao ar."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-169",
     "data": "2026-12-16",
     "titulo": "Cores de estado legíveis no tema claro",
