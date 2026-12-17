@@ -97,6 +97,7 @@
 2 mobile-economia-atalho
 2 semantica-claro
 3 ds-tokens-app
+1 ds-gerado
 2 hoje-ritmo-registros-medidas
 2 sequencia-unica
 3 topo-barra-prototipo
