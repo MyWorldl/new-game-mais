@@ -13,9 +13,11 @@ const ARQUIVOS = ['../app.html', '../visual/visual-v2.css'].map((f) => path.join
 const FAMILIAS = {
   superficie: ['bg', 'surface', 'surface-2', 'line', 'line-strong', 'rest', 'ink', 'ink-soft', 'muted'],
   destaque: ['accent', 'accent-ink', 'accent-soft', 'accent-fg'],
+  estados: ['good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet'],
 };
 // variáveis que o app só define em alguns temas (accent-fg existe só nos pastel): se estiverem no trecho, são geradas; se não, tudo bem
-const OPCIONAIS = new Set(['accent-fg']);
+const OPCIONAIS = new Set(['accent-fg', 'good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet']);
+// um trecho pode valer para vários temas ("lima+violeta+ouro"): só se gera a variável cujo valor for o mesmo em todos eles; as que diferem são sobrescritas por tema em outro trecho
 const NOME_DS = {}; // nome no app -> nome no sistema
 for (const [dsNome, app] of Object.entries({ 'accent-2': 'teal', 'accent-2-soft': 'teal-soft' })) NOME_DS[app] = dsNome;
 for (const c of ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'violet']) NOME_DS['s-' + c] = 'support-' + c;
@@ -28,8 +30,11 @@ for (const arq of ARQUIVOS) {
     const nomes = FAMILIAS[fam]; if (!nomes) { console.error(`${path.basename(arq)}: família desconhecida "${fam}"`); erros++; return todo; }
     const novo = corpo.replace(/--([a-z0-9-]+):\s*([^;]+);/g, (m, nome, valor) => {
       if (!nomes.includes(nome)) return m;
-      const t = tok[NOME_DS[nome] || nome]; const v = t && typeof t.value === 'object' ? t.value[tema] : undefined;
-      if (!v) { console.error(`${path.basename(arq)}: o sistema não tem --${nome} no tema ${tema}`); erros++; return m; }
+      const t = tok[NOME_DS[nome] || nome]; const temas = tema.split('+');
+      const vs = temas.map((x) => (t && typeof t.value === 'object' ? t.value[x] : undefined));
+      if (vs.some((x) => !x)) { console.error(`${path.basename(arq)}: o sistema não tem --${nome} no tema ${tema}`); erros++; return m; }
+      if (new Set(vs).size > 1) return m; // difere entre os temas do trecho: gerada no trecho de cada tema
+      const v = vs[0];
       if (v !== valor.trim()) trocas++;
       return `--${nome}:${v};`;
     });
