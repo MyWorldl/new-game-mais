@@ -1,4 +1,4 @@
-// Tema claro padrão (ng-modular-169): good/warn/crit da camada base :root precisam de 4,5:1
+// Tema claro padrão (ng-modular-169; etapa 2 da migração: apoio e destaque secundário): good/warn/crit da camada base :root precisam de 4,5:1
 // para o texto do chip (cor sobre 16% da própria cor) sobre as superfícies claras.
 // Uso: node semantica-claro.js   (não precisa de servidor)
 const fs = require('fs'), path = require('path');
@@ -19,6 +19,11 @@ for (const n of ['good', 'warn', 'crit']) {
     const f = rgb(fh), c = rgb(cor), r = ratio(c, mix(c, f, 0.16));
     t(`${n} ${cor} sobre ${fn} >= 4,5:1`, r >= 4.5, r.toFixed(2));
   }
+}
+// etapa 2 da migração: as cores de apoio e o destaque secundário do claro são usados como texto/traço, então precisam de 4,5:1 sobre as superfícies claras
+for (const n of ['teal', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet']) {
+  const cor = v(n);
+  for (const [fn, fh] of Object.entries(fundos)) { const r = ratio(rgb(cor), rgb(fh)); t(`${n} ${cor} sobre ${fn} >= 4,5:1`, r >= 4.5, r.toFixed(2)); }
 }
 t('valores iguais aos dos temas pastel', v('good') === '#126a2f' && v('warn') === '#7d5000' && v('crit') === '#a8211a');
 console.log(`\n${ok} ok, ${bad} falhas`); process.exit(bad ? 1 : 0);

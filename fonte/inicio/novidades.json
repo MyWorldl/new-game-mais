@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-173",
+    "data": "2026-12-17",
+    "titulo": "Cores de apoio legíveis no tema claro",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "No tema claro padrão, o verde-água, o azul, o laranja, o amarelo, o magenta e o violeta usados em textos e gráficos ficaram mais escuros, com contraste de pelo menos 4,5:1."
+      },
+      {
+        "t": "melhoria",
+        "x": "Esses tons agora são os mesmos dos temas pastel azul, rosa e roxo no modo claro, vindos do design system."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os temas escuros (Lima, Violeta, Ouro) e os pastel não mudam."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-172",
     "data": "2026-12-17",
     "titulo": "Cores de estado e de apoio vindas do design system",
