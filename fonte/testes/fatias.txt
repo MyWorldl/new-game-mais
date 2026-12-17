@@ -95,6 +95,7 @@
 1 editar-rotina-busca
 3 hoje-semana-pr23
 2 mobile-economia-atalho
+2 semantica-claro
 2 hoje-ritmo-registros-medidas
 2 sequencia-unica
 3 topo-barra-prototipo

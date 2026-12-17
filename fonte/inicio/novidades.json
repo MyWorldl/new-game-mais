@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-169",
+    "data": "2026-12-16",
+    "titulo": "Cores de estado legíveis no tema claro",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "No tema claro padrão, os avisos verde, amarelo e vermelho (chips de meta batida, atenção e erro) agora têm contraste de leitura de pelo menos 4,5:1."
+      },
+      {
+        "t": "melhoria",
+        "x": "O verde, o âmbar e o vermelho do tema claro padrão passam a ser os mesmos dos temas pastel azul, rosa e roxo."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os temas escuros não mudam: Lima, Violeta e Ouro mantêm os tons de estado que já tinham."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-168",
     "data": "2026-12-16",
     "titulo": "Celular: toques maiores, modo economia e atalho da Dieta",
