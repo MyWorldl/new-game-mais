@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-172",
+    "data": "2026-12-17",
+    "titulo": "Cores de estado e de apoio vindas do design system",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Os verdes, âmbares e vermelhos de estado, as cores de gráfico e as cores de apoio dos nove temas passam a ser geradas a partir do design system do NG+."
+      },
+      {
+        "t": "melhoria",
+        "x": "Nada muda na aparência: os valores são os mesmos de antes e um teste automático confere isso tema por tema."
+      },
+      {
+        "t": "melhoria",
+        "x": "Com isso, as cores de superfície, destaque e estado dos temas atuais já vêm do sistema."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-171",
     "data": "2026-12-17",
     "titulo": "Cor de destaque vinda do design system",
