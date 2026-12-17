@@ -13,6 +13,7 @@ const ARQUIVOS = ['../app.html', '../visual/visual-v2.css'].map((f) => path.join
 const FAMILIAS = {
   superficie: ['bg', 'surface', 'surface-2', 'line', 'line-strong', 'rest', 'ink', 'ink-soft', 'muted'],
   destaque: ['accent', 'accent-ink', 'accent-soft', 'accent-fg'],
+  claro: ['bg', 'surface', 'surface-2', 'line', 'line-strong', 'rest', 'ink', 'ink-soft', 'muted', 'accent', 'accent-ink', 'accent-soft', 'good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet'],
   estados: ['good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet'],
 };
 // variáveis que o app só define em alguns temas (accent-fg existe só nos pastel): se estiverem no trecho, são geradas; se não, tudo bem
@@ -38,7 +39,7 @@ for (const arq of ARQUIVOS) {
       if (v !== valor.trim()) trocas++;
       return `--${nome}:${v};`;
     });
-    for (const n of nomes) if (!OPCIONAIS.has(n) && !new RegExp('--' + n + ':').test(novo)) { console.error(`${path.basename(arq)} (${tema}): falta --${n} no trecho`); erros++; }
+    for (const n of nomes) if (fam !== 'claro' && !OPCIONAIS.has(n) && !new RegExp('--' + n + ':').test(novo)) { console.error(`${path.basename(arq)} (${tema}): falta --${n} no trecho`); erros++; }
     return `/*ds:${fam}:${tema}*/${novo}/*ds:fim*/`;
   });
   if (depois !== antes) { if (checar) { console.error(`${path.basename(arq)} fora de sincronia com tokens.json (rode: node fonte/ds/gera-temas.mjs)`); erros++; } else fs.writeFileSync(arq, depois); }
