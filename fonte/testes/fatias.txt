@@ -96,6 +96,7 @@
 3 hoje-semana-pr23
 2 mobile-economia-atalho
 2 semantica-claro
+3 ds-tokens-app
 2 hoje-ritmo-registros-medidas
 2 sequencia-unica
 3 topo-barra-prototipo
