@@ -18,11 +18,10 @@ const TEMAS = {
   'roxo-claro': { 'data-tema': 'roxo', 'data-modo': 'claro' }, 'roxo-escuro': { 'data-tema': 'roxo', 'data-modo': 'escuro' },
 };
 // nome no sistema -> nome no app, quando diferem
-const NOME = { 'accent-2': 'teal', 'accent-2-soft': 'teal-soft', 'accent-fg': 'accent-fg' };
+const NOME = { 'accent-2': 'teal', 'accent-2-soft': 'teal-soft', 'accent-fg': 'accent-fg', 'dur-fast': 'dur-1', 'dur-base': 'dur-2', 'dur-slow': 'dur-3' };
 for (const c of ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'violet']) NOME['support-' + c] = 's-' + c;
 for (let i = 1; i <= 10; i++) NOME['tier-' + i] = 't' + i;
-// Divergências CONHECIDAS e decididas (o teste exige que continuem exatamente assim até a etapa que as resolve).
-const CONHECIDAS = { 'dur-fast': ['dur-1', '120ms', '120ms'], 'dur-base': ['dur-2', '220ms', '200ms'], 'dur-slow': ['dur-3', '420ms', '300ms'] }; // etapa 3
+// Etapa 3 concluída: os tempos de animação do app (dur-1/2/3) são os do sistema (120/220/420 ms); não há mais divergência conhecida de valores.
 // tokens do sistema sem variável equivalente no app hoje (ou que o app calcula de outro modo)
 const IGNORA = new Set(['ease-out', 'ease-spring', 'gutter']);
 // o sistema define accent-fg (accent como texto) nos temas escuros do jogo como alias de accent; o app ainda não define --accent-fg ali (etapa 1 ou 2 adiciona)
@@ -42,8 +41,8 @@ const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
   }, [attrs, nomes]);
 
   const cores = ds.color.tokens.filter((x) => typeof x.value === 'object');
-  const constantes = [...ds.color.tokens.filter((x) => typeof x.value === 'string'), ...ds.spacing.tokens, ...ds.radius.tokens, ...(ds.layout ? ds.layout.tokens : [])];
-  const nomesApp = [...new Set([...cores, ...constantes].map((x) => NOME[x.name] || x.name).concat(Object.values(CONHECIDAS).map((x) => x[0])))];
+  const constantes = [...ds.color.tokens.filter((x) => typeof x.value === 'string'), ...ds.spacing.tokens, ...ds.radius.tokens, ...ds.duration.tokens, ...(ds.layout ? ds.layout.tokens : [])];
+  const nomesApp = [...new Set([...cores, ...constantes].map((x) => NOME[x.name] || x.name))];
   t('tokens.json do sistema lido', cores.length >= 25 && constantes.length > 20, cores.length + ' cores por tema, ' + constantes.length + ' constantes');
 
   let comparados = 0;
@@ -63,18 +62,11 @@ const norm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
   // constantes (iguais em todos os temas): conferidas no tema lima
   const app0 = await ler(TEMAS.lima, nomesApp); const f2 = [];
   for (const x of constantes) {
-    if (IGNORA.has(x.name) || CONHECIDAS[x.name]) continue;
+    if (IGNORA.has(x.name)) continue;
     const av = app0[NOME[x.name] || x.name]; if (av === '' || av === undefined) { f2.push(x.name + ' (sem variável no app)'); continue; }
     if (norm(av) !== norm(x.value)) f2.push(`${x.name} ds=${x.value} app=${av}`);
   }
-  t('constantes (espaços, raios, camadas, patentes, ouro, chama) iguais', f2.length === 0, f2.slice(0, 8).join(' | '));
-  // divergências conhecidas ainda exatamente como decididas
-  const dur = ds.duration.tokens; const f3 = [];
-  for (const [nome, [vapp, vds, vappEsperado]] of Object.entries(CONHECIDAS)) {
-    const d = dur.find((x) => x.name === nome); if (!d || d.value !== vds) f3.push(nome + ' no sistema mudou: ' + (d && d.value));
-    if (norm(app0[vapp]) !== vappEsperado) f3.push(nome + ' no app não é mais ' + vappEsperado + ': ' + app0[vapp] + ' (se a etapa 3 foi feita, atualize CONHECIDAS)');
-  }
-  t('tempos de animação: divergência conhecida (etapa 3) inalterada', f3.length === 0, f3.join(' | '));
+  t('constantes (espaços, raios, camadas, tempos de animação, patentes, ouro, chama) iguais', f2.length === 0, f2.slice(0, 8).join(' | '));
   t('comparou valores suficientes', comparados > 200, comparados + ' pares cor x tema');
   await b.close(); console.log(`\n${ok} ok, ${bad} falhas`); process.exit(bad ? 1 : 0);
 })();

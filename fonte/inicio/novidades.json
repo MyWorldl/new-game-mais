@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-174",
+    "data": "2026-12-17",
+    "titulo": "Animações no ritmo do design system",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Os tempos das animações e transições do app passam a ser os do design system: 120 ms para toques, 220 ms para trocas de estado e 420 ms para folhas e molas."
+      },
+      {
+        "t": "melhoria",
+        "x": "Folhas, abas e botões com efeito de mola ficam um pouco mais suaves; com \"reduzir movimento\" ligado nada anima, como antes."
+      },
+      {
+        "t": "melhoria",
+        "x": "Um teste automático confere que os tempos do app são iguais aos do sistema."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-173",
     "data": "2026-12-17",
     "titulo": "Cores de apoio legíveis no tema claro",
