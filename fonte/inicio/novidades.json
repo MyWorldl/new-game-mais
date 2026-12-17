@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-171",
+    "data": "2026-12-17",
+    "titulo": "Cor de destaque vinda do design system",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "A cor de destaque dos nove temas (botões, abas e realces) e a versão dela usada em texto passam a ser geradas a partir do design system do NG+."
+      },
+      {
+        "t": "melhoria",
+        "x": "Nada muda na aparência: os valores são os mesmos de antes e um teste automático confere isso tema por tema."
+      },
+      {
+        "t": "melhoria",
+        "x": "A cor das patentes continua valendo por cima da cor de destaque, como sempre."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-170",
     "data": "2026-12-17",
     "titulo": "Cores de fundo e texto vindas do design system",
