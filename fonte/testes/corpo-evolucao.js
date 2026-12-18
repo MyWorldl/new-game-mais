@@ -31,9 +31,9 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'tiles de 96 px com respiro 12 e cantos 12', m.tile.length === 4 && m.tile.every(x => Math.round(x[0]) >= 96 && x[1] === '12px' && x[2] === '12px' && x[3] === '12px'), JSON.stringify(m.tile));
     t(L + 'minigráfico 58 × 28', Math.round(m.sp) === 58 && Math.round(m.spH) === 28, [m.sp, m.spH]);
     t(L + 'tile "Comparar %": 60 px, respiro 12, texto 12/400', Math.round(m.wide[0]) >= 60 && m.wide[1] === '12px' && m.wide[2][1] === '12px' && m.wide[2][2] === '400', JSON.stringify(m.wide));
-    t(L + 'seletor de período: respiro 3, cantos 12, borda 1, sem indicador deslizante', m.seg[0] === '3px' && m.seg[1] === '12px' && m.seg[2] === '1px' && m.seg[4] === 'none', JSON.stringify(m.seg));
+    t(L + 'seletor de período: respiro 3, cantos 12, borda 1, com indicador deslizante', m.seg[0] === '3px' && m.seg[1] === '12px' && m.seg[2] === '1px' && m.seg[4] === 'block', JSON.stringify(m.seg));
     t(L + 'botões do período: 44 px, cantos 9, 13/600', m.sbh.length === 4 && m.sbh.every(h => h === 44) && m.sbr === '9px' && m.sbf[1] === '13px' && m.sbf[2] === '600', JSON.stringify([m.sbh, m.sbr, m.sbf]));
-    t(L + 'período ativo: fundo verde, texto #06080a, sem sombra', m.act[0] === 'rgb(163, 230, 53)' && m.act[1] === 'rgb(6, 8, 10)' && m.act[2] === 'none', JSON.stringify(m.act));
+    t(L + 'período ativo: fundo transparente (o indicador deslizante fica atrás), texto #06080a, sem sombra', m.act[0] === 'rgba(0, 0, 0, 0)' && m.act[1] === 'rgb(6, 8, 10)' && m.act[2] === 'none', JSON.stringify(m.act));
     t(L + 'destaque: Big Shoulders 34/800 com unidade', /Big Shoulders/.test(m.big[0]) && m.big[1] === '34px' && m.big[2] === '800' && /kg$/.test(m.big[3]), JSON.stringify(m.big));
     t(L + 'selo: 28 px, pílula, 12/600, "▲/▼ X kg desde D mmm"', m.chip[0] === 28 && m.chip[1] === '999px' && m.chip[3] === '12px' && m.chip[4] === '600' && m.chip[5] === 'rgb(212, 223, 214)' && /^[▲▼] [\d,]+ kg desde \d+ [a-z]{3}$/.test(m.chip[6]), JSON.stringify(m.chip));
     t(L + 'linha "Menor … · maior … · N medições em N dias" em 12/400', m.hint[1] === '12px' && m.hint[2] === '400' && /^Menor [\d,]+ kg · maior [\d,]+ kg · \d+ medições em \d+ dias?$/.test(m.hint[3]), JSON.stringify(m.hint));

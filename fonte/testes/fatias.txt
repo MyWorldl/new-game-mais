@@ -167,6 +167,7 @@
 4 hoje-v3
 4 login-turnstile
 4 modal-tema
+3 seletores-deslizam
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso
