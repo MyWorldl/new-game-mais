@@ -6401,7 +6401,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 @media (hover:hover) and (min-width:900px){ .top-search{ display:inline-flex; margin-inline-start:auto; } }
 
 .hoje-aneis{ display:flex; align-items:center; gap:16px; padding:14px 16px; }
-.ha-svgw{ position:relative; flex:none; inline-size:96px; block-size:96px; }
+.ha-svgw{ position:relative; flex:none; inline-size:112px; block-size:112px; }
 .ha-svgw svg{ inline-size:100%; block-size:100%; display:block; }
 .ha-svgw circle{ fill:none; stroke-width:8; }
 .ha-trilha{ stroke:var(--line-strong); opacity:.55; }
@@ -6409,7 +6409,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .ha-mes{ stroke:var(--s-blue,#5a9bec); stroke-linecap:round; transition:stroke-dashoffset var(--dur-slow,520ms) var(--ease-out,ease); }
 .ha-centro{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; pointer-events:none; }
 .ha-centro b{ font:700 1.25rem 'IBM Plex Mono',monospace; color:var(--ink); }
-.ha-centro small{ font:600 .5625rem 'Work Sans',system-ui,sans-serif; letter-spacing:.08em; color:var(--ink-soft); }
+.ha-centro small{ font:600 .75rem 'Work Sans',system-ui,sans-serif; letter-spacing:0; color:var(--ink-soft); }
 .ha-leg{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; min-inline-size:0; font-size:var(--fs-sm); color:var(--ink-soft); }
 .ha-leg li{ display:flex; align-items:center; gap:8px; }
 .ha-leg b{ color:var(--ink); }

@@ -26,13 +26,14 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
       return { existe: !!box, logoApos: hero.nextElementSibling === box, mes: g('ha-t-mes').textContent, sem: g('ha-t-sem').textContent, num: g('ha-num').textContent,
         corSem: css(g('ha-sem')).stroke, corMes: css(g('ha-mes')).stroke, rSem: g('ha-sem').getAttribute('r'), rMes: g('ha-mes').getAttribute('r'),
         offMes: Number(g('ha-mes').getAttribute('stroke-dashoffset')), dash: Number(g('ha-mes').getAttribute('stroke-dasharray')), label: box.getAttribute('aria-label'),
-        abaixo: rb.top >= hb.bottom - 1, larg: Math.round(rb.width), ov: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, ref: getComputedStyle(document.documentElement).getPropertyValue('--good') };
+        abaixo: rb.top >= hb.bottom - 1, pq: parseFloat(css(box.querySelector('.ha-centro small')).fontSize), qw: Math.round(box.querySelector('.ha-centro small').getBoundingClientRect().width), nw: Math.round(g('ha-num').getBoundingClientRect().width), larg: Math.round(rb.width), ov: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, ref: getComputedStyle(document.documentElement).getPropertyValue('--good') };
     });
     t('[' + w + '] o anel duplo existe, logo depois da Quest e abaixo dela', r.existe && r.logoApos && r.abaixo, JSON.stringify(r).slice(0, 200));
     t('[' + w + '] mês conta só os treinos concluídos do mês (3 de novembro; o de 30/10 fica de fora)', /\b3\b/.test(r.mes.split(' de ')[0]) && /concluído/.test(r.mes), r.mes);
     t('[' + w + '] anel de fora (r 40) = semana, anel de dentro (r 28) = mês, cores diferentes', r.rSem === '40' && r.rMes === '28' && r.corSem !== r.corMes, r.corSem + ' | ' + r.corMes);
     t('[' + w + '] o anel do mês tem preenchimento parcial coerente (0 < preenchido < total)', r.offMes > 0 && r.offMes < r.dash, r.offMes + '/' + r.dash);
     t('[' + w + '] texto de acessibilidade descreve semana e mês', /Semana:/.test(r.label) && /Mês:/.test(r.label), r.label);
+    t('[' + w + '] o texto do centro tem ≥ 12 px e cabe dentro do anel de dentro (≤ 54 px)', r.pq >= 12 && r.qw <= 54 && r.nw <= 54, JSON.stringify([r.pq, r.qw, r.nw]));
     t('[' + w + '] sem rolagem horizontal e sem erros de página', !r.ov && p.errs.length === 0, p.errs.join('|'));
     await c.close();
   }
