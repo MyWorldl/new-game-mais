@@ -11569,8 +11569,8 @@ function trFocoHtml(day, iso, c, fi){
   const seg = faixaDeReps(ex.reps).unid === "s", lado = ladoDe(ex.nome), atual = rows.findIndex(r=> !r.feito), fim = e.status === "pulado" || e.status === "parcial";
   let corpo;
   if(fim){
-    corpo = '<div class="tr-focard skip"><span class="tr-fres"><span class="tr-fnome">'+escapeHtml(ex.nome)+'</span><span class="tr-fsub">'+(e.status === "parcial" ? 'Encerrado aqui · '+e.n+' série'+(e.n === 1 ? '' : 's')+' registrada'+(e.n === 1 ? '' : 's')+'. Ele continua na sua rotina.' : 'Pulado por hoje. Ele continua na sua rotina.')+'</span></span>'+
-      '<button type="button" class="btn tr-fbtn" data-trskip>Desfazer: voltar ao exercício</button>'+trMotivosHtml(fi, c, e)+'</div>';
+    corpo = '<div class="tr-focard skip"><span class="tr-fres"><span class="tr-fch skip">'+trIc("seta", 18, 2.6)+'</span><span class="tr-fres-t"><span class="tr-fnome">'+escapeHtml(ex.nome)+'</span><span class="tr-fsub">'+(e.status === "parcial" ? 'Encerrado aqui · '+e.n+' série'+(e.n === 1 ? '' : 's')+' registrada'+(e.n === 1 ? '' : 's')+' · continua na rotina' : 'Pulado hoje · continua na rotina')+'</span></span></span>'+
+      '<button type="button" class="link tr-fdesf" data-trskip aria-label="Desfazer: voltar ao exercício">Desfazer</button>'+trMotivosHtml(fi, c, e)+'</div>';
   } else if(atual < 0){
     const prox = proximoExPendente(iso, fi), v = (c && c.rpe && c.rpe[fi] != null) ? Number(c.rpe[fi]) : null, aberto = !!trRq[fi];
     corpo = '<div class="tr-focard ok"><span class="tr-fres"><span class="tr-fch">'+trIc("ok", 20, 3.2)+'</span><span class="tr-fres-t"><span class="tr-fnome">'+escapeHtml(ex.nome)+'</span><span class="tr-fsub">Exercício concluído · '+e.n+' de '+e.prev+' séries</span></span></span>'+
