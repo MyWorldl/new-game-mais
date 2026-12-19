@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-175",
+    "data": "2026-12-17",
+    "titulo": "Seletores deslizam em todo o app",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Os seletores de período, ordem, modo de registro e conquistas agora têm o indicador colorido que desliza até a opção escolhida, igual ao do design system."
+      },
+      {
+        "t": "correcao",
+        "x": "Em seis seletores o indicador ficava escondido e a opção ativa era pintada de uma vez; agora a troca é animada, e com \"reduzir movimento\" ou modo economia ela é imediata."
+      },
+      {
+        "t": "melhoria",
+        "x": "Um teste automático mede, quadro a quadro, se o indicador anda e para exatamente sobre a opção escolhida."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-174",
     "data": "2026-12-17",
     "titulo": "Animações no ritmo do design system",

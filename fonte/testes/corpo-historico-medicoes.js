@@ -31,7 +31,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
         tbodyRows: all('#tabela-medicoes tbody tr').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
     t(L + 'controles Medições/Fotos, período e ordem: respiro 3, cantos 12, borda 1, botões de 44 px com cantos 9 e 13/600', m.segs.every(s => s[0] === '3px' && s[1] === '12px' && s[2] === '1px' && s[3].every(h => h === 44) && s[4] === '9px' && s[5] === '13px' && s[6] === '600'), JSON.stringify(m.segs));
-    t(L + 'botão ativo: fundo verde e texto #06080a', m.ativo[0] === 'rgb(163, 230, 53)' && m.ativo[1] === 'rgb(6, 8, 10)', JSON.stringify(m.ativo));
+    t(L + 'botão ativo: fundo transparente (indicador verde atrás) e texto #06080a', m.ativo[0] === 'rgba(0, 0, 0, 0)' && m.ativo[1] === 'rgb(6, 8, 10)', JSON.stringify(m.ativo));
     t(L + 'resumo: 3 cartões (Peso, Cintura, Quadril) na mesma linha', m.nt === 3 && m.tileTxt.join() === 'Peso,Cintura,Quadril' && m.cols === 3, JSON.stringify([m.tileTxt, m.cols]));
     t(L + 'cartão do resumo: respiro 12, cantos 12, rótulo 12/600, valor Barlow 22/600, variação 12/400', m.tile[0] === '12px' && m.tile[1] === '12px' && m.tile[2] === '1px' && m.tile[3][1] === '12px' && m.tile[3][2] === '600' && /Barlow/.test(m.tile[4][0]) && m.tile[4][1] === '22px' && m.tile[4][2] === '600' && m.tile[5][1] === '12px' && m.tile[5][2] === '400', JSON.stringify(m.tile));
     t(L + 'contagem 12/600 e botão Exportar CSV de 44 px (cantos 12, 13/500)', m.count[1] === '12px' && m.count[2] === '600' && /medições$/.test(m.count[3]) && m.csv[0] === 44 && m.csv[1] === '12px' && m.csv[2] === '13px' && m.csv[3] === '500' && m.csv[4] === 'Exportar CSV', JSON.stringify([m.count, m.csv]));
