@@ -4024,6 +4024,14 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(todas);
     setTimeout(todas, 600);
   })();
+  window.ngTopoDia = function(cur, total, done) {
+    const el = document.getElementById("tb-dia");
+    if (!el) return;
+    const frac = total > 0 ? Math.max(0, Math.min(1, cur / total)) : done ? 1 : 0, pct = Math.round(frac * 100);
+    el.setAttribute("aria-valuenow", String(pct));
+    el.style.setProperty("--p", pct + "%");
+    el.classList.toggle("on", pct > 0);
+  };
   (function setupAcoesRapidas() {
     const fab = document.getElementById("nav-fab"), menu = document.getElementById("nav-acoes");
     if (!fab || !menu) return;
@@ -8501,6 +8509,7 @@
     if (lab) lab.textContent = total > 0 ? cur + "/" + total : "—";
     if (hero) hero.classList.toggle("is-done", !!done);
     hojeAtualizaAnelSemana(cur, total);
+    if (window.ngTopoDia) window.ngTopoDia(cur, total, done);
   }
   const ICON_HOJE_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg>';
   const ICON_HOJE_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';

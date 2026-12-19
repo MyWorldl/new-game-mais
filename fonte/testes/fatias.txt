@@ -172,6 +172,7 @@
 3 quest-anel-pequeno
 3 treino-foco-compacto
 3 lista-medalhas-sistema
+3 topo-dia-progresso
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso

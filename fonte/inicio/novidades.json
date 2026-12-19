@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-181",
+    "data": "2026-12-19",
+    "titulo": "Topo mais limpo, com o progresso do dia",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Uma linha fina na base do topo mostra quanto do treino de hoje já foi feito."
+      },
+      {
+        "t": "melhoria",
+        "x": "Saiu o campo largo \"Comandos Ctrl K\" das telas grandes; a busca ficou no ícone redondo, igual ao celular."
+      },
+      {
+        "t": "melhoria",
+        "x": "O atalho Ctrl K continua abrindo a paleta de comandos."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-180",
     "data": "2026-12-19",
     "titulo": "Lista de séries com as cores do sistema",

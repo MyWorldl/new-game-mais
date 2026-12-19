@@ -155,3 +155,10 @@ function navAplicar(modo){
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(todas);
   setTimeout(todas, 600);
 })();
+
+/* ng-modular-181: linha de 2 px no fim do topo com o progresso do treino de hoje (chamada por setTodayRing) */
+window.ngTopoDia = function(cur, total, done){
+  const el = document.getElementById("tb-dia"); if(!el) return;
+  const frac = total > 0 ? Math.max(0, Math.min(1, cur/total)) : (done ? 1 : 0), pct = Math.round(frac*100);
+  el.setAttribute("aria-valuenow", String(pct)); el.style.setProperty("--p", pct+"%"); el.classList.toggle("on", pct > 0);
+};
