@@ -35,7 +35,7 @@ const le = () => {
     await p.evaluate(monta); const r = await p.evaluate(le);
     t(L + 'tokens: entra 280 ms, sai 160 ms', r.vars[0] === '280ms' && r.vars[1] === '160ms', r.vars.join(' | '));
     t(L + 'menu "+": sai em 160 ms com ease-in', s(r.navFecha.d).every(x => x === 0.16) && /cubic-bezier\(0\.4, 0, 1, 1\)/.test(r.navFecha.f), JSON.stringify(r.navFecha));
-    t(L + 'menu "+": entra em 220/280 ms, o painel com a mola', JSON.stringify(s(r.navAbre.d)) === JSON.stringify([0.22, 0.28]) && /linear\(/.test(r.navAbre.f), JSON.stringify(r.navAbre).slice(0, 160));
+    t(L + 'menu "+": entra em 280/280 ms (dur-2 do sistema), o painel com a mola', JSON.stringify(s(r.navAbre.d)) === JSON.stringify([0.28, 0.28]) && /linear\(/.test(r.navAbre.f), JSON.stringify(r.navAbre).slice(0, 160));
     t(L + 'sheet: sai em 160 ms e entra em 280 ms (painel e fundo)', s(r.sheetFecha.p)[0] === 0.16 && s(r.sheetFecha.s)[0] === 0.16 && s(r.sheetAbre.p)[0] === 0.28 && s(r.sheetAbre.s)[0] === 0.28, JSON.stringify([r.sheetFecha, r.sheetAbre.p, r.sheetAbre.s]));
     t(L + 'pop-up de seleção: sai em 160 ms e entra em 280 ms', s(r.popFecha)[0] === 0.16 && s(r.popAbre)[0] === 0.28, r.popFecha + ' | ' + r.popAbre);
     t(L + 'modal: a entrada do cartão leva 280 ms (era 380)', s(r.modal)[0] === 0.28, r.modal);

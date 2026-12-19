@@ -86,7 +86,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
     for (const k of ['lima', 'violeta', 'ouro', 'roxo', 'azul']) {
       await p.evaluate(k => {
         const el = document.documentElement; const pastel = k === 'roxo' || k === 'azul';
-        if (pastel) { el.dataset.game = 'off'; el.dataset.tema = k; el.removeAttribute('data-paleta'); }
+        if (pastel) { el.dataset.game = 'off'; el.dataset.tema = k; el.dataset.modo = 'escuro'; el.removeAttribute('data-paleta'); }
         else { el.dataset.game = 'on'; el.removeAttribute('data-tema'); if (k === 'lima') el.removeAttribute('data-paleta'); else el.setAttribute('data-paleta', k); }
       }, k); await p.waitForTimeout(1400);
       if (!(await p.evaluate(() => typeof axe !== 'undefined'))) await p.evaluate(axeSrc);
