@@ -162,3 +162,15 @@ window.ngTopoDia = function(cur, total, done){
   const frac = total > 0 ? Math.max(0, Math.min(1, cur/total)) : (done ? 1 : 0), pct = Math.round(frac*100);
   el.setAttribute("aria-valuenow", String(pct)); el.style.setProperty("--p", pct+"%"); el.classList.toggle("on", pct > 0);
 };
+
+/* ng-modular-183 · ng-anim: ao abrir uma tela, a classe ng-anim fica nela por ~0,9 s e os cartões entram em cascata (só deslocamento, sem mexer na opacidade) */
+(function(){
+  const vistos = new WeakMap();
+  function liga(v){
+    if(!v || v.hidden) return;
+    v.classList.add("ng-anim"); clearTimeout(vistos.get(v));
+    vistos.set(v, setTimeout(()=> v.classList.remove("ng-anim"), 900));
+  }
+  const obs = new MutationObserver(ms=>{ for(const m of ms){ if(m.target.classList && m.target.classList.contains("view") && !m.target.hidden) liga(m.target); } });
+  document.querySelectorAll(".view").forEach(v=> obs.observe(v, {attributes:true, attributeFilter:["hidden"]}));
+})();

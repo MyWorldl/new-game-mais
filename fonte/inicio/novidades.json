@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-183",
+    "data": "2026-12-19",
+    "titulo": "Telas que entram com suavidade",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Ao abrir uma tela, os cartões entram em cascata, um depois do outro, com um leve deslizar para cima."
+      },
+      {
+        "t": "melhoria",
+        "x": "O texto nunca fica transparente durante a entrada, então a leitura não muda."
+      },
+      {
+        "t": "melhoria",
+        "x": "Com \"reduzir movimento\" ou Modo economia ligados, as telas aparecem prontas, sem animação."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-182",
     "data": "2026-12-19",
     "titulo": "Anel duplo de metas na tela Hoje",
