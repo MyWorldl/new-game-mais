@@ -4032,3 +4032,18 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 :root[data-economia="1"] .btn.primary::after{ display:none; }
 :root[data-economia="1"] .btn.primary:active:not(:disabled){ transform:none; filter:none; }
 @media (hover:hover){ :root[data-economia="1"] .btn.primary:hover:not(:disabled){ transform:none; filter:none; } }
+
+/* ng-modular-179 · Foco do treino (design system etapa 4, 4/8): linhas compactas para concluído/pulado,
+   pílula atual maior, sombra mais calma e "Série feita" fixa acima da barra de navegação. */
+.tr-pills button{ min-block-size:48px; }
+.tr-pills button[aria-pressed="true"]{ border-width:2px; font-size:1.25rem; box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
+.tr-focard{ box-shadow:0 8px 22px -16px color-mix(in srgb,var(--accent) 55%,transparent); }
+.tr-focard.ok, .tr-focard.skip{ padding:12px 14px; gap:10px; }
+.tr-focard.skip{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:10px; }
+.tr-focard.skip > .tr-fres{ min-inline-size:0; }
+.tr-fch.skip{ background:color-mix(in srgb,var(--warn) 22%,var(--surface)); color:var(--warn); }
+.tr-fch.skip svg{ transform:rotate(-90deg); }
+.tr-fdesf{ min-block-size:44px; padding:0 4px; font-size:.875rem; font-weight:600; text-decoration:underline; text-underline-offset:3px; text-align:end; line-height:1.2; }
+.tr-focard.skip > .tr-motivos, .tr-focard.skip > :not(.tr-fres):not(.tr-fdesf){ grid-column:1/-1; }
+.tr-focard .tr-feita{ position:sticky; inset-block-end:calc(var(--bn-h,0px) + 12px); z-index:4; box-shadow:0 10px 28px -10px color-mix(in srgb,var(--accent) 70%,transparent), 0 0 0 6px var(--surface); }
+:root[data-economia="1"] .tr-focard .tr-feita{ box-shadow:0 0 0 6px var(--surface); }
