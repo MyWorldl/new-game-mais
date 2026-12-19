@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-180",
+    "data": "2026-12-19",
+    "titulo": "Lista de séries com as cores do sistema",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "As medalhas de ouro, prata e bronze das séries usam as cores do design system, iguais em todos os temas."
+      },
+      {
+        "t": "melhoria",
+        "x": "As séries aparecem em chips de duas linhas: número e repetições em cima, carga embaixo."
+      },
+      {
+        "t": "melhoria",
+        "x": "O campo de carga ficou maior e o ponto de interrogação do esforço (RPE) tem área de toque de 44 px."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-179",
     "data": "2026-12-18",
     "titulo": "Treino em foco mais leve",
