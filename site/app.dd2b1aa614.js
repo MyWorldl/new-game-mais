@@ -4278,8 +4278,15 @@
     ring("ha-sem", 40, alvo ? feitos / alvo : 0);
     ring("ha-mes", 28, alvoMes ? mes / alvoMes : 0);
     document.getElementById("ha-num").textContent = alvo ? feitos + "/" + alvo : "—";
-    document.getElementById("ha-t-sem").innerHTML = alvo ? "<b>Semana</b> · " + feitos + " de " + alvo + " treinos da meta" : "<b>Semana</b> · sem meta definida";
-    document.getElementById("ha-t-mes").innerHTML = "<b>Mês</b> · " + mes + (alvoMes ? " de " + alvoMes : "") + " treino" + (mes === 1 ? "" : "s") + " concluído" + (mes === 1 ? "" : "s");
+    const lin = (id, rot, txt) => {
+      const e = document.getElementById(id);
+      e.textContent = "";
+      const b = document.createElement("b");
+      b.textContent = rot;
+      e.append(b, " · " + txt);
+    };
+    lin("ha-t-sem", "Semana", alvo ? feitos + " de " + alvo + " treinos da meta" : "sem meta definida");
+    lin("ha-t-mes", "Mês", mes + (alvoMes ? " de " + alvoMes : "") + " treino" + (mes === 1 ? "" : "s") + " concluído" + (mes === 1 ? "" : "s"));
     box.setAttribute("aria-label", "Metas de treino. Semana: " + (alvo ? feitos + " de " + alvo + " treinos da meta" : "sem meta") + ". Mês: " + mes + (alvoMes ? " de " + alvoMes : "") + " treinos concluídos.");
     box.classList.toggle("meta-ok", !!alvo && feitos >= alvo);
   }
