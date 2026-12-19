@@ -6392,3 +6392,10 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .qc .sl-in{ min-block-size:56px; font-size:1.75rem; }
 .sl-rpe-q .info-tip{ min-inline-size:44px; min-block-size:44px; margin-block:-10px; }
 @media (max-width:420px){ .qc .sl-in{ font-size:1.5rem; } }
+
+.cmdk-chip, .brand .cmdk-chip{ display:none !important; }
+.topbar > .tb-dia{ position:absolute; inset-inline:0; inset-block-end:0; block-size:2px; background:color-mix(in srgb, var(--line-strong) 60%, transparent); pointer-events:none; overflow:hidden; }
+.topbar > .tb-dia > i{ display:block; block-size:100%; inline-size:var(--p,0%); background:var(--accent); transition:inline-size var(--dur-slow,520ms) var(--ease-out,ease); }
+:root[data-economia="1"] .topbar > .tb-dia > i, .topbar > .tb-dia:not(.on) > i{ transition:none; }
+@media (prefers-reduced-motion:reduce){ .topbar > .tb-dia > i{ transition:none; } }
+@media (hover:hover) and (min-width:900px){ .top-search{ display:inline-flex; margin-inline-start:auto; } }

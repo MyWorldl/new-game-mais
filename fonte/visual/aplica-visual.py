@@ -81,7 +81,7 @@ rep('<circle class="today-ring-fill" id="today-ring" cx="40" cy="40" r="34"/>',
     '<circle class="today-ring-fill" id="today-ring" cx="40" cy="40" r="34"/>\n          <circle class="today-ring-track today-ring-track2" cx="40" cy="40" r="25"/>\n          <circle class="today-ring-fill today-ring-fill2" id="today-ring-semana" cx="40" cy="40" r="25"/>')
 rep('<div class="today-ring">','<div class="today-ring" id="today-ring-box" role="img" aria-label="">')
 rep('  if(hero) hero.classList.toggle("is-done", !!done);\n}',
-    '  if(hero) hero.classList.toggle("is-done", !!done);\n  hojeAtualizaAnelSemana(cur, total);\n}')
+    '  if(hero) hero.classList.toggle("is-done", !!done);\n  hojeAtualizaAnelSemana(cur, total);\n  if(window.ngTopoDia) window.ngTopoDia(cur, total, done);\n}')
 # ordem da tela Hoje: Quest de hoje > aviso de treino perdido > patente > Missões (Hoje | Esta semana | Este mês); o carrossel de métricas e o resto vêm depois
 rep('<section class="card cc-fixo cc-semana-card" id="cc-semana" aria-labelledby="semana-t">',
     '<section class="hoje-metricas" id="hoje-metricas" aria-labelledby="hm-t">\n      <h2 class="sr-only" id="hm-t">Resumo de hoje</h2>\n      <div class="hm-trilho" id="hm-trilho" role="group" aria-label="Métricas de hoje"></div>\n    </section>\n\n    <section class="card cc-fixo cc-semana-card" id="cc-semana" aria-labelledby="semana-t">')
