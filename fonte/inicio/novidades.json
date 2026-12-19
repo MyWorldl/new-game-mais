@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-178",
+    "data": "2026-12-18",
+    "titulo": "Quest da tela Hoje mais compacta",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O anel de progresso da Quest ficou menor e fica ao lado do título, deixando o botão de treinar mais perto do topo."
+      },
+      {
+        "t": "melhoria",
+        "x": "Os pontinhos de dias saíram da Quest e os links ganharam sublinhado e área de toque maior."
+      },
+      {
+        "t": "melhoria",
+        "x": "O título da Quest se ajusta ao tamanho do texto sem quebrar o layout em telas pequenas."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-177",
     "data": "2026-12-18",
     "titulo": "Botão principal com brilho e resposta ao toque",
