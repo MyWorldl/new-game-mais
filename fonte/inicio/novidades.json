@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-179",
+    "data": "2026-12-18",
+    "titulo": "Treino em foco mais leve",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O botão Série feita fica fixo logo acima da barra de navegação, sempre ao alcance do polegar."
+      },
+      {
+        "t": "melhoria",
+        "x": "Exercício pulado vira uma linha compacta com ícone e um Desfazer em texto, sem ocupar a tela inteira."
+      },
+      {
+        "t": "melhoria",
+        "x": "A pílula do exercício atual ficou maior e a sombra do cartão mais calma."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-178",
     "data": "2026-12-18",
     "titulo": "Quest da tela Hoje mais compacta",

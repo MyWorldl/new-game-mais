@@ -73,6 +73,7 @@ roda cardapio-grao-motor node cardapio-grao.mjs
 roda seletores-deslizam node seletores-deslizam.js http://localhost:8791
 roda botao-principal-efeito node botao-principal-efeito.js http://localhost:8791
 roda quest-anel-pequeno node quest-anel-pequeno.js http://localhost:8791
+roda treino-foco-compacto node treino-foco-compacto.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791
