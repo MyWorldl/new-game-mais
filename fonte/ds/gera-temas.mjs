@@ -13,15 +13,15 @@ const ARQUIVOS = ['../app.html', '../visual/visual-v2.css'].map((f) => path.join
 const FAMILIAS = {
   superficie: ['bg', 'surface', 'surface-2', 'line', 'line-strong', 'rest', 'ink', 'ink-soft', 'muted'],
   destaque: ['accent', 'accent-ink', 'accent-soft', 'accent-fg'],
-  claro: ['bg', 'surface', 'surface-2', 'line', 'line-strong', 'rest', 'ink', 'ink-soft', 'muted', 'accent', 'accent-ink', 'accent-soft', 'good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet'],
-  estados: ['good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet'],
+  claro: ['bg', 'surface', 'surface-2', 'line', 'line-strong', 'rest', 'ink', 'ink-soft', 'muted', 'accent', 'accent-ink', 'accent-soft', 'good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet', 'accent-2-ink', 's-green', 'medal-1', 'medal-2', 'medal-3'],
+  estados: ['good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet', 'accent-2-ink', 's-green', 'medal-1', 'medal-2', 'medal-3'],
 };
 // variáveis que o app só define em alguns temas (accent-fg existe só nos pastel): se estiverem no trecho, são geradas; se não, tudo bem
-const OPCIONAIS = new Set(['accent-fg', 'good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet']);
+const OPCIONAIS = new Set(['accent-fg', 'good', 'warn', 'crit', 'viz-1', 'viz-2', 'viz-3', 'teal', 'teal-soft', 's-blue', 's-orange', 's-aqua', 's-yellow', 's-magenta', 's-violet', 'accent-2-ink', 's-green', 'medal-1', 'medal-2', 'medal-3']);
 // um trecho pode valer para vários temas ("lima+violeta+ouro"): só se gera a variável cujo valor for o mesmo em todos eles; as que diferem são sobrescritas por tema em outro trecho
 const NOME_DS = {}; // nome no app -> nome no sistema
 for (const [dsNome, app] of Object.entries({ 'accent-2': 'teal', 'accent-2-soft': 'teal-soft' })) NOME_DS[app] = dsNome;
-for (const c of ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'violet']) NOME_DS['s-' + c] = 'support-' + c;
+for (const c of ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'violet', 'green']) NOME_DS['s-' + c] = 'support-' + c;
 const tok = Object.fromEntries(ds.color.tokens.map((t) => [t.name, t]));
 let erros = 0, trocas = 0;
 const re = /\/\*ds:([a-z0-9-]+):([a-z0-9-]+)\*\/([\s\S]*?)\/\*ds:fim\*\//g;

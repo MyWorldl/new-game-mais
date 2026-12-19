@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-176",
+    "data": "2026-12-18",
+    "titulo": "Ritmo e cores novos do design system",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "As animações ficaram um pouco mais suaves: 150, 280 e 520 ms no lugar de 120, 220 e 420 ms, em todo o app que usa o ritmo padrão."
+      },
+      {
+        "t": "melhoria",
+        "x": "O tema claro ganhou um destaque mais escuro (#0b647d), com mais contraste para textos e selos."
+      },
+      {
+        "t": "novo",
+        "x": "O app agora tem as cores de medalha (ouro, prata e bronze), o verde de apoio e o texto sobre o segundo destaque, prontos para as próximas telas."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-175",
     "data": "2026-12-17",
     "titulo": "Seletores deslizam em todo o app",

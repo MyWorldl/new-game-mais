@@ -19,9 +19,9 @@ const TEMAS = {
 };
 // nome no sistema -> nome no app, quando diferem
 const NOME = { 'accent-2': 'teal', 'accent-2-soft': 'teal-soft', 'accent-fg': 'accent-fg', 'dur-fast': 'dur-1', 'dur-base': 'dur-2', 'dur-slow': 'dur-3' };
-for (const c of ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'violet']) NOME['support-' + c] = 's-' + c;
+for (const c of ['blue', 'orange', 'aqua', 'yellow', 'magenta', 'violet', 'green']) NOME['support-' + c] = 's-' + c;
 for (let i = 1; i <= 10; i++) NOME['tier-' + i] = 't' + i;
-// Etapa 3 concluída: os tempos de animação do app (dur-1/2/3) são os do sistema (120/220/420 ms); não há mais divergência conhecida de valores.
+// Etapa 3 concluída: os tempos de animação do app (dur-1/2/3) são os do sistema (150/280/520 ms desde a v176); não há mais divergência conhecida de valores.
 // tokens do sistema sem variável equivalente no app hoje (ou que o app calcula de outro modo)
 const IGNORA = new Set(['ease-out', 'ease-spring', 'gutter']);
 // o sistema define accent-fg (accent como texto) nos temas escuros do jogo como alias de accent; o app ainda não define --accent-fg ali (etapa 1 ou 2 adiciona)

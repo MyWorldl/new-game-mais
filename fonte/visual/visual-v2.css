@@ -806,7 +806,7 @@ svg.chart path{ stroke-linejoin:round; stroke-linecap:round; }
    Lima = padrão (bloco 1 acima). Violeta e Ouro só redefinem variáveis; nenhuma regra de estrutura muda.
    Séries de gráfico validadas no escuro (banda de luminosidade, separação para daltonismo, contraste ≥ 3:1).
    ============================================================ */
-:root{ --dur-fast:120ms; --dur-base:220ms; --dur-slow:420ms; --ease-out:cubic-bezier(.22,1,.36,1); }
+:root{ --dur-fast:150ms; --dur-base:280ms; --dur-slow:520ms; --ease-out:cubic-bezier(.22,1,.36,1); }
 @media (prefers-reduced-motion:reduce){ :root{ --dur-fast:.01ms; --dur-base:.01ms; --dur-slow:.01ms; } }
 :root[data-game="on"][data-paleta="violeta"]{
   /*ds:superficie:violeta*/--bg:#0b0813; --surface:#14101f; --surface-2:#1d1730; --ink:#f1ecfb; --ink-soft:#c4b8e0; --muted:#a396c8;
