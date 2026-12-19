@@ -8491,21 +8491,6 @@
       }
     });
   }
-  function renderTodayDots(day, checkin) {
-    const dotsEl = document.getElementById("today-dots");
-    if (!dotsEl) return;
-    if (!day || !day.exercicios || !day.exercicios.length) {
-      dotsEl.innerHTML = "";
-      return;
-    }
-    dotsEl.innerHTML = day.exercicios.map((ex, i) => {
-      const e = estadoEx(checkin, i, ex);
-      const done = e.feito;
-      const nomeHoje = checkin && checkin.trocas && checkin.trocas[i] || ex.nome;
-      const rot = e.status === "ok" ? " — concluído" : e.status === "parcial" ? " — encerrado antes do fim" : e.status === "pulado" ? " — pulado" : " — pendente";
-      return '<span class="' + (done ? "on" : "") + (e.status === "parcial" ? " part" : "") + (e.status === "pulado" ? " skip" : "") + '" title="' + escapeHtml(nomeHoje) + rot + '"></span>';
-    }).join("");
-  }
   function setTodayRing(cur, total, done) {
     const ring = document.getElementById("today-ring"), lab = document.getElementById("today-ring-label"), hero = document.getElementById("today-hero");
     if (!ring) return;
@@ -8559,7 +8544,7 @@
   }
   function hojeFonteTitulo(nome) {
     const n = String(nome || "").length;
-    return n > 34 ? "1.5rem" : n > 22 ? "1.875rem" : "2.5rem";
+    return n > 34 ? "1.25rem" : n > 22 ? "1.5rem" : "2rem";
   }
   function renderTodayCard() {
     try {
@@ -8579,7 +8564,6 @@
       }
       hint.textContent = DAY_FULL[dayKeyFromISO(iso)] + " — recupere: sono, proteína e uma caminhada leve contam.";
       aplicaAcaoHoje(state.perfil ? "descanso" : "cadastro", 0, 0, false);
-      renderTodayDots(null, null);
       setTodayRing(0, 0, false);
       try {
         renderDiaConcluido(false, null, null);
@@ -8596,7 +8580,6 @@
     }
     const nEx = day.exercicios.length, nSer = day.exercicios.reduce((a, ex) => a + (Number(ex.series) || 0), 0);
     hint.textContent = DAY_FULL[dayKeyFromISO(iso)] + " · " + nEx + " exercício" + (nEx === 1 ? "" : "s") + (nSer ? ", " + nSer + " série" + (nSer === 1 ? "" : "s") : "") + (key !== dayKeyFromISO(iso) ? " · treino de " + DAY_FULL[key] + " (remanejado)" : "") + (checkin && checkin.leve ? " · dia leve: sequência mantida" : checkin && checkin.rapido ? " · sessão rápida" : "");
-    renderTodayDots(day, checkin);
     const rd = resumoDia(checkin, day);
     let nDone = rd.resolvidos, algum = rd.algumRegistro;
     if (done) nDone = day.exercicios.length;

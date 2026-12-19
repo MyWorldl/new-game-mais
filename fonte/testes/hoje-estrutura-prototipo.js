@@ -27,15 +27,15 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
     t(L + 'ordem no DOM: Quest, humor, avisos, patente, Missões, cartões de meta, Sua semana, ritmo, registros; extras do app no fim (sem números, gráfico, ranking nem "Ver mais": isso mora em Corpo e Treino)', ordem.every((v, i) => v >= 0 && (i === 0 || v > ordem[i - 1])), JSON.stringify(ordem));
     // ---- cartão Quest ----
     const ring = await R(p, '#today-hero .today-ring'), cta = await R(p, '#btn-treino-ao-vivo'), tit = await R(p, '#today-title'), hero = await R(p, '#today-hero');
-    t(L + 'Quest: anel de 116 px', ring && Math.abs(ring.w - 116) < 1 && Math.abs(ring.h - 116) < 1, JSON.stringify(ring));
+    t(L + 'Quest: anel de 72 px', ring && Math.abs(ring.w - 72) < 1 && Math.abs(ring.h - 72) < 1, JSON.stringify(ring));
     t(L + 'Quest: botão "Começar treino" de 60 px, liso (sem degradê), raio 12', await p.evaluate(() => { const e = document.getElementById('btn-treino-ao-vivo'), s = getComputedStyle(e); return Math.round(e.getBoundingClientRect().height) === 60 && s.backgroundImage === 'none' && s.borderRadius === '12px' && parseFloat(s.fontSize) === 17; }), JSON.stringify(cta));
-    t(L + 'Quest: ' + (desk ? 'anel, título e botão lado a lado (botão de 260 px à direita)' : 'anel em cima, título embaixo e botão de largura total'), desk ? (tit.x > ring.r && cta.x > tit.r - 1 && Math.abs(cta.w - 260) < 2) : (tit.y > ring.b - 1 && cta.w > hero.w - 60), JSON.stringify({ ring, tit, cta }));
+    t(L + 'Quest: ' + (desk ? 'anel, título e botão lado a lado (botão de 260 px à direita)' : 'anel e título lado a lado; botão de largura total embaixo'), desk ? (tit.x > ring.r && cta.x > tit.r - 1 && Math.abs(cta.w - 260) < 2) : (tit.x >= ring.r - 1 && cta.y >= Math.max(ring.b, tit.b) - 1 && cta.w > hero.w - 60), JSON.stringify({ ring, tit, cta }));
     t(L + 'Quest: não tem cantos chanfrados (sem clip-path, raio 22)', await p.evaluate(() => { const s = getComputedStyle(document.getElementById('today-hero')); return s.clipPath === 'none' && s.borderTopLeftRadius === '22px' && s.cornerTopLeftShape !== 'bevel'; }));
-    const tf = await p.evaluate(async () => { await document.fonts.ready; const e = document.getElementById('today-title'), s = getComputedStyle(e); return { fs: s.fontSize, fam: s.fontFamily.split(',')[0], ok: document.fonts.check("800 40px 'Big Shoulders Display'"), carregada: [...document.fonts].some(f => f.family.replace(/['"]/g, '') === 'Big Shoulders Display' && f.status === 'loaded') }; });
-    t(L + 'Quest: título em Big Shoulders Display 40 px (nome curto)', tf.fs === '40px' && /Big Shoulders/.test(tf.fam) && tf.ok && tf.carregada, JSON.stringify(tf));
+    const tf = await p.evaluate(async () => { await document.fonts.ready; const e = document.getElementById('today-title'), s = getComputedStyle(e); return { fs: s.fontSize, fam: s.fontFamily.split(',')[0], ok: document.fonts.check("800 32px 'Big Shoulders Display'"), carregada: [...document.fonts].some(f => f.family.replace(/['"]/g, '') === 'Big Shoulders Display' && f.status === 'loaded') }; });
+    t(L + 'Quest: título em Big Shoulders Display 32 px (nome curto)', tf.fs === '32px' && /Big Shoulders/.test(tf.fam) && tf.ok && tf.carregada, JSON.stringify(tf));
     t(L + 'Quest: "dia · N exercícios, N séries"', await p.evaluate(() => /^\S+ · 5 exercícios, 17 séries$/.test(document.getElementById('today-hint').textContent.trim())), await p.evaluate(() => document.getElementById('today-hint').textContent));
-    t(L + 'Quest: 5 bolinhas, vazias (borda cinza)', await p.evaluate(() => { const d = [...document.querySelectorAll('#today-dots span')]; return d.length === 5 && d.every(x => getComputedStyle(x).backgroundColor === 'rgba(0, 0, 0, 0)' && parseFloat(getComputedStyle(x).borderTopWidth) >= 1); }));
-    t(L + 'Quest: links simples de 13 px (sem sublinhado)', await p.evaluate(() => [...document.querySelectorAll('#today-hero .today-links .link-btn:not([hidden])')].every(e => { const s = getComputedStyle(e); return s.fontSize === '13px' && s.textDecorationLine === 'none'; })));
+    t(L + 'Quest: sem pontinhos (o anel já mostra o andamento)', await p.evaluate(() => !document.getElementById('today-dots') && !document.querySelector('#today-hero .today-dots')));
+    t(L + 'Quest: links de 13 px, sublinhados, com 44 px de altura', await p.evaluate(() => [...document.querySelectorAll('#today-hero .today-links .link-btn:not([hidden])')].every(e => { const s = getComputedStyle(e); return s.fontSize === '13px' && s.textDecorationLine === 'underline' && e.getBoundingClientRect().height >= 43.5; })));
     // ---- humor ----
     const hum = await R(p, '#hoje-humor'), av = await R(p, '#hoje-perdido') || await R(p, '#hoje-tudo-em-dia'), nv = await R(p, '#nivel-mini'), ms = await R(p, '#cc-missoes'), mt = await R(p, '#hoje-metricas');
     t(L + 'humor: logo abaixo do cartão Quest e acima dos avisos', hum && hum.y >= hero.b - 1 && hum.b <= av.y + 1, JSON.stringify({ hero: hero.b, hum, av: av.y }));
@@ -105,7 +105,7 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
   // ---- tamanho do título conforme o nome do treino (40 / 30 / 24 px) ----
   {
     const { c, p } = await abre(b, 390, 'dark', true);
-    for (const [nome, px] of [['E · Costas e Bíceps', '40px'], ['Costas, bíceps e antebraço', '30px'], ['Treino de costas, bíceps e antebraço completo', '24px']]) {
+    for (const [nome, px] of [['E · Costas e Bíceps', '32px'], ['Costas, bíceps e antebraço', '24px'], ['Treino de costas, bíceps e antebraço completo', '20px']]) {
       await prep(nome)(p);
       t('título do Quest com "' + nome + '" (' + nome.length + ' letras) = ' + px, (await p.evaluate(() => getComputedStyle(document.getElementById('today-title')).fontSize)) === px, await p.evaluate(() => getComputedStyle(document.getElementById('today-title')).fontSize));
     }

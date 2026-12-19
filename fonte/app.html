@@ -251,10 +251,7 @@ button{font-family:inherit;}
 .today-body{flex:1; min-width:180px;}
 .today-body .eyebrow{margin-bottom:2px;}
 .today-body h2{font-size:var(--fs-num-sm); line-height:1.05; margin-bottom:var(--sp-1);}
-.today-dots{display:flex; gap:var(--sp-1); margin-top:var(--sp-2); flex-wrap:wrap;}
 .today-amanha{margin-top:var(--sp-1); font-size:var(--fs-sm); color:var(--muted);}
-.today-dots span{width:8px; height:8px; border-radius:50%; background:var(--line-strong); flex:none;}
-.today-dots span.on{background:var(--good);}
 .today-actions{display:flex; gap:var(--sp-2); flex-wrap:wrap; width:100%;}
 .today-actions .btn{flex:1; min-width:130px;}
 .today-actions .btn.primary{flex:2 1 220px;}
@@ -2204,7 +2201,6 @@ dialog.keyshelp{max-block-size:min(560px, calc(100dvh - 32px));}
 .sl-mot.on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, var(--surface-2));}
 .qc.part .qc-badge, .qc.skip .qc-badge{background:var(--surface-2); color:var(--ink); border:1px solid var(--line-strong);}
 .qc-st{font-weight:700; color:var(--ink-soft);}
-#today-dots span.part{background:color-mix(in srgb, var(--accent) 45%, var(--surface-2));}
 @media (hover:none) and (pointer:coarse){ .sl-chip, .sl-mot{min-height:var(--touch-min,44px);} }
 
 
@@ -2908,7 +2904,6 @@ html.kb-open .sessao-faixa{ display:none; }
         <h2 id="today-title">—</h2>
         <div class="hint" id="today-hint">—</div>
         <div class="today-amanha" id="today-amanha" hidden></div>
-        <div class="today-dots" id="today-dots"></div>
       </div>
       <div class="today-actions">
         <button class="btn primary" id="btn-treino-ao-vivo" type="button" data-acao="treino">
@@ -9162,18 +9157,6 @@ function drawLineChart(svg, series, unit, opts){
   });
 }
 
-function renderTodayDots(day, checkin){
-  const dotsEl = document.getElementById("today-dots");
-  if(!dotsEl) return;
-  if(!day || !day.exercicios || !day.exercicios.length){ dotsEl.innerHTML = ""; return; }
-  dotsEl.innerHTML = day.exercicios.map((ex,i)=>{
-    const e = estadoEx(checkin, i, ex);
-    const done = e.feito;
-    const nomeHoje = (checkin && checkin.trocas && checkin.trocas[i]) || ex.nome;
-    const rot = e.status === "ok" ? " — concluído" : e.status === "parcial" ? " — encerrado antes do fim" : e.status === "pulado" ? " — pulado" : " — pendente";
-    return '<span class="'+(done?"on":"")+(e.status==="parcial"?" part":"")+(e.status==="pulado"?" skip":"")+'" title="'+escapeHtml(nomeHoje)+rot+'"></span>';
-  }).join("");
-}
 function setTodayRing(cur, total, done){
   const ring = document.getElementById("today-ring"), lab = document.getElementById("today-ring-label"), hero = document.getElementById("today-hero");
   if(!ring) return;
@@ -9219,7 +9202,7 @@ function renderSemanaResumo(){
   el.textContent = m ? m[1]+" de "+m[2]+" na meta" : (lab ? lab.textContent.replace(" concluídos","").replace(" concluído","") : "");   /* PR C (P3.1): a sequência já aparece logo abaixo, no cartão grande */
 }
 /* o título do cartão Quest encolhe conforme o tamanho do nome do treino (40, 30 ou 24 px), como no protótipo */
-function hojeFonteTitulo(nome){ const n = String(nome || "").length; return n > 34 ? "1.5rem" : n > 22 ? "1.875rem" : "2.5rem"; }
+function hojeFonteTitulo(nome){ const n = String(nome || "").length; return n > 34 ? "1.25rem" : n > 22 ? "1.5rem" : "2rem"; }
 function renderTodayCard(){
   try{ renderPerdidoCard(); }catch(e){ ngReporta(e,"cartao-perdido"); }
   const iso = todayISO();
@@ -9231,7 +9214,6 @@ function renderTodayCard(){
     if(title){ title.textContent = "Dia de descanso"; title.style.fontSize = hojeFonteTitulo("Dia de descanso"); }
     hint.textContent = DAY_FULL[dayKeyFromISO(iso)]+" — recupere: sono, proteína e uma caminhada leve contam.";
     aplicaAcaoHoje(state.perfil ? "descanso" : "cadastro", 0, 0, false);
-    renderTodayDots(null, null);
     setTodayRing(0, 0, false);
     try{ renderDiaConcluido(false, null, null); }catch(e){ ngReporta(e,"dia-concluido"); }
     return;
@@ -9241,7 +9223,6 @@ function renderTodayCard(){
   if(title){ title.textContent = day.nome; title.style.fontSize = hojeFonteTitulo(day.nome); }
   const nEx = day.exercicios.length, nSer = day.exercicios.reduce((a, ex)=> a + (Number(ex.series) || 0), 0);
   hint.textContent = DAY_FULL[dayKeyFromISO(iso)]+" · "+nEx+" exercício"+(nEx === 1 ? "" : "s")+(nSer ? ", "+nSer+" série"+(nSer === 1 ? "" : "s") : "")+(key !== dayKeyFromISO(iso) ? " · treino de "+DAY_FULL[key]+" (remanejado)" : "")+(checkin && checkin.leve ? " · dia leve: sequência mantida" : (checkin && checkin.rapido ? " · sessão rápida" : ""));
-  renderTodayDots(day, checkin);
   const rd = resumoDia(checkin, day);
   let nDone = rd.resolvidos, algum = rd.algumRegistro;
   if(done) nDone = day.exercicios.length;

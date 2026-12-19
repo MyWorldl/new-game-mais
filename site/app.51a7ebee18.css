@@ -210,10 +210,7 @@ button{font-family:inherit;}
 .today-body{flex:1; min-width:180px;}
 .today-body .eyebrow{margin-bottom:2px;}
 .today-body h2{font-size:var(--fs-num-sm); line-height:1.05; margin-bottom:var(--sp-1);}
-.today-dots{display:flex; gap:var(--sp-1); margin-top:var(--sp-2); flex-wrap:wrap;}
 .today-amanha{margin-top:var(--sp-1); font-size:var(--fs-sm); color:var(--muted);}
-.today-dots span{width:8px; height:8px; border-radius:50%; background:var(--line-strong); flex:none;}
-.today-dots span.on{background:var(--good);}
 .today-actions{display:flex; gap:var(--sp-2); flex-wrap:wrap; width:100%;}
 .today-actions .btn{flex:1; min-width:130px;}
 .today-actions .btn.primary{flex:2 1 220px;}
@@ -2027,7 +2024,6 @@ dialog.keyshelp{max-block-size:min(560px, calc(100dvh - 32px));}
 .sl-mot.on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, var(--surface-2));}
 .qc.part .qc-badge, .qc.skip .qc-badge{background:var(--surface-2); color:var(--ink); border:1px solid var(--line-strong);}
 .qc-st{font-weight:700; color:var(--ink-soft);}
-#today-dots span.part{background:color-mix(in srgb, var(--accent) 45%, var(--surface-2));}
 @media (hover:none) and (pointer:coarse){ .sl-chip, .sl-mot{min-height:var(--touch-min,44px);} }
 
 @media (hover:hover) and (pointer:fine){ .ex-video-link{min-height:var(--target-min);} }
@@ -2708,7 +2704,6 @@ html.treino-ao-vivo .brand > .mark{ box-shadow:0 0 0 2px var(--accent-fg, var(--
 .today-body .hint{ color:var(--ink-soft); line-height:1.45; }
 .today-actions .btn.primary{ min-height:52px; font-size:var(--fs-base); letter-spacing:.01em; }
 .link-btn{ color:var(--accent-fg,var(--accent)); }
-.today-dots span{ width:9px; height:9px; }
 
 .cc-semana-card{ background:linear-gradient(180deg, color-mix(in srgb, var(--surface) 96%, var(--ink)), var(--surface)); }
 .streak-card{
@@ -5261,37 +5256,34 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   #view-painel:not(:has(#hoje-perdido:not([hidden]), #hoje-tudo-em-dia:not([hidden]))) #nivel-mini{ grid-column:1/-1; }
 }
 
-#today-hero{ clip-path:none; corner-shape:round; border-radius:22px; padding:24px; border:1px solid var(--line-strong); box-shadow:none; background:linear-gradient(180deg, var(--card-g1) 0%, var(--card-g2) 100%); display:flex; flex-direction:column; flex-wrap:nowrap; align-items:flex-start; gap:24px; position:relative; overflow:hidden; }
-#today-hero::after{ content:""; position:absolute; inset:auto; right:-60px; top:-80px; inline-size:320px; block-size:320px; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%); pointer-events:none; animation:none; }
+#today-hero{ clip-path:none; corner-shape:round; border-radius:22px; padding:24px; border:1px solid var(--line-strong); box-shadow:none; background:linear-gradient(180deg, var(--card-g1) 0%, var(--card-g2) 100%); display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:20px 16px; position:relative; overflow:hidden; }
+#today-hero::after{ content:""; position:absolute; inset:auto; right:-60px; top:-80px; inline-size:320px; block-size:320px; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent), transparent 65%); pointer-events:none; animation:none; }
 #today-hero:not(.is-done)::before{ content:""; position:absolute; inset:0 0 auto 0; block-size:2px; padding:0; border-radius:0; background:linear-gradient(90deg, transparent, var(--accent), transparent); background-size:200% 100%; -webkit-mask:none; mask:none; animation:hj-edge 4.5s linear infinite; z-index:1; pointer-events:none; }
 @keyframes hj-edge{ from{ background-position:200% 0; } to{ background-position:-200% 0; } }
 @media (prefers-reduced-motion:reduce){ #today-hero:not(.is-done)::before{ animation:none; } }
-#today-hero .today-ring{ inline-size:116px; block-size:116px; flex:none; position:relative; }
-#today-hero .today-ring svg{ filter:drop-shadow(0 0 7px color-mix(in srgb, var(--s-blue) 55%, transparent)); }
-#today-hero .today-ring-track{ stroke:var(--line); stroke-width:5.6; }
-#today-hero .today-ring-fill{ stroke:var(--s-blue); stroke-width:5.6; filter:none; }
-#today-hero.is-done .today-ring-fill{ stroke:var(--accent); }
+#today-hero .today-ring{ inline-size:72px; block-size:72px; flex:none; position:relative; }
+#today-hero .today-ring svg{ filter:none; }
+#today-hero .today-ring-track{ stroke:var(--line-strong); stroke-width:8; }
+#today-hero .today-ring-fill{ stroke:var(--accent); stroke-width:8; filter:none; }
+#today-hero.is-done .today-ring-fill{ stroke:var(--good); }
 #today-hero .today-ring-track2, #today-hero .today-ring-fill2{ display:none; }
-#today-ring-label{ font:800 34px/1 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; letter-spacing:-.005em; font-variant-numeric:lining-nums tabular-nums; color:var(--ink); }
-#today-hero .today-body{ position:relative; flex:none; inline-size:100%; min-inline-size:0; display:flex; flex-direction:column; gap:8px; }
+#today-ring-label{ font:800 24px/1 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; letter-spacing:-.005em; font-variant-numeric:lining-nums tabular-nums; color:var(--ink); }
+#today-hero .today-body{ position:relative; flex:none; inline-size:auto; min-inline-size:0; display:flex; flex-direction:column; gap:8px; }
 #today-hero .today-body .eyebrow{ margin:0; font-size:0.75rem; letter-spacing:.08em; color:var(--accent-fg,var(--accent)); }
-#today-title{ margin:0; font:800 2.5rem/1.02 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; letter-spacing:-.005em; overflow-wrap:anywhere; text-wrap:initial; }
+#today-title{ margin:0; font:800 2rem/1.02 'Big Shoulders Display','Barlow Condensed',system-ui,sans-serif; letter-spacing:-.005em; overflow-wrap:anywhere; text-wrap:initial; }
 #today-hint{ margin:0; font-size:0.9375rem; line-height:1.4; color:var(--ink-soft); }
-#today-hero .today-dots{ display:flex; gap:6px; align-items:center; margin:0; }
-#today-hero .today-dots span{ inline-size:9px; block-size:9px; border-radius:50%; background:transparent; border:1.5px solid var(--line-strong); }
-#today-hero .today-dots span.on{ background:var(--accent); border-color:var(--accent); }
-#today-hero .today-dots span.part{ background:color-mix(in srgb, var(--accent) 45%, transparent); border-color:var(--accent); }
-#today-hero .today-actions{ position:relative; inline-size:100%; min-inline-size:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; flex:none; }
+#today-hero .today-actions{ grid-column:1 / -1; position:relative; inline-size:100%; min-inline-size:0; display:flex; flex-direction:column; align-items:stretch; gap:6px; flex:none; }
 #today-hero #btn-treino-ao-vivo{ inline-size:100%; block-size:60px; min-block-size:60px; border:0; border-radius:12px; background:var(--accent); background-image:none; color:var(--accent-ink); font-size:1.0625rem; font-weight:600; gap:10px; letter-spacing:0; }
 #today-hero #btn-treino-ao-vivo::before{ display:none; }
 #today-hero #btn-treino-ao-vivo svg{ inline-size:18px; block-size:18px; }
 #today-hero #btn-treino-ao-vivo:disabled{ opacity:.8; }
-#today-hero .today-links{ display:flex; flex-wrap:wrap; justify-content:flex-start; gap:0 18px; }
-#today-hero .today-links .link-btn{ min-block-size:44px; padding:0 6px; font-size:0.8125rem; font-weight:500; color:var(--ink); text-decoration:none; }
-@media (hover:hover){ #today-hero .today-links .link-btn:hover{ text-decoration:underline; } }
+#today-hero .today-links{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 18px; }
+#today-hero .today-links .link-btn{ min-block-size:44px; padding:0 6px; font-size:0.8125rem; font-weight:500; color:var(--ink); text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--ink) 40%, transparent); text-underline-offset:3px; }
+@media (hover:hover){ #today-hero .today-links .link-btn:hover{ text-decoration-color:currentColor; } }
 @media (min-width:900px){
-  #today-hero{ flex-direction:row; align-items:center; }
+  #today-hero{ display:flex; flex-direction:row; align-items:center; }
   #today-hero .today-body{ flex:1; inline-size:auto; }
+  #today-hero .today-actions{ grid-column:auto; }
   #today-hero .today-actions{ inline-size:260px; min-inline-size:260px; align-items:flex-end; }
   #today-hero #btn-treino-ao-vivo{ inline-size:260px; }
   #today-hero .today-links{ justify-content:flex-end; gap:0 2px; }
