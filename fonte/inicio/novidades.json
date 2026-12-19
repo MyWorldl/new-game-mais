@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-177",
+    "data": "2026-12-18",
+    "titulo": "Botão principal com brilho e resposta ao toque",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Todos os botões principais ganharam brilho colorido, uma faixa de luz que passa no hover, sobem ao passar o mouse e afundam ao apertar."
+      },
+      {
+        "t": "novo",
+        "x": "O botão grande de começar o treino, na tela Hoje, respira e brilha sozinho para chamar a atenção."
+      },
+      {
+        "t": "melhoria",
+        "x": "Com \"reduzir movimento\" ou Modo economia ligados, o botão fica simples, sem brilho nem animação."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-176",
     "data": "2026-12-18",
     "titulo": "Ritmo e cores novos do design system",

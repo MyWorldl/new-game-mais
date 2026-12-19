@@ -137,7 +137,7 @@ const varre = (sel) => {
         const h = await p.evaluateHandle(s => [...document.querySelectorAll(s)].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && e.offsetParent; }), s);
         const el = h.asElement(); if (!el) continue;
         const get = () => p.evaluate(e => { const cs = getComputedStyle(e); return [cs.transform, cs.backgroundColor, cs.borderColor, cs.color, cs.boxShadow, cs.filter].join('|'); }, el);
-        await p.evaluate(e => { e.style.transition = 'none'; e.setAttribute('data-hv', '1'); }, el);
+        await p.evaluate(e => { e.style.transition = 'none'; e.style.animation = 'none'; e.setAttribute('data-hv', '1'); }, el);
         const antes = await get(); const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
         const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-hv="1"]' });
         await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });

@@ -168,6 +168,7 @@
 4 login-turnstile
 4 modal-tema
 3 seletores-deslizam
+3 botao-principal-efeito
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso
