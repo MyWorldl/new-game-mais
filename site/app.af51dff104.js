@@ -4250,7 +4250,38 @@
     const frac = alvo ? Math.max(0, Math.min(1, s.feitos / alvo)) : 0, c = 2 * Math.PI * 25;
     r.setAttribute("stroke-dasharray", c.toFixed(1));
     r.setAttribute("stroke-dashoffset", (c * (1 - frac)).toFixed(1));
+    hojeAneisMeta();
     if (box) box.setAttribute("aria-label", "Hoje: " + (total > 0 ? cur + " de " + total + " exercícios" : "dia sem treino") + ". Semana: " + (alvo ? s.feitos + " de " + alvo + " treinos da meta" : "sem treinos agendados") + ".");
+  }
+  function hojeAneisMeta() {
+    const hero = document.getElementById("today-hero");
+    if (!hero) return;
+    let box = document.getElementById("hoje-aneis");
+    if (!box) {
+      box = document.createElement("section");
+      box.id = "hoje-aneis";
+      box.className = "card hoje-aneis";
+      box.setAttribute("aria-label", "Metas de treino: semana e mês");
+      box.innerHTML = '<div class="ha-svgw"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="ha-trilha" cx="48" cy="48" r="40"/><circle class="ha-sem" id="ha-sem" cx="48" cy="48" r="40" transform="rotate(-90 48 48)"/><circle class="ha-trilha" cx="48" cy="48" r="28"/><circle class="ha-mes" id="ha-mes" cx="48" cy="48" r="28" transform="rotate(-90 48 48)"/></svg><div class="ha-centro"><b id="ha-num">0/0</b><small>TREINOS</small></div></div><ul class="ha-leg"><li><i class="ha-dot sem" aria-hidden="true"></i><span id="ha-t-sem"></span></li><li><i class="ha-dot mes" aria-hidden="true"></i><span id="ha-t-mes"></span></li></ul>';
+      hero.after(box);
+    }
+    const s = statsSemana(mondayOfISO(todayISO())), alvo = s.meta || s.cap || 0, feitos = s.feitos || 0;
+    const hoje = todayISO(), ym = hoje.slice(0, 7), y = Number(hoje.slice(0, 4)), m = Number(hoje.slice(5, 7));
+    const diasMes = new Date(y, m, 0).getDate();
+    const mes = Object.keys(state.checkins || {}).filter((k) => k.slice(0, 7) === ym && state.checkins[k] && state.checkins[k].concluido).length;
+    const alvoMes = alvo ? Math.max(1, Math.round(alvo * diasMes / 7)) : 0;
+    const ring = (id, r, frac) => {
+      const e = document.getElementById(id), c = 2 * Math.PI * r;
+      e.setAttribute("stroke-dasharray", c.toFixed(1));
+      e.setAttribute("stroke-dashoffset", (c * (1 - Math.max(0, Math.min(1, frac)))).toFixed(1));
+    };
+    ring("ha-sem", 40, alvo ? feitos / alvo : 0);
+    ring("ha-mes", 28, alvoMes ? mes / alvoMes : 0);
+    document.getElementById("ha-num").textContent = alvo ? feitos + "/" + alvo : "—";
+    document.getElementById("ha-t-sem").innerHTML = alvo ? "<b>Semana</b> · " + feitos + " de " + alvo + " treinos da meta" : "<b>Semana</b> · sem meta definida";
+    document.getElementById("ha-t-mes").innerHTML = "<b>Mês</b> · " + mes + (alvoMes ? " de " + alvoMes : "") + " treino" + (mes === 1 ? "" : "s") + " concluído" + (mes === 1 ? "" : "s");
+    box.setAttribute("aria-label", "Metas de treino. Semana: " + (alvo ? feitos + " de " + alvo + " treinos da meta" : "sem meta") + ". Mês: " + mes + (alvoMes ? " de " + alvoMes : "") + " treinos concluídos.");
+    box.classList.toggle("meta-ok", !!alvo && feitos >= alvo);
   }
   function hojeIrHabitos() {
     Promise.resolve(showTabAnimated("corpo")).then(() => setTimeout(() => {

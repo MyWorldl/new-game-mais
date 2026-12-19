@@ -76,6 +76,7 @@ roda quest-anel-pequeno node quest-anel-pequeno.js http://localhost:8791
 roda treino-foco-compacto node treino-foco-compacto.js http://localhost:8791
 roda lista-medalhas-sistema node lista-medalhas-sistema.js http://localhost:8791
 roda topo-dia-progresso node topo-dia-progresso.js http://localhost:8791
+roda hoje-aneis-meta node hoje-aneis-meta.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791

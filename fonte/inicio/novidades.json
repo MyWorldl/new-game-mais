@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-182",
+    "data": "2026-12-19",
+    "titulo": "Anel duplo de metas na tela Hoje",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Um anel duplo logo abaixo da Quest mostra, por fora, os treinos da meta da semana e, por dentro, os treinos concluídos no mês."
+      },
+      {
+        "t": "melhoria",
+        "x": "O centro do anel mostra os treinos da semana (por exemplo 3/5), e a legenda ao lado explica cada anel."
+      },
+      {
+        "t": "melhoria",
+        "x": "Com \"reduzir movimento\" ou Modo economia ligados, os anéis aparecem sem animação."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-181",
     "data": "2026-12-19",
     "titulo": "Topo mais limpo, com o progresso do dia",
