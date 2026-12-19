@@ -4032,6 +4032,21 @@
     el.style.setProperty("--p", pct + "%");
     el.classList.toggle("on", pct > 0);
   };
+  (function() {
+    const vistos = /* @__PURE__ */ new WeakMap();
+    function liga(v) {
+      if (!v || v.hidden) return;
+      v.classList.add("ng-anim");
+      clearTimeout(vistos.get(v));
+      vistos.set(v, setTimeout(() => v.classList.remove("ng-anim"), 900));
+    }
+    const obs = new MutationObserver((ms) => {
+      for (const m of ms) {
+        if (m.target.classList && m.target.classList.contains("view") && !m.target.hidden) liga(m.target);
+      }
+    });
+    document.querySelectorAll(".view").forEach((v) => obs.observe(v, { attributes: true, attributeFilter: ["hidden"] }));
+  })();
   (function setupAcoesRapidas() {
     const fab = document.getElementById("nav-fab"), menu = document.getElementById("nav-acoes");
     if (!fab || !menu) return;

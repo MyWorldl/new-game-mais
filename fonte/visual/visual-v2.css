@@ -4095,3 +4095,14 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .ha-dot.sem{ background:var(--good); } .ha-dot.mes{ background:var(--s-blue,#5a9bec); }
 @media (prefers-reduced-motion:reduce){ .ha-sem, .ha-mes{ transition:none; } }
 :root[data-economia="1"] .ha-sem, :root[data-economia="1"] .ha-mes{ transition:none; }
+
+/* ng-modular-183 · ng-anim (design system etapa 4, 8/8): cartões da tela que abriu entram em cascata (40 ms entre eles).
+   Só transform: o texto nunca fica transparente, então o contraste e a leitura não mudam durante a entrada. */
+@keyframes ng-rise-t{ from{ transform:translateY(10px); } to{ transform:none; } }
+@media (prefers-reduced-motion:no-preference){
+  :root:not([data-economia="1"]) .view.ng-anim > .card, :root:not([data-economia="1"]) .view.ng-anim > section{ animation:ng-rise-t var(--dur-base,280ms) var(--ease-out,cubic-bezier(.22,1,.36,1)) backwards; }
+  :root:not([data-economia="1"]) .view.ng-anim > :nth-child(2){ animation-delay:40ms; }
+  :root:not([data-economia="1"]) .view.ng-anim > :nth-child(3){ animation-delay:80ms; }
+  :root:not([data-economia="1"]) .view.ng-anim > :nth-child(4){ animation-delay:120ms; }
+  :root:not([data-economia="1"]) .view.ng-anim > :nth-child(n+5){ animation-delay:160ms; }
+}
