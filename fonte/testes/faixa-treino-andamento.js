@@ -22,7 +22,7 @@ async function abre(b, w, touch) {
   return { c, p };
 }
 const faixa = p => p.evaluate(() => { const e = document.getElementById('sessao-faixa'); const r = e.getBoundingClientRect(); const bn = document.getElementById('bottomnav'); return { hidden: e.hidden, shown: r.width > 0 && getComputedStyle(e).display !== 'none', tempo: document.getElementById('sf-tempo').textContent, w: Math.round(r.width), btnH: Math.round(e.querySelector('[data-sf-retomar]').getBoundingClientRect().height), xH: Math.round(e.querySelector('[data-sf-fim]').getBoundingClientRect().height), noTopo: !!e.closest('.topbar'), abaixoDoTitulo: r.top >= document.querySelector('.topbar .brand').getBoundingClientRect().bottom - 1, sw: document.documentElement.scrollWidth - innerWidth }; });
-const abreTreino = p => p.evaluate(() => { const bt = document.getElementById('btn-treino-ao-vivo'); bt.dataset.acao = 'treino'; bt.click(); });
+const abreTreino = p => p.evaluate(() => window.ngApp.abrirTreinoAoVivo());
 (async () => {
   const b = await chromium.launch();
   for (const w of [360, 430, 1280]) {

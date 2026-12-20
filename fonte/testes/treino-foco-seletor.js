@@ -29,7 +29,7 @@ const checkin = { data: HOJE, dia: 'qua', status: { 0: 'pulado' }, sets: { 1: [{
   };
   for (const w of [360, 430, 1280]) {
     const { c, p } = await mk(w);
-    await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(700);
+    await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
     const sel = await p.evaluate(() => { const bs = [...document.querySelectorAll('.live-workout .lw-sel')]; return { n: bs.length, atual: bs.filter((x) => x.getAttribute('aria-current') === 'step').map((x) => x.textContent), dims: bs.map((x) => { const r = x.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }), st: bs.map((x) => x.className.match(/st-(\w+)/)[1]), lab: bs.map((x) => x.getAttribute('aria-label')), head: document.querySelector('.lw-head').textContent }; });
     t(w + ' px: seletor com 5 botões (um por exercício) e o atual marcado (aria-current)', sel.n === 5 && sel.atual.length === 1 && sel.atual[0] === '1' && /Exercício 1 de 5/.test(sel.head), JSON.stringify([sel.n, sel.atual, sel.head]));
     t(w + ' px: botões do seletor com 44 x 44 px ou mais', sel.dims.every((d) => d[0] >= 44 && d[1] >= 44), JSON.stringify(sel.dims));
@@ -59,7 +59,7 @@ const checkin = { data: HOJE, dia: 'qua', status: { 0: 'pulado' }, sets: { 1: [{
     const p = await c.newPage(); await p.goto(URL_); await p.waitForTimeout(1200);
     await p.evaluate(async (rot) => { const db = await window.claude.use('db'); await db.doc('config/perfil').set({ nomeCompleto: 'T', nomeUsuario: 't', sexo: 'M', idade: 30, alturaCm: 178, ativo: true, nivelAtividade: 'ativo', objetivo: 'manutencao', experiencia: 'intermediario', local: 'academia', criadoEm: '2026-10-01' }); await db.doc('rotina/qua').set({ nome: 'Solo', ativo: true, exercicios: [rot] }); }, ex(1));
     await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach((x) => x.remove()));
-    await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(600);
+    await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(600);
     t('treino com um exercício só: sem seletor', (await p.locator('.lw-seletor').count()) === 0); await c.close(); }
   console.log(`\n${ok} ok / ${bad} falhas`); await b.close(); process.exit(bad ? 1 : 0);
 })();

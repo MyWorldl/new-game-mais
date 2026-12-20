@@ -57,7 +57,7 @@ const aba = async (p, n) => { await p.evaluate(a => document.getElementById('tab
     // Pop-up do exercício: rótulo do vídeo
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
     await aba(p, 'painel');
-    await p.evaluate(() => { const bt = document.getElementById('btn-treino-ao-vivo'); bt.dataset.acao = 'treino'; bt.click(); }); await p.waitForTimeout(700);
+    await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
     const vd = await p.evaluate(() => { const a = document.querySelector('.live-workout .ex-video-link'); return a ? a.textContent.trim() : null; });
     t('Pop-up: o link diz que busca no YouTube', vd === 'Buscar vídeo no YouTube', vd);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));

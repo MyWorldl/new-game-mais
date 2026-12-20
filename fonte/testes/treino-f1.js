@@ -100,7 +100,7 @@ const exs = [
   await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(400);
   await p.evaluate(async ([hoje, kH]) => { const db = await window.claude.use('db'); await db.doc('checkins/' + hoje).delete(); }, [hoje, kH]);
   await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
-  await p.evaluate(() => { const bt = document.getElementById('btn-treino-ao-vivo'); bt.dataset.acao = 'treino'; bt.click(); }); await p.waitForTimeout(600);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(600);
   const lw = p.locator('.live-workout .sl[data-pfx="lw"]');
   t('treino ao vivo mostra o lançamento série a série', (await lw.count()) === 1);
   t('valor sugerido = meio da faixa (10)', (await lw.locator('[data-slin]').inputValue()) === '10');

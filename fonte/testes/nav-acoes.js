@@ -66,9 +66,9 @@ const sel = async (p, id) => p.evaluate(i => document.getElementById(i).getAttri
       await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(500);
       await fab.click(); await p.waitForTimeout(300);
       await p.locator('#nav-acoes .na-item').nth(0).click(); await p.waitForTimeout(1200);
-      const ao = await p.evaluate(() => { const m = document.getElementById('modal-root'); return !!(m && m.children.length && m.matches(':popover-open')); });
+      const ao = await p.evaluate(() => { const m = document.getElementById('modal-root'); return document.getElementById('tab-treino').getAttribute('aria-selected') === 'true' && !(m && m.children.length && m.matches(':popover-open')); });
       const DOMINGO = new Date().getDay() === 0; // o seed só tem rotina de seg a sex: no domingo não há treino em aberto
-      if (DOMINGO) console.log('SKIP ' + L + 'Continuar treino: domingo sem treino no seed'); else t(L + 'Continuar treino: abre o treino ao vivo, como o botão grande do Hoje', ao);
+      if (DOMINGO) console.log('SKIP ' + L + 'Continuar treino: domingo sem treino no seed'); else t(L + 'Continuar treino: leva para a aba Treino, como o botão grande do Hoje', ao);
       await p.keyboard.press('Escape'); await p.waitForTimeout(400);
       await p.evaluate(() => { const m = document.getElementById('modal-root'); if (m) { try { m.hidePopover(); } catch (e) {} m.textContent = ''; } });
       // ação: marcar feito (usa o mesmo botão do Hoje) e depois fica desligada

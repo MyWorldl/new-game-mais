@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-184",
+    "data": "2026-12-20",
+    "titulo": "Começar treino leva à aba Treino",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "O botão Começar treino da Hoje leva direto para a aba Treino, sem pop-up no meio do caminho."
+      },
+      {
+        "t": "correcao",
+        "x": "A foto do avatar não cobre mais o número do nível na barra do topo."
+      },
+      {
+        "t": "melhoria",
+        "x": "O cronômetro da sessão continua começando ao tocar em Começar treino."
+      }
+    ]
+  },
+  {
     "v": "ng-modular-183",
     "data": "2026-12-19",
     "titulo": "Telas que entram com suavidade",

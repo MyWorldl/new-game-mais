@@ -175,6 +175,7 @@
 3 topo-dia-progresso
 3 hoje-aneis-meta
 3 ng-anim-telas
+3 comecar-treino-aba
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso

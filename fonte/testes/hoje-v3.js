@@ -51,7 +51,7 @@ const sel = (p, id) => p.evaluate(i => document.getElementById(i).getAttribute('
       t(L + 'não existe mais o cartão Treinos da semana (a semana vive em Sua semana)', (await p.locator('#hm-trilho [data-hm="sem"]').count()) === 0);
       await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(700);
       await p.locator('#hoje-missoes .hmi-go').evaluate(e => e.click()); await p.waitForTimeout(900);
-      t(L + 'missão do treino: abre o treino ao vivo, como o botão grande', await p.evaluate(() => { const m = document.getElementById('modal-root'); return !!(m && m.children.length && m.matches(':popover-open')); }));
+      t(L + 'missão do treino: leva para a aba Treino, como o botão grande (sem pop-up)', await p.evaluate(() => { const m = document.getElementById('modal-root'); return document.getElementById('tab-treino').getAttribute('aria-selected') === 'true' && !(m && m.children.length && m.matches(':popover-open')); }));
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.evaluate(() => { const m = document.getElementById('modal-root'); if (m) { try { m.hidePopover(); } catch (e) {} m.textContent = ''; } });
       // marcar como feito atualiza cartões e missões
