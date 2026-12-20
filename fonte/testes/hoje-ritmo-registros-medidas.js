@@ -33,6 +33,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'Seu ritmo: ganho de carga real (Puxada frontal 52,5 → 55 kg) e frase final "Sem comparar com ninguém."', /^\+2,5 kg na carga de Puxada frontal em \d semanas? \(52,5 → 55 kg\)\.$/.test(r.c2) && /Sem comparar com ninguém\.$/.test(r.fecho), r.c2 + ' | ' + r.fecho);
 
     // ---- Registros de hoje ----
+    await p.evaluate(() => { const b = document.querySelector('#hoje-registros .reg-toggle'); if (b && b.getAttribute('aria-expanded') === 'false') b.click(); }); await p.waitForTimeout(200);
     const g = await p.evaluate(() => {
       const e = document.getElementById('hoje-registros'), cs = getComputedStyle(e), ln = [...e.querySelectorAll('.reg-linha')], bx = ln.map(l => l.querySelector('.reg-box').getBoundingClientRect());
       const y = ln.map(l => Math.round(l.getBoundingClientRect().top)), rod = getComputedStyle(e.querySelector('.reg-rodape')).display;

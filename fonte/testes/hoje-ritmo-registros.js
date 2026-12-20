@@ -56,6 +56,7 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   t('sem rolagem lateral (360 px)', !(await sobrou(p)) && rit.dir);
 
   // ---------- Registros de hoje ----------
+  await p.evaluate(() => { const b = document.querySelector('#hoje-registros .reg-toggle'); if (b && b.getAttribute('aria-expanded') === 'false') b.click(); }); await p.waitForTimeout(200);
   const reg = await p.evaluate(() => { const q = id => document.getElementById(id), r = q('rh-salvar').getBoundingClientRect(); return { h2: q('reg-t').textContent, btnH: Math.round(r.height), linhaH: Math.min(...[...document.querySelectorAll('.reg-linha')].map(l => Math.round(l.getBoundingClientRect().height))), inH: Math.min(...['rh-sono', 'rh-passos', 'rh-cardio'].map(i => Math.round(q(i).getBoundingClientRect().height))), modos: ['rh-sono', 'rh-passos', 'rh-cardio'].map(i => q(i).inputMode), lab: ['rh-sono', 'rh-passos', 'rh-cardio'].map(i => q(i).labels && q(i).labels.length) }; });
   t('"Registros de hoje": título, linhas de toque ≥44 px, campos ≥40 px com rótulo e teclado numérico; sem nada novo o botão Salvar fica escondido', reg.h2 === 'Registros de hoje' && reg.btnH === 0 && reg.linhaH >= 44 && reg.inH >= 40 && reg.modos.every(m => m === 'decimal' || m === 'numeric') && reg.lab.every(n => n === 1), JSON.stringify(reg));
   const lerHab = () => p.evaluate(async (hoje) => { const db = await window.claude.use('db'); const d = await db.doc('checkins/' + hoje).get(); const v = d && (typeof d.data === 'function' ? d.data() : d); return (v && v.hab) || null; }, HOJE);
@@ -101,6 +102,7 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
 
   // ---------- C) fonte 130 % em 360 px: nada estoura ----------
   ({ c, p } = await mk({ checkins: semana, w: 360, px: 20.8 }));
+  await p.evaluate(() => { const b = document.querySelector('#hoje-registros .reg-toggle'); if (b && b.getAttribute('aria-expanded') === 'false') b.click(); }); await p.waitForTimeout(200);
   await p.fill('#rh-sono', '7');
   const g = await p.evaluate(() => { const r = id => document.getElementById(id).getBoundingClientRect(); return { l: r('wk-legenda').right <= innerWidth + 0.5, rit: r('hoje-ritmo').right <= innerWidth + 0.5, reg: r('hoje-registros').right <= innerWidth + 0.5, btn: Math.round(r('rh-salvar').height) }; });
   t('fonte 130 % a 360 px: legenda, ritmo e registros cabem sem rolagem lateral', g.l && g.rit && g.reg && g.btn >= 44 && !(await sobrou(p)), JSON.stringify(g));

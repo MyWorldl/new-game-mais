@@ -177,6 +177,7 @@
 3 ng-anim-telas
 3 comecar-treino-aba
 3 mes-um-calculo
+3 hoje-registros-recolhido
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso
