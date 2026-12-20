@@ -70,13 +70,13 @@ for cam in modulos:
     assert js.count(ref) == 1, 'esperava 1 referência %s no app.js, achei %d' % (ref, js.count(ref))
     js = js.replace(ref, '"./%s"' % nome_mod)
     nomes_modulos.append((base, nome_mod, cod))
-# 2b') PR-44: o app.js publicado passa pelo esbuild SEM minificar (mesmos nomes, mesma ordem, só sem comentários e com espaços normalizados):
+# 2b') PR-44: o app.js publicado passa pelo esbuild SEM minificar nomes (mesmos nomes, mesma ordem, sem comentários); ng-modular-188 acrescentou --minify-whitespace (sem espaços e quebras de linha; 242 -> 222 KB gzip):
 #      menos bytes na rede (o texto do fonte, com os comentários de explicação, continua em fonte/app.html). Se o esbuild não estiver
 #      instalado, publica o texto original (o CI instala as dependências e confere o resultado).
 import subprocess
 _esb = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'node_modules', '.bin', 'esbuild')
 if os.path.exists(_esb):
-    _r = subprocess.run([_esb, '--loader=js', '--target=es2020', '--charset=utf8', '--legal-comments=none', '--log-level=error'],
+    _r = subprocess.run([_esb, '--loader=js', '--target=es2020', '--charset=utf8', '--legal-comments=none', '--minify-whitespace', '--log-level=error'],
                         input=js.encode('utf-8'), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert _r.returncode == 0 and _r.stdout, 'esbuild falhou ao reformatar o app.js: ' + _r.stderr.decode('utf-8', 'replace')[:400]
     js = _r.stdout.decode('utf-8')

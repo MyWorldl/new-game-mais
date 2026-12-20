@@ -87,6 +87,8 @@ roda hoje-ritmo-registros-medidas node hoje-ritmo-registros-medidas.js http://lo
 roda perfil-ficha-recolhida node perfil-ficha-recolhida.js http://localhost:8791
 roda perfil-polimento node perfil-polimento.js http://localhost:8791
 roda telas-dados node telas-dados.js http://localhost:8791
+roda app-js-compacto node app-js-compacto.js http://localhost:8791
+roda ds-tokens-app node ds-tokens-app.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791

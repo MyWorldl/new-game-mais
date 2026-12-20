@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-188",
+    "data": "2026-12-20",
+    "titulo": "App mais leve: JS sem espacos",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "O codigo do app agora e entregue sem espacos e quebras de linha: de 242 para 218 KB (gzip), uns 10% menos para baixar"
+      },
+      {
+        "t": "melhoria",
+        "x": "Os nomes e a ordem do codigo continuam os mesmos, so a embalagem mudou"
+      },
+      {
+        "t": "melhoria",
+        "x": "O orcamento de tamanho foi recalculado e o app ganhou folga para crescer"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-187",
     "data": "2026-12-20",
     "titulo": "Ficha de personagem recolhida no celular",
