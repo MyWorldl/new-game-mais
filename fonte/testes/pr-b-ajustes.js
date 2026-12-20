@@ -67,12 +67,11 @@ async function abre(b, w, diasDeConta, touch) {
   // 3) contadores da semana/mês desde o cadastro
   for (const dias of [0, 90]) { const { c, p, criado } = await abre(b, 390, dias, true);
     await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => ({ w: document.getElementById('week-label').textContent, m: document.getElementById('month-label').textContent, wt: document.getElementById('week-label').title }));
-    const seg = new Date(hoje + 'T00:00:00'); seg.setDate(seg.getDate() - ((seg.getDay() + 6) % 7));
-    let esperaS = 0; for (let i = 0; i < 7; i++) { const d = new Date(seg); d.setDate(seg.getDate() + i); if (iso(d) >= criado) esperaS++; }
-    let esperaM = 0; const [y, m] = hoje.split('-'); for (let d = 1; d <= Number(hoje.split('-')[2]); d++) { const di = y + '-' + m + '-' + String(d).padStart(2, '0'); if (di >= criado) esperaM++; }
-    t('conta de ' + dias + ' dias: dias planejados da semana = ' + esperaS + ' e do mês = ' + esperaM + ' (desde o cadastro)', new RegExp('Dias planejados na sua rotina: ' + esperaS + ' ').test(r.wt) && new RegExp('de ' + esperaM + ' treinos').test(r.m), JSON.stringify(r));
-    t('conta de ' + dias + ' dias: o rótulo da semana explica a diferença para a meta', /meta da semana/i.test(r.wt), r.wt);
+    const r = await p.evaluate(() => ({ m: document.getElementById('ha-t-mes').textContent, meta: Number(document.getElementById('wg-val').textContent) }));
+    // ng-modular-185: o mês tem UM cálculo (statsMes): alvo = meta × dias do mês (desde o cadastro) ÷ 7
+    const [y, m] = hoje.split('-'); const ini = criado.slice(0, 7) === hoje.slice(0, 7) ? Number(criado.slice(8, 10)) : 1, diasMes = new Date(Number(y), Number(m), 0).getDate();
+    const esperaM = Math.max(1, Math.round(r.meta * (diasMes - ini + 1) / 7));
+    t('conta de ' + dias + ' dias: o alvo do mês = meta × dias do mês desde o cadastro ÷ 7 = ' + esperaM, new RegExp(' de ' + esperaM + ' treinos? ').test(r.m), JSON.stringify(r));
     await c.close(); }
   // 4) estados vazios compactos (Meta de peso + Ajuste pelo resultado, sem medições)
   { const { c, p } = await abre(b, 390, 3, true);

@@ -12,11 +12,11 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
       const v = document.getElementById('view-painel'), vis = e => e && e.offsetParent !== null;
       const eyebrows = [...v.querySelectorAll('.hm-card .eyebrow')].filter(vis).map(e => e.textContent.trim().toLowerCase());
       const texto = v.innerText.replace(/\s+/g, ' ');
-      const wl = document.getElementById('week-label'), ws = document.getElementById('week-status');
+      const wl = document.getElementById('ha-t-sem'), ws = document.getElementById('week-status');
       return {
         eyebrows, semCartaoSemana: !v.querySelector('.hm-card[data-hm="sem"]'),
         faltamFechar: (texto.match(/Faltam? \d+ treinos? para fechar a meta/g) || []).length,
-        label: wl.textContent, labelVisivel: vis(wl), status: ws.textContent, statusOculto: ws.hidden || !vis(ws),
+        label: wl.textContent.replace(/^Semana · /, ''), labelVisivel: vis(wl), status: ws.textContent, statusOculto: ws.hidden || !vis(ws),
         meta: document.getElementById('wg-val').textContent,
         pagina: document.documentElement.scrollWidth <= innerWidth + 1,
       };

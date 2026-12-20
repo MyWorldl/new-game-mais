@@ -33,8 +33,8 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
     await p.click('#week-dots .dot >> nth=0'); await p.waitForTimeout(200);
     const nx = await p.evaluate(() => { const n = document.getElementById('wk-next'), l = n.querySelector('.wk-next-l'), b = n.querySelector('b'), s = n.querySelector('small'); return { vis: !n.hidden, l: l.textContent, b: b.textContent, s: s.textContent, mesmaLinha: !n.hidden && Math.abs(l.getBoundingClientRect().top - s.getBoundingClientRect().top) < 30 }; });
     t(L + '"Treino de hoje · dia — nome · N exercícios" em uma faixa', nx.vis && /Treino de hoje/.test(nx.l) && / — /.test(nx.b) && /exerc/.test(nx.s), JSON.stringify(nx));
-    const an = await p.evaluate(() => { const w = document.querySelector('#cc-semana .rings-wrap').getBoundingClientRect(), sw = [...document.querySelectorAll('#cc-semana .wk-li .sw')].map(e => Math.round(e.getBoundingClientRect().width)), bars = [...document.querySelectorAll('#cc-semana .wk-bar')].map(e => Math.round(e.getBoundingClientRect().height)); return { w: Math.round(w.width), sw, bars }; });
-    t(L + 'anel de 104 px, marcadores de 8 px e barras de 6 px', an.w === 104 && an.sw.every(x => x === 8) && an.bars.every(x => x === 6), JSON.stringify(an));
+    const an = await p.evaluate(() => ({ velho: !!document.querySelector('#cc-semana .rings-wrap'), novo: Math.round(document.querySelector('#hoje-aneis .ha-svgw').getBoundingClientRect().width) }));
+    t(L + 'o anel antigo saiu da Sua semana (o anel duplo da Hoje mostra semana e mês) e o novo tem 104 px ou mais', !an.velho && an.novo >= 104, JSON.stringify(an));
     const mt = await p.evaluate(() => { const g = document.getElementById('week-goal'), st = document.querySelector('#cc-semana .wg-step'), b = [...st.querySelectorAll('button')].map(x => Math.round(x.getBoundingClientRect().height)), pips = [...document.querySelectorAll('#wg-pips > *')].map(x => Math.round(x.getBoundingClientRect().height)); return { borda: getComputedStyle(g).borderTopWidth, btn: b, pips: pips.length, h: pips[0], val: getComputedStyle(document.getElementById('wg-val')).fontSize }; });
     t(L + 'Meta da semana: linha de separação, − e + de 44 px, barrinhas de 8 px e número de 24 px', mt.borda === '1px' && mt.btn.every(h => h === 44) && mt.pips >= 4 && mt.h === 8 && mt.val === '24px', JSON.stringify(mt));
     const st = await p.evaluate(() => document.getElementById('week-status').textContent);
@@ -49,10 +49,10 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
   {
     const { c, p } = await abre(b, 360, 'dark', true);
     await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(600);
-    const a = await p.evaluate(() => ({ ring: document.querySelector('#cc-semana .rings-wrap').getBoundingClientRect().width, fs: parseFloat(getComputedStyle(document.querySelector('#streak-card .value')).fontSize), meta: parseFloat(getComputedStyle(document.getElementById('wg-val')).fontSize) }));
+    const a = await p.evaluate(() => ({ fs: parseFloat(getComputedStyle(document.querySelector('#streak-card .value')).fontSize), meta: parseFloat(getComputedStyle(document.getElementById('wg-val')).fontSize) }));
     await p.evaluate(() => { const sh = new CSSStyleSheet(); sh.replaceSync('html{font-size:24px}'); document.adoptedStyleSheets = [sh]; }); await p.waitForTimeout(400);
-    const z = await p.evaluate(() => { const so = e => e.scrollWidth > e.clientWidth + 1; return { ring: document.querySelector('#cc-semana .rings-wrap').getBoundingClientRect().width, fs: parseFloat(getComputedStyle(document.querySelector('#streak-card .value')).fontSize), meta: parseFloat(getComputedStyle(document.getElementById('wg-val')).fontSize), pag: document.documentElement.scrollWidth <= innerWidth + 1, cortes: [...document.querySelectorAll('#cc-semana .dot, #cc-semana .streak-stat, #cc-semana .wg-step button')].filter(so).length }; });
-    t('[360 · texto 150%] o anel e os números crescem; nada corta nem vaza', z.ring > a.ring * 1.2 && z.fs > a.fs * 1.4 && z.meta > a.meta * 1.4 && z.pag && z.cortes === 0, JSON.stringify([a, z]));
+    const z = await p.evaluate(() => { const so = e => e.scrollWidth > e.clientWidth + 1; return { fs: parseFloat(getComputedStyle(document.querySelector('#streak-card .value')).fontSize), meta: parseFloat(getComputedStyle(document.getElementById('wg-val')).fontSize), pag: document.documentElement.scrollWidth <= innerWidth + 1, cortes: [...document.querySelectorAll('#cc-semana .dot, #cc-semana .streak-stat, #cc-semana .wg-step button')].filter(so).length }; });
+    t('[360 · texto 150%] os números crescem; nada corta nem vaza', z.fs > a.fs * 1.4 && z.meta > a.meta * 1.4 && z.pag && z.cortes === 0, JSON.stringify([a, z]));
     await c.close();
   }
   await b.close();

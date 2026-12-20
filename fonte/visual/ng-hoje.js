@@ -18,23 +18,24 @@ function hojeAneisMeta(){
   if(!box){
     box = document.createElement("section"); box.id = "hoje-aneis"; box.className = "card hoje-aneis";
     box.setAttribute("aria-label", "Metas de treino: semana e mês");
-    box.innerHTML = '<div class="ha-svgw"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="ha-trilha" cx="48" cy="48" r="40"/><circle class="ha-sem" id="ha-sem" cx="48" cy="48" r="40" transform="rotate(-90 48 48)"/><circle class="ha-trilha" cx="48" cy="48" r="28"/><circle class="ha-mes" id="ha-mes" cx="48" cy="48" r="28" transform="rotate(-90 48 48)"/></svg>'+
+    box.innerHTML = '<div class="ha-svgw"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="ha-trilha" cx="48" cy="48" r="40"/><circle class="ha-sem" id="ha-sem" cx="48" cy="48" r="40" transform="rotate(-90 48 48)"/><circle class="ha-trilha" cx="48" cy="48" r="28"/><circle class="ha-mes" id="ha-mes" cx="48" cy="48" r="28" transform="rotate(-90 48 48)"/><circle class="ha-ritmo" id="ha-ritmo" cx="48" cy="20" r="3"/></svg>'+
       '<div class="ha-centro"><b id="ha-num">0/0</b><small>TREINOS</small></div></div>'+
       '<ul class="ha-leg"><li><i class="ha-dot sem" aria-hidden="true"></i><span id="ha-t-sem"></span></li><li><i class="ha-dot mes" aria-hidden="true"></i><span id="ha-t-mes"></span></li></ul>';
     hero.after(box);
   }
   const s = statsSemana(mondayOfISO(todayISO())), alvo = s.meta || s.cap || 0, feitos = s.feitos || 0;
-  const hoje = todayISO(), ym = hoje.slice(0, 7), y = Number(hoje.slice(0, 4)), m = Number(hoje.slice(5, 7));
-  const diasMes = new Date(y, m, 0).getDate();
-  const mes = Object.keys(state.checkins || {}).filter(k => k.slice(0, 7) === ym && state.checkins[k] && state.checkins[k].concluido).length;
-  const alvoMes = alvo ? Math.max(1, Math.round(alvo * diasMes / 7)) : 0;
+  const M = statsMes(), mes = M.feitos, alvoMes = M.alvo, ritmo = M.ritmo;   /* ng-modular-185: o mês vem de statsMes (um cálculo só) */
   const ring = (id, r, frac) => { const e = document.getElementById(id), c = 2*Math.PI*r; e.setAttribute("stroke-dasharray", c.toFixed(1)); e.setAttribute("stroke-dashoffset", (c*(1-Math.max(0, Math.min(1, frac)))).toFixed(1)); };
   ring("ha-sem", 40, alvo ? feitos/alvo : 0); ring("ha-mes", 28, alvoMes ? mes/alvoMes : 0);
-  document.getElementById("ha-num").textContent = alvo ? feitos+"/"+alvo : "—";
+  /* marcador de ritmo: onde o anel do mês deveria estar hoje, pela meta */
+  const tk = document.getElementById("ha-ritmo");
+  if(tk){ const ang = -Math.PI/2 + 2*Math.PI*(alvoMes ? Math.min(1, ritmo/alvoMes) : 0); tk.setAttribute("cx", (48 + 28*Math.cos(ang)).toFixed(1)); tk.setAttribute("cy", (48 + 28*Math.sin(ang)).toFixed(1)); tk.style.display = alvoMes ? "" : "none"; }
+  const bonus = alvo ? Math.max(0, feitos - alvo) : 0;
+  document.getElementById("ha-num").textContent = alvo ? Math.min(feitos, alvo)+"/"+alvo : "—";
   const lin = (id, rot, txt) => { const e = document.getElementById(id); e.textContent = ""; const b = document.createElement("b"); b.textContent = rot; e.append(b, " · " + txt); };
-  lin("ha-t-sem", "Semana", alvo ? feitos+" de "+alvo+" treinos da meta" : "sem meta definida");
-  lin("ha-t-mes", "Mês", mes+(alvoMes ? " de "+alvoMes : "")+" treino"+(mes === 1 ? "" : "s")+" concluído"+(mes === 1 ? "" : "s"));
-  box.setAttribute("aria-label", "Metas de treino. Semana: "+(alvo ? feitos+" de "+alvo+" treinos da meta" : "sem meta")+". Mês: "+mes+(alvoMes ? " de "+alvoMes : "")+" treinos concluídos.");
+  lin("ha-t-sem", "Semana", alvo ? Math.min(feitos, alvo)+" de "+alvo+" treinos da meta"+(bonus ? " · +"+bonus+" bônus" : "") : "sem meta definida");
+  lin("ha-t-mes", "Mês", mes+(alvoMes ? " de "+alvoMes : "")+" treino"+(mes === 1 ? "" : "s")+" concluído"+(mes === 1 ? "" : "s")+(alvoMes ? " · ritmo até hoje: "+ritmo : ""));
+  box.setAttribute("aria-label", "Metas de treino. Semana: "+(alvo ? feitos+" de "+alvo+" treinos da meta" : "sem meta")+". Mês: "+mes+(alvoMes ? " de "+alvoMes+", ritmo da meta até hoje "+ritmo : "")+" treinos concluídos.");
   box.classList.toggle("meta-ok", !!alvo && feitos >= alvo);
 }
 function hojeIrHabitos(){

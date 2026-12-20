@@ -2994,21 +2994,6 @@ html.kb-open .sessao-faixa{ display:none; }
         <div class="wk-dia" id="week-day-panel" role="region" aria-live="polite" aria-label="Detalhes do dia" hidden></div>
         <div class="wk-legenda" id="wk-legenda" role="group" aria-label="Legenda da semana"><span><i class="lg-done" aria-hidden="true">✓</i>feito</span><span><i class="lg-frozen" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-snow"/></svg></i>protegido</span><span><i class="lg-lost" aria-hidden="true">✕</i>ficou para depois</span><span><i aria-hidden="true">○</i>próximo</span><span><i class="lg-hoje" aria-hidden="true"> </i>hoje</span></div>
         <div class="wk-next" id="wk-next" hidden></div>
-        <div class="rings-row">
-          <div class="rings-wrap">
-            <svg viewBox="0 0 200 200">
-              <circle class="ring-track" cx="100" cy="100" r="88"/>
-              <circle class="ring-fill" id="ring-week" cx="100" cy="100" r="88" stroke="var(--good)"/>
-              <circle class="ring-track" cx="100" cy="100" r="64"/>
-              <circle class="ring-fill" id="ring-month" cx="100" cy="100" r="64" stroke="var(--s-blue)"/>
-            </svg>
-            <div class="rings-label"><b id="week-pct">0%</b><span>semana</span></div>
-          </div>
-          <div class="rings-legend">
-            <div class="li wk-li"><span class="sw u-bg-good"></span><div class="wk-li-body"><span id="week-label">0 de 0 treinos concluídos</span><div class="wk-bar" aria-hidden="true"><i id="wk-bar-w"></i></div></div></div>
-            <div class="li wk-li"><span class="sw u-bg-blue"></span><div class="wk-li-body"><span id="month-label">0 de 0 treinos concluídos (mês)</span><div class="wk-bar blue" aria-hidden="true"><i id="wk-bar-m"></i></div></div></div>
-          </div>
-        </div>
         <div class="week-goal" id="week-goal">
           <div class="wg-top">
             <span class="wg-title">Meta da semana<b class="wg-count" id="wg-count"></b><button type="button" class="info-tip" popovertarget="tip-pop" data-tip="meta" aria-label="O que é a meta da semana?" aria-expanded="false">?</button></span>
@@ -6673,6 +6658,20 @@ function statsSemana(mondayIso){
   const meta = cap ? Math.min(metaSemanalMin(), cap) : 0;
   return {cap, feitos, leves, meta, bonus: Math.max(0, feitos - meta), ok: cap > 0 && feitos >= meta, fechada: fim < today};
 }
+/* ng-modular-185: mês com UM cálculo só (o anel duplo e qualquer resumo do mês leem daqui).
+   alvo = meta semanal × dias do mês ÷ 7; ritmo = o que a meta pedia até hoje (mesma regra, só até o dia de hoje). Mês de quem se cadastrou no meio dele começa no cadastro. */
+function statsMes(iso){
+  iso = iso || todayISO();
+  const ym = iso.slice(0, 7), y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7)), dia = Number(iso.slice(8, 10));
+  const diasMes = new Date(y, m, 0).getDate(), start = getTrackingStartISO();
+  const ini = start && start.slice(0, 7) === ym ? Number(start.slice(8, 10)) : 1;
+  const meta = (function(){ const s = statsSemana(mondayOfISO(iso)); return s.meta || s.cap || 0; })();
+  let feitos = 0; Object.keys(state.checkins || {}).forEach(k => { const c = state.checkins[k]; if(k.slice(0, 7) === ym && c && c.concluido) feitos++; });
+  const dias = Math.max(1, diasMes - ini + 1), passados = Math.max(1, Math.min(dias, dia - ini + 1));
+  const alvo = meta ? Math.max(1, Math.round(meta * dias / 7)) : 0;
+  const ritmo = meta ? Math.min(alvo, Math.round(meta * passados / 7)) : 0;
+  return {feitos, alvo, ritmo, meta, dias, passados};
+}
 // semanas seguidas com a meta cumprida. A semana em andamento nunca zera a contagem:
 // se já bateu a meta, soma; se ainda não, a contagem das semanas anteriores fica de pé.
 function semanasSeguidas(){
@@ -8646,42 +8645,6 @@ function renderWeekDots(){
     if(focoIso === iso) el.focus({preventScroll:true});
   });
   renderWeekDayPanel();
-  const wl = document.getElementById("week-label");
-  /* ng-modular-150: a diferença entre "dias agendados" (total) e "sua meta" fica à vista no texto, e não só no title (que não aparece no toque) */
-  /* ng-modular-161: UM número manda na semana — a META. O anel, a barra e o texto contam "feitos ÷ meta" (2 de 5 = 40%); os dias planejados (formato A–F)
-     aparecem à parte, como "dias planejados", e o que passa da meta vira bônus. */
-  const metaSem = statsSemana(mondayOfISO(todayISO())).meta;
-  const bonusSem = metaSem ? Math.max(0, done - metaSem) : 0;
-  wl.textContent = metaSem ? Math.min(done, metaSem)+" de "+metaSem+" treinos da meta"+(bonusSem ? " · +"+bonusSem+" bônus" : "") : done+" de "+total+" treinos concluídos";
-  wl.title = "Meta da semana: "+(metaSem || total)+" treino"+((metaSem || total) === 1 ? "" : "s")+" (o mínimo para manter a sequência; os dias extras viram bônus). Dias planejados na sua rotina: "+total+" — é o formato da semana, e não a meta.";
-  const pct = metaSem ? Math.round(Math.min(done, metaSem)/metaSem*100) : (total ? Math.round(done/total*100) : 0);
-  document.getElementById("week-pct").textContent = pct+"%";
-
-  // mês
-  const iso = todayISO();
-  const [y,m] = iso.split("-");
-  const lastDayNum = new Date(Number(y), Number(m), 0).getDate();
-  let mdone=0, mtotal=0;
-  for(let d=1; d<=lastDayNum; d++){
-    const dIso = y+"-"+m+"-"+pad2(d);
-    if(dIso > iso) break;
-    if(dIso < inicio) continue;   // mês de quem se cadastrou no meio dele começa no cadastro
-    const key = treinoKey(dIso);
-    if(treinoAtivoKey(key)){
-      mtotal++;
-      if(state.checkins[dIso]?.concluido) mdone++;
-    }
-  }
-  const ml = document.getElementById("month-label");
-  ml.textContent = mdone+" de "+mtotal+" treinos concluídos (mês)";
-  ml.title = "Dias de treino do mês até hoje"+(inicio > y+"-"+m+"-01" ? ", a partir do seu cadastro" : "")+". Outros resumos (como o dos meses) usam a janela que mostram.";
-  const mpct = mtotal ? Math.round(mdone/mtotal*100) : 0;
-
-  // anéis concêntricos: semana (externo) e mês (interno)
-  setRing("ring-week", 88, pct);
-  setRing("ring-month", 64, mpct);
-  const bw = document.getElementById("wk-bar-w"); if(bw) bw.style.setProperty("--p", pct/100);
-  const bm = document.getElementById("wk-bar-m"); if(bm) bm.style.setProperty("--p", mpct/100);
   const rg = document.getElementById("wk-range"); if(rg) rg.textContent = fmtDateBR(days[0])+" – "+fmtDateBR(days[6]);
   renderProximoTreino();
   renderHojeRitmo(); renderHojeRegistros();
@@ -8704,14 +8667,6 @@ function renderWeekDots(){
   }
   renderMetaSemana();
 }
-function setRing(id, r, pct){
-  const el = document.getElementById(id);
-  if(!el) return;
-  const c = 2*Math.PI*r;
-  el.setAttribute("stroke-dasharray", c.toFixed(1));
-  el.setAttribute("stroke-dashoffset", (c*(1-Math.min(100,Math.max(0,pct))/100)).toFixed(1));
-}
-
 function statTile(eyebrow, value, unit, chip){
   return '<div class="card stat">'+
     '<div class="eyebrow">'+eyebrow+'</div>'+
@@ -9195,12 +9150,12 @@ function aplicaAcaoHoje(estado, nDone, total, leve){
   else set("Ver a semana", "semana", ICON_HOJE_PLAY, false);
 }
 function renderSemanaResumo(){
-  const el = document.getElementById("semana-resumo"), lab = document.getElementById("week-label");
+  const el = document.getElementById("semana-resumo");
   if(!el) return;
-  let streak = 0; try{ streak = computeStreakEngine().streak; }catch(e){ ngReporta(e,"streak"); }
-  /* ng-modular-161: cabeçalho curto ("2 de 5 na meta") — o texto longo do anel cortava a 360 px com fonte 130% */
-  const m = lab ? lab.textContent.match(/^(\d+) de (\d+) treinos da meta/) : null;
-  el.textContent = m ? m[1]+" de "+m[2]+" na meta" : (lab ? lab.textContent.replace(" concluídos","").replace(" concluído","") : "");   /* PR C (P3.1): a sequência já aparece logo abaixo, no cartão grande */
+  /* ng-modular-185: um só cálculo da semana (statsSemana); o anel duplo da Hoje mostra semana e mês, então o anel antigo saiu daqui.
+     Cabeçalho curto ("2 de 5 na meta") — o texto longo cortava a 360 px com fonte 130% */
+  const sm = statsSemana(mondayOfISO(todayISO()));
+  el.textContent = sm.meta ? Math.min(sm.feitos, sm.meta)+" de "+sm.meta+" na meta" : (sm.cap ? sm.feitos+" de "+sm.cap : "");
 }
 /* o título do cartão Quest encolhe conforme o tamanho do nome do treino (40, 30 ou 24 px), como no protótipo */
 function hojeFonteTitulo(nome){ const n = String(nome || "").length; return n > 34 ? "1.25rem" : n > 22 ? "1.5rem" : "2rem"; }
