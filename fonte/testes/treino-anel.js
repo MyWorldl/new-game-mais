@@ -29,7 +29,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
     return { c, p };
   };
   const comeca = async (p, secs) => {
-    await p.evaluate(() => document.getElementById('btn-treino-ao-vivo').click()); await p.waitForTimeout(800);
+    await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(800);
     await p.evaluate(s => { const pre = document.querySelector('[data-restpre="' + s + '"]'); pre.click(); document.querySelector('[data-rest="0"]').click(); }, secs);   // PR-20: durações são botões (60 s, 90 s, 2 min, 3 min)
     await p.waitForTimeout(300);
   };
