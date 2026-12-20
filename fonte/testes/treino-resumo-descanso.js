@@ -31,7 +31,7 @@ const S = (...r) => r.map((x) => ({ r: x }));
 
   // A) linha "Próxima" durante o descanso
   let { c, p } = await mk(360, { [HOJE]: { data: HOJE, dia: 'qua', cargas: { 'Ex 1': 57.5, 'Ex 5': 20 }, sets: { 0: S(10), 4: S(10, 10, 10) } } });
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(600);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(600);
   t('sem descanso rodando, não há linha "Próxima"', (await p.locator('.rest-prox').count()) === 0);
   await p.click('.live-workout [data-rest="0"]'); await p.waitForTimeout(500);
   const px = await p.evaluate(() => { const e = document.querySelector('.live-workout .rest-prox'); return e ? { txt: e.textContent.replace(/\s+/g, ' ').trim(), fs: parseFloat(getComputedStyle(e).fontSize), live: !!e.closest('[aria-live]') } : null; });
@@ -54,7 +54,7 @@ const S = (...r) => r.map((x) => ({ r: x }));
     [ANT]: { data: ANT, dia: 'qua', concluido: true, cargas: { 'Ex 1': 50, 'Ex 2': 40 }, sets: { 0: S(10, 10, 10), 1: S(10, 10, 10) } },
     [HOJE]: { data: HOJE, dia: 'qua', cargas: { 'Ex 1': 52.5, 'Ex 2': 40 }, sets: { 0: S(10, 10, 10), 1: S(8, 8, 8) } },
   }));
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(600);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(600);
   for (let k = 0; k < 5; k++) { await p.click('.live-workout [data-lwnext]'); await p.waitForTimeout(250); }
   const m = await p.evaluate(() => { const s = document.querySelector('.lw-mudou'); return s ? { h: s.querySelector('h3').textContent, tot: s.querySelector('.lw-mudou-tot').textContent.replace(/\s+/g, ' '), linhas: [...s.querySelectorAll('li')].map((li) => li.querySelector('.lw-m-n').textContent + ':' + li.querySelector('.lw-m-s').textContent), titulo: document.querySelector('.lw-name').textContent } : null; });
   t('ao concluir aparece "O que mudou desde a última vez" na tela de treino concluído', !!m && m.h === 'O que mudou desde a última vez' && m.titulo === 'Treino concluído!', JSON.stringify(m));
@@ -68,7 +68,7 @@ const S = (...r) => r.map((x) => ({ r: x }));
 
   // C) sem registro anterior, sem resumo; e em tela larga
   ({ c, p } = await mk(1280, { [HOJE]: { data: HOJE, dia: 'qua', cargas: { 'Ex 1': 52.5 }, sets: { 0: S(10, 10, 10) } } }));
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(600);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(600);
   for (let k = 0; k < 5; k++) { await p.click('.live-workout [data-lwnext]'); await p.waitForTimeout(250); }
   t('sem treino anterior para comparar: a tela de concluído não mostra o resumo', (await p.locator('.lw-mudou').count()) === 0 && /Treino concluído!/.test(await p.locator('.lw-name').textContent()));
   t('1280 px: sem rolagem lateral', !(await sobrou(p))); await c.close();

@@ -37,7 +37,7 @@ const MOCK = () => {
   // 1) abre o treino: pede a tela ligada uma vez; fechar solta
   let { c, p } = await mk();
   t('antes do treino: nenhum pedido de tela ligada', (await wl(p)).req === 0);
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(700);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
   let s = await wl(p);
   t('abrir o treino ao vivo: pede o bloqueio de tela uma vez (tipo screen)', s.req === 1 && s.ativos === 1 && s.tipo === 'screen', JSON.stringify(s));
   const tg = await p.evaluate(() => { const e = document.getElementById('lw-tela'); const r = e && e.getBoundingClientRect(); return e && { pr: e.getAttribute('aria-pressed'), tx: e.textContent, h: Math.round(r.height), w: Math.round(r.width) }; });
@@ -87,7 +87,7 @@ const MOCK = () => {
 
   // 5) terminar o treino solta a tela (tela de treino concluído)
   ({ c, p } = await mk());
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(700);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
   await p.click('[data-lwnext]'); await p.waitForTimeout(400); await p.click('[data-lwnext]'); await p.waitForTimeout(600);
   const fim = await p.evaluate(() => ({ nome: (document.querySelector('.live-workout .lw-name') || {}).textContent, fim: !!document.querySelector('.live-workout.lw-fim'), tela: !!document.getElementById('lw-tela') }));
   s = await wl(p);
@@ -96,7 +96,7 @@ const MOCK = () => {
 
   // 6) escolha "desligado" guardada: não pede nada
   ({ c, p } = await mk({ off: true }));
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(700);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
   s = await wl(p);
   const tg3 = await p.evaluate(() => document.getElementById('lw-tela').getAttribute('aria-pressed'));
   t('com a opção desligada: abre o treino sem pedir bloqueio e o interruptor mostra Não', s.req === 0 && tg3 === 'false', JSON.stringify([s, tg3]));
@@ -105,20 +105,20 @@ const MOCK = () => {
   // 7) pedido recusado pelo navegador: o treino segue normal
   ({ c, p } = await mk());
   await p.evaluate(() => { window.__wl.falha = true; });
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(700);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
   s = await wl(p);
   t('navegador recusa o bloqueio: sem erro na tela e o treino abre normalmente', s.req === 1 && s.ativos === 0 && (await p.evaluate(() => !!document.querySelector('.live-workout .lw-name'))) && p.errs.length === 0, JSON.stringify([s, p.errs]));
   await c.close();
 
   // 8) navegador sem Wake Lock: o interruptor não aparece e nada quebra
   ({ c, p } = await mk({ mock: false }));
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(700);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
   t('sem suporte a Wake Lock: sem interruptor, treino abre e sem erros', (await p.evaluate(() => !document.getElementById('lw-tela') && !!document.querySelector('.live-workout .lw-name'))) && p.errs.length === 0, p.errs.join(' | '));
   await c.close();
 
   // 9) desktop e rolagem horizontal
   ({ c, p } = await mk({ w: 1280 }));
-  await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(700);
+  await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
   t('1280 px: interruptor presente e a página sem rolagem horizontal', await p.evaluate(() => !!document.getElementById('lw-tela') && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   await c.close();
   await b.close();

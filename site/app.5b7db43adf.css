@@ -6426,3 +6426,8 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   :root:not([data-economia="1"]) .view.ng-anim > :nth-child(4){ animation-delay:120ms; }
   :root:not([data-economia="1"]) .view.ng-anim > :nth-child(n+5){ animation-delay:160ms; }
 }
+
+.top-xu .top-avatar.has-foto{ overflow:visible; }
+.top-xu .top-avatar.has-foto #top-avatar-ini{ border-radius:50%; overflow:hidden; display:block; inline-size:100%; block-size:100%; }
+.top-xu .top-avatar.has-foto #top-avatar-ini img{ inline-size:100%; block-size:100%; object-fit:cover; display:block; border-radius:50%; }
+.top-xu .top-avatar .top-lv{ z-index:2; }

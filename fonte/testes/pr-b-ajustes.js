@@ -28,7 +28,7 @@ async function abre(b, w, diasDeConta, touch) {
   const b = await chromium.launch();
   // 1) pop-up do exercício: nome acessível + descanso
   { const { c, p } = await abre(b, 390, 1, true);
-    await p.evaluate(() => { const bt = document.getElementById('btn-treino-ao-vivo'); bt.dataset.acao = 'treino'; bt.click(); }); await p.waitForTimeout(700);
+    await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
     const nome = () => p.evaluate(() => { const m = document.querySelector('.modal-backdrop [role=dialog], .modal[role=dialog]'); if (!m) return null; const id = m.getAttribute('aria-labelledby'); const el = id && document.getElementById(id); return { label: m.getAttribute('aria-label'), lab: el ? el.textContent.trim() : null }; });
     const n1 = await nome();
     const lido1 = n1 && (n1.lab || n1.label) || '';

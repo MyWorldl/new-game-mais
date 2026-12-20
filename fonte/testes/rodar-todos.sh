@@ -78,6 +78,7 @@ roda lista-medalhas-sistema node lista-medalhas-sistema.js http://localhost:8791
 roda topo-dia-progresso node topo-dia-progresso.js http://localhost:8791
 roda hoje-aneis-meta node hoje-aneis-meta.js http://localhost:8791
 roda ng-anim-telas node ng-anim-telas.js http://localhost:8791
+roda comecar-treino-aba node comecar-treino-aba.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791

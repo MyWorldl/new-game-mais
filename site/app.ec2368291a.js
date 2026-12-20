@@ -8867,7 +8867,10 @@
     if (a === "cadastro") openOnboarding();
     else if (a === "peso") irParaPeso();
     else if (a === "semana") showTabAnimated("treino", { morph: MORPH_TREINO });
-    else if (a === "treino") openTreinoAoVivo();
+    else if (a === "treino") {
+      iniciaSessaoTreino();
+      showTabAnimated("treino", { morph: MORPH_TREINO });
+    }
   });
   document.getElementById("btn-hoje-extra").addEventListener("click", irParaPeso);
   function isoWeekDateForKey(key) {
@@ -16162,7 +16165,7 @@
     view.appendChild(box);
     desenha(null);
   })();
-  window.ngApp = { resumoParaTreinador, exportarBackup: () => exportarDadosJSON(), perfilCarregado: () => !!state.perfil, idade: () => {
+  window.ngApp = { abrirTreinoAoVivo: () => openTreinoAoVivo(), resumoParaTreinador, exportarBackup: () => exportarDadosJSON(), perfilCarregado: () => !!state.perfil, idade: () => {
     const n = Number((state.perfil || {}).idade);
     return isFinite(n) && n > 0 ? n : null;
   } };

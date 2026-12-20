@@ -9424,7 +9424,7 @@ document.getElementById("btn-treino-ao-vivo").addEventListener("click", ()=>{
   if(a === "cadastro") openOnboarding();
   else if(a === "peso") irParaPeso();
   else if(a === "semana") showTabAnimated("treino", {morph:MORPH_TREINO});
-  else if(a === "treino") openTreinoAoVivo();
+  else if(a === "treino"){ iniciaSessaoTreino(); showTabAnimated("treino", {morph:MORPH_TREINO}); }   /* ng-modular-184: sem pop-up; o treino acontece na aba Treino (Lista/Foco) */
 });
 document.getElementById("btn-hoje-extra").addEventListener("click", irParaPeso);
 
@@ -15763,7 +15763,7 @@ function resumoParaTreinador(){
   view.appendChild(box);
   desenha(null);
 })();
-window.ngApp = { resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
+window.ngApp = { abrirTreinoAoVivo: ()=> openTreinoAoVivo(), resumoParaTreinador, exportarBackup: ()=> exportarDadosJSON(), perfilCarregado: ()=> !!state.perfil, idade: ()=> { const n = Number((state.perfil||{}).idade); return isFinite(n) && n > 0 ? n : null; } };
 try{ if(localStorage.getItem("ng_test_hooks") === "1" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) window.__ngTest = {ngNudgeUmaVez, openModal, closeModal, sugestaoProgressao, TIPS, GLOSSARIO, state: ()=> state, analiseExercicio, classificarExercicio, sessoesDoExercicio, semanaRealizadaPorMusculo, renderAnaliseTreino, diasAtivos, diasLigados, diasLigadosVazios, metaSemanalMin, metaSemanalMax, computeNivelInfo, computeStreakEngine, getTrackingStartISO, treinoAtivoKey, treinoKey, xpDoTreino, multiplicadorSequencia, FREEZE_EARN_DAYS, FREEZE_MAX, NIVEL_TIERS, STREAK_MILESTONES, MS_DAY, NIVEL_XP_POR_LEVE, NIVEL_XP_POR_MARCO, statsSemana, mondayOfISO, todayISO, addDaysISO, computeWeeklyChallenges, renderLastWeekRecap, planoInicial, montaPorque, filtraAlternativas, exercicioAdequadoAoPerfil, BASE_EXERCICIOS, BASE_PLANOS, situacoesDoPerfil, fichaDoApp, MUSCLE_LANDMARKS, ROTINA_TEMPLATES, ROTINA_GRUPOS, UNILATERAL, ladoDe, repsComLado, repsDoLado, metaRepsDe, faixaDeReps, migrarLadoUnilateral, exDoDia, rankSeries, setsAnteriores, deltasSeries, setsTodas, serieLimpa, cargaDaSerie, estadoEx, setsDe, registrarSerie, editarSerie, proximoLado, salvarRegistrosHoje, startRestTimer, cancelRestTimer, atualizaFaixaSessao, resumoSessaoAoVivo, mostraBannerErro, escondeBannerErro, render, renderWeekDots, spawnBurst, celebrateProgress, captureCelebrationBaseline, renderAchievements, ACHIEVEMENTS, drawLineChart}; }catch(e){}
 })();
 </script>

@@ -22,7 +22,7 @@ const exs = [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, muscu
     }, [ontem, kH, exs]);
     await p.reload(); await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
-    await p.evaluate(() => { const bt = document.getElementById('btn-treino-ao-vivo'); bt.dataset.acao = 'treino'; bt.click(); }); await p.waitForTimeout(700);
+    await p.evaluate(() => window.ngApp.abrirTreinoAoVivo()); await p.waitForTimeout(700);
     const ordem = () => p.evaluate(() => {
       const q = s => document.querySelector('.live-workout ' + s);
       const nomes = ['.lw-name', '#lw-carga-input', '#lw-rpe-seg', '.lw-progress [data-slok]', '.lw-nav'];
