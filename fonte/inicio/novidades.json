@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-186",
+    "data": "2026-12-20",
+    "titulo": "Registros de hoje recolhido no celular",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Registros de hoje (sono, passos, cardio) agora começa recolhido no celular e abre com um toque"
+      },
+      {
+        "t": "melhoria",
+        "x": "Se você já registrou algo hoje, o cartão abre sozinho"
+      },
+      {
+        "t": "melhoria",
+        "x": "A tela Hoje ficou mais curta no celular"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-185",
     "data": "2026-12-20",
     "titulo": "Mes com um calculo so na Hoje",

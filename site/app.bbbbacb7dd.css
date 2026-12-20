@@ -6433,3 +6433,9 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .top-xu .top-avatar .top-lv{ z-index:2; }
 
 .hoje-aneis .ha-ritmo{ fill:var(--ink); stroke:var(--surface); stroke-width:1.5; }
+
+#hoje-registros .reg-toggle{ appearance:none; border:1px solid var(--line-strong); background:transparent; color:var(--accent-fg,var(--accent)); font:inherit; font-size:.8125rem; font-weight:600; min-block-size:36px; padding:4px 14px; border-radius:999px; cursor:pointer; flex:none; }
+#hoje-registros .reg-toggle:focus-visible{ outline:2px solid var(--focus,var(--accent)); outline-offset:2px; }
+#hoje-registros.reg-fechado .reg-campos, #hoje-registros.reg-fechado .reg-rodape{ display:none; }
+#hoje-registros.reg-fechado{ gap:0; }
+@media (min-width:768px){ #hoje-registros .reg-toggle{ display:none; } }

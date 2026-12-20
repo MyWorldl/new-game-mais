@@ -81,6 +81,9 @@ roda ng-anim-telas node ng-anim-telas.js http://localhost:8791
 roda comecar-treino-aba node comecar-treino-aba.js http://localhost:8791
 roda mes-um-calculo node mes-um-calculo.js http://localhost:8791
 roda hoje-semana-pr23 node hoje-semana-pr23.js http://localhost:8791
+roda hoje-registros-recolhido node hoje-registros-recolhido.js http://localhost:8791
+roda hoje-ritmo-registros node hoje-ritmo-registros.js http://localhost:8791
+roda hoje-ritmo-registros-medidas node hoje-ritmo-registros-medidas.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791

@@ -7849,6 +7849,32 @@
   }
   function renderHojeRegistros() {
     const h = habDe(todayISO()) || {};
+    const card = document.getElementById("hoje-registros");
+    if (card && !card.dataset.tg) {
+      card.dataset.tg = "1";
+      const hd = card.querySelector(".card-head"), campos = card.querySelector(".reg-campos");
+      if (hd && campos) {
+        campos.id = campos.id || "reg-campos";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reg-toggle";
+        btn.setAttribute("aria-controls", campos.id);
+        const sync = (on) => {
+          card.classList.toggle("reg-fechado", !on);
+          btn.setAttribute("aria-expanded", String(on));
+          btn.textContent = on ? "Recolher" : "Registrar";
+        };
+        btn.addEventListener("click", () => {
+          card.dataset.manual = "1";
+          sync(card.classList.contains("reg-fechado"));
+        });
+        hd.append(btn);
+        card._regSync = sync;
+        const cel = window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
+        sync(!cel);
+      }
+    }
+    if (card && card._regSync && card.dataset.manual !== "1" && card.classList.contains("reg-fechado") && (h.sono != null || h.passos != null || h.cardio != null)) card._regSync(true);
     [["rh-sono", h.sono], ["rh-passos", h.passos], ["rh-cardio", h.cardio]].forEach(([id, v]) => {
       const e = document.getElementById(id);
       if (e && document.activeElement !== e && e.dataset.sujo !== "1") e.value = v == null ? "" : String(v);
