@@ -68,7 +68,7 @@ const varre = (sel) => {
   {
     const { c, p } = await abre(b, 390, 'dark');
     const ler = () => {
-      const alvos = [['#nivel-xp-fill', '.nivel-xp-track'], ['#nivel-mini-fill', '.nivel-xp-track'], ['#streak-milestone-fill', '.streak-milestone-track'], ['#wk-bar-w', '.wk-bar'], ['#wk-bar-m', '.wk-bar'], ['.hm-bar i', '.hm-bar']];
+      const alvos = [['#nivel-xp-fill', '.nivel-xp-track'], ['#nivel-mini-fill', '.nivel-xp-track'], ['#streak-milestone-fill', '.streak-milestone-track'], ['.hm-bar i', '.hm-bar']];
       return alvos.map(([s, ts]) => {
         const e = document.querySelector(s); if (!e) return { s, ausente: true };
         const tr = e.closest(ts), cs = getComputedStyle(e), p = parseFloat(e.style.getPropertyValue('--p'));

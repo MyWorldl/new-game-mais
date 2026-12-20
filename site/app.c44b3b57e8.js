@@ -3200,6 +3200,25 @@
     const meta = cap ? Math.min(metaSemanalMin(), cap) : 0;
     return { cap, feitos, leves, meta, bonus: Math.max(0, feitos - meta), ok: cap > 0 && feitos >= meta, fechada: fim < today };
   }
+  function statsMes(iso) {
+    iso = iso || todayISO();
+    const ym = iso.slice(0, 7), y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7)), dia = Number(iso.slice(8, 10));
+    const diasMes = new Date(y, m, 0).getDate(), start = getTrackingStartISO();
+    const ini = start && start.slice(0, 7) === ym ? Number(start.slice(8, 10)) : 1;
+    const meta = (function() {
+      const s = statsSemana(mondayOfISO(iso));
+      return s.meta || s.cap || 0;
+    })();
+    let feitos = 0;
+    Object.keys(state.checkins || {}).forEach((k) => {
+      const c = state.checkins[k];
+      if (k.slice(0, 7) === ym && c && c.concluido) feitos++;
+    });
+    const dias = Math.max(1, diasMes - ini + 1), passados = Math.max(1, Math.min(dias, dia - ini + 1));
+    const alvo = meta ? Math.max(1, Math.round(meta * dias / 7)) : 0;
+    const ritmo = meta ? Math.min(alvo, Math.round(meta * passados / 7)) : 0;
+    return { feitos, alvo, ritmo, meta, dias, passados };
+  }
   function semanasSeguidas() {
     const start = getTrackingStartISO(), curMonday = mondayOfISO(todayISO());
     let monday = mondayOfISO(start), run = 0, best = 0;
@@ -4277,14 +4296,11 @@
       box.id = "hoje-aneis";
       box.className = "card hoje-aneis";
       box.setAttribute("aria-label", "Metas de treino: semana e mês");
-      box.innerHTML = '<div class="ha-svgw"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="ha-trilha" cx="48" cy="48" r="40"/><circle class="ha-sem" id="ha-sem" cx="48" cy="48" r="40" transform="rotate(-90 48 48)"/><circle class="ha-trilha" cx="48" cy="48" r="28"/><circle class="ha-mes" id="ha-mes" cx="48" cy="48" r="28" transform="rotate(-90 48 48)"/></svg><div class="ha-centro"><b id="ha-num">0/0</b><small>TREINOS</small></div></div><ul class="ha-leg"><li><i class="ha-dot sem" aria-hidden="true"></i><span id="ha-t-sem"></span></li><li><i class="ha-dot mes" aria-hidden="true"></i><span id="ha-t-mes"></span></li></ul>';
+      box.innerHTML = '<div class="ha-svgw"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="ha-trilha" cx="48" cy="48" r="40"/><circle class="ha-sem" id="ha-sem" cx="48" cy="48" r="40" transform="rotate(-90 48 48)"/><circle class="ha-trilha" cx="48" cy="48" r="28"/><circle class="ha-mes" id="ha-mes" cx="48" cy="48" r="28" transform="rotate(-90 48 48)"/><circle class="ha-ritmo" id="ha-ritmo" cx="48" cy="20" r="3"/></svg><div class="ha-centro"><b id="ha-num">0/0</b><small>TREINOS</small></div></div><ul class="ha-leg"><li><i class="ha-dot sem" aria-hidden="true"></i><span id="ha-t-sem"></span></li><li><i class="ha-dot mes" aria-hidden="true"></i><span id="ha-t-mes"></span></li></ul>';
       hero.after(box);
     }
     const s = statsSemana(mondayOfISO(todayISO())), alvo = s.meta || s.cap || 0, feitos = s.feitos || 0;
-    const hoje = todayISO(), ym = hoje.slice(0, 7), y = Number(hoje.slice(0, 4)), m = Number(hoje.slice(5, 7));
-    const diasMes = new Date(y, m, 0).getDate();
-    const mes = Object.keys(state.checkins || {}).filter((k) => k.slice(0, 7) === ym && state.checkins[k] && state.checkins[k].concluido).length;
-    const alvoMes = alvo ? Math.max(1, Math.round(alvo * diasMes / 7)) : 0;
+    const M = statsMes(), mes = M.feitos, alvoMes = M.alvo, ritmo = M.ritmo;
     const ring = (id, r, frac) => {
       const e = document.getElementById(id), c = 2 * Math.PI * r;
       e.setAttribute("stroke-dasharray", c.toFixed(1));
@@ -4292,7 +4308,15 @@
     };
     ring("ha-sem", 40, alvo ? feitos / alvo : 0);
     ring("ha-mes", 28, alvoMes ? mes / alvoMes : 0);
-    document.getElementById("ha-num").textContent = alvo ? feitos + "/" + alvo : "—";
+    const tk = document.getElementById("ha-ritmo");
+    if (tk) {
+      const ang = -Math.PI / 2 + 2 * Math.PI * (alvoMes ? Math.min(1, ritmo / alvoMes) : 0);
+      tk.setAttribute("cx", (48 + 28 * Math.cos(ang)).toFixed(1));
+      tk.setAttribute("cy", (48 + 28 * Math.sin(ang)).toFixed(1));
+      tk.style.display = alvoMes ? "" : "none";
+    }
+    const bonus = alvo ? Math.max(0, feitos - alvo) : 0;
+    document.getElementById("ha-num").textContent = alvo ? Math.min(feitos, alvo) + "/" + alvo : "—";
     const lin = (id, rot, txt) => {
       const e = document.getElementById(id);
       e.textContent = "";
@@ -4300,9 +4324,9 @@
       b.textContent = rot;
       e.append(b, " · " + txt);
     };
-    lin("ha-t-sem", "Semana", alvo ? feitos + " de " + alvo + " treinos da meta" : "sem meta definida");
-    lin("ha-t-mes", "Mês", mes + (alvoMes ? " de " + alvoMes : "") + " treino" + (mes === 1 ? "" : "s") + " concluído" + (mes === 1 ? "" : "s"));
-    box.setAttribute("aria-label", "Metas de treino. Semana: " + (alvo ? feitos + " de " + alvo + " treinos da meta" : "sem meta") + ". Mês: " + mes + (alvoMes ? " de " + alvoMes : "") + " treinos concluídos.");
+    lin("ha-t-sem", "Semana", alvo ? Math.min(feitos, alvo) + " de " + alvo + " treinos da meta" + (bonus ? " · +" + bonus + " bônus" : "") : "sem meta definida");
+    lin("ha-t-mes", "Mês", mes + (alvoMes ? " de " + alvoMes : "") + " treino" + (mes === 1 ? "" : "s") + " concluído" + (mes === 1 ? "" : "s") + (alvoMes ? " · ritmo até hoje: " + ritmo : ""));
+    box.setAttribute("aria-label", "Metas de treino. Semana: " + (alvo ? feitos + " de " + alvo + " treinos da meta" : "sem meta") + ". Mês: " + mes + (alvoMes ? " de " + alvoMes + ", ritmo da meta até hoje " + ritmo : "") + " treinos concluídos.");
     box.classList.toggle("meta-ok", !!alvo && feitos >= alvo);
   }
   function hojeIrHabitos() {
@@ -7966,66 +7990,35 @@
     const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
     const inicio = getTrackingStartISO();
     let done = 0, total = 0;
-    days.forEach((iso2) => {
-      const key = treinoKey(iso2);
-      const antes = iso2 < inicio;
+    days.forEach((iso) => {
+      const key = treinoKey(iso);
+      const antes = iso < inicio;
       const ativo = treinoAtivoKey(key) && !antes;
-      const isDone = !!state.checkins[iso2]?.concluido;
-      const isToday = iso2 === todayISO();
-      const isFrozen = freezeUsedSet.has(iso2);
+      const isDone = !!state.checkins[iso]?.concluido;
+      const isToday = iso === todayISO();
+      const isFrozen = freezeUsedSet.has(iso);
       if (ativo) {
         total++;
         if (isDone) done++;
       }
       const el = document.createElement("button");
       el.type = "button";
-      el.dataset.iso = iso2;
-      const perdido = ativo && !isDone && !isFrozen && iso2 < todayISO();
-      el.className = "dot" + (isDone ? " done" : "") + (isDone && state.checkins[iso2].leve ? " leve" : "") + (!ativo ? " rest" : "") + (isToday ? " today" : "") + (isFrozen ? " frozen" : "") + (perdido ? " lost" : "");
-      const wd = dayKeyFromISO(iso2);
+      el.dataset.iso = iso;
+      const perdido = ativo && !isDone && !isFrozen && iso < todayISO();
+      el.className = "dot" + (isDone ? " done" : "") + (isDone && state.checkins[iso].leve ? " leve" : "") + (!ativo ? " rest" : "") + (isToday ? " today" : "") + (isFrozen ? " frozen" : "") + (perdido ? " lost" : "");
+      const wd = dayKeyFromISO(iso);
       const glifo = isFrozen ? ic("snow") : isDone ? DIA_SVG_OK : perdido ? DIA_SVG_X : ativo && isToday ? '<i class="d-hoje"></i>' : '<i class="d-fut"></i>';
       el.innerHTML = '<span class="d-n">' + DAY_LABEL[wd] + '</span><span class="d-s" aria-hidden="true">' + glifo + "</span>";
-      el.title = DAY_FULL[wd] + (isFrozen ? " — protegido por congelamento" : ativo ? isDone ? state.checkins[iso2].leve ? " — dia leve" : " — concluído" : perdido ? " — ficou para depois" : isToday ? " — hoje" : " — próximo" : antes ? " — antes do seu cadastro" : " — descanso");
-      weekDayInfo[iso2] = { iso: iso2, wd, ativo, antes, isDone, isToday, isFrozen, perdido };
-      el.setAttribute("aria-expanded", String(weekDayOpen === iso2));
+      el.title = DAY_FULL[wd] + (isFrozen ? " — protegido por congelamento" : ativo ? isDone ? state.checkins[iso].leve ? " — dia leve" : " — concluído" : perdido ? " — ficou para depois" : isToday ? " — hoje" : " — próximo" : antes ? " — antes do seu cadastro" : " — descanso");
+      weekDayInfo[iso] = { iso, wd, ativo, antes, isDone, isToday, isFrozen, perdido };
+      el.setAttribute("aria-expanded", String(weekDayOpen === iso));
       el.setAttribute("aria-controls", "week-day-panel");
       el.setAttribute("aria-label", DAY_FULL[wd] + (isToday ? ", hoje" : "") + ": " + (isFrozen ? "protegido" : isDone ? "concluído" : perdido ? "ficou para depois" : ativo ? isToday ? "treino de hoje" : "próximo treino" : antes ? "antes do cadastro" : "descanso") + ". Toque para ver os detalhes.");
-      if (weekDayOpen === iso2) el.classList.add("sel");
+      if (weekDayOpen === iso) el.classList.add("sel");
       wrap.appendChild(el);
-      if (focoIso2 === iso2) el.focus({ preventScroll: true });
+      if (focoIso2 === iso) el.focus({ preventScroll: true });
     });
     renderWeekDayPanel();
-    const wl = document.getElementById("week-label");
-    const metaSem = statsSemana(mondayOfISO(todayISO())).meta;
-    const bonusSem = metaSem ? Math.max(0, done - metaSem) : 0;
-    wl.textContent = metaSem ? Math.min(done, metaSem) + " de " + metaSem + " treinos da meta" + (bonusSem ? " · +" + bonusSem + " bônus" : "") : done + " de " + total + " treinos concluídos";
-    wl.title = "Meta da semana: " + (metaSem || total) + " treino" + ((metaSem || total) === 1 ? "" : "s") + " (o mínimo para manter a sequência; os dias extras viram bônus). Dias planejados na sua rotina: " + total + " — é o formato da semana, e não a meta.";
-    const pct = metaSem ? Math.round(Math.min(done, metaSem) / metaSem * 100) : total ? Math.round(done / total * 100) : 0;
-    document.getElementById("week-pct").textContent = pct + "%";
-    const iso = todayISO();
-    const [y, m] = iso.split("-");
-    const lastDayNum = new Date(Number(y), Number(m), 0).getDate();
-    let mdone = 0, mtotal = 0;
-    for (let d = 1; d <= lastDayNum; d++) {
-      const dIso = y + "-" + m + "-" + pad2(d);
-      if (dIso > iso) break;
-      if (dIso < inicio) continue;
-      const key = treinoKey(dIso);
-      if (treinoAtivoKey(key)) {
-        mtotal++;
-        if (state.checkins[dIso]?.concluido) mdone++;
-      }
-    }
-    const ml = document.getElementById("month-label");
-    ml.textContent = mdone + " de " + mtotal + " treinos concluídos (mês)";
-    ml.title = "Dias de treino do mês até hoje" + (inicio > y + "-" + m + "-01" ? ", a partir do seu cadastro" : "") + ". Outros resumos (como o dos meses) usam a janela que mostram.";
-    const mpct = mtotal ? Math.round(mdone / mtotal * 100) : 0;
-    setRing("ring-week", 88, pct);
-    setRing("ring-month", 64, mpct);
-    const bw = document.getElementById("wk-bar-w");
-    if (bw) bw.style.setProperty("--p", pct / 100);
-    const bm = document.getElementById("wk-bar-m");
-    if (bm) bm.style.setProperty("--p", mpct / 100);
     const rg = document.getElementById("wk-range");
     if (rg) rg.textContent = fmtDateBR(days[0]) + " – " + fmtDateBR(days[6]);
     renderProximoTreino();
@@ -8046,13 +8039,6 @@
       statusEl.hidden = !statusEl.textContent;
     }
     renderMetaSemana();
-  }
-  function setRing(id, r, pct) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const c = 2 * Math.PI * r;
-    el.setAttribute("stroke-dasharray", c.toFixed(1));
-    el.setAttribute("stroke-dashoffset", (c * (1 - Math.min(100, Math.max(0, pct)) / 100)).toFixed(1));
   }
   function statTile(eyebrow, value, unit, chip) {
     return '<div class="card stat"><div class="eyebrow">' + eyebrow + '</div><div class="value">' + value + (unit ? "<small>" + unit + "</small>" : "") + "</div>" + (chip ? '<span class="chip ' + chip.tone + '">' + chip.label + "</span>" : "") + "</div>";
@@ -8593,16 +8579,10 @@
     else set("Ver a semana", "semana", ICON_HOJE_PLAY, false);
   }
   function renderSemanaResumo() {
-    const el = document.getElementById("semana-resumo"), lab = document.getElementById("week-label");
+    const el = document.getElementById("semana-resumo");
     if (!el) return;
-    let streak = 0;
-    try {
-      streak = computeStreakEngine().streak;
-    } catch (e) {
-      ngReporta(e, "streak");
-    }
-    const m = lab ? lab.textContent.match(/^(\d+) de (\d+) treinos da meta/) : null;
-    el.textContent = m ? m[1] + " de " + m[2] + " na meta" : lab ? lab.textContent.replace(" concluídos", "").replace(" concluído", "") : "";
+    const sm = statsSemana(mondayOfISO(todayISO()));
+    el.textContent = sm.meta ? Math.min(sm.feitos, sm.meta) + " de " + sm.meta + " na meta" : sm.cap ? sm.feitos + " de " + sm.cap : "";
   }
   function hojeFonteTitulo(nome) {
     const n = String(nome || "").length;

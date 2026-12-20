@@ -5,12 +5,12 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
 const vai = async (p, id) => { await p.evaluate(i => document.getElementById(i) && document.getElementById(i).click(), id); await p.waitForTimeout(600); };
 const le = p => p.evaluate(() => {
   const g = id => (document.getElementById(id) || {}).textContent || '';
-  const m = g('week-label').match(/^(\d+) de (\d+) treinos da meta(?: · \+(\d+) bônus)?$/);
+  const sem = g('ha-t-sem').replace(/^Semana · /, ''), m = sem.match(/^(\d+) de (\d+) treinos da meta(?: · \+(\d+) bônus)?$/);
   const r = document.getElementById('semana-resumo');
   return {
-    label: g('week-label'), pct: g('week-pct'), resumo: g('semana-resumo'), count: g('wg-count').replace(/\s+/g, ''), meta: g('wg-val'),
+    label: sem, pct: Math.round((1 - Number(document.getElementById('ha-sem').getAttribute('stroke-dashoffset')) / Number(document.getElementById('ha-sem').getAttribute('stroke-dasharray'))) * 100) + '%', resumo: g('semana-resumo'), count: g('wg-count').replace(/\s+/g, ''), meta: g('wg-val'),
     feitos: m ? +m[1] : -1, alvo: m ? +m[2] : -1, bonus: m ? +(m[3] || 0) : -1,
-    barra: Math.round(parseFloat(document.getElementById('wk-bar-w').style.getPropertyValue('--p')) * 100),
+    barra: Math.round((1 - Number(document.getElementById('ha-sem').getAttribute('stroke-dashoffset')) / Number(document.getElementById('ha-sem').getAttribute('stroke-dasharray'))) * 100),
     cortado: r.scrollWidth > r.clientWidth + 1, pagina: document.documentElement.scrollWidth <= innerWidth + 1,
   };
 });
