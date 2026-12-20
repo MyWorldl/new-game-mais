@@ -5301,6 +5301,10 @@
       av.setAttribute("aria-label", (nome ? "Abrir o perfil de " + nome : "Abrir o perfil") + ". Nível " + n + " de " + NIVEL_TIERS.length + ", " + num(info.xp) + " XP.");
     }
   }
+  (function() {
+    const f = document.getElementById("ficha-card");
+    if (f && window.matchMedia && window.matchMedia("(max-width: 767px)").matches) f.removeAttribute("open");
+  })();
   let daJaAnimou = false;
   function renderDietaAnel(kcalAlvo, macros) {
     const box = document.getElementById("dieta-anel");

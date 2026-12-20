@@ -29,3 +29,9 @@ function renderMolduras(){
     av.setAttribute("aria-label", (nome ? "Abrir o perfil de "+nome : "Abrir o perfil")+". Nível "+n+" de "+NIVEL_TIERS.length+", "+num(info.xp)+" XP.");
   }
 }
+
+/* ng-modular-187 · no celular a "Ficha de personagem" começa recolhida (o Perfil tinha ~4.400 px); toque no título abre. No computador continua aberta. */
+(function(){
+  const f = document.getElementById("ficha-card");
+  if(f && window.matchMedia && window.matchMedia("(max-width: 767px)").matches) f.removeAttribute("open");
+})();
