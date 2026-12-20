@@ -84,6 +84,9 @@ roda hoje-semana-pr23 node hoje-semana-pr23.js http://localhost:8791
 roda hoje-registros-recolhido node hoje-registros-recolhido.js http://localhost:8791
 roda hoje-ritmo-registros node hoje-ritmo-registros.js http://localhost:8791
 roda hoje-ritmo-registros-medidas node hoje-ritmo-registros-medidas.js http://localhost:8791
+roda perfil-ficha-recolhida node perfil-ficha-recolhida.js http://localhost:8791
+roda perfil-polimento node perfil-polimento.js http://localhost:8791
+roda telas-dados node telas-dados.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791

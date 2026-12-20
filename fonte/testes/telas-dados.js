@@ -42,6 +42,8 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     await p.click('#med-periodo [data-p="all"]'); await p.waitForTimeout(200);
     // ---- ficha ----
     await ir('tab-perfil');
+    await p.evaluate(() => { const f = document.getElementById('ficha-card'); if (f) f.open = true; });   // no celular a Ficha começa recolhida (ng-modular-187)
+    await p.waitForTimeout(300);
     const rd = p.locator('#attrs-radar');
     const lis = rd.locator('.radar-list li');
     t(L + 'ficha: 5 atributos de RPG com nível', (await lis.count()) === 5 && (await rd.locator('.nv').count()) === 5);

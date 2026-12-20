@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-187",
+    "data": "2026-12-20",
+    "titulo": "Ficha de personagem recolhida no celular",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "A Ficha de personagem do Perfil começa recolhida no celular e abre com um toque"
+      },
+      {
+        "t": "melhoria",
+        "x": "O Perfil ficou cerca de 1.100 px mais curto no celular"
+      },
+      {
+        "t": "melhoria",
+        "x": "No computador a ficha continua aberta"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-186",
     "data": "2026-12-20",
     "titulo": "Registros de hoje recolhido no celular",

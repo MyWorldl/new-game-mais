@@ -11,7 +11,8 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const L = w + ': ';
     await p.evaluate(() => document.getElementById('tab-perfil').click()); await p.waitForTimeout(1500);
     const s0 = await p.evaluate(() => ['ficha-card', 'marcos-card', 'conquistas-card'].map(id => { const d = document.getElementById(id); return { id, tag: d.tagName, open: d.open, h2: d.querySelector('summary h2').textContent.trim(), alt: d.querySelector('summary').getBoundingClientRect().height }; }));
-    t(L + '3 seções são <details> abertos por padrão, com título no resumo e alvo ≥ 44 px', s0.every(x => x.tag === 'DETAILS' && x.open && x.alt >= 44), JSON.stringify(s0));
+    const innerWidthCel = await p.evaluate(() => innerWidth < 768);
+    t(L + '3 seções são <details> abertos por padrão (no celular a Ficha começa recolhida), com título no resumo e alvo ≥ 44 px', s0.every(x => x.tag === 'DETAILS' && (x.open || (x.id === 'ficha-card' && innerWidthCel)) && x.alt >= 44), JSON.stringify(s0));
     await p.click('#conquistas-card > summary'); await p.waitForTimeout(600);
     await p.waitForFunction(() => !document.getElementById('achievements-grid').checkVisibility({ contentVisibilityAuto: true, checkVisibilityCSS: true }), null, { timeout: 4000 }).catch(() => {});   // espera a animação de recolher terminar
     const s1 = await p.evaluate(() => { const d = document.getElementById('conquistas-card'); const g = document.getElementById('achievements-grid'); return { open: d.open, vis: g.checkVisibility({ contentVisibilityAuto: true, checkVisibilityCSS: true }) }; });
