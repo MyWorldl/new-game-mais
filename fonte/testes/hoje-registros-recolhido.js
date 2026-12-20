@@ -22,7 +22,7 @@ const abre = async (b, w, hab) => {
     t('[390] o botão abre: campos visíveis e texto "Recolher"', await vis(p, '#rh-sono') && await p.evaluate(() => document.querySelector('#hoje-registros .reg-toggle').textContent === 'Recolher'));
     await p.evaluate(() => document.querySelector('#hoje-registros .reg-toggle').click()); await p.waitForTimeout(300);
     t('[390] toca de novo e recolhe', !(await vis(p, '#rh-sono')));
-    t('[390] botão com pelo menos 36 px de altura e sem erros', await p.evaluate(() => document.querySelector('#hoje-registros .reg-toggle').getBoundingClientRect().height >= 36) && p.errs.length === 0, p.errs.join('|'));
+    t('[390] botão com pelo menos 44 px de altura e sem erros', await p.evaluate(() => document.querySelector('#hoje-registros .reg-toggle').getBoundingClientRect().height >= 44) && p.errs.length === 0, p.errs.join('|'));
     await c.close(); }
   { const { c, p } = await abre(b, 390, true);
     t('[390] com sono já registrado hoje, abre sozinho', await vis(p, '#rh-sono') && await p.evaluate(() => document.getElementById('rh-sono').value === '7'));
