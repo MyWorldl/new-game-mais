@@ -46,7 +46,7 @@ function rkOrdena(linhas, mk, periodo){
   return l.map(r=> Object.assign({}, r, {pos: 1 + l.filter(o=> o[m.col] > r[m.col]).length}));
 }
 function rkValor(r, mk){
-  if(mk === "seq") return r.sequencia + (r.sequencia === 1 ? " dia" : " dias");
+  if(mk === "seq") return r.sequencia + (r.sequencia === 1 ? " treino" : " treinos");
   if(mk === "tre") return r.treinosP + (r.treinosP === 1 ? " treino" : " treinos");
   if(mk === "comb") return Number(r.comb).toLocaleString("pt-BR", {maximumFractionDigits:1}) + " pts";
   return "Nível " + r.nivel + " · " + Number(r.xpP != null ? r.xpP : r.xp).toLocaleString("pt-BR") + " XP";

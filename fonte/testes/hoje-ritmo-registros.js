@@ -49,7 +49,7 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   t('"Seu ritmo" (PR-24): três números grandes, como no protótipo', rit.vis && rit.tiles.length === 3, JSON.stringify(rit.tiles));
   t('"Seu ritmo": 1º número = treinos do mês (4) contra o mês anterior no mesmo ponto', /^4 treinos neste mês\. Em outubro, no mesmo ponto, foram 0\.$/.test(rit.tiles[0]), rit.tiles[0]);
   t('"Seu ritmo": 2º número = maior ganho de carga (Supino reto 50 → 55 kg em 2 semanas)', /^\+5 kg na carga de Supino reto em 2 semanas \(50 → 55 kg\)\.$/.test(rit.tiles[1]), rit.tiles[1]);
-  t('"Seu ritmo": 3º número = sequência atual e recorde', /^\d+ dias? seguidos? ?\. O seu recorde é \d+\.$|^\d+ dias? seguidos?\. O seu recorde é \d+\.$/.test(rit.tiles[2]), rit.tiles[2]);
+  t('"Seu ritmo": 3º número = sequência atual e recorde', /^\d+ treinos? em sequência ?\. O seu recorde é \d+\.$|^\d+ dias? seguidos?\. O seu recorde é \d+\.$/.test(rit.tiles[2]), rit.tiles[2]);
   t('"Seu ritmo": frase final compara só com você, sem ranking', /Sem comparar com ninguém\./.test(await p.evaluate(() => document.getElementById('ritmo-fecho').innerText)));
   t('"Seu ritmo": frase compara só com você ("Faltam 2 treinos para igualar a semana passada.")', /Faltam 2 treinos para igualar a semana passada/.test(rit.frase), rit.frase);
   t('"Seu ritmo": sem palavras de ranking/comparação com outras pessoas', !/ranking|amigos|posição|melhor que/i.test(await p.evaluate(() => document.getElementById('hoje-ritmo').innerText)));

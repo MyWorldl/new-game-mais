@@ -677,6 +677,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--focus); outline-
 .heatc-bars.dense{overflow-x:auto; justify-content:flex-start; padding-bottom:2px;}
 .heatc-bar-wrap{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
 .heatc-bars.dense .heatc-bar-wrap{flex:0 0 24px;}
+.heatc-area{flex:1 1 0; min-height:0; width:100%; display:flex; align-items:flex-end;}
 .heatc-bar{width:100%; border-radius:6px 6px 3px 3px; background:var(--teal); min-height:3px;}
 .heatc-bar.low{background:var(--warn);}
 .heatc-bar.na{background:var(--surface-2); opacity:.5;}
@@ -2966,16 +2967,16 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="card streak-card" id="streak-card">
         <div class="eyebrow">Sequência atual</div>
         <div class="row">
-          <div class="value" id="streak-value">0<small>dias seguidos</small></div>
+          <div class="value" id="streak-value">0<small>treinos em sequência</small></div>
           <div class="flame-badge">
             <svg class="flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
           </div>
         </div>
         <span class="perfect-badge" id="streak-perfect-badge" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trophy"/></svg> Sequência perfeita — nenhum congelamento usado</span>
         <div class="foot-note" style="color:inherit; opacity:.85; text-align:left; margin-top:var(--sp-2);" id="streak-msg">Registre seu primeiro treino para começar a sequência.</div>
-        <span class="streak-bonus" id="streak-bonus"><b>1x</b><span>bônus de XP a partir de 7 dias seguidos</span></span>
+        <span class="streak-bonus" id="streak-bonus"><b>1x</b><span>bônus de XP a partir de 7 treinos em sequência</span></span>
         <div class="streak-milestone">
-          <div class="streak-milestone-top"><span id="streak-milestone-label">Próxima meta: 7 dias</span><span id="streak-milestone-frac">0/7</span></div>
+          <div class="streak-milestone-top"><span id="streak-milestone-label">Próxima meta: 7 treinos</span><span id="streak-milestone-frac">0/7</span></div>
           <div class="streak-milestone-track"><div class="streak-milestone-fill" id="streak-milestone-fill" style="--p:0"></div></div>
         </div>
         <div class="streak-stats">
@@ -3100,7 +3101,7 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="heatc-bars" id="heatmap"></div>
       <div class="hint u-mb10">Altura da barra = % de treinos concluídos naquela semana</div>
       <div class="heat-legend">
-        <div class="li"><span class="sw u-bg-teal"></span>Bom ritmo (70% ou mais dos treinos concluídos)</div>
+        <div class="li"><span class="sw sw-bom"></span>Bom ritmo (70% ou mais dos treinos concluídos)</div>
         <div class="li"><span class="sw u-bg-warn"></span>Precisa de atenção (menos de 70%)</div>
         <div class="li"><span class="sw" style="background:var(--surface-2); opacity:.5;"></span>Sem dado (antes do seu cadastro ou semana ainda não chegou)</div>
       </div>
@@ -3225,7 +3226,7 @@ html.kb-open .sessao-faixa{ display:none; }
       <div id="rk-t-series"></div>
       <details class="rk-info" id="treino-ranking-info">
         <summary>O que aparece no ranking</summary>
-        <p class="hint">Aparecem para os outros cadastrados: seu apelido (o mesmo de Configurações), nível, XP, sequência de dias e quantos treinos você concluiu (na semana, no mês e no total). <b>Nunca</b> aparecem peso, medidas, fotos, hábitos, quais exercícios ou cargas, nem nome completo.</p>
+        <p class="hint">Aparecem para os outros cadastrados: seu apelido (o mesmo de Configurações), nível, XP, sequência de treinos e quantos treinos você concluiu (na semana, no mês e no total). <b>Nunca</b> aparecem peso, medidas, fotos, hábitos, quais exercícios ou cargas, nem nome completo.</p>
         <p class="hint">Só maiores de 18 anos participam. Você pode sair a qualquer momento em Perfil › Configurações › Ranking; sair apaga seus números do quadro.</p>
       </details>
       <p class="rk-priv"><button type="button" class="link-btn" id="rk-priv">Privacidade do ranking: gerenciar no Perfil</button></p>
@@ -6021,7 +6022,7 @@ const TAB_ORDER = ["painel","treino","dieta","corpo","perfil"];
       const info = computeNivelInfo();
       const engine = computeStreakEngine();
       hapticPulse([15,30,15]);
-      showToast("Patente "+info.tierName+" há "+info.diasNaPatente+" dia"+(info.diasNaPatente===1?"":"s")+" · XP total: "+num(info.xp)+" · recorde de sequência: "+Math.max(engine.best, engine.streak)+" dias");
+      showToast("Patente "+info.tierName+" há "+info.diasNaPatente+" dia"+(info.diasNaPatente===1?"":"s")+" · XP total: "+num(info.xp)+" · recorde de sequência: "+Math.max(engine.best, engine.streak)+" treinos");
     }, 480);
   }
   function cancelHold(){ clearTimeout(holdTimer); }
@@ -6157,7 +6158,7 @@ const TIPS = {
   xp:{a:"XP", t:"XP e patente", g:"Jogo",
     d:"Pontos ganhos ao concluir treinos. Acumular XP sobe seu nível e sua patente, até a Titã. Igual à barra de experiência de um jogo — só que o desafio aqui é a constância. Exercício completo vale 100%; se você encerrar um exercício antes do fim, ele vale proporcional às séries feitas (no mínimo metade); exercício pulado não vale XP, mas o dia continua contando para a sua sequência."},
   freeze:{a:"proteções", t:"Proteções (freeze)", g:"Jogo",
-    d:"Se você perder um dia de treino, uma proteção impede que a sequência zere — um colete salva-vidas: usado só quando precisa. Você ganha uma a cada 7 dias de sequência e guarda no máximo 2."},
+    d:"Se você perder um dia de treino, uma proteção impede que a sequência zere — um colete salva-vidas: usado só quando precisa. Você ganha uma a cada 7 dias de uso do app e guarda no máximo 2."},
   meta:{a:"meta da semana", t:"Meta da semana", g:"Jogo",
     d:"O mínimo de treinos que você combina consigo para a semana. Os dias a mais viram bônus. É como a meta de um mês no trabalho: bateu o mínimo, está tudo certo; o resto é lucro. Dia leve conta."},
   leve:{a:"dia leve", t:"Dia leve", g:"Jogo",
@@ -7165,7 +7166,7 @@ function renderNgCard(info){
     return '<li class="ng-marco'+(feito ? ' feito' : '')+'"><span class="ng-m-n">NG+ '+t[0]+'</span><b>'+escapeHtml(t[1])+'</b><span class="ng-m-xp">'+(feito ? 'conquistado' : 'a partir de '+num(xpAlvo)+' XP')+'</span></li>';
   }).join("");
   body.innerHTML =
-    '<p class="ng-intro">Ao fechar o Titã ('+num(ate)+' XP) você não chega ao fim: a cada <b>'+num(info.ngNeed)+' XP</b> sobe um nível <b>NG+</b>, sem limite. Treinos com sequência de 7 dias ou mais rendem bônus de XP.</p>'+
+    '<p class="ng-intro">Ao fechar o Titã ('+num(ate)+' XP) você não chega ao fim: a cada <b>'+num(info.ngNeed)+' XP</b> sobe um nível <b>NG+</b>, sem limite. Treinos a partir do 7º em sequência rendem bônus de XP.</p>'+
     estado+
     '<ol class="ng-marcos" aria-label="Títulos do NG+">'+marcos+'</ol>';
   if(card && info.isMax && !card.dataset.aberto){ card.open = true; card.dataset.aberto = "1"; }   // abre sozinha uma vez, quando a pessoa já está no NG+
@@ -7178,9 +7179,9 @@ function renderNivelBonus(info){
   const plural = (n, a, b)=> n+" "+(n===1 ? a : b);
   const titulo = mult >= 2 ? "Bônus de sequência no máximo" : (mult > 1 ? "Bônus de sequência ativo" : "Bônus de sequência");
   const falta = mult > 1 ? 14-seq : 7-seq;
-  const texto = mult >= 2 ? "Sequência de "+plural(seq,"dia","dias")+": cada treino vale 2x. Se a sequência cair, o bônus recomeça aos 7 dias."
-    : mult > 1 ? "Sequência de "+plural(seq,"dia","dias")+": cada treino vale 1,5x. Faltam "+plural(falta,"dia","dias")+" para o 2x."
-    : "Com 7 dias seguidos cada treino passa a valer 1,5x; com 14, 2x."+(seq > 0 && todayISO() >= XP_NGPLUS_DESDE ? " Sequência atual: "+plural(seq,"dia","dias")+"; faltam "+plural(falta,"dia","dias")+"." : "");
+  const texto = mult >= 2 ? "Sequência de "+plural(seq,"treino","treinos")+": cada treino vale 2x. Se a sequência cair, o bônus recomeça aos 7 treinos."
+    : mult > 1 ? "Sequência de "+plural(seq,"treino","treinos")+": cada treino vale 1,5x. Faltam "+plural(falta,"treino","treinos")+" para o 2x."
+    : "Com 7 treinos em sequência cada treino passa a valer 1,5x; com 14, 2x."+(seq > 0 && todayISO() >= XP_NGPLUS_DESDE ? " Sequência atual: "+plural(seq,"treino","treinos")+"; faltam "+plural(falta,"treino","treinos")+"." : "");
   const pct = Math.min(100, Math.round(seq/14*100));
   box.className = "nivel-bonus"+(mult >= 2 ? " max" : (mult > 1 ? " on" : ""));
   box.innerHTML =
@@ -7218,9 +7219,9 @@ function renderNivel(){
     const next = document.getElementById("nivel-next");
     if(next){
       next.innerHTML = info.isMax
-        ? "Você chegou ao topo. O jogo continua em <b>NG+</b>: a cada "+num(info.ngNeed)+" XP você sobe um nível NG+. Treinos com sequência de 7 dias ou mais rendem bônus."
+        ? "Você chegou ao topo. O jogo continua em <b>NG+</b>: a cada "+num(info.ngNeed)+" XP você sobe um nível NG+. Treinos a partir do 7º em sequência rendem bônus."
         : "Ainda <b>"+info.treinosParaProxima+" treino"+(info.treinosParaProxima===1?"":"s")+"</b> para "+(info.proximaTier ? "<b>"+escapeHtml(info.proximaTier)+"</b> — e a cor de destaque dessa patente é liberada." : "concluir a patente <b>"+escapeHtml(info.tierName)+"</b>.")
-          + (info.proximoMarco ? " Marco de sequência a "+info.proximoMarco+" dias vale <b>+"+NIVEL_XP_POR_MARCO+" XP</b>." : "");
+          + (info.proximoMarco ? " Marco de sequência a "+info.proximoMarco+" treinos vale <b>+"+NIVEL_XP_POR_MARCO+" XP</b>." : "");
     }
     const lad = document.getElementById("nivel-ladder");
     if(lad){
@@ -7240,7 +7241,7 @@ function renderNivel(){
       src.innerHTML =
         '<h3 class="nivel-src-t">De onde vem o XP</h3>'+
         '<span>Treinos concluídos <b>'+info.treinos+(info.xpTreinos === info.treinos*NIVEL_XP_POR_TREINO ? ' × '+NIVEL_XP_POR_TREINO+' = ' : ' · ')+num(info.xpTreinos)+' XP</b>'+(info.xpTreinos < info.treinos*NIVEL_XP_POR_TREINO ? ' <small>(exercícios encerrados antes ou pulados valem menos)</small>' : '')+'</span>'+
-        (info.xpBonusSeq ? '<span>Bônus de sequência <b>+'+num(info.xpBonusSeq)+' XP</b> <small>(1,5x a partir de 7 dias seguidos, 2x a partir de 14; vale para treinos depois de 30/11/2026)</small></span>' : '')+
+        (info.xpBonusSeq ? '<span>Bônus de sequência <b>+'+num(info.xpBonusSeq)+' XP</b> <small>(1,5x a partir de 7 treinos em sequência, 2x a partir de 14; vale para treinos depois de 30/11/2026)</small></span>' : '')+
         '<span>Marcos de sequência <b>'+info.marcos+' × '+NIVEL_XP_POR_MARCO+' = '+num(info.xpMarcos)+' XP</b></span>'+
         (info.leves ? '<span>Dias leves <b>'+info.leves+' × '+NIVEL_XP_POR_LEVE+' = '+num(info.xpLeves)+' XP</b></span>' : '');
     }
@@ -7483,7 +7484,7 @@ function renderNarrator(){
   let msg = null;
 
   if(atRisk){
-    msg = "Ainda dá tempo de manter seus "+streak+" dia"+(streak===1?"":"s")+" seguido"+(streak===1?"":"s")+". Um treino curto ou um dia leve resolvem.";
+    msg = "Ainda dá tempo de manter sua sequência de "+streak+" treino"+(streak===1?"":"s")+". Um treino curto ou um dia leve resolvem.";
   } else if(ausenciaLonga){
     msg = "Já faz "+diasSemCheckin+" dias desde seu último treino registrado. Sem culpa — só retomar: hoje é "+todayDay.nome+".";
   } else if(info.diasNaPatente === 0 && info.tierIndex > 0){
@@ -7495,15 +7496,15 @@ function renderNarrator(){
   } else if(!todayAtivo){
     msg = "Hoje é dia de descanso. Aproveite pra recuperar, seu corpo agradece.";
   } else if(isPerfect){
-    msg = "Sequência perfeita de "+streak+" dias, sem nenhum congelamento usado. Isso é disciplina de verdade.";
+    msg = "Sequência perfeita de "+streak+" treinos, sem nenhum congelamento usado. Isso é disciplina de verdade.";
   } else if(streak === 0 && engine.best > 0){
-    msg = "Recomeçar faz parte: seu recorde de "+engine.best+" dia"+(engine.best===1?"":"s")+" segue de pé. Hoje é um novo começo, sem compensar o que passou.";
+    msg = "Recomeçar faz parte: seu recorde de "+engine.best+" treino"+(engine.best===1?"":"s")+" segue de pé. Hoje é um novo começo, sem compensar o que passou.";
   } else if(streak >= 30){
-    msg = streak+" dias seguidos. Você já não depende mais de motivação — isso virou hábito.";
+    msg = streak+" treinos em sequência. Você já não depende mais de motivação — isso virou hábito.";
   } else if(streak >= 7){
-    msg = "Sequência sólida de "+streak+" dias. É exatamente assim que resultado se constrói.";
+    msg = "Sequência sólida de "+streak+" treinos. É exatamente assim que resultado se constrói.";
   } else if(streak > 0){
-    msg = "Você está em "+streak+" dia"+(streak===1?"":"s")+" seguido"+(streak===1?"":"s")+". Bora manter o ritmo até completar 1 semana.";
+    msg = "Você está em "+streak+" treino"+(streak===1?"":"s")+" em sequência. Bora manter o ritmo até chegar a 7.";
   } else {
     msg = "Conclua a quest de hoje pra dar o primeiro passo. Eu tô aqui torcendo por você.";
   }
@@ -7669,28 +7670,26 @@ function openPeriodizacaoEditor(){
 function hasCargaRegistrada(){
   return Object.values(state.checkins||{}).some(c=> c && c.cargas && Object.keys(c.cargas).length>0);
 }
-function hasPerfectWeekEver(){
-  const start = getTrackingStartISO();
-  const today = todayISO();
-  let monday = mondayOfISO(start);
-  const todayMonday = mondayOfISO(today);
-  while(monday <= todayMonday){
-    let total=0, done=0;
+/* ng-modular-189: a semana só é perfeita quando TODOS os treinos agendados dela estão feitos (antes bastava estar em dia até hoje, e o selo abria na segunda).
+   Quem ganhou o selo pela regra antiga continua com ele: até SELO_LEGADO_ATE a conta antiga segue valendo só para o selo. */
+const SELO_LEGADO_ATE = "2026-12-27";
+function semanasPerfeitas(){
+  const start = getTrackingStartISO(), hoje = todayISO(), ultima = mondayOfISO(hoje);
+  let n = 0, selo = 0;
+  for(let seg = mondayOfISO(start); seg <= ultima; seg = addDaysISO(seg, 7)){
+    let total = 0, feitos = 0, emDia = false, falhou = false;
     for(let i=0;i<7;i++){
-      const iso = addDaysISO(monday, i);
-      if(iso > today) break;
-      if(iso < start) continue;
-      const key = treinoKey(iso);
-      if(treinoAtivoKey(key)){
-        total++;
-        if(state.checkins[iso]?.concluido) done++;
-      }
+      const iso = addDaysISO(seg, i);
+      if(iso < start || !treinoAtivoKey(treinoKey(iso))) continue;
+      total++;
+      if(state.checkins[iso]?.concluido){ feitos++; if(!falhou) emDia = true; } else falhou = true;
     }
-    if(total>0 && done===total) return true;
-    monday = addDaysISO(monday, 7);
+    if(emDia && seg <= SELO_LEGADO_ATE) selo = Math.max(selo, n + 1);
+    if(total > 0 && feitos === total) n++;
   }
-  return false;
+  return {n, selo: Math.max(n, selo)};
 }
+function hasPerfectWeekEver(){ return semanasPerfeitas().selo >= 1; }
 
 /* contagens derivadas dos dados que o app já guarda (nada novo é gravado) para as conquistas extras */
 function countMedicoesRegistradas(){ return Object.keys(state.medicoes||{}).length; }
@@ -7702,28 +7701,12 @@ function countDiasComHabito(){ return Object.values(state.checkins||{}).filter(c
 function countDiasComCarga(){ return Object.values(state.checkins||{}).filter(c=> c && c.cargas && Object.keys(c.cargas).length>0).length; }
 function countExerciciosComCarga(){ const n = new Set(); Object.values(state.checkins||{}).forEach(c=>{ if(c && c.cargas) Object.keys(c.cargas).forEach(k=>n.add(k)); }); return n.size; }
 function diasDeJornada(){ try{ const ini = getTrackingStartISO(), hoje = todayISO(); return Math.max(0, Math.round((Date.parse(hoje+"T12:00:00")-Date.parse(ini+"T12:00:00"))/864e5)); }catch(e){ return 0; } }
-function countSemanasPerfeitas(){
-  const start = getTrackingStartISO(), today = todayISO();
-  let monday = mondayOfISO(start), n = 0;
-  const todayMonday = mondayOfISO(today);
-  while(monday <= todayMonday){
-    let total=0, done=0;
-    for(let i=0;i<7;i++){
-      const iso = addDaysISO(monday, i);
-      if(iso > today) break;
-      if(iso < start) continue;
-      if(treinoAtivoKey(treinoKey(iso))){ total++; if(state.checkins[iso]?.concluido) done++; }
-    }
-    if(total>0 && done===total) n++;
-    monday = addDaysISO(monday, 7);
-  }
-  return n;
-}
+function countSemanasPerfeitas(){ return semanasPerfeitas().n; }
 const ACHIEVEMENTS = [
   {nome:"Primeiro Passo",     desc:"Complete seu primeiro treino.",                          check: ()=> countTotalTreinos()>=1},
-  {nome:"Semana de Ferro",    desc:"Bata uma sequência de 7 dias seguidos.",                  check: ()=> computeStreakEngine().best>=7},
-  {nome:"Guerreiro do Mês",   desc:"Bata uma sequência de 30 dias seguidos.",                 check: ()=> computeStreakEngine().best>=30},
-  {nome:"Inabalável",         desc:"Bata uma sequência de 90 dias seguidos.",                 check: ()=> computeStreakEngine().best>=90},
+  {nome:"Semana de Ferro",    desc:"Chegue a 7 treinos em sequência.",                  check: ()=> computeStreakEngine().best>=7},
+  {nome:"Guerreiro do Mês",   desc:"Chegue a 30 treinos em sequência.",                 check: ()=> computeStreakEngine().best>=30},
+  {nome:"Inabalável",         desc:"Chegue a 90 treinos em sequência.",                 check: ()=> computeStreakEngine().best>=90},
   {nome:"Centurião",          desc:"Complete 100 treinos no total.",                          check: ()=> countTotalTreinos()>=100},
   {nome:"Patente Resistente", desc:"Alcance a patente Resistente ou superior.",               check: ()=> computeNivelInfo().tierIndex>=4},
   {nome:"Patente Titã",       desc:"Alcance a patente máxima: Titã.",                         check: ()=> computeNivelInfo().tierIndex>=9},
@@ -7736,10 +7719,10 @@ const ACHIEVEMENTS = [
   {nome:"Meio Século",        desc:"Complete 50 treinos no total.",                           check: ()=> countTotalTreinos()>=50},
   {nome:"Maratonista",        desc:"Complete 250 treinos no total.",                          check: ()=> countTotalTreinos()>=250},
   {nome:"Lenda da Academia",  desc:"Complete 500 treinos no total.",                          check: ()=> countTotalTreinos()>=500},
-  {nome:"Quinzena Firme",     desc:"Bata uma sequência de 14 dias seguidos.",                 check: ()=> computeStreakEngine().best>=14},
-  {nome:"Dois Meses de Fogo", desc:"Bata uma sequência de 60 dias seguidos.",                 check: ()=> computeStreakEngine().best>=60},
-  {nome:"Meio Ano de Constância", desc:"Bata uma sequência de 180 dias seguidos.",            check: ()=> computeStreakEngine().best>=180},
-  {nome:"Ano Inteiro",        desc:"Bata uma sequência de 365 dias seguidos.",                check: ()=> computeStreakEngine().best>=365},
+  {nome:"Quinzena Firme",     desc:"Chegue a 14 treinos em sequência.",                 check: ()=> computeStreakEngine().best>=14},
+  {nome:"Dois Meses de Fogo", desc:"Chegue a 60 treinos em sequência.",                 check: ()=> computeStreakEngine().best>=60},
+  {nome:"Meio Ano de Constância", desc:"Chegue a 180 treinos em sequência.",            check: ()=> computeStreakEngine().best>=180},
+  {nome:"Ano Inteiro",        desc:"Chegue a 365 treinos em sequência.",                check: ()=> computeStreakEngine().best>=365},
   {nome:"Patente Praticante", desc:"Alcance a patente Praticante ou superior.",               check: ()=> computeNivelInfo().tierIndex>=2},
   {nome:"Patente Atleta",     desc:"Alcance a patente Atleta ou superior.",                   check: ()=> computeNivelInfo().tierIndex>=5},
   {nome:"Patente Campeão",    desc:"Alcance a patente Campeão ou superior.",                  check: ()=> computeNivelInfo().tierIndex>=7},
@@ -7747,8 +7730,8 @@ const ACHIEVEMENTS = [
   {nome:"Olho no Progresso",  desc:"Registre 10 medições ao longo da jornada.",               check: ()=> countMedicoesRegistradas()>=10},
   {nome:"Registro Visual",    desc:"Adicione sua primeira foto de progresso.",                check: ()=> countFotosRegistradas()>=1},
   {nome:"Álbum do Progresso", desc:"Guarde 5 fotos de progresso.",                            check: ()=> countFotosRegistradas()>=5},
-  {nome:"Mês Perfeito",       desc:"Complete 100% dos treinos agendados em 4 semanas diferentes.", check: ()=> countSemanasPerfeitas()>=4},
-  {nome:"Trimestre Impecável",desc:"Complete 100% dos treinos agendados em 12 semanas diferentes.", check: ()=> countSemanasPerfeitas()>=12},
+  {nome:"Mês Perfeito",       desc:"Complete 100% dos treinos agendados em 4 semanas diferentes.", check: ()=> semanasPerfeitas().selo>=4},
+  {nome:"Trimestre Impecável",desc:"Complete 100% dos treinos agendados em 12 semanas diferentes.", check: ()=> semanasPerfeitas().selo>=12},
   {nome:"Hábitos em Dia",     desc:"Registre sono, passos, cárdio ou água em 7 dias diferentes.", check: ()=> countDiasComHabito()>=7},
   {nome:"Mês de Hábitos",     desc:"Registre hábitos em 30 dias diferentes.",                 check: ()=> countDiasComHabito()>=30},
   {nome:"Cargas na Mão",      desc:"Registre cargas em 10 dias de treino diferentes.",        check: ()=> countDiasComCarga()>=10},
@@ -8168,7 +8151,7 @@ function celebrateProgress(before, anchorEl, opts){
   const afterStreak = computeStreakEngine().streak;
   const hitMilestone = STREAK_MILESTONES.find(m => before.streak < m && afterStreak >= m);
   if(hitMilestone){
-    showCelebration({icon:"flame", title:hitMilestone+" dias seguidos!", sub:"Sequência de "+hitMilestone+" dias — continue com tudo!", big:true, sound:"tierup"});
+    showCelebration({icon:"flame", title:hitMilestone+" treinos em sequência!", sub:"Marca de "+hitMilestone+" treinos — continue com tudo!", big:true, sound:"tierup"});
     return true;
   }
   const afterFlags = ACHIEVEMENTS.map(a=>a.check());
@@ -8398,7 +8381,7 @@ function renderStreak(){
   const streakValueEl = document.getElementById("streak-value");
   if(!streakValueEl.querySelector(".num-big")) streakValueEl.innerHTML = '<span class="num-big">0</span><small></small>';
   animateNumberEl(streakValueEl.querySelector(".num-big"), streak, {duration:600});
-  streakValueEl.querySelector("small").textContent = "dia"+(streak===1?"":"s")+" seguido"+(streak===1?"":"s")+"";
+  streakValueEl.querySelector("small").textContent = "treino"+(streak===1?"":"s")+" em sequência";
   const cartaoSeq = document.getElementById("streak-card"); if(cartaoSeq) cartaoSeq.classList.toggle("zero", streak === 0);   // PR C (P3.3): sem sequência o "0" não precisa de 74 px
   const flame = document.querySelector("#streak-card .flame");
   if(flame) flame.classList.toggle("hot", streak >= 3);
@@ -8407,7 +8390,7 @@ function renderStreak(){
   { const bn = document.getElementById("streak-bonus");   // Polimento: o bônus de XP da sequência (×1,5 a partir de 7 dias, ×2 a partir de 14) aparece como selo
     if(bn){ const mult = multiplicadorSequencia(streak, todayISO()); bn.classList.toggle("on", mult > 1);
       bn.querySelector("b").textContent = num(mult, mult % 1 ? 1 : 0)+"x";   // PR-23: "1,5x" como no protótipo
-      bn.querySelector("span").textContent = mult >= 2 ? "bônus de XP em cada treino" : mult > 1 ? "bônus de XP · 2x aos 14 dias" : (todayISO() < XP_NGPLUS_DESDE ? "bônus de XP começa em "+fmtDateBR(XP_NGPLUS_DESDE).slice(0,5) : "bônus de XP a partir de 7 dias seguidos"); } }
+      bn.querySelector("span").textContent = mult >= 2 ? "bônus de XP em cada treino" : mult > 1 ? "bônus de XP · 2x aos 14 treinos" : (todayISO() < XP_NGPLUS_DESDE ? "bônus de XP começa em "+fmtDateBR(XP_NGPLUS_DESDE).slice(0,5) : "bônus de XP a partir de 7 treinos em sequência"); } }
   const perfectBadge = document.getElementById("streak-perfect-badge");
   if(perfectBadge) perfectBadge.hidden = !isPerfect;
   const msg = document.getElementById("streak-msg");
@@ -8422,26 +8405,26 @@ function renderStreak(){
   if(streakCardEl) streakCardEl.classList.toggle("at-risk", atRisk);
   { const mini = document.getElementById("nivel-mini"), n = document.getElementById("nivel-mini-streak-n"), sm = document.querySelector("#nivel-mini-streak small");   // v98 F4: faixa compacta do topo
     if(n) n.textContent = streak;
-    if(sm) sm.textContent = atRisk ? "em risco" : (streak === 1 ? "dia" : "dias");
+    if(sm) sm.textContent = atRisk ? "em risco" : (streak === 1 ? "treino" : "treinos");
     { const chip = document.getElementById("nivel-mini-streak"); if(chip) chip.hidden = !atRisk; }   // PR D: a sequência já tem o cartão grande e a lateral; aqui só o aviso de risco
-    if(mini){ mini.classList.toggle("at-risk", atRisk); mini.setAttribute("aria-label", "Ver sua patente no Perfil. Sequência de "+streak+" dia"+(streak===1?"":"s")+(atRisk?", em risco hoje":"")); } }
+    if(mini){ mini.classList.toggle("at-risk", atRisk); mini.setAttribute("aria-label", "Ver sua patente no Perfil. Sequência de "+streak+" treino"+(streak===1?"":"s")+(atRisk?", em risco hoje":"")); } }
 
   if(atRisk){
-    msg.innerHTML = '<span class="risk-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Ainda dá tempo de manter sua sequência de '+streak+' dia'+(streak===1?"":"s")+'. Sem energia? Um dia leve também conta.</span>';
+    msg.innerHTML = '<span class="risk-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Ainda dá tempo de manter sua sequência de '+streak+' treino'+(streak===1?"":"s")+'. Sem energia? Um dia leve também conta.</span>';
   } else if(usedYesterday){
     msg.textContent = "Sua sequência foi protegida por um congelamento ontem — bora treinar hoje pra manter o ritmo.";
   } else if(streak === 0){
     msg.textContent = engine.best > 0
-      ? "Você já chegou a "+engine.best+" dia"+(engine.best===1?"":"s")+" seguido"+(engine.best===1?"":"s")+" — hoje é um novo ponto de partida."
+      ? "Você já chegou a "+engine.best+" treino"+(engine.best===1?"":"s")+" em sequência"+" — hoje é um novo ponto de partida."
       : "Conclua a quest de hoje para começar sua sequência.";
   } else {
-    msg.textContent = "Mais um treino e a sua sequência chega a "+(streak+1)+" dias. Dia de descanso planejado não conta como falta.";   // PR-23: texto do protótipo
+    msg.textContent = "Mais um treino e a sua sequência chega a "+(streak+1)+" treinos. Dia de descanso planejado não conta como falta.";   // PR-23: texto do protótipo
   }
 
   // barra até a próxima meta
   const next = STREAK_MILESTONES.find(m=>m>streak) || (Math.ceil((streak+1)/30)*30);
   const milestonePct = Math.min(100, Math.round((streak/next)*100));
-  document.getElementById("streak-milestone-label").textContent = "Próxima meta: "+next+" dias";
+  document.getElementById("streak-milestone-label").textContent = "Próxima meta: "+next+" treinos";
   document.getElementById("streak-milestone-frac").textContent = streak+"/"+next;
   document.getElementById("streak-milestone-fill").style.setProperty("--p", milestonePct/100);
 
@@ -8460,7 +8443,7 @@ document.getElementById("btn-share-streak").addEventListener("click", ()=>{
   const streak = engine.streak;
   downloadCelebrationCard({
     icon: "flame",
-    title: streak>0 ? streak+" dia"+(streak===1?"":"s")+" seguido"+(streak===1?"":"s")+"!" : "Bora começar a sequência!",
+    title: streak>0 ? streak+" treino"+(streak===1?"":"s")+" em sequência!" : "Bora começar a sequência!",
     sub: streak>0 ? "Sequência atual no Ritmo de Ferro" : "Conclua a quest de hoje pra começar.",
   });
 });
@@ -8518,8 +8501,8 @@ function renderHojeRitmo(){
   const c1 = '<div class="ritmo-c"><span class="ritmo-big">'+nMes+'</span><span class="ritmo-tx">'+(nMes === 1 ? "treino" : "treinos")+' neste mês.'+(nAnt != null ? " Em "+MES[aMes-1]+", no mesmo ponto, "+(nAnt === 1 ? "foi 1." : "foram "+nAnt+".") : "")+'</span></div>';
   const c2 = ganho
     ? '<div class="ritmo-c dest"><span class="ritmo-big">+'+fmtKg(ganho.dif)+' kg</span><span class="ritmo-tx">na carga de '+escapeHtml(ganho.nome)+' em '+ganho.sem+(ganho.sem === 1 ? " semana" : " semanas")+' ('+fmtKg(ganho.de)+' → '+fmtKg(ganho.para)+' kg).</span></div>'
-    : '<div class="ritmo-c dest"><span class="ritmo-big">—</span><span class="ritmo-tx">Registre as cargas dos treinos para ver quanto você evoluiu.</span></div>';
-  const c3 = '<div class="ritmo-c"><span class="ritmo-big">'+eng.streak+'</span><span class="ritmo-tx">'+(eng.streak === 1 ? "dia seguido" : "dias seguidos")+'. O seu recorde é '+eng.best+'.</span></div>';
+    : '<div class="ritmo-c dest"><span class="ritmo-big">—</span><span class="ritmo-tx">'+(Object.keys(porEx).length ? "Cargas estáveis nas últimas 4 semanas." : "Registre as cargas dos treinos para ver quanto você evoluiu.")+'</span></div>';
+  const c3 = '<div class="ritmo-c"><span class="ritmo-big">'+eng.streak+'</span><span class="ritmo-tx">'+(eng.streak === 1 ? "treino" : "treinos")+" em sequência"+'. O seu recorde é '+eng.best+'.</span></div>';
   document.getElementById("ritmo-grid").innerHTML = c1 + c2 + c3;
   let fecho = "Sem comparar com ninguém.";
   if(nAnt != null && nAnt > 0){
@@ -9161,7 +9144,7 @@ function aplicaAcaoHoje(estado, nDone, total, leve){
   extra.hidden = true;
   if(estado === "cadastro") set("Fazer meu cadastro", "cadastro", ICON_HOJE_PLAY, false);
   else if(estado === "pendente") set("Começar treino", "treino", ICON_HOJE_PLAY, false);
-  else if(estado === "andamento") set("Continuar treino ("+nDone+"/"+total+")", "treino", ICON_HOJE_PLAY, false);
+  else if(estado === "andamento") set(total > 0 && nDone >= total ? "Concluir treino" : "Continuar treino ("+nDone+"/"+total+")", "treino", ICON_HOJE_PLAY, false);
   else if(estado === "concluido"){ set(leve ? "Dia leve concluído" : "Treino concluído", "concluido", ICON_HOJE_CHECK, true); extra.hidden = !semPeso; }
   else if(semPeso) set("Registrar meu peso", "peso", ICON_HOJE_PESO, false);
   else set("Ver a semana", "semana", ICON_HOJE_PLAY, false);
@@ -9215,7 +9198,7 @@ function renderDiaConcluido(done, day, checkin){
   eb.textContent = "Dia concluído";
   const n = (day.exercicios||[]).length;
   let streak = 0; try{ streak = computeStreakEngine().streak; }catch(e){ ngReporta(e,"streak"); }
-  if(hint) hint.textContent = n+" exercício"+(n === 1 ? "" : "s")+" no dia"+(streak > 0 ? " · sequência de "+streak+" dia"+(streak === 1 ? "" : "s") : "")+(checkin && checkin.leve ? " · dia leve: sequência mantida" : (checkin && checkin.rapido ? " · sessão rápida" : ""));
+  if(hint) hint.textContent = n+" exercício"+(n === 1 ? "" : "s")+" no dia"+(streak > 0 ? " · sequência de "+streak+" treino"+(streak === 1 ? "" : "s") : "")+(checkin && checkin.leve ? " · dia leve: sequência mantida" : (checkin && checkin.rapido ? " · sessão rápida" : ""));
   const amanhaIso = addDaysISO(todayISO(), 1), kA = treinoKey(amanhaIso), diaA = state.rotina[kA];
   if(diaA && treinoAtivoKey(kA)){ const nA = (diaA.exercicios||[]).length; am.textContent = "Amanhã · "+(diaA.nome || "Treino")+" · "+nA+" exercício"+(nA === 1 ? "" : "s"); }
   else am.textContent = "Amanhã · Descanso planejado";
@@ -9228,6 +9211,7 @@ document.getElementById("btn-desfazer-dia").addEventListener("click", ()=>{
   const prev = snapCheckin(iso); prev.concluido = false; delete prev.leve; delete prev.rapido;
   desfazerCheckin(iso, prev);
 });
+document.addEventListener("click", (e)=>{ if(e.target.closest && e.target.closest("[data-desfazer-dia]")) document.getElementById("btn-desfazer-dia").click(); });
 const FORMATOS_SEMANA = [
   {t:3, r:4, nome:"Mínimo eficaz", d:"Ex.: corpo inteiro 3× (A/B/A), com um dia de descanso entre as sessões. Bom para retomar o ritmo ou com agenda muito cheia."},
   {t:4, r:3, nome:"Mais descanso", d:"Ex.: Superior/Inferior, 2× cada. Sessões mais longas e mais recuperação entre elas — bom para começar ou com agenda apertada."},
@@ -11231,6 +11215,7 @@ function trailDayStatus(key, todayKey, iso, freezeUsedSet){
   const frozen = isPast && freezeUsedSet.has(dateForKey);
   let status;
   if(!day.ativo || !(day.exercicios||[]).length) status = "rest";
+  else if(isPast && !done && dateForKey < getTrackingStartISO()) status = "antes";   // ng-modular-189: dia anterior ao cadastro não é treino perdido
   else if(done) status = "done";
   else if(frozen) status = "frozen";
   else if(isPast) status = "lost";
@@ -11252,7 +11237,7 @@ function renderWeekTrail(){
     const info = trailDayStatus(key, todayKey, iso, freezeUsedSet);
     const sel = key === selectedTrailDay;
     const cod = info.status === "rest" ? "–" : String.fromCharCode(65 + letra++);
-    const rotuloSt = {done:"concluído", frozen:"congelado", lost:"perdido", today:"hoje", rest:"descanso", future:"ainda por vir"}[info.status] || info.status;
+    const rotuloSt = {done:"concluído", frozen:"congelado", lost:"perdido", today:"hoje", rest:"descanso", antes:"antes do cadastro", future:"ainda por vir"}[info.status] || info.status;
     return '<button type="button" class="week-trail-node '+info.status+((info.status==="rest" && info.isPast) ? " past" : "")+(sel?' selected':'')+'" data-day="'+key+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+escapeHtml(DAY_FULL[key]+" — "+rotuloSt)+'">'+
       '<span class="week-trail-lbl">'+DAY_LABEL[key]+'</span>'+
       '<span class="week-trail-circle" aria-hidden="true">'+cod+'</span>'+
@@ -11307,7 +11292,7 @@ function renderTrilhaResumo(){
   const iso = todayISO(), seg = mondayOfISO(iso), st = statsSemana(seg), wdKey = dayKeyFromISO(iso);
   const dt = document.getElementById("trilha-datas"); if(dt) dt.textContent = ddmm(seg)+" – "+ddmm(addDaysISO(seg, 6));
   const freezeUsedSet = new Set(computeStreakEngine().freezeUsedDates);
-  const dias = DAYS.map(k=> trailDayStatus(k, wdKey, iso, freezeUsedSet)).filter(i=> i.status !== "rest");
+  const dias = DAYS.map(k=> trailDayStatus(k, wdKey, iso, freezeUsedSet)).filter(i=> i.status !== "rest" && i.status !== "antes");
   const txt = !st.cap ? "Sem treinos nesta semana" : st.ok ? "Meta da semana batida"+(st.bonus ? " · +"+st.bonus+" de bônus" : "") : "Faltam "+(st.meta - st.feitos)+" para a meta da semana";
   /* ng-modular-161: o número grande é feitos ÷ META (igual ao anel da Hoje); os traços abaixo são os dias planejados */
   box.innerHTML = '<span class="big" aria-hidden="true">'+Math.min(st.feitos, st.meta || st.cap)+'<small>/'+(st.meta || st.cap)+'</small></span>'+
@@ -11326,6 +11311,7 @@ function renderPainelDia(){
   const nome = '<b>'+escapeHtml(day.nome || DAY_FULL[key])+'</b>';
   let txt = "";
   if(info.status === "rest") txt = "Dia de descanso. Aproveite para recuperar!";
+  else if(info.status === "antes") txt = "Este dia é anterior ao seu cadastro e não entra na conta.";
   else if(info.status === "done") txt = '✓ Concluído: '+nome+', '+exs.length+' exercício'+(exs.length === 1 ? '' : 's')+'.';
   else if(info.status === "frozen") txt = 'Sequência protegida neste dia. '+nome+'.';
   else if(info.status === "lost") txt = 'Sem treino registrado nesse dia — sem problema, foco no próximo! ('+nome+')';
@@ -11750,7 +11736,8 @@ function renderTreinoHoje(){
     const lista = emFoco ? trFocoHtml(day, iso, checkin, fi)
       : '<ul class="quest-list">'+day.exercicios.map((b,i)=> trItemListaHtml(i, exDoDia(b, iso, i), checkin, iso, qcAbertos.has(i))).join("")+'</ul>';
     bodyHtml = lista+fimBlocoHtml(iso, day, checkin, done)+(resDia.completo ? analiseDoDiaHtml(iso, day) : '')+
-      '<button type="button" class="btn tr-concluir" data-checkin="'+todayKey+'">'+(done ? '✓ Concluído hoje' : 'Concluir treino inteiro')+'</button>';
+      '<button type="button" class="btn tr-concluir" data-checkin="'+todayKey+'">'+(done ? '✓ Concluído hoje' : 'Concluir treino inteiro')+'</button>'+
+      (done ? '<button type="button" class="link-btn tr-desfazer" data-desfazer-dia="1" aria-label="Desfazer: desmarcar o treino de hoje">Desfazer</button>' : '');
   } else if(isToday){
     bodyHtml = '<div class="wtd-actions"><button class="btn small '+(done?'':'primary')+'" data-checkin="'+todayKey+'">'+(done?'✓ Concluído hoje':'Concluir hoje')+'</button></div>';
   } else if(status === "lost"){
@@ -12206,11 +12193,11 @@ function renderHeatmap(){
     wrapCol.className = "heatc-bar-wrap";
     if(pct==null){
       wrapCol.title = weekStart < trackStart ? "Semana de "+fmtDateBR(weekStart)+" — antes do seu cadastro" : "Semana de "+fmtDateBR(weekStart)+" — sem treinos planejados ainda";
-      wrapCol.innerHTML = '<div class="heatc-bar na" style="height:100%;"></div><span class="heatc-lbl">S'+(w+1)+'</span>';
+      wrapCol.innerHTML = '<div class="heatc-area"><div class="heatc-bar na" style="height:100%;"></div></div><span class="heatc-lbl">S'+(w+1)+'</span>';
     } else {
       const cls = pct<70 ? "heatc-bar low" : "heatc-bar";
       wrapCol.title = "Semana de "+fmtDateBR(weekStart)+" — "+done+"/"+total+" treinos concluídos ("+pct+"%)";
-      wrapCol.innerHTML = '<span class="heatc-pct">'+pct+'%</span><div class="'+cls+'" style="height:'+Math.max(pct,4)+'%;"></div><span class="heatc-lbl">S'+(w+1)+'</span>';
+      wrapCol.innerHTML = '<span class="heatc-pct">'+pct+'%</span><div class="heatc-area"><div class="'+cls+'" style="height:'+Math.max(pct,4)+'%;"></div></div><span class="heatc-lbl">S'+(w+1)+'</span>';
     }
     wrap.appendChild(wrapCol);
   }
@@ -15270,7 +15257,7 @@ const GLOSSARIO = {
     {termo:"Teste da fala", def:"Forma de medir a intensidade do cárdio leve: você deve conseguir conversar enquanto se exercita, mesmo que com a respiração um pouco mais forte."},
     {termo:"Congelamento (freeze)", def:"Uma proteção que evita que sua sequência zere se você perder um dia de treino — uso limitado, pra não virar desculpa."},
     {termo:"XP e Nível/Patente", def:"XP é a pontuação ganha ao concluir treinos; acumular XP sobe seu nível e sua patente, de Novato até Titã."},
-    {termo:"Conquistas", def:"Medalhas permanentes por marcos específicos (primeiro treino, 7 dias seguidos, primeiro PR...) — uma vez desbloqueada, fica pra sempre."},
+    {termo:"Conquistas", def:"Medalhas permanentes por marcos específicos (primeiro treino, 7 em sequência, primeiro PR...) — uma vez desbloqueada, fica pra sempre."},
     {termo:"Semana perfeita", def:"Completar 100% dos treinos agendados numa semana — reconhecido pelo narrador do app e nas Recomendações."},
     {termo:"PR (recorde pessoal)", def:"A maior carga que você já registrou num exercício. Superar o PR é o sinal mais direto de que o treino está funcionando."},
   ],
@@ -15403,7 +15390,7 @@ function computeRecomendacoes(){
 
   const engine = computeStreakEngine();
   if(engine.perfect && engine.streak >= 7){
-    recs.push({icon:ICON_TROPHY, tone:"warn", tag:"Reconhecimento", title:"Sequência perfeita!", desc:"Você está há "+engine.streak+" dias seguidos sem usar nenhum congelamento. Considera registrar uma medição ou foto hoje pra guardar esse momento."});
+    recs.push({icon:ICON_TROPHY, tone:"warn", tag:"Reconhecimento", title:"Sequência perfeita!", desc:"Você está há "+engine.streak+" treinos em sequência sem usar nenhum congelamento. Considera registrar uma medição ou foto hoje pra guardar esse momento."});
   }
 
   if(!recs.length){

@@ -87,10 +87,10 @@ function renderSideStreak(){
     dots.push('<span class="ss-d"><i class="ss-l">'+DAY_LABEL[key].charAt(0)+'</i><i class="ss-dot st-'+st+(st === "hoje" && c && c.concluido ? " feito" : "")+'"></i></span>');
     falas.push(DAY_LABEL[key]+": "+(iso === hoje && st !== "feito" ? "hoje, "+(ativo ? "treino em aberto" : "descanso") : NOMES[st]));
   }
-  box.setAttribute("aria-label", "Sequência atual: "+eng.streak+(eng.streak === 1 ? " dia" : " dias")+". Esta semana, "+falas.join("; ")+".");
+  box.setAttribute("aria-label", "Sequência atual: "+eng.streak+(eng.streak === 1 ? " treino" : " treinos")+". Esta semana, "+falas.join("; ")+".");
   box.innerHTML =
     '<span class="ss-head">'+SS_FLAME+'<span class="ss-eyebrow">Sequência atual</span></span>'+
-    '<span class="ss-num"><b>'+eng.streak+'</b><span class="ss-unit">'+(eng.streak === 1 ? "dia" : "dias")+'</span></span>'+
+    '<span class="ss-num"><b>'+eng.streak+'</b><span class="ss-unit">'+(eng.streak === 1 ? "treino" : "treinos")+'</span></span>'+
     '<span class="ss-dots" aria-hidden="true">'+dots.join("")+'</span>';
 }
 function renderNavExtras(){
