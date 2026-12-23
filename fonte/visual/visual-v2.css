@@ -4122,3 +4122,9 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #hoje-registros.reg-fechado .reg-campos, #hoje-registros.reg-fechado .reg-rodape{ display:none; }
 #hoje-registros.reg-fechado{ gap:0; }
 @media (min-width:768px){ #hoje-registros .reg-toggle{ display:none; } }
+
+/* ng-modular-189 · legenda da Constância com a mesma cor da barra; dia anterior ao cadastro na trilha; Desfazer no Treino */
+.sw.sw-bom{ background:var(--accent-fg,var(--accent)); }
+.week-trail-node.antes{ opacity:.55; }
+.week-trail-node.antes .week-trail-circle{ border-style:dotted; }
+.tr-desfazer{ display:block; min-block-size:44px; margin:4px auto 0; padding:0 16px; }

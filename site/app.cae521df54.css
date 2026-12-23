@@ -612,6 +612,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--focus); outline-
 .heatc-bars.dense{overflow-x:auto; justify-content:flex-start; padding-bottom:2px;}
 .heatc-bar-wrap{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
 .heatc-bars.dense .heatc-bar-wrap{flex:0 0 24px;}
+.heatc-area{flex:1 1 0; min-height:0; width:100%; display:flex; align-items:flex-end;}
 .heatc-bar{width:100%; border-radius:6px 6px 3px 3px; background:var(--teal); min-height:3px;}
 .heatc-bar.low{background:var(--warn);}
 .heatc-bar.na{background:var(--surface-2); opacity:.5;}
@@ -6439,3 +6440,8 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 #hoje-registros.reg-fechado .reg-campos, #hoje-registros.reg-fechado .reg-rodape{ display:none; }
 #hoje-registros.reg-fechado{ gap:0; }
 @media (min-width:768px){ #hoje-registros .reg-toggle{ display:none; } }
+
+.sw.sw-bom{ background:var(--accent-fg,var(--accent)); }
+.week-trail-node.antes{ opacity:.55; }
+.week-trail-node.antes .week-trail-circle{ border-style:dotted; }
+.tr-desfazer{ display:block; min-block-size:44px; margin:4px auto 0; padding:0 16px; }

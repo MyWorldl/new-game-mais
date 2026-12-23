@@ -78,7 +78,7 @@ async function instalaFalsa(p, xpEu) {
     t(L + 'XP: ordem Caio, Ana, Beto/Duda (empate), você', xp.map(x => x.nome).slice(0, 2).join() === 'Caio,Ana' && xp[4].nome === 'teste.v4', JSON.stringify(xp.map(x => x.pos + x.nome)));
     t(L + 'XP: empate de 300 XP ocupa a mesma posição (3º e 3º; próximo 5º)', xp[2].pos.replace('º', '') === '3' && xp[3].pos.replace('º', '') === '3' && xp[4].pos.replace('º', '') === '5', JSON.stringify(xp.map(x => x.pos)));
     const seq = await lista('seq');
-    t(L + 'Sequência: Ana (12) primeiro, Duda (7) depois', seq[0].nome === 'Ana' && seq[1].nome === 'Duda' && /12 dias/.test(seq[0].val), JSON.stringify(seq.map(x => x.nome + x.val)));
+    t(L + 'Sequência: Ana (12) primeiro, Duda (7) depois', seq[0].nome === 'Ana' && seq[1].nome === 'Duda' && /12 treinos/.test(seq[0].val), JSON.stringify(seq.map(x => x.nome + x.val)));
     const tre = await lista('tre');
     t(L + 'Treinos (geral): Ana (30) primeiro, depois Caio (10), Duda (8)', tre.slice(0, 3).map(x => x.nome).join() === 'Ana,Caio,Duda' && /^30 treinos$/.test(tre[0].val), JSON.stringify(tre.map(x => x.nome + x.val)));
     // Combinado = 50% XP + 30% sequência + 20% treinos, cada um dividido pelo líder (geral: líderes Caio 1200 XP, Ana 12 dias, Ana 30 treinos)

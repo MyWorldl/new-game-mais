@@ -1,5 +1,32 @@
 [
   {
+    "v": "ng-modular-189",
+    "data": "2026-12-23",
+    "titulo": "Contas certas: semana perfeita, constancia e sequencia",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "A conquista de semana perfeita só abre com todos os treinos agendados da semana feitos. Quem já ganhou continua com o selo"
+      },
+      {
+        "t": "correcao",
+        "x": "As barras da Constância agora têm a altura certa e a legenda usa a mesma cor"
+      },
+      {
+        "t": "correcao",
+        "x": "Dias antes do seu cadastro não aparecem mais como treino perdido na Trilha"
+      },
+      {
+        "t": "melhoria",
+        "x": "A sequência agora diz \"treinos em sequência\", que é o que ela sempre contou"
+      },
+      {
+        "t": "novo",
+        "x": "O Treino ganhou o botão Desfazer depois de concluir"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-188",
     "data": "2026-12-20",
     "titulo": "App mais leve: JS sem espacos",

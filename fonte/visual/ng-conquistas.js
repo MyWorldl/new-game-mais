@@ -6,17 +6,17 @@ function achProgressList(){
   const P = (cur, max, un, extra)=> ({cur:Math.max(0, Math.min(cur, max)), max:max, un:un, extra:extra||""});
   return {
     "Primeiro Passo":     P(tr, 1, "treino"),
-    "Semana de Ferro":    P(eng.best, 7, "dias de sequência", "Conta a sua melhor sequência até hoje."),
-    "Guerreiro do Mês":   P(eng.best, 30, "dias de sequência", "Conta a sua melhor sequência até hoje."),
-    "Inabalável":         P(eng.best, 90, "dias de sequência", "Conta a sua melhor sequência até hoje."),
+    "Semana de Ferro":    P(eng.best, 7, "treinos em sequência", "Conta a sua melhor sequência até hoje."),
+    "Guerreiro do Mês":   P(eng.best, 30, "treinos em sequência", "Conta a sua melhor sequência até hoje."),
+    "Inabalável":         P(eng.best, 90, "treinos em sequência", "Conta a sua melhor sequência até hoje."),
     "Centurião":          P(tr, 100, "treinos", "Dia leve não entra nesta conta."),
     "Patente Resistente": P(ni.tierIndex, 4, "degraus de patente", "Você está na patente "+ni.tierName+"."),
     "Patente Titã":       P(ni.tierIndex, 9, "degraus de patente", "Você está na patente "+ni.tierName+"."),
     "Recorde Pessoal":    P(hasCargaRegistrada() ? 1 : 0, 1, "registro de carga"),
     "Congelado no Tempo": P(eng.freezesUsedTotal, 1, "congelamento usado", "O congelamento entra sozinho quando você falta e ainda tem saldo."),
     "Aquecendo": P(tr, 10, "treinos"), "Pegando Ritmo": P(tr, 25, "treinos"), "Meio Século": P(tr, 50, "treinos"), "Maratonista": P(tr, 250, "treinos"), "Lenda da Academia": P(tr, 500, "treinos"),
-    "Quinzena Firme": P(eng.best, 14, "dias de sequência", "Conta a sua melhor sequência até hoje."), "Dois Meses de Fogo": P(eng.best, 60, "dias de sequência", "Conta a sua melhor sequência até hoje."),
-    "Meio Ano de Constância": P(eng.best, 180, "dias de sequência", "Conta a sua melhor sequência até hoje."), "Ano Inteiro": P(eng.best, 365, "dias de sequência", "Conta a sua melhor sequência até hoje."),
+    "Quinzena Firme": P(eng.best, 14, "treinos em sequência", "Conta a sua melhor sequência até hoje."), "Dois Meses de Fogo": P(eng.best, 60, "treinos em sequência", "Conta a sua melhor sequência até hoje."),
+    "Meio Ano de Constância": P(eng.best, 180, "treinos em sequência", "Conta a sua melhor sequência até hoje."), "Ano Inteiro": P(eng.best, 365, "treinos em sequência", "Conta a sua melhor sequência até hoje."),
     "Patente Praticante": P(ni.tierIndex, 2, "degraus de patente", "Você está na patente "+ni.tierName+"."), "Patente Atleta": P(ni.tierIndex, 5, "degraus de patente", "Você está na patente "+ni.tierName+"."), "Patente Campeão": P(ni.tierIndex, 7, "degraus de patente", "Você está na patente "+ni.tierName+"."),
     "Primeira Medida": P(countMedicoesCompletas(), 1, "medição completa", "Conta só quando peso, cintura, quadril e pescoço estão preenchidos na mesma medição."), "Olho no Progresso": P(countMedicoesRegistradas(), 10, "medições"),
     "Registro Visual": P(countFotosRegistradas(), 1, "foto"), "Álbum do Progresso": P(countFotosRegistradas(), 5, "fotos"),
@@ -157,7 +157,7 @@ function renderMarcos(){
   }
   // 2) próximo marco de sequência que ainda rende XP
   if(ni.proximoMarco){
-    rows.push(row("Próximo marco de sequência", eng.streak+" de "+ni.proximoMarco+" dias", eng.streak/ni.proximoMarco,
+    rows.push(row("Próximo marco de sequência", eng.streak+" de "+ni.proximoMarco+" treinos", eng.streak/ni.proximoMarco,
       "Ao chegar lá você ganha +"+NIVEL_XP_POR_MARCO+" XP (uma vez só)."));
   } else {
     rows.push('<li class="marco"><div class="marco-top"><b>Marcos de sequência</b><span>todos alcançados</span></div></li>');

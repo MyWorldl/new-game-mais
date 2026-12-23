@@ -180,6 +180,7 @@
 3 hoje-registros-recolhido
 3 perfil-ficha-recolhida
 3 app-js-compacto
+3 contas-23dez
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso
