@@ -27,7 +27,7 @@ async function prepara(b, w, modo, sexo, antes) {
   await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
   return { c, p };
 }
-const vaiProgresso = async p => { await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#subtab-treino-progresso').click()); await p.waitForTimeout(1200); };
+const vaiProgresso = async p => { await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(400); await p.evaluate(() => { document.querySelector('#subtab-treino-progresso').click(); document.querySelector('[data-prog-b="musculos"]').click(); }); await p.waitForTimeout(1200); };
 (async () => {
   const b = await chromium.launch();
   const ds = {};
@@ -58,7 +58,7 @@ const vaiProgresso = async p => { await p.evaluate(() => document.getElementById
     // estados: peito 12/13 dentro da faixa; ombros abaixo do mínimo
     const peito = p.locator('.vmap-item', { hasText: 'Peito' });
     await peito.first().scrollIntoViewIfNeeded(); await p.waitForTimeout(150);   // ng-94: content-visibility: innerText de cartão ainda não desenhado vem vazio
-    t(L + 'peito aparece com classe de estado e números', /(ok|warn|crit)/.test(await peito.getAttribute('class')) && /\d+\/\d+/.test(await peito.innerText()));
+    t(L + 'peito aparece com classe de estado e números no nome acessível', /(ok|warn|crit)/.test(await peito.getAttribute('class')) && /\d+ séries planejadas, \d+ feitas/.test(await peito.getAttribute('aria-label')));
     await peito.click(); await p.waitForTimeout(600);   // o painel de detalhe troca de texto com uma saída curta (Motion, ~0,2 s)
     t(L + 'tocar na lista mostra os números e marca o item (aria-pressed)', (await peito.getAttribute('aria-pressed')) === 'true' && /Peito.*séries planejadas.*feitas nesta semana/.test(await p.locator('.vmap-detalhe').innerText()));
     await p.locator('.vmap-m.sel').first().waitFor({ timeout: 2000 }).catch(() => {});
@@ -89,7 +89,7 @@ const vaiProgresso = async p => { await p.evaluate(() => document.getElementById
     await p.emulateMedia({ reducedMotion: 'reduce' }); await vaiProgresso(p); await p.waitForSelector('#volume-mapa .vmap');
     t('movimento reduzido: sem transição nas regiões', await p.evaluate(() => { const e = document.querySelector('.vmap-m .top'); return getComputedStyle(e).transitionDuration.split(',').every(x => parseFloat(x) < 0.001); }));
     await p.waitForTimeout(150);
-    t('movimento reduzido: preenchimento e contadores já no valor final (GSAP/Motion não animam)', await p.evaluate(() => [...document.querySelectorAll('.vmap-m .top')].every(e => Math.abs(parseFloat(getComputedStyle(e).fillOpacity) - Number(e.dataset.f)) < 0.02) && [...document.querySelectorAll('.vmap-item')].every(i => { const n = i.querySelector('.vmap-num'); return n && /^\d+\/\d+$/.test(n.textContent.trim()); })));
+    t('movimento reduzido: preenchimento já no valor final (GSAP não anima)', await p.evaluate(() => [...document.querySelectorAll('.vmap-m .top')].every(e => Math.abs(parseFloat(getComputedStyle(e).fillOpacity) - Number(e.dataset.f)) < 0.02)));
     await c.close();
   }
   // movimento normal: o GSAP termina no valor certo, sem escala residual e sem <style> injetado (CSP)
@@ -100,7 +100,7 @@ const vaiProgresso = async p => { await p.evaluate(() => document.getElementById
     await p.locator('.vmap-item', { hasText: 'Peito' }).click(); await p.waitForTimeout(900);
     t('animação: sem escala residual depois do pulso', await p.evaluate(() => { const e = document.querySelector('.vmap-m.sel'); return !!e && !/scale: [0-9]|matrix/.test(e.getAttribute('style') || ''); }));
     t('animação: nenhuma violação de CSP e nenhum <style> injetado pelas bibliotecas', !(await p.evaluate(() => window.__viol || [])).length && await p.evaluate(() => document.querySelectorAll('#volume-mapa style').length === 0));
-    t('animação: barra de progresso por transform (Motion)', await p.evaluate(() => [...document.querySelectorAll('.vmap-barra-i')].some(e => /scaleX/.test(e.style.transform))));
+
     await c.close();
   }
   await b.close();

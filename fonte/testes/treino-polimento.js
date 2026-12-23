@@ -13,6 +13,7 @@ const info = sel => document.querySelector(sel) && (() => { const e = document.q
     await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(1200);
     await p.evaluate(() => document.getElementById('subtab-treino-progresso').click()); await p.waitForTimeout(1500);
     for (const sel of ['#constancia-period', '#carga-period']) {
+      if (sel === '#carga-period') { await p.evaluate(() => document.querySelector('[data-prog-b="cargas"]').click()); await p.waitForTimeout(800); }
       const a = await p.evaluate(info, sel);
       t(L + sel + ' tem indicador deslizante visível', a && a.slide && a.op === '1' && a.n >= 2, JSON.stringify(a));
       const alvo = await p.evaluate(sel => { const bs = [...document.querySelectorAll(sel + ' button')]; const i = bs.findIndex(x => !(x.classList.contains('active') || x.getAttribute('aria-pressed') === 'true')); return i + 1; }, sel);

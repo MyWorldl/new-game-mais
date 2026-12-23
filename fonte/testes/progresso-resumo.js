@@ -14,6 +14,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     await go('#tab-treino'); await go('#subtab-treino-progresso');
     const v = await p.evaluate(() => { const vis = id => { const e = document.getElementById(id); return !!e && e.offsetParent !== null; }; const sw = document.querySelectorAll('#weight-period button'); return { resumo: vis('cc-peso'), titulo: (document.getElementById('resumo-titulo') || {}).textContent, pdf: vis('btn-export-resumo-pdf'), recordes: vis('cc-recordes'), recBody: (document.getElementById('recordes-body') || {}).textContent.trim().length, grid: document.querySelectorAll('#resumo-mes-body > *').length, seg: sw.length, ativo: [...sw].filter(x => x.classList.contains('active')).map(x => x.dataset.p).join(), h2: document.querySelector('#cc-peso h2') && document.querySelector('#cc-peso h2').id, sw: document.documentElement.scrollWidth - innerWidth }; });
     t(L + 'Treino › Progresso mostra o Resumo dos meses (90 dias) com Baixar PDF e três períodos', v.resumo && /Resumo dos meses/.test(v.titulo) && v.pdf && v.seg === 3 && v.ativo === '90' && v.grid >= 3 && v.h2 === 'resumo-titulo', JSON.stringify(v));
+    await go('[data-prog-b="cargas"]'); v.recordes = await p.evaluate(() => document.getElementById('cc-recordes').offsetParent !== null);
     t(L + 'Treino › Progresso mostra o Hall de recordes com conteúdo', v.recordes && v.recBody > 10, JSON.stringify(v));
     t(L + 'sem rolagem lateral', v.sw <= 0, v.sw);
     await go('#weight-period [data-p="30"]');

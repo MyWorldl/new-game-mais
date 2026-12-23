@@ -9,19 +9,6 @@ import type { Dados, MusculoId } from "./tipos";
 import { estadoDe, forca, ROTULO } from "./util";
 
 /** Número que sobe até o valor novo (Motion `animate`); com movimento reduzido, troca na hora. */
-function Contador({ valor, reduzir }: { valor: number; reduzir: boolean }) {
-  const ref = useRef<HTMLElement>(null);
-  const de = useRef(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (reduzir) { el.textContent = String(valor); de.current = valor; return; }
-    const ctl = animate(de.current, valor, { duration: 0.6, ease: "easeOut", onUpdate: (v) => { el.textContent = String(Math.round(v)); } });
-    de.current = valor;
-    return () => ctl.stop();
-  }, [valor, reduzir]);
-  return <b ref={ref}>{valor}</b>;
-}
 
 function Figura({ vista, dados, sel, onSel, atraso, reduzir }: { vista: Vista; dados: Dados; sel: MusculoId | null; onSel: (id: MusculoId) => void; atraso: number; reduzir: boolean }) {
   const forma = useMemo(() => silhueta(dados.perfil, vista), [dados.perfil, vista]);
@@ -120,12 +107,11 @@ export function Mapa({ dados }: { dados: Dados }) {
         <ul className="vmap-lista">
           {dados.musculos.map((mu) => {
             const e = estadoDe(mu);
-            const razao = mu.planejado > 0 ? Math.min(1, mu.feito / mu.planejado) : 0;
             return (
               <li key={mu.id}>
                 <m.button
                   type="button"
-                  className={`vmap-item ${e}${sel === mu.id ? " sel" : ""}`}
+                  className={`vmap-item ${e}${mu.feito > 0 ? "" : " nada"}${sel === mu.id ? " sel" : ""}`}
                   aria-pressed={sel === mu.id}
                   aria-label={`${mu.nome}: ${mu.planejado} séries planejadas, ${mu.feito} feitas nesta semana, ${ROTULO[e]}${mu.foco ? ", é o seu foco" : ""}`}
                   onClick={() => alternar(mu.id)}
@@ -134,15 +120,6 @@ export function Mapa({ dados }: { dados: Dados }) {
                 >
                   <span className="vmap-dot" aria-hidden="true" />
                   <span className="vmap-nome">{mu.nome}{mu.foco ? <small className="vmap-foco">foco</small> : null}</span>
-                  <span className="vmap-num" aria-hidden="true"><Contador valor={mu.feito} reduzir={reduzir} />/{mu.planejado}</span>
-                  <span className="vmap-barra" aria-hidden="true">
-                    <m.span
-                      className="vmap-barra-i"
-                      initial={reduzir ? false : { scaleX: 0 }}
-                      animate={{ scaleX: razao }}
-                      transition={reduzir ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 20 }}
-                    />
-                  </span>
                 </m.button>
               </li>
             );

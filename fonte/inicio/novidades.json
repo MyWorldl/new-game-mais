@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-192",
+    "data": "2026-12-23",
+    "titulo": "Progresso em tres partes",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Treino › Progresso agora tem três partes: Constância, Cargas e Músculos. A tela era de quase 9 rolagens e cada parte ficou bem mais curta"
+      },
+      {
+        "t": "melhoria",
+        "x": "O volume por músculo aparece uma vez só, com mínimo, ideal e teto em cada barra"
+      },
+      {
+        "t": "melhoria",
+        "x": "Conta nova vê um único cartão com o próximo passo, no lugar de gráficos vazios"
+      },
+      {
+        "t": "correcao",
+        "x": "\"Progredindo\" agora olha a tendência das últimas 4 sessões, não só a última"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-191",
     "data": "2026-12-23",
     "titulo": "Botao + dentro da barra",

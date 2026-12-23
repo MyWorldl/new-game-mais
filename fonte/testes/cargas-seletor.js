@@ -10,7 +10,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const { c, p } = await abre(b, w, 'dark', w < 768);
     const erros = []; p.on('pageerror', e => erros.push(String(e)));
     await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(500);
-    await p.evaluate(() => document.getElementById('subtab-treino-progresso').click()); await p.waitForTimeout(700);
+    await p.evaluate(() => { document.getElementById('subtab-treino-progresso').click(); document.querySelector('[data-prog-b="cargas"]').click(); }); await p.waitForTimeout(700);
 
     // ---- seletor ----
     t(L + 'o <select> nativo fica escondido e o botão do app aparece', await p.evaluate(() => { const s = document.getElementById('carga-chart-select'), bt = document.querySelector('.ngs-btn'); return !!bt && bt.getClientRects().length > 0 && getComputedStyle(s).opacity === '0' && s.getBoundingClientRect().width <= 2; }));

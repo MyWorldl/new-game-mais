@@ -2793,8 +2793,8 @@ details.cc-group > section.cc-fixo-card, details.cc-group > details.cc, details.
   @page{margin:16mm;}
 }
 /* ---- Acessibilidade: skip link e foco visível na trilha da semana ---- */
-.skip-link{position:absolute; left:8px; top:-64px; z-index:10000; padding:10px 16px; background:var(--surface); color:var(--ink); border:2px solid var(--accent); border-radius:10px; font-weight:700; text-decoration:none;}
-.skip-link:focus{top:8px;}
+.skip-link{position:absolute; left:8px; top:0; transform:translateY(-110%); max-width:calc(100% - 16px); box-sizing:border-box; z-index:10000; padding:10px 16px; background:var(--surface); color:var(--ink); border:2px solid var(--accent); border-radius:10px; font-weight:700; text-decoration:none;}
+.skip-link:focus{top:8px; transform:none;}
 .ng-sem-popover .info-tip{display:none !important;}
 .ng-sem-dialog .cmdk-chip{display:none !important;}
 .week-trail-node:focus{outline:none;}
@@ -3083,12 +3083,23 @@ html.kb-open .sessao-faixa{ display:none; }
       </button>
     </div>
 
-    <div class="callout" data-sub="progresso" id="last-week-recap" hidden>
+    <div class="seg seg-slide seg-fill prog-seg" id="prog-seg" data-sub="progresso" role="group" aria-label="Parte do progresso">
+      <button type="button" data-prog-b="constancia" class="active" aria-pressed="true">Constância</button>
+      <button type="button" data-prog-b="cargas" aria-pressed="false">Cargas</button>
+      <button type="button" data-prog-b="musculos" aria-pressed="false">Músculos</button>
+    </div>
+    <section class="card prog-vazio" id="prog-vazio" data-sub="progresso" aria-labelledby="prog-vazio-t" hidden>
+      <div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-line-chart"/></svg></div>
+      <h2 id="prog-vazio-t">Seu progresso começa no primeiro treino</h2>
+      <p class="hint">Conclua um treino para ver a constância. Registre a carga em dois treinos do mesmo exercício para ver a evolução. A parte Músculos já mostra o plano da sua semana.</p>
+      <button type="button" class="btn primary" id="prog-vazio-ir">Ir para o treino</button>
+    </section>
+    <div class="callout" data-sub="progresso" data-prog="constancia" id="last-week-recap" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9M3 12h6M3 12l3-3M3 12l3 3"/></svg>
       <div id="last-week-recap-text"></div>
     </div>
 
-    <div class="card" data-sub="progresso">
+    <div class="card" data-sub="progresso" data-prog="constancia">
       <div class="card-head">
         <h2 id="constancia-title">Constância — últimas 8 semanas</h2>
         <span class="hint">Cada barra é uma semana</span>
@@ -3107,7 +3118,7 @@ html.kb-open .sessao-faixa{ display:none; }
       </div>
     </div>
 
-    <div class="card" data-sub="progresso">
+    <div class="card" data-sub="progresso" data-prog="cargas">
       <div class="card-head">
         <h2>Cargas — progressão</h2>
         <span class="hint">Selecione um exercício para ver o gráfico completo, ou veja a mini-evolução na lista</span>
@@ -3131,16 +3142,16 @@ html.kb-open .sessao-faixa{ display:none; }
       <div id="cargas-body"></div>
     </div>
 
-    <div class="card" id="analise-treino-card" data-sub="progresso">
+    <div class="card" id="analise-treino-card" data-sub="progresso" data-prog="cargas">
       <div class="card-head">
         <h2 id="analise-treino-t">Análise do treino</h2>
         <span class="hint">Regras simples, calculadas no seu aparelho — sem IA</span>
       </div>
       <div id="analise-treino-body"></div>
-      <div class="foot-note u-mt4">Como lemos seus números: "progredindo" = mais carga ou mais repetições que na sessão anterior; "estagnado" = 3 ou mais sessões seguidas sem melhora.  É um apoio para conversar com seu treinador, não um diagnóstico.</div>
+      <div class="foot-note u-mt4">Como lemos seus números: "progredindo" = mais carga ou mais repetições somando as últimas 4 sessões; "estagnado" = 3 ou mais sessões seguidas sem melhora.  É um apoio para conversar com seu treinador, não um diagnóstico.</div>
     </div>
 
-    <div class="card" data-sub="progresso">
+    <div class="card" id="volume-card" data-sub="progresso" data-prog="musculos">
       <div class="card-head">
         <h2>Volume semanal por grupo muscular</h2>
         <span class="hint">Planejado na rotina × feito nesta semana</span>
@@ -3151,7 +3162,7 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="foot-note u-mt4">Faixas gerais de referência (MEV–MRV) — ajuste conforme sua experiência e recuperação.</div>
     </div>
 
-    <section class="card" id="cc-peso" data-sub="progresso" aria-labelledby="resumo-titulo">
+    <section class="card" id="cc-peso" data-sub="progresso" data-prog="constancia" aria-labelledby="resumo-titulo">
       <div class="peso-resumo" id="cc-resumo">
         <div class="peso-resumo-head">
           <h2 id="resumo-titulo">Resumo do mês</h2>
@@ -3170,7 +3181,7 @@ html.kb-open .sessao-faixa{ display:none; }
       </div>
     </section>
 
-    <section class="card" id="cc-recordes" data-sub="progresso" aria-labelledby="recordes-t">
+    <section class="card" id="cc-recordes" data-sub="progresso" data-prog="cargas" aria-labelledby="recordes-t">
       <div class="card-head"><h2 id="recordes-t">Hall de recordes</h2><span class="hint">o recorde atual de cada exercício</span></div>
       <div id="recordes-body"></div>
     </section>
@@ -5098,6 +5109,7 @@ function renderVolume(){
   if(!el) return;
   const totals = computeVolumeTotals();
   const feitoSem = semanaRealizadaPorMusculo(mondayOfISO(todayISO()));   // séries realmente registradas nesta semana
+  const antSem = semanaRealizadaPorMusculo(addDaysISO(mondayOfISO(todayISO()), -7));
   const focoSet = focoMusculos();
   const byCat = {};
   CATEGORY_ORDER.forEach(c=> byCat[c]=[]);
@@ -5129,6 +5141,7 @@ function renderVolume(){
           (feito > 0 ? '<div class="volA-done" style="width:'+pct(feito).toFixed(1)+'%;"></div>' : '')+
           (foco ? '<div class="volA-goal" style="left:calc('+pct(alvo).toFixed(1)+'% - 1px);" title="Meta do foco: '+alvo+' séries"></div>' : '')+
         '</div>'+
+        '<div class="volA-ref">mínimo '+lm.mev+' · ideal '+lm.mav+' · teto '+lm.mrv+(lm.mev && antSem[m] > 0 && antSem[m] < lm.mev ? ' <b>Semana passada: '+antSem[m]+', abaixo do mínimo</b>' : '')+'</div>'+
         (foco ? '<div class="volA-foco-note">Meta do foco: <b>'+alvo+'</b> séries por semana · '+(vol >= alvo ? 'meta atingida' : 'faltam <b>'+(alvo - vol)+'</b>')+'</div>' : '')+
         '</div>';
     }).join("");
@@ -5147,14 +5160,14 @@ function renderVolume(){
     balHtml = '<div class="vol-bal'+(aviso?' warn':'')+'" id="vol-bal">Pernas: quadríceps <b>'+qd+'</b> séries × posterior <b>'+ps+'</b>.'+aviso+' <span class="vol-bal-note">É uma referência, não uma regra.</span></div>';
   }
   el.innerHTML = focoBoxHtml() + catsHtml + balHtml +
-    '<div class="heat-legend vol-legend">'+
+    '<details class="vol-leg-d"><summary>O que significam as cores</summary><div class="heat-legend vol-legend">'+
       '<div class="li"><span class="sw sw-feito"></span><span>Barra forte = feito <small>séries que você registrou nesta semana (segunda a domingo)</small></span></div>'+
       '<div class="li"><span class="sw sw-plano"></span><span>Barra clara = planejado <small>séries previstas na sua rotina, ainda não treinadas</small></span></div>'+
       '<div class="li"><span class="sw u-bg-teal"></span><span>Dentro da faixa ideal <small>entre MEV e MRV</small></span>'+tipBtn("mav")+'</div>'+
       '<div class="li"><span class="sw u-bg-warn"></span><span>Abaixo do MEV <small>pouco volume para estimular ganho</small></span>'+tipBtn("mev")+'</div>'+
       '<div class="li"><span class="sw u-bg-crit"></span><span>Acima do MRV <small>risco de excesso de treino</small></span>'+tipBtn("mrv")+'</div>'+
       '<div class="li"><span class="sw sw-zona"></span><span>Faixa recomendada <small>MEV–MRV, o trilho mais claro</small></span></div>'+
-    '</div>';
+    '</div></details>';
   renderVolumeAdjust();
   montarMapaVolume(totals, feitoSem, focoSet);
 }
@@ -5857,7 +5870,28 @@ function aplicaSubInterna(g){
   view.querySelectorAll(":scope > [data-sub]").forEach(el=>{
     el.classList.toggle("sub-off", !el.dataset.sub.split(" ").includes(atual));
   });
+  if(g === "treino") aplicaProg();
 }
+/* ng-modular-192 · Treino › Progresso em três partes (Constância, Cargas, Músculos): a tela tinha ~7.000 px.
+   Conta sem nenhum registro vê um cartão só, em vez de gráficos vazios. */
+let progParte = "constancia";
+function aplicaProg(){
+  const view = document.getElementById("view-treino"); if(!view) return;
+  const vazio = !temRegistroDeTreino() && progParte !== "musculos", aqui = subAtual.treino === "progresso";
+  view.querySelectorAll(":scope > [data-prog]").forEach(el=>{ if(aqui) el.classList.toggle("sub-off", vazio || el.dataset.prog !== progParte); });
+  const v = document.getElementById("prog-vazio"); if(v) v.hidden = !vazio;
+  document.querySelectorAll("#prog-seg [data-prog-b]").forEach(b=>{ const on = b.dataset.progB === progParte; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+}
+function temRegistroDeTreino(){ return Object.values((typeof state !== "undefined" && state.checkins) || {}).some(c=> c && (c.concluido || (c.cargas && Object.keys(c.cargas).length) || (c.sets && Object.keys(c.sets).length))); }
+function setProg(parte){
+  if(!["constancia","cargas","musculos"].includes(parte)) return;
+  progParte = parte; aplicaProg(); renderSection("treino");
+}
+document.addEventListener("click", (e)=>{
+  const b = e.target.closest && e.target.closest("[data-prog-b]");
+  if(b && b.dataset.progB !== progParte){ playSound("tick"); withTransition(()=> setProg(b.dataset.progB)); }
+  if(e.target.closest && e.target.closest("#prog-vazio-ir")) setSub("treino", "plano");
+});
 function showTab(name){
   name = String(name);
   if(name === "glossario") name = "sobre";   // o Glossário virou um cartão dentro de Sobre (atalhos antigos continuam valendo)
@@ -5865,6 +5899,7 @@ function showTab(name){
   if(name.includes(":")){
     const par = name.split(":");
     if(SUBS_INTERNAS[par[0]] && SUBS_INTERNAS[par[0]].includes(par[1])) subAtual[par[0]] = par[1];
+    if(par[1] === "progresso" && par[2]) progParte = par[2];   // "treino:progresso:cargas" abre direto na parte
     name = par[0];
   }
   const mainName = abaPrincipal(name);
@@ -9946,8 +9981,10 @@ function classificarExercicio(sess){
   const t = []; for(let k=1; k<w.length; k++) t.push(cmpSessao(w[k], w[k-1]));
   const ups = t.filter(x=> x > 0).length, downs = t.filter(x=> x < 0).length, last = t[t.length-1];
   let estado;
+  // ng-modular-192: vale a tendência das últimas sessões, não só a última contra a anterior
+  const saldo = cmpSessao(w[w.length-1], w[0]);
   if(w.length === 2) estado = last > 0 ? "progredindo" : "estavel";
-  else if(last > 0) estado = "progredindo";
+  else if(saldo > 0 && last >= 0 && ups > downs) estado = "progredindo";
   else if(ups === 0) estado = "estagnado";
   else estado = "estavel";
   return {estado, w, ups, downs, last};
@@ -10071,17 +10108,6 @@ function renderAnaliseTreino(){
         '<ul class="an-list">'+lista.map(itemHtml).join("")+'</ul></details>';
     }).join("");
   }
-  // volume da semana: realizado x planejado, e a semana passada contra o mínimo
-  const seg = mondayOfISO(todayISO()), segAnt = addDaysISO(seg, -7);
-  const real = semanaRealizadaPorMusculo(seg), ant = semanaRealizadaPorMusculo(segAnt);
-  const linhasVol = MUSCLE_ORDER.filter(m=> (plan[m]||0) > 0).map(m=>{
-    const lm = MUSCLE_LANDMARKS[m], pl = plan[m], rl = real[m]||0, pct = Math.min(100, Math.round(rl / pl * 100));
-    const nota = (lm.mev && ant[m] > 0 && ant[m] < lm.mev) ? ' <span class="an-nota">Semana passada: '+ant[m]+' séries, abaixo do mínimo ('+lm.mev+').</span>' : '';
-    return '<div class="an-vol"><div class="an-vol-top"><span class="an-vol-m">'+escapeHtml(lm.label)+'</span><span class="an-vol-n"><b>'+rl+'</b> de '+pl+' séries</span></div>'+
-      '<div class="quest-track an-track'+(pct>=100?' cheia':'')+'" aria-hidden="true"><div class="quest-fill" style="width:'+pct+'%;"></div></div>'+
-      '<div class="an-vol-sub">Referência semanal: mínimo '+lm.mev+' · ideal '+lm.mav+' · teto '+lm.mrv+nota+'</div></div>';
-  }).join("");
-  if(linhasVol) h += '<h3 class="an-h3">Volume desta semana (realizado × planejado)</h3><div class="an-volwrap">'+linhasVol+'</div>';
   el.innerHTML = h;
 }
 document.addEventListener("toggle", (e)=>{
@@ -12084,7 +12110,7 @@ function renderCargas(){
       const pr = Math.max(...hist.map(h=>h.peso));
       const prH = hist.filter(h=>h.peso===pr)[0];
       const ehPr = hist.length >= 2 && last >= pr;
-      let trendHtml = hist.length >= 2 ? '<span class="carga-trend flat" title="Igual à sessão anterior">— estável</span>' : '';
+      let trendHtml = hist.length >= 2 ? '<span class="carga-trend flat" title="Igual à sessão anterior">— mesma carga</span>' : '';
       if(hist.length>=2){
         const prev = hist[hist.length-2].peso;
         if(last>prev) trendHtml = '<span class="carga-trend up" title="Em relação à sessão anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>+'+fmtKg(last-prev)+' kg</span>';
@@ -13643,8 +13669,8 @@ const TOUR_PASSOS = [
   {aba:"painel", alvo:"#cc-missoes", t:"Missões", x:"Desafios curtos que rendem XP extra. São opcionais: ajudam a manter o ritmo, não são cobrança."},
   {aba:"painel", alvo:"#main-tabs", t:"Navegação", x:"Use esta barra para trocar entre Hoje, Treino, Dieta, Corpo e Perfil."},
   {aba:"treino:plano", alvo:{h2:"Trilha da semana"}, t:"Sua rotina", x:"O treino de hoje fica no cartão de cima; aqui embaixo está a semana inteira. Toque num dia para ver o treino dele; em Formato da semana você muda a rotina e edita os exercícios."},
-  {aba:"treino:progresso", alvo:{h2:"Cargas"}, t:"Carga, repetições e RPE", x:"Registre o peso e as repetições de cada série. RPE é o quanto a série foi difícil, de 1 a 10: perto de 8 (sobram umas 2 repetições) é o ponto certo. Suba a carga aos poucos, só quando completar as repetições com boa técnica."},
-  {aba:"treino:progresso", alvo:"#analise-treino-card", t:"Análise do treino", x:"Mostra se o volume de cada músculo está na faixa recomendada e como suas cargas evoluem com o tempo."},
+  {aba:"treino:plano", alvo:"#treino-hoje-card", t:"Carga, repetições e RPE", x:"Registre o peso e as repetições de cada série. RPE é o quanto a série foi difícil, de 1 a 10: perto de 8 (sobram umas 2 repetições) é o ponto certo. Suba a carga aos poucos, só quando completar as repetições com boa técnica."},
+  {aba:"treino:progresso:constancia", alvo:"#prog-seg", t:"Seu progresso", x:"Três partes: Constância (treinos por semana), Cargas (evolução do peso e recordes) e Músculos (volume de cada grupo)."},
   {aba:"dieta:metas", alvo:{h2:"Calorias e macros"}, t:"Dieta", x:"Calorias e macronutrientes calculados pelo seu perfil e objetivo. É uma estimativa: o app ajusta pelo seu resultado. Para menores de 18 anos não há sugestão de déficit calórico."},
   {aba:"dieta:cardapio", alvo:"#cardapio-card", t:"Cardápio da semana", x:"Ideias de refeições que batem com a sua meta, com lista de compras. Use Meus alimentos para marcar só o que você come (o cardápio e a lista de compras seguem a sua escolha) e Trocar alimentos para escolher outro alimento da mesma categoria; a porção se ajusta sozinha."},
   {aba:"corpo", alvo:{h2:"Registrar"}, t:"Medidas e fotos", x:"Registre peso e medidas, de preferência sempre no mesmo horário, para ver a evolução nos gráficos. As fotos de progresso ficam só na sua conta."},
