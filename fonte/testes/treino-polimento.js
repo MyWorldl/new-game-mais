@@ -43,8 +43,8 @@ const info = sel => document.querySelector(sel) && (() => { const e = document.q
     t(L + 'ranking: um único cartão (com "O que aparece" dentro e atalho de privacidade)', um.cards === 1 && um.sec && um.priv, JSON.stringify(um));
     t(L + 'ranking: "O que aparece" começa recolhido', await p.evaluate(() => !document.getElementById('treino-ranking-info').open));
     await p.evaluate(() => document.getElementById('rk-priv').click()); await p.waitForTimeout(1200);
-    const pv = await p.evaluate(() => { const e = document.getElementById('cfg-ranking-card'); const r = e && e.getBoundingClientRect(); return { vis: !!e && e.offsetParent !== null, dentro: !!r && r.top >= 0 && r.bottom <= innerHeight + 4, aba: document.getElementById('view-config') && !document.getElementById('view-config').hidden }; });
-    t(L + 'ranking: o atalho leva à privacidade do ranking no Perfil (Configurações)', pv.vis && pv.dentro, JSON.stringify(pv));
+    const pv = await p.evaluate(() => { const e = document.getElementById('perfil-rk-card'); const r = e && e.getBoundingClientRect(); return { vis: !!e && e.offsetParent !== null, dentro: !!r && r.top >= 0 && r.bottom <= innerHeight + 4, aba: document.getElementById('view-perfil') && !document.getElementById('view-perfil').hidden }; });
+    t(L + 'ranking: o atalho leva à privacidade do ranking no Perfil', pv.vis && pv.dentro, JSON.stringify(pv));
     await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(500);
     t(L + 'sem rolagem horizontal e sem erro de console', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && p.errs.length === 0, p.errs.join(' | '));
     await p.waitForTimeout(1500);   // espera as transições terminarem: o axe mede contraste e pega cores no meio da animação

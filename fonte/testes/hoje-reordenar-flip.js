@@ -10,7 +10,7 @@ const waapi = id => { const e = document.getElementById(id); return e.getAnimati
     const L = '[' + w + '] ';
     let { c, p } = await abre(b, w, 'dark', true);
     await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(600);
-    const ini = await p.evaluate(() => { const ids = ['hoje-humor', 'nivel-mini', 'cc-missoes', 'plano-porque-hoje', 'hoje-metricas', 'narrator-card', 'cc-semana']; return ids.filter(id => document.getElementById(id)).reduce((n, id) => n + (() => { const e = document.getElementById(id); return e.getAnimations().filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length; })(), 0); });
+    const ini = await p.evaluate(() => { const ids = ['hoje-humor', 'nivel-mini', 'cc-missoes', 'plano-porque-hoje', 'narrator-card', 'cc-semana']; return ids.filter(id => document.getElementById(id)).reduce((n, id) => n + (() => { const e = document.getElementById(id); return e.getAnimations().filter(a => !(a instanceof CSSAnimation) && !(a instanceof CSSTransition)).length; })(), 0); });
     t(L + 'na primeira montagem nenhum card é animado por FLIP', ini === 0, String(ini));
     await p.click('#hoje-organizar [data-ho="abrir"]'); await p.waitForTimeout(250);
     const r = await p.evaluate(async () => {

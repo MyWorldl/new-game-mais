@@ -26,11 +26,11 @@ const irFotos = async p => {
     await p.evaluate(() => { document.getElementById('tab-corpo').click(); }); await p.waitForTimeout(1500);
     const ord = await p.evaluate(() => {
       const pos = id => { const e = document.getElementById(id); return e ? e.getBoundingClientRect().top + scrollY : null; };
-      const ids = ['registrar-card', 'comp-card', 'evolucao-card', 'historico-card', 'corpo-kpis', 'habitos-card', 'musculos-card'];
+      const ids = ['registrar-card', 'comp-card', 'evolucao-card', 'historico-card', 'habitos-card', 'musculos-card'];
       const dom = ids.map(id => document.getElementById(id)); const seq = dom.every((e, i) => !i || !!(dom[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
-      return { seq, tops: ids.map(pos), ext: !!document.getElementById('corpo-extras').contains(document.getElementById('corpo-kpis')) && document.getElementById('corpo-extras').contains(document.getElementById('musculos-card')) };
+      return { seq, tops: ids.map(pos), ext: !document.getElementById('corpo-kpis') && document.getElementById('corpo-extras').contains(document.getElementById('musculos-card')) };
     });
-    t(L + 'ordem: Registrar → Composição → Evolução → Histórico → (extras) 4 números → Hábitos → Músculos', ord.seq && ord.ext, JSON.stringify(ord));
+    t(L + 'ordem: Registrar → Composição → Evolução → Histórico → (extras) Hábitos → Músculos', ord.seq && ord.ext, JSON.stringify(ord));
     await c.close();
 
     // ---- sem fotos

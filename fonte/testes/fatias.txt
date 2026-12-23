@@ -183,6 +183,7 @@
 3 contas-23dez
 3 refino-23dez
 3 progresso-partes
+3 visoes-juntas
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso

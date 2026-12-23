@@ -29,8 +29,8 @@ const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     // atalhos: o cartão de hábitos em "Hoje" abre o painel Hábitos; "Preencher medidas" volta ao painel Medição
     await p.click('[data-reg=medicao]'); await p.waitForTimeout(200);
     await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(900);
-    const temCard = await p.evaluate(() => !!document.querySelector('.hm-card[data-hm="hab"], [data-hmi-go="hab"]'));
-    if (temCard) { await p.evaluate(() => (document.querySelector('.hm-card[data-hm="hab"]') || document.querySelector('[data-hmi-go="hab"]')).click()); await p.waitForTimeout(1200); t(L + 'atalho de hábitos em Hoje abre o painel Hábitos', await vis(p, '#h-sono')); }
+    const temCard = await p.evaluate(() => !!document.querySelector('[data-hmi-go="hab"]'));
+    if (temCard) { await p.evaluate(() => document.querySelector('[data-hmi-go="hab"]').click()); await p.waitForTimeout(1200); t(L + 'atalho de hábitos em Hoje abre os Registros de hoje', await vis(p, '#rh-sono')); }
     else t(L + '(sem card de hábitos em Hoje neste seed: atalho não exercitado)', true);
     await p.evaluate(() => { const x = document.createElement('button'); x.setAttribute('data-goto-medidas', ''); document.body.appendChild(x); x.click(); x.remove(); }); await p.waitForTimeout(900);
     t(L + '"Preencher medidas" abre o painel Medição', await vis(p, '#m-cintura') && !(await vis(p, '#h-sono')));
@@ -55,7 +55,7 @@ const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
     }
     // Polimento 2: Evolução com tiles e minigráfico
     const ev = await p.evaluate(() => { const bx = document.getElementById('evolucao-tabs'); const tl = [...bx.querySelectorAll('.mtl')]; return { n: tl.length, sp: [...bx.querySelectorAll('.sp')].filter(s => s.getBoundingClientRect().width > 10 && /^M/.test(s.querySelector('path').getAttribute('d'))).length, v: tl.slice(0, 4).map(b => b.querySelector('.v').textContent.trim()).join('|'), act: tl.filter(b => b.classList.contains('active')).map(b => b.dataset.metric).join(), aria: tl[0].getAttribute('aria-label'), tam: Math.min(...tl.map(b => b.getBoundingClientRect().height)) }; });
-    t(L + 'Evolução: 4 tiles de medida + "Comparar %", cada tile com minigráfico visível', ev.n === 5 && ev.sp === 4 && ev.act === 'peso' && ev.tam >= 44, JSON.stringify(ev));
+    t(L + 'Evolução: 6 tiles de medida + "Comparar %", cada tile com minigráfico visível', ev.n === 7 && ev.sp === 6 && ev.act === 'peso' && ev.tam >= 44, JSON.stringify(ev));
     t(L + 'Evolução: cada tile mostra o valor atual e tem descrição completa para leitor de tela', /\d/.test(ev.v.split('|')[0]) && /kg/.test(ev.aria), ev.v + ' / ' + ev.aria);
     await p.click('#evolucao-tabs [data-metric=cintura]'); await p.waitForTimeout(500);
     const ev2 = await p.evaluate(() => ({ act: document.querySelector('#evolucao-tabs .mtl.active').dataset.metric, pr: document.querySelector('#evolucao-tabs [data-metric=cintura]').getAttribute('aria-pressed'), call: document.getElementById('evolucao-callout').textContent }));

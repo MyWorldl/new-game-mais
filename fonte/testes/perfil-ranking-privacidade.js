@@ -27,7 +27,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
       };
     });
     const a = await snap();
-    t(L + 'cartão: título, texto de situação e as duas notas', a.h2 === 'Ranking e privacidade' && /Você está no ranking/.test(a.st) && a.hints.length === 2 && /18 anos ou mais\. Sair apaga os seus números dele\./.test(a.hints[1]), JSON.stringify([a.h2, a.st, a.hints]));
+    t(L + 'cartão: título, texto de situação e a nota', a.h2 === 'Ranking e privacidade' && /Você está no ranking/.test(a.st) && a.hints.length === 1 && /18 anos ou mais\. Sair apaga os seus números dele\./.test(a.hints[0]), JSON.stringify([a.h2, a.st, a.hints]));
     t(L + 'pílula "Aparece no ranking" (28 px) e botão "Sair do ranking" (≥ 44 px), lado a lado quando cabe', a.chip === 'Aparece no ranking' && a.chipS === 'dentro' && a.chipH === 28 && a.tg === 'Sair do ranking' && a.tgH >= 44 && (w < 390 || a.mesmaLinha), JSON.stringify(a));
     t(L + 'atalho para Corpo é um botão azul com seta, ≥ 56 px, depois do cartão, na largura do cartão', a.link.tag === 'BUTTON' && /^Peso, cintura, quadril e pescoço ficam em Corpo\.$/.test(a.link.txt) && a.link.chev && a.link.h >= 56 && Math.abs(a.link.w - a.link.cardW) <= 2 && a.ordem, JSON.stringify(a.link));
     t(L + 'sem rolagem horizontal', a.over <= 0, a.over);
@@ -39,8 +39,6 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'Sair do ranking: pílula vira "Fora do ranking", botão vira "Voltar ao ranking", config guarda rankingOculto', s.chip === 'Fora do ranking' && s.chipS === 'fora' && s.tg === 'Voltar ao ranking' && salvo, JSON.stringify([s.chip, s.tg, salvo]));
     t(L + 'aviso com "Desfazer" aparece', /Você saiu do ranking/.test(toast.txt) && toast.des, JSON.stringify(toast));
     t(L + 'texto da situação acompanha ("fora do ranking")', /fora do ranking/.test(s.st), s.st);
-    const cfg = await p.evaluate(() => document.getElementById('cfg-ranking').checked);
-    t(L + 'interruptor de Configurações acompanha o botão do Perfil', cfg === false, cfg);
     await p.evaluate(() => document.querySelector('#toast .toast-act').click()); await p.waitForTimeout(600);
     const u = await snap();
     t(L + 'Desfazer devolve ao ranking', u.chipS === 'dentro' && u.tg === 'Sair do ranking' && await p.evaluate(async () => { const db = await window.claude.use('db'); const d = await db.doc('config/settings').get(); return !(d.exists && d.data().rankingOculto); }), JSON.stringify([u.chip, u.tg]));

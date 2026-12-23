@@ -98,7 +98,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
       const per = [...document.querySelectorAll('#evolucao-period button')];
       return { tabs: tabs.length, alturaTabs: Math.min(...tabs.map(x => Math.round(x.getBoundingClientRect().height))), per: per.length, alturaPer: Math.min(...per.map(x => Math.round(x.getBoundingClientRect().height))), ativo: per.filter(x => x.classList.contains('active')).length };
     });
-    t(L + 'evolução: 5 métricas e 4 períodos, alvos ≥ 44px, um período ativo', ev.tabs === 5 && ev.per === 4 && ev.alturaTabs >= 44 && ev.alturaPer >= 44 && ev.ativo === 1, JSON.stringify(ev));
+    t(L + 'evolução: 7 métricas e 4 períodos, alvos ≥ 44px, um período ativo', ev.tabs === 7 && ev.per === 4 && ev.alturaTabs >= 44 && ev.alturaPer >= 44 && ev.ativo === 1, JSON.stringify(ev));
     await p.click('#evolucao-period button[data-period="3"]'); await p.waitForTimeout(300);
     t(L + 'evolução: trocar o período troca o botão ativo', await p.evaluate(() => document.querySelector('#evolucao-period button.active').dataset.period) === '3');
 

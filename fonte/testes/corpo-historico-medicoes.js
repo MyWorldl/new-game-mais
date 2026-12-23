@@ -11,7 +11,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const { c, p } = await abre(b, w, 'dark');
     p.on('pageerror', e => t(L + 'sem erro de página', false, e.message));
     await p.evaluate(() => document.getElementById('tab-corpo').click()); await p.waitForTimeout(1500);
-    await p.evaluate(() => document.getElementById('historico-card').scrollIntoView()); await p.waitForTimeout(900);
+    await p.evaluate(() => { document.querySelector('#med-periodo [data-p="365"]').click(); document.getElementById('historico-card').scrollIntoView(); }); await p.waitForTimeout(900);   // em "Tudo" o resumo não aparece (193)
     const m = await p.evaluate(() => {
       const q = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
       const cs = e => getComputedStyle(e), box = e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; };

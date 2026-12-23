@@ -73,19 +73,17 @@ async function cenario(b, { inicio, fim, hoje, w = 390, idade = 30 }) {
     await p.click('#achievements-grid [data-ach-f="todas"]'); await p.waitForTimeout(400);
     t(L + 'PER-14: "Todas" volta às 34', await p.evaluate(() => document.querySelectorAll('#achievements-grid .badge-item').length) === 34);
     // PER-15: cartão Ranking e privacidade
-    const r = await p.evaluate(() => { const e = document.getElementById('perfil-rk-card'); return { vis: !!e && e.checkVisibility(), h2: e.querySelector('h2').textContent, st: document.getElementById('perfil-rk-status').textContent, alt: document.getElementById('perfil-rk-gerir').getBoundingClientRect().height, esc: document.documentElement.scrollWidth <= innerWidth }; });
+    const r = await p.evaluate(() => { const e = document.getElementById('perfil-rk-card'); return { vis: !!e && e.checkVisibility(), h2: e.querySelector('h2').textContent, st: document.getElementById('perfil-rk-status').textContent, alt: document.getElementById('perfil-rk-toggle').getBoundingClientRect().height, esc: document.documentElement.scrollWidth <= innerWidth }; });
     t(L + 'PER-15: cartão "Ranking e privacidade" no Perfil mostra a situação (no ranking) e o botão tem ≥ 44 px', r.vis && r.h2 === 'Ranking e privacidade' && /Você está no ranking/.test(r.st) && r.alt >= 44, JSON.stringify(r));
     t(L + 'sem rolagem horizontal no Perfil', r.esc);
-    await p.click('#perfil-rk-gerir'); await p.waitForTimeout(1200);
-    const g = await p.evaluate(() => { const e = document.getElementById('cfg-ranking-card'); return { vis: !!e && e.offsetParent !== null, chk: !!document.getElementById('cfg-ranking') }; });
-    t(L + 'PER-15: "Gerenciar" leva ao interruptor em Configurações', g.vis && g.chk, JSON.stringify(g));
+    t(L + 'PER-15: o controle do ranking fica só no Perfil', await p.evaluate(() => !document.getElementById('cfg-ranking') && !document.getElementById('perfil-rk-gerir') && !document.getElementById('perfil-rk-toggle').disabled));
     t(L + 'sem erro de página', p.errs.length === 0, p.errs.join('|'));
     await c.close();
   }
   // menor de 18: o cartão avisa que o ranking é só para adultos
   { const { c, p } = await cenario(b, { inicio: '2026-12-01', fim: '2026-12-05', hoje: '2026-12-05', idade: 16 });
-    const m = await p.evaluate(() => ({ st: document.getElementById('perfil-rk-status').textContent, bt: document.getElementById('perfil-rk-gerir').textContent }));
-    t('PER-15: menor de 18 vê que o ranking é só para maiores de 18 anos', /só para maiores de 18 anos/.test(m.st) && /Ver em Configurações/.test(m.bt), JSON.stringify(m));
+    const m = await p.evaluate(() => ({ st: document.getElementById('perfil-rk-status').textContent, bt: document.getElementById('perfil-rk-toggle').disabled }));
+    t('PER-15: menor de 18 vê que o ranking é só para maiores de 18 anos', /só para maiores de 18 anos/.test(m.st) && m.bt === true, JSON.stringify(m));
     await c.close(); }
   // B) já no NG+ (Titã + NG+ 15 com 460 XP no nível)
   { const { c, p } = await cenario(b, { inicio: '2026-01-01', fim: '2026-11-12', hoje: '2026-11-12' });

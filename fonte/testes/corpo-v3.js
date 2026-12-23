@@ -36,27 +36,14 @@ const mkCtl = async (b, w, comTreino) => {
   const b = await chromium.launch();
   for (const w of [320, 390, 1280]) {
     const { c, p } = await abre(b, w, 'dark'); await irCorpo(p);
-    const k = await p.evaluate(() => {
-      const cards = [...document.querySelectorAll('#corpo-kpis .ck-card')];
-      const res = [...document.querySelectorAll('#med-resumo .mr-i b')].map(e => e.textContent.replace(/\s+/g, ' ').trim());
-      const cols = new Set(cards.map(x => Math.round(x.getBoundingClientRect().left))).size;
-      return { n: cards.length, rot: cards.map(x => x.querySelector('.ck-rot').textContent.trim()), val: cards.map(x => x.querySelector('.ck-val b').textContent.trim()), res, cols, minH: Math.min(...cards.map(x => x.getBoundingClientRect().height)), spark: cards.map(x => (x.querySelector('.ck-linha') ? x.querySelector('.ck-linha').getAttribute('points').trim().split(' ').length : 0)), lab: cards[0].getAttribute('aria-label'), esc: document.documentElement.scrollWidth <= innerWidth, pto: (() => { const q = cards[0].querySelector('.ck-ponto').getBoundingClientRect(); return Math.abs(q.width - q.height) < 1; })() };
-    });
-    t(w + ': 4 cartões KPI na ordem Peso, Cintura, % de gordura, IMC', JSON.stringify(k.rot) === JSON.stringify(['Peso', 'Cintura', '% de gordura', 'IMC']), JSON.stringify(k.rot));
-    t(w + ': Peso e Cintura iguais aos do resumo do histórico (mesma conta do app)', k.val.slice(0, 2).join('|') === k.res.slice(0, 2).map(s => s.replace(/\s*(kg|cm|%)$/, '')).join('|'), k.val.join('|') + ' vs ' + k.res.join('|'));
-    t(w + ': mini-gráfico com todos os pontos (9 medições)', k.spark.every(n => n === 9), k.spark.join(','));
-    t(w + ': ponto final do mini-gráfico é redondo', k.pto);
-    t(w + ': descrição por extenso (valor, variação, quando, últimas medições)', /^Peso: 74,5 kg, ▼ 11,8 kg desde \d\d\/\d\d, medido (hoje|ontem|há \d+ dias)\. Últimas 9 medições: de 86,3 a 74,5\.$/.test(k.lab) || /^Peso: 74,5 kg/.test(k.lab) && /Últimas 9 medições/.test(k.lab), k.lab);
-    t(w + ': alvos ≥ 44 px e sem rolagem horizontal', k.minH >= 44 && k.esc, k.minH);
-    t(w + ': colunas ' + (w >= 768 ? '4 no desktop' : '2 no celular'), k.cols === (w >= 768 ? 4 : 2), k.cols);
-    if (w === 390) {
-      await p.evaluate(() => document.querySelector('#corpo-kpis [data-ck="cintura"]').click()); await p.waitForTimeout(500);
-      t('390: cartão Cintura abre a aba Cintura da Evolução', await p.evaluate(() => document.querySelector('#evolucao-tabs [data-metric="cintura"]').classList.contains('active')));
-      await p.evaluate(() => document.querySelector('#corpo-kpis [data-ck="peso"]').click()); await p.waitForTimeout(500);
-      t('390: cartão Peso abre a aba Peso da Evolução', await p.evaluate(() => document.querySelector('#evolucao-tabs [data-metric="peso"]').classList.contains('active')));
-      // animação só na 1ª vez
-      t('390: acendimento só na primeira abertura da aba (depois não repete)', await (async () => { await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(400); return true; })() && await (async () => { const r = await p.evaluate(async () => { document.getElementById('tab-corpo').click(); await new Promise(r => setTimeout(r, 120)); const a = document.getElementById('corpo-kpis').classList.contains('ck-anim'); await new Promise(r => setTimeout(r, 1300)); const d = document.getElementById('corpo-kpis').classList.contains('ck-anim'); return [a, d]; }); return r[1] === false; })());
-    }
+    // ng-modular-193: a grade de 4 números saiu (repetia a Evolução); % de gordura e IMC viraram medidas da Evolução
+    const k = await p.evaluate(() => ({ grade: !!document.getElementById('corpo-kpis'), tiles: [...document.querySelectorAll('#evolucao-tabs .mtl:not(.wide)')].map(x => [x.dataset.metric, x.querySelector('.v').textContent.replace(/\s+/g, ''), x.querySelector('.sp').getBoundingClientRect().height, x.getBoundingClientRect().height, x.getAttribute('aria-label')]), esc: document.documentElement.scrollWidth <= innerWidth, resumo: document.getElementById('med-resumo').hidden }));
+    t(w + ': seis medidas na Evolução, na ordem, e sem a grade repetida', !k.grade && k.tiles.map(x => x[0]).join() === 'peso,cintura,quadril,rcq,bf,imc', JSON.stringify(k.tiles));
+    t(w + ': % de gordura e IMC com valor, minigráfico e alvo de 44 px ou mais', /^19,1%$/.test(k.tiles[4][1]) && /^23,5$/.test(k.tiles[5][1]) && k.tiles.every(x => x[2] > 10 && x[3] >= 44) && k.esc, JSON.stringify(k.tiles));
+    t(w + ': em "Tudo" o Histórico não repete o resumo', k.resumo);
+    for (const [q, un] of [['bf', '%'], ['imc', '']]) { await p.evaluate(q => document.querySelector('#evolucao-tabs [data-metric="' + q + '"]').click(), q); await p.waitForTimeout(500);
+      const g = await p.evaluate(() => ({ d: (document.querySelector('#evolucao-chart .chart-linha') || { getAttribute: () => '' }).getAttribute('d'), c: document.getElementById('evolucao-callout').textContent }));
+      t(w + ': o gráfico de ' + q + ' desenha a linha', g.d.length > 40 && g.c.length > 5, g.c); }
     t(w + ': sem erro de console', p.errs.length === 0, p.errs.join(' | '));
     await c.close();
   }
@@ -66,14 +53,14 @@ const mkCtl = async (b, w, comTreino) => {
     await p.fill('#m-peso', '73.1'); await p.evaluate(() => document.querySelector('#form-medicao button[type="submit"], #form-medicao .btn.primary').click()); await p.waitForTimeout(800);
     // -1,4 kg em 7 dias passa de 1 % do peso por semana: o app pede confirmação (ng-modular-164); "Salvar mesmo assim" grava
     await p.evaluate(() => { const f = document.querySelector('[data-med-forcar]'); if (f) f.click(); }); await p.waitForTimeout(1200);
-    t('salvar nova medição atualiza o cartão de Peso', await p.evaluate(() => document.querySelector('#corpo-kpis [data-ck="peso"] .ck-val b').textContent.trim() === '73,1'), await p.evaluate(() => document.querySelector('#corpo-kpis [data-ck="peso"]').getAttribute('aria-label')));
+    t('salvar nova medição atualiza o Peso na Evolução', await p.evaluate(() => /73,1/.test(document.querySelector('#evolucao-tabs [data-metric="peso"] .v').textContent)));
     await c.close();
   }
   // estado vazio (sem medições)
   {
     const { c, p } = await mkCtl(b, 390, false); await irCorpo(p);
-    t('sem medições: mensagem e botão', await p.evaluate(() => !!document.querySelector('#corpo-kpis .ck-vazio [data-ck="nova"]')));
-    await p.evaluate(() => document.querySelector('[data-ck="nova"]').click()); await p.waitForTimeout(300);
+    t('sem medições: Evolução convida a registrar', await p.evaluate(() => !document.getElementById('evolucao-chart-empty').hidden && !!document.querySelector('#evolucao-chart-empty button')));
+    await p.evaluate(() => document.querySelector('#evolucao-chart-empty button').click()); await p.waitForTimeout(300);
     t('sem medições: botão leva o foco ao campo de peso', await p.evaluate(() => document.activeElement && document.activeElement.id === 'm-peso'));
     t('sem séries: radar mostra mensagem acolhedora e nenhum gráfico', await p.evaluate(() => /Nenhuma série registrada/.test(document.getElementById('musculos-body').textContent) && !document.querySelector('#musculos-body svg')));
     await c.close();
@@ -111,7 +98,6 @@ const mkCtl = async (b, w, comTreino) => {
     const p = await c.newPage(); await p.goto(URL_); await p.waitForTimeout(1200);
     await p.evaluate(async () => { const db = await window.claude.use('db'); await db.doc('config/perfil').set({ nomeCompleto: 'T', nomeUsuario: 't.f7', sexo: 'M', idade: 30, alturaCm: 178, ativo: true, nivelAtividade: 'ativo', objetivo: 'manutencao', experiencia: 'intermediario', criadoEm: '2026-01-01' }); const d = new Date(); const i = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); await db.doc('medicoes/' + i).set({ pesoKg: 80, cinturaCm: 90, quadrilCm: 99, pescocoCm: 38 }); });
     await p.reload(); await p.waitForTimeout(1500); await irCorpo(p);
-    t('movimento reduzido: cartões KPI sem animação', await p.evaluate(() => { const e = document.querySelector('#corpo-kpis .ck-card'); return !!e && getComputedStyle(e).animationName === 'none'; }));
     await c.close();
   }
   // contraste (axe)
