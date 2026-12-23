@@ -92,6 +92,7 @@ roda ds-tokens-app node ds-tokens-app.js http://localhost:8791
 roda contas-23dez node contas-23dez.js http://localhost:8791
 roda refino-23dez node refino-23dez.js http://localhost:8791
 roda revisao-celular-pr19 node revisao-celular-pr19.js http://localhost:8791
+roda progresso-partes node progresso-partes.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791

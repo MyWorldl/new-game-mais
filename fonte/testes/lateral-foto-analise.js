@@ -33,7 +33,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
   // ---------------- A) análise do treino com filtros
   let { c, p } = await mk();
   await p.evaluate(() => document.getElementById('tab-treino').click()); await p.waitForTimeout(900);
-  await p.evaluate(() => document.getElementById('subtab-treino-progresso').click()); await p.waitForTimeout(600);   // a análise fica em Treino › Progresso
+  await p.evaluate(() => { document.getElementById('subtab-treino-progresso').click(); document.querySelector('[data-prog-b="cargas"]').click(); }); await p.waitForTimeout(600);   // a análise fica em Treino › Progresso
   const chips = await p.locator('#analise-treino-body .an-f').evaluateAll(l => l.map(x => x.tagName + ':' + x.dataset.anf + ':' + x.getAttribute('aria-pressed')));
   t('Análise: os selos viram botões-filtro (e há "Todos")', chips.length >= 2 && chips.every(x => x.startsWith('BUTTON')) && chips.some(x => x.includes(':todos:')), chips.join(' '));
   const marcado = chips.filter(x => x.endsWith(':true'));
@@ -51,7 +51,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
   if (axeSrc) { await p.waitForTimeout(600); await p.evaluate(axeSrc); const v = await p.evaluate(async () => (await axe.run('#analise-treino-card', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.length)); t('axe: Análise do treino sem violações', v.length === 0, v.join(',')); }
 
   // ---------------- D) proteção contra salto ao topo
-  await p.evaluate(() => { window.scrollTo(0, 900); });
+  await p.evaluate(() => { document.body.style.paddingBottom = '900px'; window.scrollTo(0, 900); });   // a parte Cargas é curta: sem folga, fechar o detalhe encurta a página
   await p.waitForTimeout(300);
   const alvo = await p.evaluate(() => { const b = document.querySelector('#analise-treino-body details.an-ex summary') || document.querySelector('#view-treino button'); b.id = 'alvo-salto'; b.addEventListener('click', () => setTimeout(() => { document.scrollingElement.scrollTop = 0; }, 60)); return Math.round(scrollY); });
   await p.evaluate(() => document.getElementById('alvo-salto').scrollIntoView({ block: 'center' })); const y1 = await y(p);

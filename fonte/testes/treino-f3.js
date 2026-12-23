@@ -29,7 +29,7 @@ const S = (a) => a.map(r => ({ r }));
       { iso: D(7), dia: kD(7), cargas: { 'Supino reto': 22.5, 'Agachamento livre': 40 }, sets: { 0: S([9, 8, 8]), 1: S([10, 10, 10]) }, rpe: { 1: 10 }, progresso: { 0: 25, 1: 30 } }] }]);
     await p.reload(); await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
-    await p.evaluate(() => { document.getElementById('tab-treino').click(); document.getElementById('subtab-treino-progresso').click(); }); await p.waitForTimeout(800);   // a análise fica em Treino › Progresso
+    await p.evaluate(() => { document.getElementById('tab-treino').click(); document.getElementById('subtab-treino-progresso').click(); document.querySelector('[data-prog-b="cargas"]').click(); }); await p.waitForTimeout(800);   // a análise fica em Treino › Progresso
     return { c, p };
   };
   let { c, p } = await mk({});
@@ -51,13 +51,13 @@ const S = (a) => a.map(r => ({ r }));
   t('adulto intermediário vê tendência de força (1RM Epley)', /Força estimada \(1RM/.test(sp), sp.replace(/\s+/g, ' ').slice(0, 300));
   t('tabela das últimas sessões com cabeçalhos', (await exPor('Supino reto').locator('th[scope="col"]').count()) === 4);
   t('rosca (1 sessão) = sem dados com explicação', /Só 1 sessão/.test(await exPor('Rosca direta').textContent()));
-  t('seção de volume da semana aparece com referências', /Volume desta semana/.test(await txt()) && /mínimo 8 · ideal 14 · teto 22/.test(await txt()));
+  t('volume da semana, com referências, fica em Músculos (não se repete na Análise)', !/Volume desta semana/.test(await txt()) && /mínimo 8 · ideal 14 · teto 22/.test(await p.evaluate(() => document.getElementById('volume-body').textContent)));
   // análise do dia ao concluir: registra 3 exercícios hoje
   await p.evaluate(async ([hoje, kh]) => { const db = await window.claude.use('db'); await db.doc('checkins/' + hoje).set({ data: hoje, dia: kh, cargas: { 'Supino reto': 22.5, 'Agachamento livre': 40, 'Rosca direta': 10 }, sets: { 0: S2([10, 9, 9]), 1: S2([10, 10, 10]), 2: S2([10, 10, 10]) }, progresso: { 0: 28, 1: 30, 2: 30 }, concluido: true });
     function S2(a) { return a.map(r => ({ r })); } }, [D(0), kD(0)]);
   await p.reload(); await p.waitForTimeout(1500);
   await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
-  await p.evaluate(() => { document.getElementById('tab-treino').click(); document.getElementById('subtab-treino-progresso').click(); }); await p.waitForTimeout(800);   // a análise fica em Treino › Progresso
+  await p.evaluate(() => { document.getElementById('tab-treino').click(); document.getElementById('subtab-treino-progresso').click(); document.querySelector('[data-prog-b="cargas"]').click(); }); await p.waitForTimeout(800);   // a análise fica em Treino › Progresso
   const dia = await p.locator('#week-trail-detail .qc-analise').innerText().catch(() => '');
   t('análise do dia aparece ao concluir o treino', /Análise de hoje/.test(dia), dia.replace(/\s+/g, ' ').slice(0, 300));
   t('dia: supino melhorou, agachamento igual', /Supino reto — Melhor/.test(dia.replace(/\s+/g, ' ')) && /Agachamento livre — Igual/.test(dia.replace(/\s+/g, ' ')), dia.replace(/\s+/g, ' '));

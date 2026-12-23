@@ -37,7 +37,7 @@ const escala = (p, e) => p.evaluate(e => { const sh = new CSSStyleSheet(); sh.re
     await vai(p, telas[0]);
     const lb = await p.evaluate(() => [...document.querySelectorAll('.link-btn')].filter(e => e.getClientRects().length && !e.closest('[hidden]')).map(e => Math.round(e.getBoundingClientRect().height)));
     t(L + 'botões de texto (.link-btn) na Hoje com 44 px ou mais', lb.length > 0 && lb.every(h => h >= 44), JSON.stringify(lb));
-    await vai(p, telas[2]);
+    await vai(p, telas[2]); await p.evaluate(() => { const g = document.querySelector('[data-prog-b="cargas"]'); if (g) g.click(); }); await p.waitForTimeout(600);
     const cd = await p.evaluate(() => { const e = document.querySelector('.carga-day:not(.off)') || document.querySelector('.carga-day'); if (!e) return null; const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2; const pt = y => { const el = document.elementFromPoint(cx, y); return !!el && (el === e || e.contains(el)); }; const ps = getComputedStyle(e, '::after'); return { w: Math.round(r.width), h: Math.round(r.height), ps: ps.content !== 'none' ? ps.content : '', cima: pt(r.top - 3), baixo: pt(r.bottom + 3) }; });
     t(L + 'dias do gráfico de cargas: alvo com 24 px de largura (WCAG 2.2) e 44 px de altura, com área de toque estendida (::after)', !!cd && cd.w >= 24 && cd.h >= 44 && cd.ps === '""', JSON.stringify(cd));
     // texto a 150 % e 200 %: cresce e não estoura
@@ -58,7 +58,7 @@ const escala = (p, e) => p.evaluate(e => { const sh = new CSSStyleSheet(); sh.re
     await p.evaluate(() => { document.adoptedStyleSheets = []; });
     const grafs = {};
     for (const tela of [telas[0], telas[2], telas[4]]) {
-      await vai(p, tela);
+      await vai(p, tela); if (tela === telas[2]) { await p.evaluate(() => { const g = document.querySelector('[data-prog-b="cargas"]'); if (g) g.click(); }); await p.waitForTimeout(600); }
       Object.assign(grafs, await p.evaluate(() => { const o = {}; document.querySelectorAll('svg.chart text').forEach(e => { if (e.closest('[hidden]') || !e.ownerSVGElement.getBoundingClientRect().width) return; const m = e.getScreenCTM(); const k = m ? Math.hypot(m.a, m.b) : 1; const f = Math.round(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10; const id = e.ownerSVGElement.id || 'svg'; o[id] = Math.min(o[id] || 99, f); }); return o; }));
     }
     t(L + 'rótulos dos gráficos (peso, cargas, evolução) com pelo menos 12 px renderizados', Object.keys(grafs).length >= 2 && Object.values(grafs).every(f => f >= 11.9), JSON.stringify(grafs));

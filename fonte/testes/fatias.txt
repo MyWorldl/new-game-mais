@@ -182,6 +182,7 @@
 3 app-js-compacto
 3 contas-23dez
 3 refino-23dez
+3 progresso-partes
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso

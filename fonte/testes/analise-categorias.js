@@ -18,7 +18,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
       await db.doc('rotina/sex').set({ nome: 'Sex', ativo: true, exercicios: [ex('Elevação lateral', 'ombros'), ex('Abdominal infra', 'abdomen')] });
     });
     await p.reload(); await p.waitForTimeout(1800);
-    await go('#tab-treino'); await go('#subtab-treino-progresso');
+    await go('#tab-treino'); await go('#subtab-treino-progresso'); await go('[data-prog-b="cargas"]');
     const r = await p.evaluate(() => {
       const cats = [...document.querySelectorAll('#analise-treino-body details.an-cat')];
       const nomes = cats.map(d => d.querySelector('.biblio-cat-name').textContent);

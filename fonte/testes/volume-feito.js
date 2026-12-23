@@ -21,7 +21,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     });
     await p.reload(); await p.waitForTimeout(1800);
     await p.evaluate(() => { document.querySelector('#tab-treino').click(); }); await p.waitForTimeout(400);
-    await p.evaluate(() => { document.querySelector('#subtab-treino-progresso').click(); }); await p.waitForTimeout(700);
+    await p.evaluate(() => { document.querySelector('#subtab-treino-progresso').click(); document.querySelector('[data-prog-b="musculos"]').click(); }); await p.waitForTimeout(700);
     const r = await p.evaluate(() => {
       const row = n => [...document.querySelectorAll('.volA-row')].find(x => x.querySelector('.m-name').textContent.startsWith(n));
       const pe = row('Peito'), om = row('Ombros');

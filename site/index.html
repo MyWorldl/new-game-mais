@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.99783dc82d.css">
+<link rel="stylesheet" href="app.4bfb5cf5cb.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -270,12 +270,23 @@
       </button>
     </div>
 
-    <div class="callout" data-sub="progresso" id="last-week-recap" hidden>
+    <div class="seg seg-slide seg-fill prog-seg" id="prog-seg" data-sub="progresso" role="group" aria-label="Parte do progresso">
+      <button type="button" data-prog-b="constancia" class="active" aria-pressed="true">Constância</button>
+      <button type="button" data-prog-b="cargas" aria-pressed="false">Cargas</button>
+      <button type="button" data-prog-b="musculos" aria-pressed="false">Músculos</button>
+    </div>
+    <section class="card prog-vazio" id="prog-vazio" data-sub="progresso" aria-labelledby="prog-vazio-t" hidden>
+      <div class="empty-ill" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><use href="#i-line-chart"/></svg></div>
+      <h2 id="prog-vazio-t">Seu progresso começa no primeiro treino</h2>
+      <p class="hint">Conclua um treino para ver a constância. Registre a carga em dois treinos do mesmo exercício para ver a evolução. A parte Músculos já mostra o plano da sua semana.</p>
+      <button type="button" class="btn primary" id="prog-vazio-ir">Ir para o treino</button>
+    </section>
+    <div class="callout" data-sub="progresso" data-prog="constancia" id="last-week-recap" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9M3 12h6M3 12l3-3M3 12l3 3"/></svg>
       <div id="last-week-recap-text"></div>
     </div>
 
-    <div class="card" data-sub="progresso">
+    <div class="card" data-sub="progresso" data-prog="constancia">
       <div class="card-head">
         <h2 id="constancia-title">Constância — últimas 8 semanas</h2>
         <span class="hint" id="constancia-hint">Cada barra é uma semana</span>
@@ -298,7 +309,7 @@
       <div id="constancia-mes" hidden></div>
     </div>
 
-    <div class="card" data-sub="progresso">
+    <div class="card" data-sub="progresso" data-prog="cargas">
       <div class="card-head">
         <h2>Cargas — progressão</h2>
         <span class="hint">Selecione um exercício para ver o gráfico completo, ou veja a mini-evolução na lista</span>
@@ -322,7 +333,7 @@
       <div id="cargas-body"></div>
     </div>
 
-    <div class="card" id="analise-treino-card" data-sub="progresso">
+    <div class="card" id="analise-treino-card" data-sub="progresso" data-prog="cargas">
       <div class="card-head">
         <h2 id="analise-treino-t">Análise do treino</h2>
         <span class="hint">Regras simples, calculadas no seu aparelho — sem IA</span>
@@ -338,10 +349,10 @@
         <div id="trn-saida" role="region" aria-label="Resumo do treinador" aria-live="polite" tabindex="-1" hidden style="white-space:pre-wrap;margin-top:12px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:12px;line-height:1.55"></div>
         <p class="foot-note u-mt4" id="trn-aviso" hidden>Texto gerado por IA a partir dos seus números. Pode errar e não substitui um profissional de educação física ou de saúde.</p>
       </div>
-      <div class="foot-note u-mt4">Como lemos seus números: "progredindo" = mais carga ou mais repetições que na sessão anterior; "estagnado" = 3 ou mais sessões seguidas sem melhora.  É um apoio para conversar com seu treinador, não um diagnóstico.</div>
+      <div class="foot-note u-mt4">Como lemos seus números: "progredindo" = mais carga ou mais repetições somando as últimas 4 sessões; "estagnado" = 3 ou mais sessões seguidas sem melhora.  É um apoio para conversar com seu treinador, não um diagnóstico.</div>
     </div>
 
-    <div class="card" data-sub="progresso">
+    <div class="card" id="volume-card" data-sub="progresso" data-prog="musculos">
       <div class="card-head">
         <h2>Volume semanal por grupo muscular</h2>
         <span class="hint">Planejado na rotina × feito nesta semana</span>
@@ -352,7 +363,7 @@
       <div class="foot-note u-mt4">Faixas gerais de referência (MEV–MRV) — ajuste conforme sua experiência e recuperação.</div>
     </div>
 
-    <section class="card" id="cc-peso" data-sub="progresso" aria-labelledby="resumo-titulo">
+    <section class="card" id="cc-peso" data-sub="progresso" data-prog="constancia" aria-labelledby="resumo-titulo">
       <div class="peso-resumo" id="cc-resumo">
         <div class="peso-resumo-head">
           <h2 id="resumo-titulo">Resumo do mês</h2>
@@ -371,7 +382,7 @@
       </div>
     </section>
 
-    <section class="card" id="cc-recordes" data-sub="progresso" aria-labelledby="recordes-t">
+    <section class="card" id="cc-recordes" data-sub="progresso" data-prog="cargas" aria-labelledby="recordes-t">
       <div class="card-head"><h2 id="recordes-t">Hall de recordes</h2><span class="hint">o recorde atual de cada exercício</span></div>
       <div id="recordes-body"></div>
     </section>
@@ -1162,6 +1173,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.5bb2b39a90.js"></script>
+<script defer src="app.dc042a8ad1.js"></script>
 
 </body></html>
