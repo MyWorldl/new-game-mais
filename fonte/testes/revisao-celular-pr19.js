@@ -78,20 +78,16 @@ async function cedo(b, guardado) {
   {
     const { c, p } = await abre(b, 360, 'dark', true); const L = '[botão +] ';
     await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
-    const est = () => p.evaluate(() => { const f = document.getElementById('nav-fab'), cs = getComputedStyle(f), r = f.getBoundingClientRect(); const topo = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { recolhido: f.classList.contains('fab-recolhido'), vis: cs.visibility, op: +cs.opacity, tocaNoBotao: !!topo && (topo === f || f.contains(topo)) }; });
-    const rola = async y => { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(750); };
+    // ng-modular-191: o "+" fica dentro da barra inferior: nunca cobre conteúdo, em nenhum ponto da rolagem
+    const est = () => p.evaluate(() => { const f = document.getElementById('nav-fab'), n = document.querySelector('.bottomnav').getBoundingClientRect(), r = f.getBoundingClientRect(); const topo = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const abas = [...document.querySelectorAll('.bottomnav .tab-btn')].filter(e => e.checkVisibility()).map(e => { const q = e.getBoundingClientRect(); return [q.width, q.right, e.scrollWidth <= e.clientWidth + 1]; });
+      return { dentro: r.top >= n.top && r.bottom <= n.bottom && r.right <= n.right, toca: !!topo && (topo === f || f.contains(topo)), w: r.width, h: r.height, abas: abas.length, minAba: Math.round(Math.min(...abas.map(x => x[0]))), semCobrir: abas.every(x => x[1] <= r.left + 1), cabe: abas.every(x => x[2]) }; });
     const alt = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-    t(L + 'a tela Hoje é comprida o bastante para o teste (≥ 900 px de rolagem)', alt >= 900, alt);
-    let e = await est(); t(L + 'no topo o botão aparece e recebe o toque', !e.recolhido && e.vis === 'visible' && e.tocaNoBotao, JSON.stringify(e));
-    await rola(300); e = await est(); t(L + 'descendo a página ele se recolhe: escondido e sem interceptar toques', e.recolhido && e.vis === 'hidden' && !e.tocaNoBotao, JSON.stringify(e));
-    await rola(500); await rola(380); e = await est(); t(L + 'subindo um pouco ele volta e recebe o toque', !e.recolhido && e.vis === 'visible' && e.tocaNoBotao, JSON.stringify(e));
-    await rola(700); e = await est(); t(L + 'descendo de novo ele recolhe outra vez', e.recolhido && e.vis === 'hidden', JSON.stringify(e));
-    await p.keyboard.press('Tab'); await p.waitForTimeout(500); e = await est(); t(L + 'usar o teclado (Tab) traz o botão de volta', !e.recolhido && e.vis === 'visible', JSON.stringify(e));
-    await rola(alt); e = await est(); t(L + 'no fim da página o botão aparece', !e.recolhido && e.vis === 'visible', JSON.stringify(e));
-    await rola(300); await rola(700); e = await est();
+    for (const y of [0, 300, 700, alt]) { await p.evaluate(y => window.scrollTo(0, y), y); await p.waitForTimeout(500); const e = await est();
+      t(L + 'rolagem ' + (y === alt ? 'no fim' : y) + ': dentro da barra, recebe o toque e não cobre nenhuma aba', e.dentro && e.toca && e.w >= 44 && e.h >= 44 && e.abas === 5 && e.minAba >= 44 && e.semCobrir && e.cabe, JSON.stringify(e)); }
+    await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(500); { const e = await est(); t(L + '320 px: as cinco abas e o botão cabem com 44 px ou mais', e.dentro && e.minAba >= 44 && e.semCobrir && e.cabe, JSON.stringify(e)); }
     await p.evaluate(() => { document.getElementById('nav-fab').click(); }); await p.waitForTimeout(500);
-    e = await est(); const menu = await p.evaluate(() => !document.getElementById('nav-acoes').hidden);
-    t(L + 'com o menu aberto o botão fica visível mesmo no meio da página', menu && !e.recolhido && e.vis === 'visible', JSON.stringify(e));
+    t(L + 'o menu abre acima da barra e cabe na tela', await p.evaluate(() => { const m = document.getElementById('nav-acoes').getBoundingClientRect(), n = document.querySelector('.bottomnav').getBoundingClientRect(); return m.height > 100 && m.bottom <= n.top && m.top >= 0 && m.left >= 0 && m.right <= innerWidth; }));
     t(L + 'sem erros de script', p.errs.length === 0, p.errs.join(' | '));
     await c.close();
   }

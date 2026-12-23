@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-191",
+    "data": "2026-12-23",
+    "titulo": "Botao + dentro da barra",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O botão + agora mora dentro da barra inferior, na ponta direita, perto do polegar"
+      },
+      {
+        "t": "correcao",
+        "x": "Ele não cobre mais textos nem campos e fica sempre visível, sem sumir ao rolar"
+      },
+      {
+        "t": "melhoria",
+        "x": "O menu de ações rápidas abre logo acima da barra"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-190",
     "data": "2026-12-23",
     "titulo": "Refino: calculadoras, textos e telas estreitas",

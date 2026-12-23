@@ -3362,7 +3362,7 @@ svg.chart path{ stroke-linejoin:round; stroke-linecap:round; }
   .nav-acoes{
     display:flex; flex-direction:column; gap:4px; position:absolute; inset-inline:0; margin-inline:auto; inline-size:min(344px,100%);
     bottom:calc(100% + 60px); padding:8px; border-radius:22px;
-    background:color-mix(in srgb, var(--surface) 96%, transparent); border:1px solid var(--line-strong);
+    background:var(--surface); border:1px solid var(--line-strong);
     box-shadow:0 22px 48px -16px rgba(0,0,0,.8), 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
     opacity:0; transform:translateY(10px) scale(.98); transform-origin:50% 100%;
     transition:opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
@@ -4968,15 +4968,6 @@ html.ngkb-on .toast{ bottom:calc(var(--ngkb-h, 0px) + var(--sp-4)); }
 }
 
 @media (max-width:767px){
-  .nav-fab.fab-recolhido{ opacity:0; transform:translateY(22px) scale(.6); visibility:hidden; pointer-events:none; }
-  .nav-fab[aria-expanded="true"].fab-recolhido{ opacity:1; transform:none; visibility:visible; pointer-events:auto; }
-}
-@media (max-width:767px) and (prefers-reduced-motion:no-preference){
-  .nav-fab{ transition:transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out); }
-  .nav-fab.fab-recolhido{ transition:opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base); }
-}
-
-@media (max-width:767px){
   .top-search{ display:none; }
   .subnav-host .subtabs-wrap{
     display:grid; grid-auto-flow:column; grid-auto-columns:minmax(max-content,1fr); gap:3px; padding:3px; border-radius:var(--r-md,14px);
@@ -6460,3 +6451,12 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   #hoje-registros > .card-head .reg-toggle{ grid-column:2; grid-row:1; }
   #hoje-registros > .card-head .hint{ grid-column:1 / -1; }
 }
+
+@media (max-width:767px){
+  .bottomnav .tabs{ padding-inline-end:54px; }
+  .nav-fab{ left:auto; inset-inline-end:8px; top:50%; margin:-24px 0 0; inline-size:48px; block-size:48px; border:0; border-radius:16px;
+    box-shadow:0 6px 16px -8px color-mix(in srgb, var(--accent) 80%, transparent); transition:transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+  .nav-fab svg{ inline-size:22px; block-size:22px; }
+  .nav-acoes{ bottom:calc(100% + 10px); inset-inline:auto 0; transform-origin:92% 100%; }
+}
+@media (max-width:359px){ .bottomnav .tabs{ padding-inline-end:50px; } .nav-fab{ inset-inline-end:5px; } :root .bottomnav .tab-btn{ letter-spacing:0; padding-inline:0; } }
