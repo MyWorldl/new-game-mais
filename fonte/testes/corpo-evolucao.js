@@ -29,7 +29,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     });
     t(L + 'cartão com respiro 20 e vão 14', m.card[0] === '20px' && m.card[1] === '20px' && m.card[2] === '14px', JSON.stringify(m.card));
     t(L + 'tiles de 96 px com respiro 12 e cantos 12', m.tile.length === 4 && m.tile.every(x => Math.round(x[0]) >= 96 && x[1] === '12px' && x[2] === '12px' && x[3] === '12px'), JSON.stringify(m.tile));
-    t(L + 'minigráfico 58 × 28', Math.round(m.sp) === 58 && Math.round(m.spH) === 28, [m.sp, m.spH]);
+    t(L + 'minigráfico na linha própria (22 px de altura, largura do tile)', Math.round(m.spH) === 22 && m.sp >= 60, [m.sp, m.spH]);
     t(L + 'tile "Comparar %": 60 px, respiro 12, texto 12/400', Math.round(m.wide[0]) >= 60 && m.wide[1] === '12px' && m.wide[2][1] === '12px' && m.wide[2][2] === '400', JSON.stringify(m.wide));
     t(L + 'seletor de período: respiro 3, cantos 12, borda 1, com indicador deslizante', m.seg[0] === '3px' && m.seg[1] === '12px' && m.seg[2] === '1px' && m.seg[4] === 'block', JSON.stringify(m.seg));
     t(L + 'botões do período: 44 px, cantos 9, 13/600', m.sbh.length === 4 && m.sbh.every(h => h === 44) && m.sbr === '9px' && m.sbf[1] === '13px' && m.sbf[2] === '600', JSON.stringify([m.sbh, m.sbr, m.sbf]));

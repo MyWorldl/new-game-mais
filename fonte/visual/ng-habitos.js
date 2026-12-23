@@ -54,7 +54,7 @@ function renderGradeHabitos(){
       return '<span class="hg-c l'+nvDe(c)+(w === 11 ? ' now' : '')+(w === d.iBest ? ' best' : '')+'" role="listitem" aria-label="'+rot+'" title="'+rot+'">'+(c ? c : "")+'</span>';
     }).join("");
     const st = d.total
-      ? '<div class="hg-st"><span>Esta semana <b>'+d.cont[11]+'</b></span><span>Média <b>'+num(d.media, 1)+'</b>/semana</span><span>Melhor <b>'+d.max+'</b> dias</span><span>Semanas seguidas <b>'+d.seg+'</b></span></div>'
+      ? '<div class="hg-st"><span>Esta semana <b>'+d.cont[11]+'</b></span><span>Média <b>'+num(d.media, 1)+'</b>/semana</span><span>Melhor <b>'+d.max+'</b> '+(d.max === 1 ? 'dia' : 'dias')+'</span><span>Semanas seguidas <b>'+d.seg+'</b></span></div>'
       : '';
     return '<div class="hg-row'+(d.total ? '' : ' vazio')+'">'+   // PR C (P3.2): hábito sem nenhum registro vira uma linha baixa (as 12 semanas seguem lá, só mais finas)
       '<div class="hg-top"><b>'+d.h.nome+'</b><span>'+(d.total ? dias(d.total)+" registrados" : "sem registros ainda")+'</span>'+

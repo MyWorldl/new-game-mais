@@ -19,9 +19,6 @@
     "0f5adb545d": "sel.innerHTML = ACTIVITY_LEVELS.filter(l=>l.v!==\"sedentario\").map(l=>'<option value=\"'+l.v",
     "81d0ff1c74": "el.innerHTML = '<div class=\"mu-top\"><span class=\"mu-big\"><b>'+num(ult.pesoKg,1)+'</b><i>kg",
     "74b6824264": "el.innerHTML = topo.replace(\"@@SELO@@\", rapido ? '<span class=\"ajuste-selo warn\">Ritmo for",
-    "936e214cdd": "if(reps === 1){ out.innerHTML = \"1RM estimado: <strong>\"+fmtKg(peso)+\" kg</strong>\"; retur",
-    "f452d9b6d9": "out.innerHTML = \"1RM estimado: <strong>\"+fmtKg(oneRM)+\" kg</strong> <span class=\\\"calc-hin",
-    "c305059e66": "out.innerHTML = steps.map(s=>fmtKg(peso*s.pct)+\" kg × \"+s.reps).join(\" → \")+",
     "a7ed59b4ab": "pn.innerHTML = '<h3>Importando…</h3><div class=\"import-bar\" aria-hidden=\"true\"><i id=\"impo",
     "3e5f78fad8": "pn.innerHTML = '<h3>Backup importado</h3><div class=\"hint\">'+jobs.length+' registro(s) mes"
   },

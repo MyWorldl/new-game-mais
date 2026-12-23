@@ -1,5 +1,32 @@
 [
   {
+    "v": "ng-modular-190",
+    "data": "2026-12-23",
+    "titulo": "Refino: calculadoras, textos e telas estreitas",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Calculadoras: anilha de 1,25 correta, aquecimento em cargas que dá para montar e avisos quando o valor não faz sentido"
+      },
+      {
+        "t": "correcao",
+        "x": "Conquistas: abas Todas, Feitas e Faltam, que cabem no botão em telas estreitas"
+      },
+      {
+        "t": "correcao",
+        "x": "Corpo: os minigráficos não passam mais por cima dos títulos"
+      },
+      {
+        "t": "melhoria",
+        "x": "Textos revisados em todo o app: singular, milhar, sinal de menos e termos em português"
+      },
+      {
+        "t": "melhoria",
+        "x": "Hoje: Recorde, Treinos e Proteções na mesma linha"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-189",
     "data": "2026-12-23",
     "titulo": "Contas certas: semana perfeita, constancia e sequencia",
