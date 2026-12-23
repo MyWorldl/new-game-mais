@@ -1,77 +1,6 @@
 /* ---- NG+ visual v3 · Fase 7 · Corpo: KPIs com mini-gráficos e radar de músculos da semana.
         Tudo calculado de dados que o app já tem (nenhum dado novo é salvo). ---- */
 let ckJaAnimou = false;
-const CK_CAMPOS = [
-  {k:"peso",    rot:"Peso",         un:"kg", dec:1, val:l=> l.peso},
-  {k:"cintura", rot:"Cintura",      un:"cm", dec:1, val:l=> l.cintura},
-  {k:"bf",      rot:"% de gordura", un:"%",  dec:1, val:l=> l.bf},
-  {k:"imc",     rot:"IMC",          un:"",   dec:1, val:l=> l.imc}
-];
-function corpoLinhas(){
-  const p = state.perfil;
-  return sortedMedicoes().map(m=>({
-    iso:m.iso, peso:m.pesoKg, cintura:m.cinturaCm,
-    imc: p ? calcIMC(m.pesoKg, p.alturaCm) : null,
-    bf: p ? calcBFNavy(p.sexo, m.cinturaCm, m.quadrilCm, m.pescocoCm, p.alturaCm) : null
-  }));
-}
-function corpoDiasDesde(iso){
-  const a = new Date(iso+"T12:00:00"), b = new Date(todayISO()+"T12:00:00");
-  return Math.max(0, Math.round((b - a) / 864e5));
-}
-function corpoSparkSvg(vals){
-  const W = 120, H = 36, px = 5, py = 6, n = vals.length;
-  const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), span = mx - mn;
-  const fx = v => Math.round(v*10)/10;
-  const pts = vals.map((v,i)=>[
-    n === 1 ? W/2 : px + i*(W-2*px)/(n-1),
-    span === 0 ? H/2 : H - py - (v-mn)/span*(H-2*py)
-  ]);
-  const last = pts[n-1];
-  return '<svg class="ck-spark" viewBox="0 0 '+W+' '+H+'" aria-hidden="true" focusable="false">'+
-    (n > 1 ? '<polyline class="ck-linha" points="'+pts.map(p=> fx(p[0])+","+fx(p[1])).join(" ")+'"/>' : '')+
-    '<circle class="ck-ponto" cx="'+fx(last[0])+'" cy="'+fx(last[1])+'" r="3.2"/></svg>';
-}
-function renderCorpoKpis(){
-  const box = document.getElementById("corpo-kpis");
-  if(!box) return;
-  const linhas = corpoLinhas();
-  if(!linhas.length){
-    box.classList.remove("ck-anim");
-    box.innerHTML = '<div class="ck-vazio"><p>Sua primeira medição acende este resumo: peso, cintura, % de gordura e IMC, cada um com um mini-gráfico da sua evolução.</p>'+
-      '<button type="button" class="btn small" data-ck="nova">Fazer a primeira medição</button></div>';
-    return;
-  }
-  const html = CK_CAMPOS.map(c=>{
-    const serie = linhas.filter(l=> { const v = c.val(l); return v != null && isFinite(v); });
-    if(!serie.length){
-      return '<button type="button" class="ck-card" data-ck="'+c.k+'"><span class="ck-rot">'+c.rot+'</span>'+
-        '<span class="ck-val"><b>—</b></span><small class="ck-sub">sem dados ainda</small></button>';
-    }
-    const ult = serie[serie.length-1], ant = serie[serie.length-2];
-    const v = c.val(ult), vs = serie.slice(-12).map(c.val);
-    let delta;
-    if(ant){
-      const x = v - c.val(ant);
-      delta = Math.abs(x) < Math.pow(10, -c.dec)/2
-        ? 'igual desde '+fmtDateBR(ant.iso)
-        : (x < 0 ? "▼ " : "▲ ")+num(Math.abs(x), c.dec)+(c.un ? " "+c.un : "")+' desde '+fmtDateBR(ant.iso);
-    } else delta = "sua 1ª medição";
-    const d = corpoDiasDesde(ult.iso);
-    const quando = d === 0 ? "hoje" : d === 1 ? "ontem" : "há "+d+" dias";
-    const lab = c.rot+": "+num(v, c.dec)+(c.un ? " "+c.un : "")+", "+delta+", medido "+quando+".";
-    const seq = vs.length > 1 ? " Últimas "+vs.length+" medições: de "+num(vs[0], c.dec)+" a "+num(vs[vs.length-1], c.dec)+"." : "";
-    return '<button type="button" class="ck-card" data-ck="'+c.k+'" aria-label="'+escapeHtml(lab+seq)+'">'+
-      '<span class="ck-rot" aria-hidden="true">'+c.rot+'</span>'+
-      '<span class="ck-val" aria-hidden="true"><b>'+num(v, c.dec)+'</b>'+(c.un ? '<small>'+c.un+'</small>' : '')+'</span>'+
-      corpoSparkSvg(vs)+
-      '<small class="ck-sub" aria-hidden="true">'+delta+' · '+quando+'</small></button>';
-  }).join("");
-  box.classList.toggle("ck-anim", !ckJaAnimou); ckJaAnimou = true;
-  box.innerHTML = html;
-  if(box.classList.contains("ck-anim")) setTimeout(()=> box.classList.remove("ck-anim"), 900);   // o acendimento não repete ao voltar para a aba
-}
-
 /* ---- Músculos da semana (últimos 7 dias) ---- */
 const CK_GRUPOS = [
   {k:"Peito",  ms:["peito"]}, {k:"Costas", ms:["costas"]}, {k:"Ombros", ms:["ombros"]},
@@ -140,18 +69,6 @@ function renderMusculosSemana(){
     '<p class="ck-nota">100% de um grupo = todos os músculos dele na faixa ideal de séries por semana (MAV), em média. É um retrato de 7 dias, não uma meta.</p></div>';
   box.innerHTML = corpoRadarSvg(axes) + lista + ins;
 }
-(function setupCorpoV3(){
-  document.addEventListener("click", (e)=>{
-    const b = e.target.closest && e.target.closest("[data-ck]");
-    if(!b) return;
-    const k = b.dataset.ck;
-    const tab = (k === "peso" || k === "cintura") ? document.querySelector('#evolucao-tabs [data-metric="'+k+'"]') : null;
-    if(k === "nova"){ const i = document.getElementById("m-peso"); if(i){ i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } return; }
-    if(tab){ tab.click(); const g = document.getElementById("evolucao-chart"); if(g) g.scrollIntoView({block:"center"}); return; }
-    const t = document.getElementById("tabela-medicoes") || document.getElementById("med-resumo");
-    if(t) t.scrollIntoView({block:"start"});
-  });
-})();
 
 /* Polimento 2 (Corpo): Composição corporal e Histórico recolhíveis; fechadas, mostram um resumo na linha do título. */
 function corpoResumosSec(){
@@ -196,7 +113,7 @@ function renderEvolucaoTiles(){
     v.innerHTML = fnum(last.v)+(cfg.unit ? "<small>"+cfg.unit+"</small>" : "");
     dl.textContent = pts.length < 2 ? "só 1 medida" : flat ? "igual desde "+diaMesCurto(first.iso) : (dv > 0 ? "▲ " : "▼ ")+fnum(Math.abs(dv))+(cfg.unit ? " "+cfg.unit : "")+" desde "+diaMesCurto(first.iso);   /* ng-modular-163: base escrita (1ª medição do período) */
     dl.className = "dl "+((pts.length < 2 || flat || bom == null) ? "flat" : bom ? "good" : "warn");
-    btn.setAttribute("aria-label", cfg.label+": "+fnum(last.v)+(cfg.unit ? " "+cfg.unit : "")+", "+dl.textContent+(pts.length > 1 ? " desde "+fmtDateBR(first.iso) : ""));
+    btn.setAttribute("aria-label", cfg.label+": "+fnum(last.v)+(cfg.unit ? " "+cfg.unit : "")+", "+dl.textContent);
     if(pts.length >= 2){
       let lo = Infinity, hi = -Infinity; pts.forEach(p=>{ lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); });
       if(hi - lo < 1e-6){ lo -= 1; hi += 1; }

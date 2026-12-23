@@ -23,7 +23,7 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
     const { c, p } = await abre(b, w, 'dark', true);
     await prep('E · Costas e Bíceps')(p);
     // ---- ordem no DOM ----
-    const ordem = await p.evaluate(() => { const ids = ['today-hero', 'hoje-humor', 'hoje-perdido', 'nivel-mini', 'cc-missoes', 'hoje-metricas', 'cc-semana', 'hoje-ritmo', 'hoje-registros', 'plano-porque-hoje', 'narrator-card']; const all = [...document.querySelectorAll('#view-painel > *')].map(e => e.id); return ids.map(i => all.indexOf(i)); });
+    const ordem = await p.evaluate(() => { const ids = ['today-hero', 'hoje-humor', 'hoje-perdido', 'nivel-mini', 'cc-missoes', 'cc-semana', 'hoje-ritmo', 'hoje-registros', 'plano-porque-hoje', 'narrator-card']; const all = [...document.querySelectorAll('#view-painel > *')].map(e => e.id); return ids.map(i => all.indexOf(i)); });
     t(L + 'ordem no DOM: Quest, humor, avisos, patente, Missões, cartões de meta, Sua semana, ritmo, registros; extras do app no fim (sem números, gráfico, ranking nem "Ver mais": isso mora em Corpo e Treino)', ordem.every((v, i) => v >= 0 && (i === 0 || v > ordem[i - 1])), JSON.stringify(ordem));
     // ---- cartão Quest ----
     const ring = await R(p, '#today-hero .today-ring'), cta = await R(p, '#btn-treino-ao-vivo'), tit = await R(p, '#today-title'), hero = await R(p, '#today-hero');
@@ -37,7 +37,7 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
     t(L + 'Quest: sem pontinhos (o anel já mostra o andamento)', await p.evaluate(() => !document.getElementById('today-dots') && !document.querySelector('#today-hero .today-dots')));
     t(L + 'Quest: links de 13 px, sublinhados, com 44 px de altura', await p.evaluate(() => [...document.querySelectorAll('#today-hero .today-links .link-btn:not([hidden])')].every(e => { const s = getComputedStyle(e); return s.fontSize === '13px' && s.textDecorationLine === 'underline' && e.getBoundingClientRect().height >= 43.5; })));
     // ---- humor ----
-    const hum = await R(p, '#hoje-humor'), av = await R(p, '#hoje-perdido') || await R(p, '#hoje-tudo-em-dia'), nv = await R(p, '#nivel-mini'), ms = await R(p, '#cc-missoes'), mt = await R(p, '#hoje-metricas');
+    const hum = await R(p, '#hoje-humor'), av = await R(p, '#hoje-perdido') || await R(p, '#hoje-tudo-em-dia'), nv = await R(p, '#nivel-mini'), ms = await R(p, '#cc-missoes');
     t(L + 'humor: logo abaixo do cartão Quest e acima dos avisos', hum && hum.y >= hero.b - 1 && hum.b <= av.y + 1, JSON.stringify({ hero: hero.b, hum, av: av.y }));
     await p.click('#humor-seg [data-humor="1"]'); await p.waitForTimeout(500);
     const hs = await p.evaluate(() => { const seg = document.getElementById('humor-seg'), b = seg.querySelector('[data-humor="1"]'), bg = getComputedStyle(seg, '::before').backgroundColor, ac = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); const m = document.createElement('i'); m.style.color = ac; document.body.appendChild(m); const rgb = getComputedStyle(m).color; m.remove(); return { bg, rgb, cor: getComputedStyle(b).color, ink: (() => { const x = document.createElement('i'); x.style.color = getComputedStyle(document.documentElement).getPropertyValue('--accent-ink').trim(); document.body.appendChild(x); const c2 = getComputedStyle(x).color; x.remove(); return c2; })() }; });
@@ -60,13 +60,12 @@ const R = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if 
     }
     await p.click('#chal-tabs [data-scope=hoje]'); await p.waitForTimeout(300);
     // ---- cartões de meta empilhados ----
-    const cm = await p.evaluate(() => { const cs = [...document.querySelectorAll('#hm-trilho .hm-card')], r = cs.map(e => e.getBoundingClientRect()), v = getComputedStyle(cs[0].querySelector('.hm-val b')); return { n: cs.length, emPe: true, fs: v.fontSize, fam: v.fontFamily.split(',')[0], ic: Math.round(cs[0].querySelector('.hm-ic').getBoundingClientRect().width), barra: Math.round(cs[0].querySelector('.hm-bar').getBoundingClientRect().height), pt: getComputedStyle(cs[0]).paddingTop }; });
-    t(L + 'cartão de meta: só Hábitos de hoje (o progresso da semana mora em Sua semana), número de 38 px em Big Shoulders, ícone de 30 px e barra de 6 px', cm.n === 1 && cm.emPe && cm.fs === '38px' && /Big Shoulders/.test(cm.fam) && cm.ic === 30 && cm.barra === 6 && cm.pt === '18px', JSON.stringify(cm));
+    t(L + 'o cartão "Hábitos de hoje" saiu (repetia a missão e os Registros)', await p.evaluate(() => !document.getElementById('hoje-metricas')));
     // ---- grade em duas colunas no desktop / uma coluna no celular ----
     if (desk) {
-      t(L + 'desktop: avisos (8 colunas) ao lado da patente (4); Missões (8) ao lado dos cartões de meta (4)', Math.abs(av.y - nv.y) < 3 && nv.x > av.r - 1 && Math.abs(ms.y - mt.y) < 3 && mt.x > ms.r - 1 && Math.abs(av.w / nv.w - 2) < 0.2, JSON.stringify({ av, nv, ms, mt }));
+      t(L + 'desktop: avisos (8 colunas) ao lado da patente (4); Missões na largura toda', Math.abs(av.y - nv.y) < 3 && nv.x > av.r - 1 && ms.w > av.w + nv.w && Math.abs(av.w / nv.w - 2) < 0.2, JSON.stringify({ av, nv, ms }));
     } else {
-      t(L + 'celular: tudo em uma coluna, na ordem do protótipo', av.y >= hum.b - 1 && nv.y >= av.b - 1 && ms.y >= nv.b - 1 && mt.y >= ms.b - 1 && Math.abs(ms.w - nv.w) < 2, JSON.stringify({ hum: hum.b, av, nv, ms, mt }));
+      t(L + 'celular: tudo em uma coluna, na ordem do protótipo', av.y >= hum.b - 1 && nv.y >= av.b - 1 && ms.y >= nv.b - 1 && Math.abs(ms.w - nv.w) < 2, JSON.stringify({ hum: hum.b, av, nv, ms }));
     }
     // ---- nada vaza ----
     t(L + 'sem rolagem lateral', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

@@ -51,7 +51,7 @@ const meta = p => p.evaluate(() => ({ min: __ngTest.metaSemanalMin(), max: __ngT
     await p.evaluate(() => { const b2 = document.getElementById('wg-plus'); b2.disabled = false; b2.click(); }); await p.waitForTimeout(300);
     m = await meta(p);
     t('forçar mais um "+" não passa de 6', m.min === 6 && m.salva === 6, JSON.stringify(m));
-    t('o contador mostra 0/6', /\/6$/.test(await p.locator('#wg-count').innerText()), await p.locator('#wg-count').innerText());
+    t('o anel mostra a meta de 6', /de 6 treinos da meta/.test(await p.locator('#ha-t-sem').textContent()), await p.locator('#ha-t-sem').textContent());
     t('sem sinal de erro de JS', p.errs.length === 0, p.errs.join('|')); await c.close(); }
   await b.close();
   console.log('\n' + ok + ' ok, ' + bad + ' falhas'); process.exit(bad ? 1 : 0);

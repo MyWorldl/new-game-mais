@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-193",
+    "data": "2026-12-23",
+    "titulo": "Visoes repetidas juntas",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Corpo: % de gordura e IMC viraram medidas da Evolução, com gráfico, e a grade que repetia os números saiu"
+      },
+      {
+        "t": "melhoria",
+        "x": "Hoje: o cartão de hábitos que repetia a missão saiu. A missão agora abre os Registros ali mesmo"
+      },
+      {
+        "t": "melhoria",
+        "x": "O controle do ranking fica só no Perfil e o tutorial só em Configurações"
+      },
+      {
+        "t": "melhoria",
+        "x": "Fontes do Sobre recolhidas por tema e temas de cor em grade"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-192",
     "data": "2026-12-23",
     "titulo": "Progresso em tres partes",

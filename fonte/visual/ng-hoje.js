@@ -38,12 +38,11 @@ function hojeAneisMeta(){
   box.setAttribute("aria-label", "Metas de treino. Semana: "+(alvo ? feitos+" de "+alvo+" treinos da meta" : "sem meta")+". Mês: "+mes+(alvoMes ? " de "+alvoMes+", ritmo da meta até hoje "+ritmo : "")+" treinos concluídos.");
   box.classList.toggle("meta-ok", !!alvo && feitos >= alvo);
 }
+/* a missão de hábitos abre "Registros de hoje" aqui mesmo (mesmo dado de Corpo › Hábitos) */
 function hojeIrHabitos(){
-  Promise.resolve(showTabAnimated("corpo")).then(()=> setTimeout(()=>{ const i = document.getElementById("h-sono"); if(i){ revelaPainelDe(i); i.scrollIntoView({block:"center"}); i.focus({preventScroll:true}); } }, 60));
-}
-function hojeDiasDesde(iso){
-  const a = new Date(iso+"T12:00:00"), b = new Date(todayISO()+"T12:00:00");
-  return Math.max(0, Math.round((b - a) / 864e5));
+  const card = document.getElementById("hoje-registros"), i = document.getElementById("rh-sono"); if(!card || !i) return;
+  const tg = card.querySelector(".reg-toggle"); if(tg && tg.getAttribute("aria-expanded") === "false") tg.click();
+  card.scrollIntoView({block:"center"}); i.focus({preventScroll:true});
 }
 function hojeHabitosHoje(){
   const c = state.checkins[todayISO()], h = (c && c.hab) || {};
@@ -53,29 +52,6 @@ function hojeHabitosHoje(){
   if(tem(h.passos)) itens.push(Number(h.passos).toLocaleString("pt-BR")+" passos");
   if(tem(h.cardio)) itens.push(h.cardio+" min de cárdio");
   return itens;
-}
-function hojeMetricas(){
-  const hoje = todayISO(), out = [];
-  // PR D: sequência e peso saíram do carrossel (a sequência tem o cartão grande e a lateral; o peso tem o tile do Painel)
-  // ng-modular-150: o cartão "Treinos da semana 2/5" saiu daqui: o progresso da semana mora em "Sua semana" (grade, anel e meta), sem repetir em outro cartão
-  // hábitos de hoje
-  const hb = hojeHabitosHoje();
-  out.push({id:"hab", rot:"Hábitos de hoje", valor:hb.length+"/3", unid:"registros", sub: hb.length ? hb.join(" · ") : "Nada registrado hoje (opcional)",
-    ic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>', barra: Math.round(hb.length/3*100)});
-  return out;
-}
-function renderHojeMetricas(){
-  const tr = document.getElementById("hm-trilho");
-  if(!tr) return;
-  const ms = hojeMetricas();
-  tr.innerHTML = ms.map((m, i)=>
-    '<button type="button" class="hm-card" data-hm="'+m.id+'" aria-label="'+(i+1)+' de '+ms.length+': '+escapeHtml(m.rot)+', '+escapeHtml(m.valor+(m.unid ? ' '+m.unid : ''))+'. '+escapeHtml(m.sub)+'">'+
-      '<span class="hm-top"><span class="hm-ic" aria-hidden="true">'+m.ic+'</span><span class="eyebrow">'+escapeHtml(m.rot)+'</span></span>'+
-      '<span class="hm-val"><b>'+escapeHtml(m.valor)+'</b>'+(m.unid ? '<small>'+escapeHtml(m.unid)+'</small>' : '')+'</span>'+
-      '<span class="hm-sub">'+escapeHtml(m.sub)+'</span>'+
-      (m.barra != null ? '<span class="hm-bar" aria-hidden="true"><i data-w="'+m.barra+'"></i></span>' : '')+
-    '</button>').join("");
-  tr.querySelectorAll(".hm-bar i").forEach(i=>{ i.style.setProperty("--p", i.dataset.w/100); });
 }
 function hojeMissoes(){
   const hoje = todayISO(), day = state.rotina[treinoKey(hoje)], c = state.checkins[hoje];
@@ -140,16 +116,7 @@ function renderHojeMissoes(){
     '</li>').join("");
 }
 (function setupHoje(){
-  const tr = document.getElementById("hm-trilho"), mis = document.getElementById("hoje-missoes");
-  if(tr){
-    tr.addEventListener("click", (e)=>{
-      const b = e.target.closest(".hm-card"); if(!b) return;
-      const id = b.dataset.hm;
-      if(id === "peso") irParaPeso();
-      else if(id === "hab") hojeIrHabitos();
-      else { const s = document.getElementById("cc-semana"); if(s) s.scrollIntoView({block:"start"}); }
-    });
-  }
+  const mis = document.getElementById("hoje-missoes");
   const hum = document.getElementById("hoje-humor");
   if(hum) hum.addEventListener("click", (e)=>{
     const b = e.target.closest("button[data-humor]");

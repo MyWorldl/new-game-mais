@@ -51,7 +51,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     });
     t(L + 'Sobre: 28 referências, todas com link seguro (https, nova aba, noopener)', sobre.n === 28 && sobre.bons, JSON.stringify(sobre));
     t(L + 'Sobre: agrupadas em Treino, Corpo e hábitos, Dieta e Dicas', sobre.grupos === 'Treino|Corpo e hábitos|Dieta|Dicas, suplementos e equipamento', sobre.grupos);
-    t(L + 'Sobre: aviso de saúde e botão do tutorial', await vis('#sobre-aviso') && await vis('#sobre-tour'));
+    t(L + 'Sobre: aviso de saúde ; o tutorial fica só em Configurações', await vis('#sobre-aviso') && !(await vis('#sobre-tour')));
     // nenhum link de citação sobrou no fim das outras abas
     const sobras = await p.evaluate(() => ['view-treino', 'view-dieta', 'view-corpo', 'view-recomendacoes', 'view-painel'].map(id => { const v = document.getElementById(id); return [id, v.querySelectorAll('a[target="_blank"]:not(.ex-video-link):not(.video):not([href^="https://www.youtube.com/results"])').length, v.querySelectorAll('.src a, .cm-fontes, .ajuste-src a').length]; }).filter(x => x[1] || x[2]));
     t(L + 'abas sem rodapé de citações nem links de fonte (vídeos de exercício, inclusive o botão "Vídeo" da série em andamento, não contam)', sobras.length === 0, JSON.stringify(sobras));

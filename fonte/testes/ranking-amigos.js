@@ -146,9 +146,9 @@ async function instalaFalsa(p, xpEu) {
     }
 
     // ---- sair do ranking (Configurações)
-    await go('#tab-perfil'); await go('#subtab-config');
-    t(L + 'Configurações: interruptor ligado por padrão', await p.evaluate(() => document.getElementById('cfg-ranking').checked && !document.getElementById('cfg-ranking').disabled));
-    await p.evaluate(() => { window.__rk.calls.length = 0; document.getElementById('cfg-ranking').click(); }); await p.waitForTimeout(600);
+    await go('#tab-perfil'); await go('#subtab-perfil');
+    t(L + 'Perfil: aparece no ranking por padrão', await p.evaluate(() => document.getElementById('perfil-rk-chip').dataset.s === 'dentro' && !document.getElementById('perfil-rk-toggle').disabled));
+    await p.evaluate(() => { window.__rk.calls.length = 0; document.getElementById('perfil-rk-toggle').click(); }); await p.waitForTimeout(600);
     const chamadas = await p.evaluate(() => window.__rk.calls.map(c => c.n));
     t(L + 'sair: chama sair_do_ranking e não publica', chamadas.includes('sair_do_ranking') && !chamadas.includes('publicar_ranking'), chamadas.join());
     await go('#tab-painel');
@@ -175,7 +175,7 @@ async function instalaFalsa(p, xpEu) {
     t(L + 'menor de 18: aba Ranking explica que é só para maiores', /maiores de 18/.test(await p.textContent('#rk-t-corpo')) && !(await vis('#rk-t-lista')));
     await p.evaluate(() => document.getElementById('tab-perfil').click()); await p.waitForTimeout(300);
     await p.evaluate(() => document.getElementById('subtab-config').click()); await p.waitForTimeout(400);
-    t(L + 'menor de 18: interruptor desativado e desligado', await p.evaluate(() => { const e = document.getElementById('cfg-ranking'); return e.disabled && !e.checked; }));
+    t(L + 'menor de 18: botão do ranking desativado no Perfil', await p.evaluate(() => document.getElementById('perfil-rk-toggle').disabled && document.getElementById('perfil-rk-chip').dataset.s === 'menor'));
     t(L + 'sem erro de página', p.errs.length === 0, p.errs.join('|'));
     await c.close();
   }

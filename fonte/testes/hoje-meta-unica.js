@@ -8,7 +8,7 @@ const le = p => p.evaluate(() => {
   const sem = g('ha-t-sem').replace(/^Semana · /, ''), m = sem.match(/^(\d+) de (\d+) treinos da meta(?: · \+(\d+) bônus)?$/);
   const r = document.getElementById('semana-resumo');
   return {
-    label: sem, pct: Math.round((1 - Number(document.getElementById('ha-sem').getAttribute('stroke-dashoffset')) / Number(document.getElementById('ha-sem').getAttribute('stroke-dasharray'))) * 100) + '%', resumo: g('semana-resumo'), count: g('wg-count').replace(/\s+/g, ''), meta: g('wg-val'),
+    label: sem, pct: Math.round((1 - Number(document.getElementById('ha-sem').getAttribute('stroke-dashoffset')) / Number(document.getElementById('ha-sem').getAttribute('stroke-dasharray'))) * 100) + '%', resumo: g('semana-resumo'), meta: g('wg-val'),
     feitos: m ? +m[1] : -1, alvo: m ? +m[2] : -1, bonus: m ? +(m[3] || 0) : -1,
     barra: Math.round((1 - Number(document.getElementById('ha-sem').getAttribute('stroke-dashoffset')) / Number(document.getElementById('ha-sem').getAttribute('stroke-dasharray'))) * 100),
     cortado: r.scrollWidth > r.clientWidth + 1, pagina: document.documentElement.scrollWidth <= innerWidth + 1,
@@ -27,7 +27,7 @@ const le = p => p.evaluate(() => {
     t(L + 'o texto do anel é "N de K treinos da meta" e K é a meta escolhida', r.alvo > 0 && String(r.alvo) === r.meta, JSON.stringify(r));
     const pctEsp = r.alvo > 0 ? Math.round(Math.min(r.feitos, r.alvo) / r.alvo * 100) : -1;
     t(L + 'o anel e a barra mostram feitos ÷ meta (' + pctEsp + '%)', r.pct === pctEsp + '%' && r.barra === pctEsp, r.pct + ' | barra ' + r.barra);
-    t(L + 'o contador "Meta da semana" diz o mesmo número do anel (N/K)', r.count === Math.min(r.feitos, r.alvo) + '/' + r.alvo || r.count === r.feitos + '/' + r.alvo, r.count);
+    t(L + 'a meta não repete o N/K do anel (só o ajuste de − e +)', await p.evaluate(() => !document.getElementById('wg-count') && !document.getElementById('wg-pips') && !!document.getElementById('wg-plus')));
     t(L + 'o cabeçalho "Sua semana" é curto ("N de K na meta") e não corta a 130%', r.resumo === Math.min(r.feitos, r.alvo) + ' de ' + r.alvo + ' na meta' && !r.cortado, r.resumo + ' | cortado ' + r.cortado);
     // muda a meta para 1: se há ≥ 2 treinos feitos, o excedente vira bônus e o anel fica em 100%
     await p.evaluate(() => { const m = document.getElementById('wg-minus'); for (let i = 0; i < 8 && !m.disabled; i++) m.click(); });

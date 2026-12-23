@@ -27,7 +27,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'singular e milhar: "Falta 1." e "1.100 XP"', !/Faltam 1\./.test(a.s) && /de 1\.100 XP/.test(a.m), a.s + ' | ' + (a.m.match(/\d+ de [\d.]+ XP/) || [''])[0]);
     await vai('tab-corpo', 'subtab-corpo');
     const e = await p.evaluate(() => [...document.querySelectorAll('#evolucao-tabs .mtl:not(.wide)')].map(x => { const s = x.querySelector('.sp').getBoundingClientRect(); return [...x.querySelectorAll('.k, .v, .dl')].every(q => { const r = q.getBoundingClientRect(); return r.bottom <= s.top + 1 || r.top >= s.bottom - 1; }); }));
-    t(L + 'minigráfico não cobre título, valor nem variação', e.length === 4 && e.every(Boolean), JSON.stringify(e));
+    t(L + 'minigráfico não cobre título, valor nem variação', e.length === 6 && e.every(Boolean), JSON.stringify(e));
     if (w === 360) {
       t('Cintura ÷ altura perto do limite mostra 3 casas (0,497)', await p.evaluate(() => document.querySelector('.rce-v').textContent === '0,497'), await p.evaluate(() => document.querySelector('.rce-v').textContent));
       const hab = await p.evaluate(() => document.getElementById('habitos-card').textContent); t('hábitos: "1 dia" no singular', !/Melhor 1 dias/.test(hab.replace(/\s+/g, ' ')) && /Melhor 1 dia/.test(hab.replace(/\s+/g, ' ')));

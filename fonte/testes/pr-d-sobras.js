@@ -33,10 +33,7 @@ const aba = async (p, n) => { await p.evaluate(a => document.getElementById('tab
     const L = w + ' px · ';
     const { c, p } = await abre(b, w, touch);
     // carrossel da Hoje
-    const ey = await p.evaluate(() => [...document.querySelectorAll('#hm-trilho .hm-card .eyebrow')].map(e => e.textContent.trim().toLowerCase()));
-    t(L + 'Hoje: o resumo tem só Hábitos de hoje (a semana vive em Sua semana)', JSON.stringify(ey) === JSON.stringify(['hábitos de hoje']), JSON.stringify(ey));
-    const txt = await p.evaluate(() => document.getElementById('hoje-metricas').innerText);
-    t(L + 'Hoje: o carrossel não repete sequência nem peso', !/sequência|peso atual/i.test(txt), txt.replace(/\s+/g, ' '));
+    t(L + 'Hoje: sem o cartão que repetia os hábitos', await p.evaluate(() => !document.getElementById('hoje-metricas')));
     // chip de sequência da faixa de patente: escondido quando não há risco
     const chip = await p.evaluate(() => { const e = document.getElementById('nivel-mini-streak'); return e ? { hidden: e.hidden, vis: e.getClientRects().length > 0 } : null; });
     t(L + 'Hoje: o chip de sequência da faixa de patente fica oculto sem risco', !!chip && chip.hidden && !chip.vis, JSON.stringify(chip));

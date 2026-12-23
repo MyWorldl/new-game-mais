@@ -27,15 +27,8 @@ const sel = (p, id) => p.evaluate(i => document.getElementById(i).getAttribute('
     t(L + 'anel duplo: anel de dentro = semana (treinos feitos antes de hoje / meta de 5)', an.i !== null && Math.abs(an.i - SEM_FEITOS / 5) < 0.02, JSON.stringify(an));
     t(L + 'anel duplo: descrição em texto para leitor de tela (hoje e semana)', an.role === 'img' && new RegExp('hoje: ' + N_HOJE + ' de ' + N_HOJE + ' exercícios', 'i').test(an.aria) && new RegExp('semana: ' + SEM_FEITOS + ' de 5 treinos', 'i').test(an.aria), an.aria);
     // ---- carrossel ----
-    const cards = p.locator('#hm-trilho .hm-card');
-    t(L + 'cartão de meta: só Hábitos de hoje; semana, sequência e peso não se repetem aqui', (await cards.count()) === 1 && JSON.stringify((await cards.locator('.eyebrow').allInnerTexts()).map(s => s.trim().toLowerCase())) === JSON.stringify(['hábitos de hoje']), (await cards.locator('.eyebrow').allInnerTexts()).join('|'));
-    const txt = (await cards.allInnerTexts()).map(s => s.replace(/\s+/g, ' '));
-    t(L + 'cartão de meta: valor real (hábitos 3/3) e nenhum "Treinos da semana" repetido', /3\/3/.test(txt[0]) && !/treinos da semana/i.test(txt.join(' ')), JSON.stringify(txt));
-    t(L + 'cartões de meta: cada cartão descreve nome, valor e detalhe para leitor de tela', await cards.evaluateAll(es => es.every(e => /^\d de 1: /.test(e.getAttribute('aria-label')))));
+    t(L + 'o cartão "Hábitos de hoje" saiu da Hoje (repetia a missão e os Registros)', (await p.locator('#hoje-metricas').count()) === 0);
     // PR-22: igual ao protótipo, o cartão fica na largura toda (sem carrossel e sem pontos)
-    const g = await p.evaluate(() => { const tr = document.getElementById('hm-trilho'), cs = [...tr.querySelectorAll('.hm-card')], s = getComputedStyle(tr), r = cs.map(e => e.getBoundingClientRect()); return { disp: s.display, dir: s.flexDirection, sw: tr.scrollWidth <= tr.clientWidth + 1, dots: !!document.getElementById('hm-dots'), h: r.map(x => Math.round(x.height)), empilhados: r.length === 1, page: document.documentElement.scrollWidth <= innerWidth + 1 }; });
-    t(L + 'cartão de meta: em coluna, sem rolagem lateral, sem pontos de carrossel', g.disp === 'flex' && g.dir === 'column' && g.empilhados && g.sw && g.page && !g.dots, JSON.stringify(g));
-    t(L + 'cartões de meta: cartões com alvo de toque ≥ 44 px', g.h.every(h => h >= 44), JSON.stringify(g.h));
     // ---- missões ----
     const mi = p.locator('#hoje-missoes .hmi-item');
     t(L + 'missões: 3 missões e contador "2 de 3 feitas"', (await mi.count()) === 3 && /2 de 3 feitas/.test(await p.locator('#hmi-count').innerText()), await p.locator('#hmi-count').innerText());
@@ -45,10 +38,7 @@ const sel = (p, id) => p.evaluate(i => document.getElementById(i).getAttribute('
     t(L + 'missões: sem rolagem lateral', await p.evaluate(() => { const e = document.getElementById('hoje-missoes'); return e.scrollWidth <= e.clientWidth + 1; }));
     if (w === 390) {
       // cartões e missões acionam o que o app já tem
-      await p.locator('#hm-trilho [data-hm="hab"]').evaluate(e => e.click()); await p.waitForTimeout(1200);
-      t(L + 'cartão Hábitos: abre Corpo e foca o campo de sono', (await sel(p, 'tab-corpo')) === 'true' && await p.evaluate(() => document.activeElement && document.activeElement.id === 'h-sono'));
       await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(700);
-      t(L + 'não existe mais o cartão Treinos da semana (a semana vive em Sua semana)', (await p.locator('#hm-trilho [data-hm="sem"]').count()) === 0);
       await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(700);
       await p.locator('#hoje-missoes .hmi-go').evaluate(e => e.click()); await p.waitForTimeout(900);
       t(L + 'missão do treino: leva para a aba Treino, como o botão grande (sem pop-up)', await p.evaluate(() => { const m = document.getElementById('modal-root'); return document.getElementById('tab-treino').getAttribute('aria-selected') === 'true' && !(m && m.children.length && m.matches(':popover-open')); }));
@@ -58,7 +48,7 @@ const sel = (p, id) => p.evaluate(i => document.getElementById(i).getAttribute('
       await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(700);
       await p.evaluate(() => document.getElementById('btn-quick-checkin').click()); await p.waitForTimeout(1500);
       await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
-      t(L + 'depois de concluir: missões mostram "3 de 3 feitas" e a semana soma mais um treino (limitado à meta)', /3 de 3 feitas/.test(await p.locator('#hmi-count').innerText()) && (m => !!m && +m[1] >= Math.min(SEM_FEITOS + 1, 5))((await p.locator('#wg-count').innerText()).replace(/\s+/g, '').match(/(\d+)\/5/)), await p.locator('#hmi-count').innerText());
+      t(L + 'depois de concluir: missões mostram "3 de 3 feitas" e a semana soma mais um treino (limitado à meta)', /3 de 3 feitas/.test(await p.locator('#hmi-count').innerText()) && (m => !!m && +m[1] >= Math.min(SEM_FEITOS + 1, 5))((await p.locator('#ha-t-sem').textContent()).match(/(\d+) de 5/)), await p.locator('#hmi-count').innerText());
       t(L + 'depois de concluir: anel de dentro sobe um treino (limitado à meta)', await p.evaluate(esp => { const i = document.getElementById('today-ring-semana'), c = +i.getAttribute('stroke-dasharray'); return Math.abs((1 - (+i.getAttribute('stroke-dashoffset')) / c) - esp) < 0.02; }, SEM_APOS));
     }
     t(L + 'sem erro de console', p.errs.length === 0, p.errs.join(' | '));
@@ -72,7 +62,7 @@ const sel = (p, id) => p.evaluate(i => document.getElementById(i).getAttribute('
     await p.goto(URL_); await p.waitForTimeout(1800);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
     await p.evaluate(() => document.getElementById('tab-painel').click()); await p.waitForTimeout(800);
-    t('sem cadastro: carrossel com 1 cartão e missão "Fazer o seu cadastro"', (await p.locator('#hm-trilho .hm-card').count()) === 1 && /cadastro/i.test(await p.locator('#hoje-missoes').innerText()), await p.locator('#hoje-missoes').innerText());
+    t('sem cadastro: missão "Fazer o seu cadastro"', /cadastro/i.test(await p.locator('#hoje-missoes').innerText()), await p.locator('#hoje-missoes').innerText());
     t('sem cadastro: sem erro de console', errs.length === 0, errs.join(' | '));
     await c.close();
   }

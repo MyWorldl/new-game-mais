@@ -31,7 +31,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     t(L + 'hábitos: melhor semana marcada por linha', (await hg.locator('.hg-c.best').count()) === 4);
     t(L + 'hábitos: grade com 12 colunas', (await hg.locator('.hg-cells').first().locator('.hg-c').count()) === 12);
     // ---- medições ----
-    const res = p.locator('#med-resumo');
+    const res = p.locator('#med-resumo'); t(L + 'medições: em "Tudo" o resumo não repete a Evolução', !(await res.isVisible())); await p.evaluate(() => document.querySelector('#med-periodo [data-p="365"]').click()); await p.waitForTimeout(300);
     await res.scrollIntoViewIfNeeded(); await p.waitForTimeout(150);   // ng-94: cartões abaixo da dobra só são desenhados perto da tela (content-visibility); innerText de cartão não desenhado vem vazio
     t(L + 'medições: resumo do período com 3 indicadores (peso, cintura, quadril)', (await res.locator('.mr-i').count()) === 3 && /74,5/.test(await res.innerText()), await res.innerText());
     t(L + 'medições: variação desde a 1ª medição do período', (await res.locator('.mr-d.down').count()) >= 1);
@@ -67,7 +67,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const dots = await p.evaluate(() => [...document.querySelectorAll('#week-dots .dot .d-n')].map(e => e.textContent));
     t(L + 'semana: 7 dias com nome de 3 letras', dots.length === 7 && dots.every(d => d.length === 3), dots.join(','));
     t(L + 'semana: cartão do próximo treino', await p.evaluate(() => { const e = document.getElementById('wk-next'); return !e.hidden && /Treino de hoje|Próximo treino/i.test(e.innerText); }));
-    t(L + 'semana: intervalo da semana e contador da meta', await p.evaluate(() => /\d\d\/\d\d – \d\d\/\d\d/.test(document.getElementById('wk-range').textContent) && /^\d+\/\d+$/.test(document.getElementById('wg-count').textContent)));
+    t(L + 'semana: intervalo da semana', await p.evaluate(() => /\d\d\/\d\d – \d\d\/\d\d/.test(document.getElementById('wk-range').textContent) ));
     t(L + 'semana: o anel de fora do anel duplo é coerente com o texto (N de K)', await p.evaluate(() => { const m = document.getElementById('ha-t-sem').textContent.match(/(\d+) de (\d+)/), e = document.getElementById('ha-sem'); const w = Math.round((1 - Number(e.getAttribute('stroke-dashoffset')) / Number(e.getAttribute('stroke-dasharray'))) * 100); return !!m && Math.abs(w - Math.round(m[1] / m[2] * 100)) <= 1; }));
     t(L + 'semana: sem rolagem horizontal', await p.evaluate(() => { const e = document.querySelector('.week-progress'); return e.scrollWidth <= e.clientWidth + 1; }));
     t(L + 'sem erros de página', p.errs.length === 0, p.errs.join(' | '));
@@ -76,7 +76,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
       await p.evaluate(axeSrc);
       const temas = [['game'], ['rosa', 'claro'], ['rosa', 'escuro'], ['roxo', 'claro'], ['roxo', 'escuro'], ['azul', 'claro'], ['azul', 'escuro']];
       const ap = (tm) => p.evaluate(([a, m]) => { const r = document.documentElement; if (a === 'game') { r.setAttribute('data-game', 'on'); r.removeAttribute('data-tema'); r.removeAttribute('data-modo'); } else { r.setAttribute('data-game', 'off'); r.setAttribute('data-tema', a); r.setAttribute('data-modo', m); } }, tm);
-      const alvos = [['tab-treino', '.carga-cat'], ['tab-corpo', '#hab-grade'], ['tab-corpo', '#med-resumo'], ['tab-perfil', '#attrs-radar'], ['tab-config', '#cfg-conta'], ['tab-painel', '.week-progress']];
+      const alvos = [['tab-treino', '.carga-cat'], ['tab-corpo', '#hab-grade'], ['tab-perfil', '#attrs-radar'], ['tab-config', '#cfg-conta'], ['tab-painel', '.week-progress']];
       for (const tm of temas) {
         await ap(tm); await p.waitForTimeout(450);
         const vs = [];

@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#06080a"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NG+"><link rel="apple-touch-startup-image" href="splash/ios-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1080x2340.png" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-1242x2208.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"><link rel="apple-touch-startup-image" href="splash/ios-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)"><script src="ng-cedo.js"></script>
-<link rel="stylesheet" href="app.4bfb5cf5cb.css">
+<link rel="stylesheet" href="app.8d9d9d8c0e.css">
 <link rel="stylesheet" id="ng-nuvem-css" href="ng-nuvem.css">
 <title>NG+ (New Game+)</title>
 <meta name="description" content="Painel interativo de treino, evolução corporal e dieta">
@@ -143,11 +143,6 @@
 
 
 
-    <section class="hoje-metricas" id="hoje-metricas" aria-labelledby="hm-t">
-      <h2 class="sr-only" id="hm-t">Resumo de hoje</h2>
-      <div class="hm-trilho" id="hm-trilho" role="group" aria-label="Métricas de hoje"></div>
-    </section>
-
     <section class="card cc-fixo cc-semana-card" id="cc-semana" aria-labelledby="semana-t">
       <div class="card-head cc-fixo-head"><h2 id="semana-t">Sua semana</h2><span class="hint" id="semana-resumo">sequência, meta e anéis</span></div>
     <div class="hero">
@@ -184,14 +179,13 @@
         <div class="wk-next" id="wk-next" hidden></div>
         <div class="week-goal" id="week-goal">
           <div class="wg-top">
-            <span class="wg-title">Meta da semana<b class="wg-count" id="wg-count"></b><button type="button" class="info-tip" popovertarget="tip-pop" data-tip="meta" aria-label="O que é a meta da semana?" aria-expanded="false">?</button></span>
+            <span class="wg-title">Meta da semana<button type="button" class="info-tip" popovertarget="tip-pop" data-tip="meta" aria-label="O que é a meta da semana?" aria-expanded="false">?</button></span>
             <span class="wg-step" role="group" aria-label="Ajustar a meta semanal">
               <button type="button" id="wg-minus" aria-label="Diminuir a meta semanal">−</button>
               <b id="wg-val">0</b><small>treinos</small>
               <button type="button" id="wg-plus" aria-label="Aumentar a meta semanal">+</button>
             </span>
           </div>
-          <div class="wg-pips" id="wg-pips" role="img" aria-label=""></div>
           <div class="wg-seq" id="wg-seq"></div>
         </div>
         <div class="week-status" id="week-status">—</div>
@@ -439,7 +433,7 @@
       <details class="rk-info" id="treino-ranking-info">
         <summary>O que aparece no ranking</summary>
         <p class="hint">Aparecem para os outros cadastrados: seu apelido (o mesmo de Configurações), nível, XP, sequência de treinos e quantos treinos você concluiu (na semana, no mês e no total). <b>Nunca</b> aparecem peso, medidas, fotos, hábitos, quais exercícios ou cargas, nem nome completo.</p>
-        <p class="hint">Só maiores de 18 anos participam. Você pode sair a qualquer momento em Perfil › Configurações › Ranking; sair apaga seus números do quadro.</p>
+        <p class="hint">Só maiores de 18 anos participam. Você pode sair a qualquer momento em Perfil › Ranking e privacidade; sair apaga seus números do quadro.</p>
       </details>
       <p class="rk-priv"><button type="button" class="link-btn" id="rk-priv">Privacidade do ranking: gerenciar no Perfil</button></p>
     </section>
@@ -549,6 +543,8 @@
         <button class="metric-tab mtl" type="button" data-metric="cintura" aria-pressed="false"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="3"/><path d="M8 8v3M12 8v2M16 8v3"/></svg>Cintura</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
         <button class="metric-tab mtl" type="button" data-metric="quadril" aria-pressed="false"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="3"/><path d="M8 8v3M12 8v2M16 8v3"/></svg>Quadril</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
         <button class="metric-tab mtl" type="button" data-metric="rcq" aria-pressed="false"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="18" r="1.6"/><path d="M5 12h14"/></svg>RCQ</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
+        <button class="metric-tab mtl" type="button" data-metric="bf" aria-pressed="false"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="18" r="1.6"/><path d="M5 12h14"/></svg>% gordura</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
+        <button class="metric-tab mtl" type="button" data-metric="imc" aria-pressed="false"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="1.6"/><circle cx="12" cy="18" r="1.6"/><path d="M5 12h14"/></svg>IMC</span><span class="v"></span><span class="dl"></span><svg class="sp" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d=""/></svg></button>
         <button class="metric-tab mtl wide" type="button" data-metric="comparar" aria-pressed="false" aria-label="Comparar variação percentual de peso, cintura e quadril" title="Peso, cintura e quadril na mesma escala: variação percentual desde o início do período"><span class="k"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Comparar %</span><span class="t"><span>Peso, cintura e quadril na mesma escala (%)</span></span></button>
       </div>
       <div class="seg seg-slide u-m10-0-12" id="evolucao-period">
@@ -640,10 +636,8 @@
       </div>
     </details>
 
-    <!-- PR-32: extras do app que o protótipo não tem (quatro números, hábitos, músculos): mantidos, depois do Histórico -->
+    <!-- extras do app que o protótipo não tem (hábitos, músculos), depois do Histórico -->
     <div class="corpo-extras" id="corpo-extras">
-      <section class="corpo-kpis" id="corpo-kpis" aria-label="Resumo do corpo"></section>
-
       <div class="card" id="habitos-card">
         <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>
         <div id="hab-resumo"></div>
@@ -811,13 +805,11 @@
         <h2>Ranking e privacidade</h2>
       </div>
       <p class="note" id="perfil-rk-status" role="status"></p>
-      <p class="hint">O controle de privacidade do ranking fica aqui e em Configurações. No Treino aparece um atalho para ele.</p>
       <div class="rk-acoes">
         <span class="rk-chip" id="perfil-rk-chip"></span>
         <button type="button" class="btn small ghost" id="perfil-rk-toggle"></button>
       </div>
       <p class="hint">O ranking é só para quem tem 18 anos ou mais. Sair apaga os seus números dele.</p>
-      <button type="button" class="btn small ghost rk-mais" id="perfil-rk-gerir">Gerenciar em Configurações</button>
     </div>
     <button type="button" class="callout callout-link" id="perfil-corpo-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
@@ -864,15 +856,6 @@
         <label>Apelido / nome de usuário<input type="text" id="cfg-usuario" placeholder="Como podemos te chamar?" maxlength="24"></label>
         <button class="btn primary" id="cfg-usuario-save">Salvar</button>
       </div>
-    </div>
-
-    <div class="card" id="cfg-ranking-card">
-      <div class="card-head">
-        <h2>Ranking</h2>
-        <span class="hint">entre os cadastrados do NG+</span>
-      </div>
-      <label class="rest-auto rk-switch"><input type="checkbox" role="switch" id="cfg-ranking" checked><span class="rest-auto-t">Aparecer no ranking</span></label>
-      <p class="hint" id="cfg-ranking-nota"></p>
     </div>
 
     <div class="card">
@@ -1072,7 +1055,6 @@
         <div id="sobre-aviso">O app reúne estimativas e orientações gerais. Elas não substituem avaliação de médico, nutricionista ou profissional de educação física.</div>
       </div>
       <div class="data-actions u-mt8">
-        <button class="btn" id="sobre-tour" type="button">Rever o tutorial</button>
       </div>
     </div>
     <div class="card" id="glossario-card">
@@ -1173,6 +1155,6 @@
 <script src="ng-nuvem.js"></script>
 <script src="bff-runtime.js"></script>
 <script defer src="dados.0f24b2dccb.js"></script>
-<script defer src="app.dc042a8ad1.js"></script>
+<script defer src="app.3d4369c6d4.js"></script>
 
 </body></html>

@@ -83,8 +83,6 @@ rep('<div class="today-ring">','<div class="today-ring" id="today-ring-box" role
 rep('  if(hero) hero.classList.toggle("is-done", !!done);\n}',
     '  if(hero) hero.classList.toggle("is-done", !!done);\n  hojeAtualizaAnelSemana(cur, total);\n  if(window.ngTopoDia) window.ngTopoDia(cur, total, done);\n}')
 # ordem da tela Hoje: Quest de hoje > aviso de treino perdido > patente > Missões (Hoje | Esta semana | Este mês); o carrossel de métricas e o resto vêm depois
-rep('<section class="card cc-fixo cc-semana-card" id="cc-semana" aria-labelledby="semana-t">',
-    '<section class="hoje-metricas" id="hoje-metricas" aria-labelledby="hm-t">\n      <h2 class="sr-only" id="hm-t">Resumo de hoje</h2>\n      <div class="hm-trilho" id="hm-trilho" role="group" aria-label="Métricas de hoje"></div>\n    </section>\n\n    <section class="card cc-fixo cc-semana-card" id="cc-semana" aria-labelledby="semana-t">')
 # Missões unificadas: o seletor que já existia ganha "Hoje" (missões do dia) antes de "Esta semana" e "Este mês"
 rep('<div class="card-head"><h2 id="missoes-t">Missões</h2><span class="hint" id="challenges-count">0 de 6 concluídos</span></div>\n      <div class="seg chal-tabs" id="chal-tabs">\n        <button type="button" data-scope="semana" class="active">Esta semana</button>\n        <button type="button" data-scope="mes">Este mês</button>\n      </div>\n      <div id="chal-grid"></div>',
     '<div class="card-head"><h2 id="missoes-t">Missões</h2><span class="cnt" id="hmi-count"></span><span class="cnt" id="challenges-count" hidden>0 de 6 concluídos</span></div>\n'
@@ -95,20 +93,19 @@ rep('function renderNivel(){\n', hoje+'function renderNivel(){\n')
 # ===== Ranking entre cadastrados (tabela ranking no Supabase; card em Hoje, sub-aba Treino › Ranking, chave em Configurações) =====
 rkjs=open(base+'/ng-ranking.js',encoding='utf8').read()
 rep('function renderNivel(){\n', rkjs+'function renderNivel(){\n')
-rep('renderTodayCard, renderChallenges','renderTodayCard, renderHojeMetricas, renderHojeMissoes, renderHojeHumor, corpoResumosSec, renderChallenges')
+rep('renderTodayCard, renderChallenges','renderTodayCard, renderHojeMissoes, renderHojeHumor, corpoResumosSec, renderChallenges')
 
 # ===== Fase 7 (v3) — Corpo: KPIs com mini-gráficos e radar de músculos da semana =====
 corpo=open(base+'/ng-corpo.js',encoding='utf8').read()
 # PR-32: o protótipo do Corpo termina no Histórico; os extras do app (quatro números, hábitos, músculos) ficam depois dele
 rep('<div class="corpo-extras" id="corpo-extras">\n      <div class="card" id="habitos-card">\n        <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>\n        <div id="hab-resumo"></div>\n      <div id="hab-grade"></div>\n      </div>\n    </div>',
     '<div class="corpo-extras" id="corpo-extras">\n'
-    '      <section class="corpo-kpis" id="corpo-kpis" aria-label="Resumo do corpo"></section>\n\n'
     '      <div class="card" id="habitos-card">\n        <div class="card-head"><h2>Seus hábitos <span class="hab-opt">opcional</span></h2></div>\n        <div id="hab-resumo"></div>\n      <div id="hab-grade"></div>\n      </div>\n\n'
     '      <div class="card" id="musculos-card">\n        <div class="card-head"><h2>Músculos da semana</h2><span class="hint">últimos 7 dias</span></div>\n        <div class="attrs-radar ck-radar" id="musculos-body"></div>\n      </div>\n    </div>')
 rep('<div class="card">\n      <div class="card-head"><h2>Evolução</h2></div>',
     '<div class="card" id="evolucao-card">\n      <div class="card-head"><h2>Evolução</h2></div>')
 rep('function renderNivel(){\n', corpo+'function renderNivel(){\n')
-rep('corpo: [renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderEvolucaoChart,','corpo: [renderCorpoKpis, renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderMusculosSemana, renderEvolucaoChart,')
+rep('corpo: [renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderEvolucaoChart,','corpo: [renderAtalhoMedidas, renderComoMedir, renderComposicao, renderHabitos, renderGradeHabitos, renderMusculosSemana, renderEvolucaoChart,')
 
 # ===== Fases 8 e 9 (v3) — Perfil: moldura do avatar (CSS puro) =====
 perf=open(base+'/ng-perfil.js',encoding='utf8').read()

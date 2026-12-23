@@ -8,7 +8,6 @@ const seg = s => parseFloat(s) * (/ms$/.test(s) ? 1 : 1000) / (/ms$/.test(s) ? 1
 const monta = () => {
   const d = document.createElement('div'); d.id = 'fx';
   d.innerHTML = '<div class="hg-anim">' + '<i class="hg-c"></i>'.repeat(7) + '</div>' +
-    '<div class="corpo-kpis ck-anim">' + '<i class="ck-card"></i>'.repeat(7) + '</div>' +
     '<div class="cdp-troca">' + '<i class="cdp-meal"></i>'.repeat(7) + '</div>' +
     ['dtl', 'formato-more', 'como-medir', 'med-det', 'foco-item', 'ob-opc', 'biblio-cat'].map(c => '<details class="' + c + '"><summary>x</summary><p>y</p></details>').join('');
   document.body.appendChild(d);
@@ -23,7 +22,7 @@ const le = () => {
   if (nav && !eraOn) nav.classList.remove('on');
   return {
     spring: getComputedStyle(document.documentElement).getPropertyValue('--ease-spring').trim(),
-    hg: dl('#fx .hg-c'), ck: dl('#fx .ck-card'), meal: dl('#fx .cdp-meal'), det,
+    hg: dl('#fx .hg-c'), meal: dl('#fx .cdp-meal'), det,
     navTf: navTfOn, navDur: nav ? getComputedStyle(nav).transitionDuration : '',
     fabTf: fab ? getComputedStyle(fab).transitionTimingFunction : '', fabDur: fab ? getComputedStyle(fab).transitionDuration : ''
   };
@@ -39,7 +38,6 @@ const le = () => {
     t(L + '--ease-spring é uma mola linear()', /^linear\(/.test(m.spring) && m.spring.split(',').length > 12, m.spring.slice(0, 80));
     t(L + 'menu "+": painel e ícone usam a mola', /linear\(/.test(m.navTf) && /linear\(/.test(m.fabTf), m.navTf.slice(0, 60) + ' | ' + m.fabTf.slice(0, 60));
     t(L + 'Hoje (hg-c): escalonado cresce até o 7º irmão (0,30,…,180 ms)', JSON.stringify(m.hg) === JSON.stringify([0, 30, 60, 90, 120, 150, 180]), JSON.stringify(m.hg));
-    t(L + 'Corpo (ck-card): escalonado de 50 ms por irmão, sem parar no 4º', JSON.stringify(m.ck) === JSON.stringify([0, 50, 100, 150, 200, 250, 300]), JSON.stringify(m.ck));
     t(L + 'Cardápio (cdp-meal): escalonado de 40 ms por irmão, sem parar no 5º', JSON.stringify(m.meal) === JSON.stringify([0, 40, 80, 120, 160, 200, 240]), JSON.stringify(m.meal));
     t(L + 'blocos recolhíveis: 7 tipos novos com altura animada (block-size)', m.det.length === 7 && m.det.every(x => /block-size/.test(x)), JSON.stringify(m.det));
     // abre de verdade: durante a transição a altura do conteúdo ainda é menor que a final
