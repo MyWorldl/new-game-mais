@@ -4128,3 +4128,19 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .week-trail-node.antes{ opacity:.55; }
 .week-trail-node.antes .week-trail-circle{ border-style:dotted; }
 .tr-desfazer{ display:block; min-block-size:44px; margin:4px auto 0; padding:0 16px; }
+
+/* ng-modular-190 · Corpo › Evolução: o minigráfico ganhou uma linha própria (antes passava por cima de "Cintura" e "Quadril") */
+#evolucao-card .mtl .sp{ position:static; inline-size:100%; block-size:22px; margin-block-start:auto; }
+/* Composição: a parte de massa magra do anel usa a mesma cor da legenda (antes era cinza) */
+#comp-body .bodyring-svg circle:first-child{ stroke:color-mix(in srgb, var(--teal) 62%, var(--surface)); }
+/* Sequência: Recorde, Treinos e Proteções na mesma linha (Proteções ficava sozinho embaixo) */
+#cc-semana .streak-stats{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+#cc-semana .streak-stat{ min-inline-size:0; padding-inline:8px; }
+#cc-semana .streak-stat > span{ font-size:12px; overflow-wrap:anywhere; }
+#hoje-ritmo .ritmo-vazio{ font-size:1.5rem; color:var(--muted); }
+/* Registros de hoje: título e botão na mesma linha, dica embaixo */
+@media (max-width:767px){
+  #hoje-registros > .card-head{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+  #hoje-registros > .card-head .reg-toggle{ grid-column:2; grid-row:1; }
+  #hoje-registros > .card-head .hint{ grid-column:1 / -1; }
+}

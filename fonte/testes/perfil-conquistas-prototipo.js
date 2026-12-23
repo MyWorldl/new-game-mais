@@ -33,10 +33,10 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
     const a = await snap();
     t(L + 'pílula "N de 34 desbloqueadas" com ícone de troféu, 28 px e cantos redondos', /^\d+ de 34 desbloqueadas$/.test(a.pill) && a.pillH === 28 && parseFloat(a.pillRad) >= 14, JSON.stringify([a.pill, a.pillH, a.pillRad]));
     t(L + 'barra fina de 4 px na largura toda', a.barH === 4 && a.barW >= a.gW - 2, JSON.stringify([a.barH, a.barW, a.gW]));
-    t(L + 'abas: Todas (34) | Desbloqueadas (N) | Bloqueadas (M), Todas ativa, alvo ≥ 44 px', a.abas.length === 3 && a.abas[0] === 'Todas (34)' && /^Desbloqueadas \(\d+\)$/.test(a.abas[1]) && /^Bloqueadas \(\d+\)$/.test(a.abas[2]) && a.abasOn.join() === 'true,false,false' && a.abasH >= 44, JSON.stringify([a.abas, a.abasOn, a.abasH]));
+    t(L + 'abas: Todas (34) | Feitas (N) | Faltam (M), Todas ativa, alvo ≥ 44 px', a.abas.length === 3 && a.abas[0] === 'Todas (34)' && /^Feitas \(\d+\)$/.test(a.abas[1]) && /^Faltam \(\d+\)$/.test(a.abas[2]) && a.abasOn.join() === 'true,false,false' && a.abasH >= 44, JSON.stringify([a.abas, a.abasOn, a.abasH]));
     t(L + 'ordem na tela: pílula, barra, abas, categorias, cartão, grade', a.ordem);
     t(L + 'categorias ficam recolhidas ("fora do caminho") e abrem ao tocar', !a.cats.aberto && !a.cats.vis, JSON.stringify(a.cats));
-    t(L + 'cartão começa em "Mais perto de desbloquear", aria-live=polite, com progresso "N de M … Faltam X"', a.sel.tag === 'Mais perto de desbloquear' && a.sel.live === 'polite' && /\d+ de \d+.*Faltam \d+/.test(a.sel.prog) && a.sel.minH >= 92 && parseFloat(a.sel.rad) === 12, JSON.stringify(a.sel));
+    t(L + 'cartão começa em "Mais perto de desbloquear", aria-live=polite, com progresso "N de M … Faltam X"', a.sel.tag === 'Mais perto de desbloquear' && a.sel.live === 'polite' && /\d+ de \d+.*Faltam? \d+/.test(a.sel.prog) && a.sel.minH >= 92 && parseFloat(a.sel.rad) === 12, JSON.stringify(a.sel));
     t(L + 'grade de 6 colunas, gap 8, uma célula selecionada, todas ≥ 44 px', a.grid.cols === 6 && a.grid.gap === '8px' && a.grid.n === 34 && a.grid.seg === 1 && a.grid.minH >= 44, JSON.stringify(a.grid));
     t(L + 'selos só com ícone (nome fica só para leitor de tela), com rótulo "desbloqueada/bloqueada" e ícone da categoria', a.grid.nomesOcultos && a.grid.todosComRotulo && a.grid.glifo, JSON.stringify([a.grid.nomesOcultos, a.grid.todosComRotulo, a.grid.glifo]));
     t(L + 'sem rolagem horizontal', a.over <= 0, a.over);

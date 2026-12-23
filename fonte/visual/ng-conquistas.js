@@ -53,11 +53,11 @@ let achFiltro = "todas";
 /* PR-40 · Conquistas como no protótipo: contador + barra, abas Todas/Desbloqueadas/Bloqueadas, cartão "Mais perto de desbloquear"
    (toque num selo troca o cartão, sem abrir janela) e grade compacta de 6 colunas. As categorias (PER-14) continuam, fora do caminho. */
 let achAba = 0, achSel = -1;
-const ACH_ABAS = ["Todas", "Desbloqueadas", "Bloqueadas"];
+const ACH_ABAS = ["Todas", "Feitas", "Faltam"];   // rótulos curtos: "Desbloqueadas" vazava do botão a 320–390 px
 
 function achTextoProg(a, p, feita){
   if(feita) return "Conquista desbloqueada. Ela fica com você, mesmo se a sequência quebrar.";
-  return achProgTxt(p)+" "+p.un+". Faltam "+(p.max - p.cur)+"."+(p.extra ? " "+p.extra : "");
+  return achProgTxt(p)+" "+p.un+". "+(p.max - p.cur === 1 ? "Falta 1" : "Faltam "+(p.max - p.cur))+"."+(p.extra ? " "+p.extra : "");
 }
 
 function renderAchievements(){
@@ -152,7 +152,7 @@ function renderMarcos(){
     rows.push('<li class="marco"><div class="marco-top"><b>Patente máxima</b><span>'+escapeHtml(ni.tierName)+'</span></div><div class="marco-sub">Você chegou ao topo. Agora é manter o ritmo.</div></li>');
   } else {
     const falta = Math.max(0, ni.tierNeed - ni.xpInTier);
-    rows.push(row(ni.proximaTier ? "Próxima patente: "+ni.proximaTier : "Concluir a patente "+ni.tierName, ni.xpInTier+" de "+ni.tierNeed+" XP", ni.xpInTier/ni.tierNeed,
+    rows.push(row(ni.proximaTier ? "Próxima patente: "+ni.proximaTier : "Concluir a patente "+ni.tierName, num(ni.xpInTier)+" de "+num(ni.tierNeed)+" XP", ni.xpInTier/ni.tierNeed,
       "Faltam "+falta+" XP, o equivalente a cerca de "+ni.treinosParaProxima+(ni.treinosParaProxima === 1 ? " treino." : " treinos.")));
   }
   // 2) próximo marco de sequência que ainda rende XP

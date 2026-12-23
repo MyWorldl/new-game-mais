@@ -26,7 +26,7 @@ let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.l
         chip: [box(chip).h, cs(chip).borderRadius, ...f(chip), cs(chip).color, cs(chip).borderTopColor], rn: f(q('#comp-body .rce-n')), rnTxt: q('#comp-body .rce-n').textContent,
         over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
-    t(L + 'rosca de 132 px, trilho #33434d', m.ring.w === 132 && m.ring.h === 132 && m.track === 'rgb(51, 67, 77)', JSON.stringify([m.ring, m.track]));
+    t(L + 'rosca de 132 px, trilho na cor da legenda (massa magra)', m.ring.w === 132 && m.ring.h === 132 && m.track !== 'rgb(51, 67, 77)' && /^color\(|^rgb/.test(m.track), JSON.stringify([m.ring, m.track]));
     t(L + '% da rosca: Big Shoulders 34/800', /Big Shoulders/.test(m.big[0]) && m.big[1] === '34px' && m.big[2] === '800' && /%$/.test(m.bigTxt), JSON.stringify([m.big, m.bigTxt]));
     t(L + '"gordura" em minúsculas, 12/400', m.cap[1] === '12px' && m.cap[2] === '400' && m.cap[3] === 'none' && m.cap[4] === 'gordura', JSON.stringify(m.cap));
     t(L + 'legenda: quadradinho 12 px (cantos 4) e bolinha 12 px', m.sw.length === 2 && m.sw[0].join() === '12,12,4px' && m.sw[1].join() === '12,12,50%', JSON.stringify(m.sw));
