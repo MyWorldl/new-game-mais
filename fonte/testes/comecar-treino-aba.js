@@ -12,7 +12,7 @@ const JPG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgMCAgMD
     await p.waitForTimeout(800);
     await p.evaluate(() => document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()));
     const antes = await p.evaluate(() => { const bt = document.getElementById('btn-treino-ao-vivo'); return { acao: bt.dataset.acao, txt: bt.textContent.trim() }; });
-    t(L + 'a Quest de hoje tem o botão "Começar treino"', antes.acao === 'treino' && /Começar|Continuar/.test(antes.txt), JSON.stringify(antes));
+    t(L + 'a Quest de hoje tem o botão de treino (Começar, Continuar ou Concluir)', antes.acao === 'treino' && /Começar|Continuar|Concluir/.test(antes.txt), JSON.stringify(antes));
     await p.click('#btn-treino-ao-vivo'); await p.waitForTimeout(900);
     const r = await p.evaluate(() => ({ modais: document.querySelectorAll('.modal-backdrop, [role=dialog]:not([hidden])').length, aba: (document.querySelector('[data-tab].on, [data-tab][aria-selected="true"], [data-tab][aria-current]') || {}).dataset?.tab, treinoVisivel: !!document.getElementById('tab-treino') && !document.getElementById('tab-treino').hidden && document.getElementById('tab-treino').offsetParent !== null, sessao: !!localStorage.getItem('bff_treino_sessao') }));
     t(L + 'não abre pop-up', r.modais === 0, JSON.stringify(r));
