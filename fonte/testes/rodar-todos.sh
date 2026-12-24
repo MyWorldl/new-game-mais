@@ -107,6 +107,7 @@ roda treino-30-minutos node treino-30-minutos.js http://localhost:8791
 roda dia-de-medir node dia-de-medir.js http://localhost:8791
 roda desafio-grupo node desafio-grupo.js http://localhost:8791
 roda bi-set-drop node bi-set-drop.js http://localhost:8791
+roda temporada node temporada.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791

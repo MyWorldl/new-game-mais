@@ -134,7 +134,39 @@ function renderAchievements(){
   };
 }
 
+/* ng-modular-207 (K): temporadas de 12 semanas, contadas desde a semana do cadastro. Tudo sai dos check-ins: nada é gravado e nada é zerado (XP, patente e conquistas continuam).
+   Conta a semana com a meta batida; semana sem nenhum dia de treino previsto (pausa inteira) não entra na conta. Selo: ouro com 5 de cada 6 semanas, prata com 2 de cada 3, bronze com metade. */
+const TEMP_SEMANAS = 12, TEMP_SELOS = [{k:"ouro", r:5/6}, {k:"prata", r:2/3}, {k:"bronze", r:1/2}];
+function temporadas(){
+  const hoje = mondayOfISO(todayISO()), ini = mondayOfISO(getTrackingStartISO()), out = [];
+  for(let s = ini, n = 1; s <= hoje && n < 200; s = addDaysISO(s, 7*TEMP_SEMANAS), n++){
+    const sem = [];
+    for(let i = 0; i < TEMP_SEMANAS; i++){
+      const seg = addDaysISO(s, 7*i); if(seg > hoje){ sem.push("futura"); continue; }
+      const w = statsSemana(seg); sem.push(w.ok ? "ok" : seg === hoje ? "atual" : !w.cap ? "fora" : "nao");
+    }
+    const ok = sem.filter(x=> x === "ok").length, validas = TEMP_SEMANAS - sem.filter(x=> x === "fora").length, fim = addDaysISO(s, 7*TEMP_SEMANAS - 1);
+    const min = r=> Math.max(1, Math.ceil(validas*r - 1e-9)), selo = validas >= 6 ? (TEMP_SELOS.find(x=> ok >= min(x.r)) || null) : null;
+    out.push({n, ini:s, fim, sem, ok, validas, selo: selo && selo.k, min, passou: fim < todayISO()});
+  }
+  return out;
+}
+function renderTemporada(){
+  const el = document.getElementById("temporada-card"); if(!el) return;
+  const l = state.perfil && diasAtivos().length ? temporadas() : []; el.hidden = !l.length; if(!l.length){ el.textContent = ""; return; }
+  const t = l[l.length-1], semana = Math.min(TEMP_SEMANAS, t.sem.filter(x=> x !== "futura").length), prox = TEMP_SELOS.slice().reverse().find(x=> t.ok < t.min(x.r)), rest = t.sem.filter(x=> x === "futura" || x === "atual").length;
+  const falta = prox ? t.min(prox.r) - t.ok : 0, ROT = {ok:"meta batida", nao:"meta não batida", atual:"em andamento", futura:"ainda por vir", fora:"em pausa"};
+  const s = n=> n+" semana"+(n === 1 ? "" : "s");
+  const frase = !prox ? "Selo de ouro garantido." : falta <= rest ? (t.selo ? "Selo de "+t.selo+" garantido. " : "")+"Mais "+s(falta)+" com a meta batida para o selo de "+prox.k+"." : (t.selo ? "Selo de "+t.selo+" garantido." : "O selo desta temporada não dá mais, mas cada semana conta para a próxima.");
+  const ant = l.slice(0, -1).filter(x=> x.selo).reverse();
+  el.innerHTML = '<div class="card-head"><h2 id="temp-t">Temporada '+num(t.n, 0)+'</h2><span class="hint">semana '+num(semana, 0)+' de '+TEMP_SEMANAS+'</span></div>'+
+    '<ol class="temp-l" aria-label="Semanas da temporada">'+t.sem.map((x,i)=> '<li class="t-'+x+'"><span class="sr-only">Semana '+(i+1)+': '+ROT[x]+'</span></li>').join("")+'</ol>'+
+    '<p class="temp-f"><b>'+num(t.ok, 0)+(t.ok === 1 ? ' semana' : ' semanas')+' com a meta batida.</b> '+escapeHtml(frase)+'</p>'+
+    '<p class="hint">Vai até '+fmtDateBR(t.fim)+'. Na próxima, só as semanas recomeçam: XP, patente e conquistas continuam.</p>'+
+    (ant.length ? '<ul class="temp-a" aria-label="Selos de temporadas anteriores">'+ant.map(x=> '<li class="s-'+x.selo+'">'+ic("trophy")+'<span>Temporada '+num(x.n, 0)+' · '+x.selo+'</span></li>').join("")+'</ul>' : '');
+}
 function renderMarcos(){
+  try{ renderTemporada(); }catch(e){ ngReporta(e, "temporada"); }
   const ul = document.getElementById("marcos-list");
   if(!ul) return;
   const ni = computeNivelInfo(), eng = computeStreakEngine();
@@ -146,7 +178,7 @@ function renderMarcos(){
     (sub ? '<div class="marco-sub">'+escapeHtml(sub)+'</div>' : '')+'</li>';
   // 0) você está aqui (etapa 1 do caminho)
   rows.push('<li class="marco atual" aria-current="step"><div class="marco-top"><b>Você está aqui: patente '+escapeHtml(ni.tierName)+'</b><span>nível '+(ni.tierIndex+1)+' de '+NIVEL_TIERS.length+'</span></div>'+
-    '<div class="marco-sub">'+num(ni.xp)+' XP no total'+(eng.streak ? ' · sequência de '+eng.streak+(eng.streak === 1 ? ' dia' : ' dias') : '')+'.</div></li>');
+    '<div class="marco-sub">'+num(ni.xp)+' XP no total'+(eng.streak ? ' · sequência de '+eng.streak+(eng.streak === 1 ? ' treino' : ' treinos') : '')+'.</div></li>');
   // 1) próxima patente
   if(ni.isMax){
     rows.push('<li class="marco"><div class="marco-top"><b>Patente máxima</b><span>'+escapeHtml(ni.tierName)+'</span></div><div class="marco-sub">Você chegou ao topo. Agora é manter o ritmo.</div></li>');
