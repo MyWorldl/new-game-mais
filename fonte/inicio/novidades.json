@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-203",
+    "data": "2026-12-23",
+    "titulo": "Tenho pouco tempo hoje",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Treino: toque em Tenho pouco tempo hoje e escolha 20, 30 ou 45 minutos; o app separa os exercícios que cabem"
+      },
+      {
+        "t": "novo",
+        "x": "A escolha começa por um exercício de cada grupo muscular e usa o seu tempo de descanso na conta"
+      },
+      {
+        "t": "melhoria",
+        "x": "O resto fica para a próxima, a rotina não muda, o dia vale como treino e dá para voltar ao completo"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-202",
     "data": "2026-12-23",
     "titulo": "Fechamento da semana",

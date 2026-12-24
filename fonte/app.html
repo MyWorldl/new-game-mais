@@ -11660,6 +11660,64 @@ function trSegHtml(){
   return '<div class="seg seg-slide fc-seg" role="group" aria-label="Modo de registro"><button type="button" data-vista="lista" class="'+(f ? '' : 'active')+'" aria-pressed="'+(!f)+'">Lista</button><button type="button" data-vista="foco" class="'+(f ? 'active' : '')+'" aria-pressed="'+f+'">Foco</button></div>';
 }
 
+/* ng-modular-203 (C): "Tenho 30 minutos". Escolhe, entre os exercícios que faltam, os que cabem no tempo: primeiro um de cada grupo muscular, na ordem do treino, depois os outros.
+   O que não cabe fica como pulado por falta de tempo (o mesmo que a pessoa já podia fazer um a um) e a rotina não muda. checkins[dia].curto = {min, fora:[índices]}. */
+const CURTO_MIN = [20, 30, 45];
+function minutosEx(ex, feitas){
+  const f = faixaDeReps(ex.reps), porSerie = f.unid === "s" ? Math.max(20, f.max || 30) : 40, lados = ladoDe(ex.nome) ? 2 : 1;
+  return Math.max(1, Math.round((Math.max(0, (Number(ex.series) || 1) - (feitas || 0))*(porSerie*lados + restPref()) + 60)/60));
+}
+function planoCurto(iso, day, min){
+  const c = state.checkins[iso], itens = (day.exercicios || []).map((b,i)=>{ const ex = exDoDia(b, iso, i), e = estadoEx(c, i, ex); return {i, ex, falta: !["ok","pulado","parcial"].includes(e.status), feitas:e.n, m:minutosEx(ex, e.n)}; });
+  const pend = itens.filter(x=> x.falta), dentro = [], grupos = new Set(); let t = 0;
+  const poe = x=>{ if(!dentro.includes(x) && (!dentro.length || t + x.m <= min)){ dentro.push(x); t += x.m; grupos.add((x.ex.musculos || [])[0] || x.ex.nome); return true; } return false; };
+  pend.filter(x=> x.feitas > 0).forEach(poe);   // o que já começou vem primeiro
+  pend.forEach(x=>{ if(!grupos.has((x.ex.musculos || [])[0] || x.ex.nome)) poe(x); });
+  pend.forEach(poe);
+  dentro.sort((a,b)=> a.i - b.i);
+  return {dentro, fora: pend.filter(x=> !dentro.includes(x)), total:t, cheio: pend.reduce((a,x)=> a + x.m, 0)};
+}
+function curtoLinhaHtml(iso, day, done){
+  const c = state.checkins[iso];
+  if(c && c.curto && Array.isArray(c.curto.fora)) return '<div class="curto-l"><span><b>Treino de '+Number(c.curto.min)+' minutos</b> · '+((day.exercicios || []).length - c.curto.fora.length)+' de '+(day.exercicios || []).length+' exercícios</span>'+(done ? '' : '<button type="button" class="link-btn" data-curto-volta>Voltar ao completo</button>')+'</div>';
+  if(done || planoCurto(iso, day, 0).dentro.length + planoCurto(iso, day, 0).fora.length < 2) return "";
+  return '<button type="button" class="link-btn curto-b" data-pouco-tempo>Tenho pouco tempo hoje</button>';
+}
+function abrirCurto(){
+  const iso = todayISO(), key = treinoKey(iso), day = state.rotina[key]; if(!day) return;
+  let min = 30; const body = document.createElement("div");
+  const pinta = ()=>{
+    const p = planoCurto(iso, day, min), li = (x, ok)=> '<li class="'+(ok ? 'on' : '')+'"><span>'+escapeHtml(x.ex.nome)+'</span><small>≈ '+num(x.m, 0)+' min</small></li>';
+    body.innerHTML = '<h2>Quanto tempo você tem?</h2><p class="sub">O treino completo leva cerca de '+num(p.cheio, 0)+' minutos, com o seu descanso de '+num(restPref(), 0)+' s.</p>'+
+      '<div class="seg curto-seg" role="group" aria-label="Tempo disponível">'+CURTO_MIN.map(m=> '<button type="button" data-curto-min="'+m+'" class="'+(m === min ? 'active' : '')+'" aria-pressed="'+(m === min)+'">'+m+' min</button>').join("")+'</div>'+
+      '<h3 class="curto-h">Hoje, em cerca de '+num(p.total, 0)+' minutos</h3><ul class="curto-ul">'+p.dentro.map(x=> li(x, true)).join("")+'</ul>'+
+      (p.fora.length ? '<h3 class="curto-h">Fica para a próxima</h3><ul class="curto-ul">'+p.fora.map(x=> li(x, false)).join("")+'</ul>' : '<p class="hint">Cabe o treino inteiro.</p>')+
+      '<p class="hint">Vale como treino do dia. A rotina não muda.</p><div class="modal-actions"><button type="button" class="btn ghost" data-curto-nao>Agora não</button>'+(p.fora.length ? '<button type="button" class="btn primary" data-curto-ok>Treinar assim</button>' : '')+'</div>';
+  };
+  body.addEventListener("click", (e)=>{
+    const m = e.target.closest("[data-curto-min]");
+    if(m){ min = Number(m.dataset.curtoMin); pinta(); const b = body.querySelector('[data-curto-min="'+min+'"]'); if(b) b.focus({preventScroll:true}); return; }
+    if(e.target.closest("[data-curto-nao]")){ closeModal(); return; }
+    if(e.target.closest("[data-curto-ok]")){
+      const fora = planoCurto(iso, day, min).fora.map(x=> x.i); closeModal();
+      mudarSeries(iso, key, o=>{ fora.forEach(i=>{ o.status[i] = "pulado"; o.motivo[i] = "tempo"; }); });
+      gravaCurto(iso, {min, fora}); showToast("Treino de "+min+" minutos pronto.");
+    }
+  });
+  pinta(); openModal(body);
+}
+function gravaCurto(iso, v){
+  const d = Object.assign({}, state.checkins[iso]); if(v) d.curto = v; else delete d.curto;
+  state.checkins[iso] = d; saveDoc("checkins/"+iso, d); questAutoIso = null; focoIdx = null; render();
+}
+document.addEventListener("click", (e)=>{
+  if(!e.target.closest) return;
+  if(e.target.closest("[data-pouco-tempo]")){ abrirCurto(); return; }
+  if(e.target.closest("[data-curto-volta]")){
+    const iso = todayISO(), c = state.checkins[iso]; if(!c || !c.curto) return;
+    const fora = c.curto.fora || []; mudarSeries(iso, c.dia || treinoKey(iso), o=>{ fora.forEach(i=>{ if(o.status[i] === "pulado"){ delete o.status[i]; delete o.motivo[i]; } }); }); gravaCurto(iso, null);
+  }
+});
 function renderTreinoHoje(){
   const el = document.getElementById("week-trail-detail");
   if(!el) return;
@@ -11695,7 +11753,7 @@ function renderTreinoHoje(){
     const fi = emFoco ? focoIndice(day, iso, checkin) : 0;
     const lista = emFoco ? trFocoHtml(day, iso, checkin, fi)
       : '<ul class="quest-list">'+day.exercicios.map((b,i)=> trItemListaHtml(i, exDoDia(b, iso, i), checkin, iso, qcAbertos.has(i))).join("")+'</ul>';
-    bodyHtml = lista+fimBlocoHtml(iso, day, checkin, done)+(resDia.completo ? analiseDoDiaHtml(iso, day) : '')+
+    bodyHtml = (emFoco ? '' : curtoLinhaHtml(iso, day, done))+lista+(emFoco ? curtoLinhaHtml(iso, day, done) : '')+fimBlocoHtml(iso, day, checkin, done)+(resDia.completo ? analiseDoDiaHtml(iso, day) : '')+
       '<button type="button" class="btn tr-concluir" data-checkin="'+todayKey+'">'+(done ? '✓ Concluído hoje' : 'Concluir treino inteiro')+'</button>'+
       (done ? '<button type="button" class="link-btn tr-desfazer" data-desfazer-dia="1" aria-label="Desfazer: desmarcar o treino de hoje">Desfazer</button>' : '');
   } else if(isToday){

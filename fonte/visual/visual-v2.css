@@ -4077,3 +4077,14 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .fecho-f{ margin:0 0 12px; font-size:var(--fs-sm); color:var(--ink-soft); }
 .fecho-semana .btn{ min-block-size:44px; }
 @media (min-width:768px){ .fecho-l{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
+/* ===== ng-modular-203 · Treino com pouco tempo ===== */
+.curto-l{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 12px; min-block-size:44px; font-size:var(--fs-sm); color:var(--ink-soft); }
+.curto-l b{ color:var(--ink); }
+button.curto-b, .curto-l button.link-btn{ min-block-size:44px; block-size:auto; }
+.curto-seg{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:12px; }
+.curto-h{ margin:12px 0 4px; font-size:var(--fs-sm); color:var(--ink); }
+.curto-ul{ list-style:none; margin:0 0 8px; padding:0; }
+.curto-ul li{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-block-end:1px solid var(--line); font-size:var(--fs-sm); color:var(--ink-soft); }
+.curto-ul li.on{ color:var(--ink); }
+.curto-ul small{ flex:none; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
