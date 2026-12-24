@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-206",
+    "data": "2026-12-23",
+    "titulo": "Bi-set e drop-set",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Editar rotina: marque Bi-set para emendar um exercício com o próximo; no treino, o app alterna os dois e só descansa depois do par"
+      },
+      {
+        "t": "novo",
+        "x": "Depois da última série aparece o botão Drop-set, já com cerca de 20% a menos de carga"
+      },
+      {
+        "t": "melhoria",
+        "x": "Exercícios em bi-set ganham etiqueta na Lista e no Foco; o drop-set não aparece para menores de 18 anos"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-205",
     "data": "2026-12-23",
     "titulo": "Desafio do grupo",
