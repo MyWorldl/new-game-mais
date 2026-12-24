@@ -69,7 +69,7 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
     // trocar o dia da semana com o cartão aberto mantém o cartão aberto e atualiza a aba "Trocar um item"
     await p.click('#cdp-aba-trocar'); await p.waitForTimeout(250);
     const dia0 = await p.locator('#cdp-pan-trocar .sub').innerText();
-    await p.click('.cdp-day[data-v="2"]'); await p.waitForTimeout(500);
+    await p.click('.cdp-day[data-v="4"]'); await p.waitForTimeout(500);
     t(L + 'mudar o dia com o cartão aberto: continua aberto e passa a falar do novo dia', await p.locator('#cdp-alim').isVisible() && (await p.locator('#cdp-pan-trocar .sub').innerText()) !== dia0, dia0 + ' → ' + await p.locator('#cdp-pan-trocar .sub').innerText());
     // Esc não fecha (não é diálogo) e o Tab sai do cartão normalmente
     await p.focus('#cdp-aba-trocar'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);

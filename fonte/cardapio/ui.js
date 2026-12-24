@@ -119,6 +119,11 @@ export function montaVisao(e, h){
   const diasBaixos = semana.filter(d=> d.tot.P/d.target.P < 0.9).length;
 
   const dicas = {fora:"No por quilo, comece pelas saladas e legumes, escolha uma proteína grelhada e complete com arroz e feijão.", marmita:"Este almoço e jantar se repetem nos dias do mesmo lote (cozinhe no domingo e na quinta)."};
+  /* ng-modular-199 (G): o que já foi comido hoje. e.comi = {slot: "ok"} ou null (outro dia da semana) */
+  const comi = e.comi || null, CHECK_C = svg24('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
+  const feitasHoje = comi ? cur.meals.filter(ml=> comi[ml.slot]) : [], kcalHoje = feitasHoje.reduce((a,ml)=> a + ml.m.kcal, 0), protHoje = feitasHoje.reduce((a,ml)=> a + ml.m.P, 0);
+  const comidas = !comi ? "" : '<div class="cdp-hoje" role="status"><p><b>'+feitasHoje.length+' de '+cur.meals.length+' refeições hoje</b><span>'+num(kcalHoje,0)+' de '+num(cur.tot.kcal,0)+' kcal · '+num(protHoje,0)+' de '+num(cur.tot.P,0)+' g de proteína</span></p>'+
+    '<span class="cdp-hoje-bar" aria-hidden="true"><i style="--p:'+(cur.tot.kcal ? Math.min(1, kcalHoje/cur.tot.kcal) : 0).toFixed(3)+'"></i></span></div>';
   const refeicoes = cur.meals.map(ml=>{
     const rows = ml.items.map(it=>{
       const f = CDPE.FOODS[it.id], q = cdpQtd2(it.id, it.g);
@@ -132,7 +137,8 @@ export function montaVisao(e, h){
     const hrHtml = hr ? '<span class="cdp-hr" title="Horário sugerido"><span class="sr-only">Horário sugerido: </span><time>'+hr+'</time></span>' : "";
     return '<section class="cdp-meal" data-slot="'+ml.slot+'"><header class="cdp-mh"><div class="cdp-mhl"><h3><span class="cdp-em" aria-hidden="true">'+CDP_ICO(CDP_EM_SLOT[ml.slot] || "utensils")+'</span><span>'+escapeHtml(ml.name)+'</span></h3>'+hrHtml+'</div>'+
       '<div class="cdp-mk"><span class="cdp-mt">'+num(ml.m.kcal,0)+' kcal</span><small class="cdp-share-txt">'+pct+'% do dia</small></div></header>'+
-      '<div class="cdp-share"><div class="cdp-share-bar" role="img" aria-label="'+pct+'% das calorias do dia"><i style="width:'+pct+'%"></i></div></div>'+rows+dica+macrosHtml+'</section>';
+      '<div class="cdp-share"><div class="cdp-share-bar" role="img" aria-label="'+pct+'% das calorias do dia"><i style="width:'+pct+'%"></i></div></div>'+rows+dica+macrosHtml+
+      (comi ? '<div class="cdp-comi-l"><button type="button" class="btn small cdp-comi'+(comi[ml.slot] ? ' on' : '')+'" data-cdp="comi" data-v="'+ml.slot+'" aria-pressed="'+!!comi[ml.slot]+'" aria-label="'+escapeHtml(ml.name)+(comi[ml.slot] ? ': comida. Toque para desmarcar' : ': marcar como comida')+'">'+CHECK_C+'<span>'+(comi[ml.slot] ? 'Comida' : 'Já comi')+'</span></button></div>' : '')+'</section>';
   }).join("");
 
   const compra = CDPE.shopping(semana);
@@ -178,6 +184,7 @@ export function montaVisao(e, h){
     comprasn: compra.length+(compra.length === 1 ? ' item' : ' itens'),
     avisos: avisos.map(a=>'<div class="cdp-note cdp-warn">'+escapeHtml(a)+'</div>').join(""),
     refeicoes: refeicoes,
+    comidas: comidas,
     compras: '<div class="cdp-note">Tudo o que aparece nos 7 dias do seu cardápio, somado: '+compra.length+' alimento'+(compra.length > 1 ? 's' : '')+'.</div>'+resumoCompra+'<button type="button" class="cdp-gall" data-cdp="grupos" aria-expanded="true">'+ICO_CHEV+'<span>Recolher todos</span></button>'+compraHtml+(temRotulo ? '<div class="cdp-note">* valor típico de rótulo — confira o seu.</div>' : "")+'<div class="cdp-note">Quantidades de alimento já preparado, somando os 7 dias.'+(cfg.meus ? ' Só aparecem alimentos de Meus alimentos.' : ' Para ver só o que você come, marque em Meus alimentos.')+'</div>',
     rodape:
       '<div class="cdp-note">Média da semana: '+num(media.k,0)+' kcal e '+num(media.P,0)+' g de proteína por dia. Dias de treino levam ~6% mais calorias e os de descanso ~15% menos, então a média fecha a meta. A proteína fica em 0,25 g/kg (20–40 g) por refeição, como sugere a ISSN.</div>'+
@@ -376,7 +383,9 @@ export function criaCardapio(ctx){
     if(typeof ctx[k] !== "function") throw new Error("cardapio: ctx."+k+" ausente (função esperada)");
   }
   const h = { num: ctx.num, escapeHtml: ctx.escapeHtml, menorDeIdade: ctx.menorDeIdade };
-  let cdpDia = 0;          // dia da semana selecionado (só em memória)
+  const diaHoje = ()=> (new Date().getDay() + 6) % 7;
+  let cdpDia = diaHoje();   // dia da semana selecionado (só em memória); abre no dia de hoje, que é o que dá para marcar
+  const comidaHoje = ()=> (cdpDia === diaHoje() && typeof ctx.comidaHoje === "function") ? (ctx.comidaHoje() || {}) : null;   // null = outro dia: sem botões
   let cdpUltimo = null;    // última meta usada, para trocar de dia sem refazer a aba inteira
   let montado = false;     // o esqueleto do card já existe?
   const ultimo = {};       // último HTML aplicado em cada região (só troca o nó quando mudou)
@@ -419,6 +428,7 @@ export function criaCardapio(ctx){
       '<section class="card cdp-daycard" aria-label="Cardápio do dia">'+
         '<div class="cdp-total" aria-label="Total do dia" data-r="total"></div>'+
         '<div data-r="avisos"></div>'+
+        '<div data-r="comidas"></div>'+
         '<div class="cdp-meals" data-r="refeicoes"></div>'+
         '<p class="cdp-taco">Valores por 100 g da Tabela TACO (NEPA/UNICAMP); itens com asterisco usam valor típico de rótulo. É um exemplo, não prescrição individual.</p>'+
       '</section>'+
@@ -535,7 +545,7 @@ export function criaCardapio(ctx){
       return;
     }
     if(!montado){ pn.aberto = false; pn.ultimo = ""; monta(el); }
-    const v = montaVisao({kcalAlvo, macros, cfg, perfil: ctx.estado().perfil, objetivo: ctx.objetivo(), dia: cdpDia, comprados: [...comprados]}, h);
+    const v = montaVisao({kcalAlvo, macros, cfg, perfil: ctx.estado().perfil, objetivo: ctx.objetivo(), dia: cdpDia, comprados: [...comprados], comi: comidaHoje()}, h);
     troca(el, "sub", v.sub);
     troca(el, "rotdesc", v.rotdesc);
     troca(el, "nrefinfo", v.nrefinfo);
@@ -543,6 +553,7 @@ export function criaCardapio(ctx){
     troca(el, "meusinfo", v.meusinfo);
     troca(el, "total", v.total);
     troca(el, "avisos", v.avisos);
+    troca(el, "comidas", v.comidas);
     troca(el, "refeicoes", v.refeicoes);
     troca(el, "comprasn", v.comprasn);
     troca(el, "compras", v.compras);
@@ -837,6 +848,13 @@ export function criaCardapio(ctx){
       if(b.dataset.cdp === "copiar"){ copiaLista(); return; }
       if(b.dataset.cdp === "grupos"){ const gs = [...el.querySelectorAll(".cdp-grp")], abrir = gs.some(g=> !g.open); gs.forEach(g=>{ g.open = abrir; }); rotuloGrupos(el); return; }
       if(b.dataset.cdp === "limpar-compras"){ comprados.clear(); salvaComprados(); el.querySelectorAll("[data-cdp-buy]").forEach(c=>{ c.checked = false; const r = c.closest(".cdp-buy"); if(r) r.classList.remove("feito"); }); atualizaProgresso(el); return; }
+      if(b.dataset.cdp === "comi"){
+        const slot = b.dataset.v, on = !comidaHoje() || !comidaHoje()[slot];
+        ctx.salvaComida(slot, on ? "ok" : null); ctx.tocaSom("tick");
+        if(cdpUltimo) renderCardapio(cdpUltimo.k, cdpUltimo.m);
+        const n = el.querySelector('[data-cdp="comi"][data-v="'+slot+'"]'); if(n) n.focus({preventScroll:true});
+        return;
+      }
       const act = b.dataset.cdp, cfg = normalizaCfg(ctx.estado().settings);
       // (A rede de segurança de rolagem — minHeight do card + checagem no quadro seguinte — saiu no passo 3b: os nós são preservados e, no WebKit, a rolagem não muda; ver testes/rolagem-dieta-webkit.js)
       if(act === "dia"){

@@ -6188,3 +6188,14 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .wk-pausa{ min-block-size:44px; margin-block-start:4px; }
 .week-trail-node.pausa .week-trail-circle{ border-style:dotted; }
 .cal-d.st-pausa{ border-style:dotted; color:var(--ink-soft); }
+
+.cdp-hoje{ display:grid; gap:8px; padding:12px 14px; border-radius:14px; border:1px solid var(--line); background:var(--surface-2); margin-block-end:var(--sp-3); }
+.cdp-hoje p{ margin:0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; font-size:var(--fs-sm); color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.cdp-hoje b{ color:var(--ink); }
+.cdp-hoje-bar{ display:block; block-size:6px; border-radius:99px; background:var(--line); overflow:hidden; }
+.cdp-hoje-bar i{ display:block; block-size:100%; border-radius:inherit; background:var(--accent); transform-origin:left; transform:scaleX(var(--p,0)); transition:transform .35s var(--ease-out,ease-out); }
+.cdp-comi-l{ display:flex; flex-wrap:wrap; gap:8px; }
+.cdp-comi{ min-block-size:44px; flex:1 1 8rem; justify-content:center; gap:8px; }
+.cdp-comi svg{ inline-size:18px; block-size:18px; }
+.cdp-comi.on{ border-color:var(--good); color:var(--good); }
+@media (prefers-reduced-motion:reduce){ .cdp-hoje-bar i{ transition:none; } }

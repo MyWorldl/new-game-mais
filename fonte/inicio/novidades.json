@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-199",
+    "data": "2026-12-23",
+    "titulo": "Refeicao marcada como comida",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Dieta, Cardápio: cada refeição de hoje tem o botão Já comi, e o topo soma calorias e proteína do que você já comeu"
+      },
+      {
+        "t": "melhoria",
+        "x": "O Cardápio agora abre no dia de hoje, em vez de sempre na segunda"
+      },
+      {
+        "t": "novo",
+        "x": "A marcação fica guardada no dia, junto dos seus registros"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-198",
     "data": "2026-12-23",
     "titulo": "Pausa para viagem ou doenca",
