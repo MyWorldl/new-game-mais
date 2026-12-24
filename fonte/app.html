@@ -8623,6 +8623,17 @@ document.querySelectorAll("#evolucao-period button").forEach(btn=>{
   });
 });
 
+// ng-modular-196 (I): média de 7 dias do peso. Cada ponto é a média das medições daquele dia e dos 6 anteriores: tira o sobe e desce de água, sal e intestino e deixa a tendência.
+function mediaPeso7(meds){
+  return meds.map((m,i)=>{ const ini = addDaysISO(m.iso, -6); let t = 0, n = 0; for(let j=i; j>=0 && meds[j].iso >= ini; j--){ t += meds[j].y; n++; } return {iso:m.iso, y:t/n, n}; });
+}
+// ritmo por semana entre duas médias com pelo menos 10 dias de distância, olhando no máximo 28 dias para trás; null quando faltam medições
+function ritmoPeso(med){
+  const ult = med[med.length-1]; if(!ult || ult.n < 2) return null;
+  const lim = addDaysISO(ult.iso, -28), base = med.find(m=> m.iso >= lim && m.n >= 2);
+  const d = base ? Math.round((new Date(ult.iso+"T12:00:00") - new Date(base.iso+"T12:00:00"))/864e5) : 0;
+  return d >= 10 ? {porSemana:(ult.y - base.y)/d*7, desde:base.iso} : null;
+}
 function renderEvolucaoChart(){
   if(typeof renderEvolucaoTiles === "function") renderEvolucaoTiles();
   const svg = document.getElementById("evolucao-chart");
@@ -8671,7 +8682,23 @@ function renderEvolucaoChart(){
   const vals = data.map(d=>d.y), dias = Math.round((new Date(data[data.length-1].x ?? data[data.length-1].iso+"T12:00:00") - new Date(data[0].iso+"T12:00:00"))/864e5);
   callout.innerHTML = '<div class="ev-top"><b class="ev-big">'+num(last,cfg.digits)+un+'</b>'+trendHtml+'</div>'+
     '<span class="ev-hint">Menor '+num(Math.min(...vals),cfg.digits)+un+' · maior '+num(Math.max(...vals),cfg.digits)+un+' · '+data.length+' medições em '+dias+' '+(dias === 1 ? "dia" : "dias")+'</span>';
-  drawLineChart(svg, [{label:cfg.label, color:cfg.color, points:data.map(d=>({x:d.iso,y:d.y}))}], cfg.unit, {digits:cfg.digits, proto:true});
+  const pontos = data.map(d=>({x:d.iso,y:d.y}));
+  if(evolucaoMetric === "peso"){
+    const todos = sortedMedicoes().map(m=>({iso:m.iso, y:m.pesoKg})).filter(d=> d.y != null && isFinite(d.y));   // a média do começo do período usa também os dias anteriores a ele
+    const med = mediaPeso7(todos), dentro = med.filter(m=> !cutoff || m.iso >= cutoff);
+    if(dentro.filter(m=> m.n >= 2).length >= 2){
+      const m = med[med.length-1], r = ritmoPeso(med);
+      const tx = document.createElement("span"); tx.className = "ev-media";
+      const b = document.createElement("b"); b.textContent = "Média de 7 dias: "+num(m.y,1)+" kg"; tx.appendChild(b);
+      tx.appendChild(document.createTextNode(m.n < 2 ? " · só uma medição na última semana" : (!r ? "" : (Math.abs(r.porSemana) < 0.05 ? " · estável desde " : " · "+(r.porSemana > 0 ? "+" : "")+num(r.porSemana,1)+" kg por semana desde ")+diaMesCurto(r.desde))));
+      callout.appendChild(tx);
+      legend.hidden = false;
+      legend.innerHTML = '<span><i class="lg-line" style="--c:var(--viz-1)"></i>Média de 7 dias</span><span><i class="lg-line dotted" style="--c:var(--muted)"></i>Peso do dia</span><span class="hint">O peso do dia varia com água, sal e intestino. A média mostra a tendência.</span>';
+      drawLineChart(svg, [{label:"Peso do dia", color:"var(--muted)", dash:"1.5 5", points:pontos}, {label:"Média de 7 dias", color:cfg.color, points:dentro.map(d=>({x:d.iso,y:d.y}))}], cfg.unit, {digits:cfg.digits, proto:true});
+      return;
+    }
+  }
+  drawLineChart(svg, [{label:cfg.label, color:cfg.color, points:pontos}], cfg.unit, {digits:cfg.digits, proto:true});
 }
 
 // desenha um line chart responsivo (viewBox 640x200) com crosshair + tooltip no hover/foco
