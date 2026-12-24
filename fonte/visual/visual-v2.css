@@ -4109,3 +4109,17 @@ button.curto-b, .curto-l button.link-btn{ min-block-size:44px; block-size:auto; 
 .ex-bi{ display:flex; align-items:center; gap:10px; min-block-size:44px; font-size:var(--fs-sm); color:var(--ink-soft); cursor:pointer; }
 .ex-bi input{ inline-size:22px; block-size:22px; flex:none; accent-color:var(--accent); }
 .tr-drop{ min-block-size:44px; justify-content:center; inline-size:100%; border-color:var(--tr-d); color:var(--tr-d); }
+
+/* ===== ng-modular-207 · Temporada de 12 semanas (Perfil) ===== */
+.temp-l{ list-style:none; margin:12px 0; padding:0; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:4px; }
+.temp-l li{ block-size:28px; border-radius:8px; background:var(--surface-2); border:1px solid var(--line); }
+.temp-l .t-ok{ background:var(--accent); border-color:transparent; }
+.temp-l .t-nao{ background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px); }
+.temp-l .t-atual{ border:2px solid var(--accent); }
+.temp-l .t-fora{ border-style:dotted; }
+.temp-f{ margin:0 0 6px; font-size:var(--fs-sm); color:var(--ink-soft); }
+.temp-f b{ color:var(--ink); }
+.temp-a{ list-style:none; margin:12px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+.temp-a li{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; border:1px solid var(--tc,var(--line)); font-size:var(--fs-sm); color:var(--ink); }
+.temp-a svg{ inline-size:16px; block-size:16px; color:var(--tc); }
+.temp-a .s-ouro{ --tc:#e0a92e; } .temp-a .s-prata{ --tc:#9aa7b4; } .temp-a .s-bronze{ --tc:#c07a45; }

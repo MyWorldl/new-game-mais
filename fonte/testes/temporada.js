@@ -1,0 +1,19 @@
+// ng-modular-207 (K): temporadas de 12 semanas no Perfil, com selo por constância e sem mexer no XP. Uso: node temporada.js http://localhost:8791
+const { chromium } = require('playwright'); const { abre } = require('./telas-dados-seed.js');
+let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };
+(async () => {
+  const b = await chromium.launch(); const { c, p } = await abre(b, 360, 'dark', true);
+  // cadastro há 14 semanas: temporada 1 = 12 semanas (10 com a meta), temporada 2 na 3ª semana (2 com a meta)
+  const semeia = (naoBate, pausada) => p.evaluate(async ([naoBate, pausada]) => { const db = await window.claude.use('db'), M = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab']; const f = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); const seg = new Date(); seg.setHours(12, 0, 0, 0); seg.setDate(seg.getDate() - (seg.getDay() + 6) % 7); const dia = (sem, d) => { const x = new Date(seg); x.setDate(x.getDate() - 7 * (14 - sem) + d); return f(x); };
+      const le = async k => { const s = await db.doc(k).get(); return (s && (typeof s.data === 'function' ? s.data() : s.data)) || {}; };
+      for (let i = 0; i < 130; i++) { const x = new Date(); x.setDate(x.getDate() - i); try { await db.doc('checkins/' + f(x)).delete(); } catch (e) { } try { await db.doc('medicoes/' + f(x)).delete(); } catch (e) { } }
+      for (const k of M) await db.doc('rotina/' + k).set({ nome: 'T', ativo: ['seg', 'ter', 'qua'].includes(k), exercicios: [{ nome: 'Supino reto', series: 3, reps: '8-12', metaReps: 30, musculos: ['peito'] }] });
+      await db.doc('config/perfil').set(Object.assign({}, await le('config/perfil'), { criadoEm: dia(0, 0) })); await db.doc('config/settings').set(Object.assign({}, await le('config/settings'), { metaSemanal: 2, pausas: pausada == null ? [] : [{ de: dia(pausada, 0), ate: dia(pausada, 6) }] }));
+      for (let s = 0; s < 14; s++) if (!naoBate.includes(s) && s !== pausada) for (const d of [0, 1]) await db.doc('checkins/' + dia(s, d)).set({ data: dia(s, d), dia: M[d + 1], concluido: true }); }, [naoBate, pausada]);
+  const le = async () => { await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => { document.getElementById('tab-perfil').click(); }); await p.waitForTimeout(900); return p.evaluate(() => { const e = document.getElementById('temporada-card'); return { t: e.hidden ? '' : e.innerText.replace(/\s+/g, ' '), cl: [...e.querySelectorAll('.temp-l li')].map(x => x.className).join(), a: [...e.querySelectorAll('.temp-a li')].map(x => x.className).join(), sw: document.documentElement.scrollWidth <= innerWidth, xp: (document.querySelector('.top-xt') || {}).textContent }; }); };
+  await semeia([3, 7], null); let r = await le(); t('está na temporada 2, semana 3 de 12', /Temporada 2/.test(r.t) && /semana 3 de 12/.test(r.t), r.t); t('duas semanas com a meta e a atual em andamento', r.cl.startsWith('t-ok,t-ok,t-atual,t-futura') && /2 semanas com a meta batida/.test(r.t), r.cl); t('10 de 12 na temporada 1 = selo de ouro', r.a === 's-ouro', r.a); t('diz o que falta para o próximo selo (bronze = 6)', /Mais 4 semanas com a meta batida para o selo de bronze/.test(r.t), r.t); t('XP segue contando as 14 semanas', /[1-9]/.test(r.xp || ''), r.xp); t('sem rolagem lateral', r.sw);
+  await semeia([1, 3, 5, 7], null); r = await le(); t('8 de 12 = prata', r.a === 's-prata', r.a);
+  await semeia([1, 3], 6); r = await le(); t('semana em pausa sai da conta: 9 de 11 = prata, não vira falha', r.a === 's-prata', r.a);
+  await semeia([0, 1, 2, 3, 4, 5, 6], null); r = await le(); t('5 de 12: sem selo', r.a === '', r.a); t('sem erros', p.errs.length === 0, p.errs.join('|'));
+  await b.close(); console.log(ok + ' ok, ' + bad + ' falhas'); process.exit(bad ? 1 : 0);
+})();

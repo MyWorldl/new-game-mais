@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-207",
+    "data": "2026-12-23",
+    "titulo": "Temporadas de 12 semanas",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Perfil: a constância agora tem temporadas de 12 semanas, com um quadradinho para cada semana"
+      },
+      {
+        "t": "novo",
+        "x": "Cada temporada vale um selo próprio, bronze, prata ou ouro, pelas semanas em que você bateu a meta"
+      },
+      {
+        "t": "melhoria",
+        "x": "Quando a temporada vira, só as semanas recomeçam: XP, patente e conquistas continuam"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-206",
     "data": "2026-12-23",
     "titulo": "Bi-set e drop-set",

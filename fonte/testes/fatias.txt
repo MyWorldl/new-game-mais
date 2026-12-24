@@ -197,6 +197,7 @@
 3 dia-de-medir
 4 desafio-grupo
 3 bi-set-drop
+4 temporada
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso

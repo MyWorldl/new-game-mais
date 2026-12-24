@@ -28,6 +28,9 @@
   "visual/ng-config.js": {
     "fc1201b45f": "sec.innerHTML = '<header class=\"cfg-grupo-h\"><span class=\"cfg-grupo-ic\">'+g.ic+'</span><di"
   },
+  "visual/ng-conquistas.js": {
+    "d85793c20f": "el.innerHTML = '<div class=\"card-head\"><h2 id=\"temp-t\">Temporada '+num(t.n, 0)+'</h2><span"
+  },
   "visual/ng-corpo.js": {
     "91d3e54475": "box.innerHTML = corpoRadarSvg(axes) + lista + ins;",
     "581cf04335": "v.innerHTML = fnum(last.v)+(cfg.unit ? \"<small>\"+cfg.unit+\"</small>\" : \"\");"
