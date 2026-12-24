@@ -32,11 +32,13 @@ const ACC = { lima: '#a3e635', violeta: '#a78bfa', ouro: '#e5b83d' };
   // contraste (axe) em cada paleta nas telas principais
   if (axeSrc) {
     for (const k of ['violeta', 'ouro']) {
-      await p.evaluate(k => { const f = () => document.querySelector('#theme-row [data-paleta="' + k + '"]'); document.getElementById('tab-config').click(); setTimeout(() => f().click(), 200); }, k); await p.waitForTimeout(800);
+      await p.evaluate(k => { const f = () => document.querySelector('#theme-row [data-paleta="' + k + '"]'); document.getElementById('tab-config').click(); let n = 0; const tenta = () => { const b = f(); if (b) b.click(); else if (n++ < 50) setTimeout(tenta, 100); }; setTimeout(tenta, 200); }, k); await p.waitForFunction(k => { const b = document.querySelector('#theme-row [data-paleta="' + k + '"]'); return !!b && b.checkVisibility(); }, k); await p.waitForTimeout(800);
       for (const tab of ['painel', 'treino', 'corpo', 'perfil', 'config']) {
         await ir('tab-' + tab);
         await p.evaluate(() => document.querySelectorAll('[data-cargadia]:not(:disabled)').forEach(b => b.click()));
         if (!(await p.evaluate(() => typeof axe !== 'undefined'))) await p.evaluate(axeSrc);
+        // o contraste é medido com a tela parada: em máquina lenta a leitura caía no meio da animação de entrada (texto ainda transparente)
+        await p.evaluate(async () => { const vivas = () => document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity); for (let i = 0; i < 40; i++) { const l = vivas(); if (!l.length && i > 1) break; l.forEach(a => { try { a.finish(); } catch (e) { } }); await new Promise(r => setTimeout(r, 100)); } });
         const v = await p.evaluate(async () => { const r = await axe.run(document, { runOnly: ['color-contrast'] }); return r.violations.flatMap(x => x.nodes.map(n => n.target.join(' ') + ' :: ' + (n.any[0] && n.any[0].message || ''))); });
         t(k + ' / ' + tab + ': contraste AA (axe)', v.length === 0, v.slice(0, 3).join(' | '));
       }
