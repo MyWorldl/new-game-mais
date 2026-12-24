@@ -11180,6 +11180,7 @@ const trTipo = c=> TR_TIPOS.find(q=> q.c === (c || "")) || TR_TIPOS[0];
 const trDraft = {};    // "i:k" -> {kg, r, t, l}: a linha k do exercício i que ainda não foi marcada (some ao marcar)
 const trExtra = {};    // i -> linhas a mais pedidas com "+ série"
 const trComo = {};     // i -> "Como executar" aberto
+const trAq = {};       // i -> "Aquecimento" aberto
 const trRq = {};       // i -> pergunta de esforço aberta no Foco (abre ao concluir o exercício)
 const trLimpa = i=> { Object.keys(trDraft).forEach(k=>{ if(k.split(":")[0] === String(i)) delete trDraft[k]; }); };
 const TR_IC = {
@@ -11297,6 +11298,27 @@ function trMetaTxt(ex, ant){
   const f = faixaDeReps(ex.reps);
   return (ex.trocado ? 'trocado hoje · ' : '')+ex.series+' × '+ex.reps+(ant ? ' · última vez: '+trAnteriorTxt(ant, ex, 0) : '');
 }
+/* ng-modular-197 (B): aquecimento dentro do exercício. As cargas saem da carga de trabalho de hoje; em exercício de barra diz as anilhas de cada lado. "Fiz" registra a série como aquecimento (não conta como série de trabalho). */
+const BARRA_CHAVE = "ng_barra_kg", BARRAS_KG = [20, 15, 10];
+function barraKg(){ let v = 0; try{ v = Number(localStorage.getItem(BARRA_CHAVE)); }catch(e){} return BARRAS_KG.includes(v) ? v : 20; }
+function usaBarraLivre(nome){ return /barra|supino reto|agachamento livre|levantamento terra|terra sum|desenvolvimento militar|remada curvada/i.test(nome||"") && !/halter|m[aá]quina|smith|polia|barra fixa|flex[aã]o/i.test(nome||""); }
+function trAquecePode(ex, e, rows){
+  if(faixaDeReps(ex.reps).unid === "s" || e.n > 0 || e.status === "pulado" || e.status === "parcial") return null;   // só antes da primeira série de trabalho
+  const alvo = rows.find(r=> !r.feito && r.t !== "a") || rows.find(r=> !r.feito);
+  return alvo ? {kg:alvo.kg} : null;
+}
+function trAqueceHtml(i, ex, e, rows){
+  const pode = trAquecePode(ex, e, rows); if(!pode) return "";
+  const barra = usaBarraLivre(ex.nome), b = barraKg(), kg = pode.kg;
+  if(!(kg > 0)) return '<div class="tr-como tr-aq"><p>Preencha a carga da primeira série para ver o aquecimento.</p></div>';
+  const lados = x=> x <= b ? "só a barra" : (a=> a.usadas.length ? "por lado: "+anilhasTxt(a.usadas)+" kg" : "só a barra")(anilhasPorLado((x - b)/2));
+  const feitas = e.todas.filter(ehAquecimento).length, passos = aquecimentoPassos(kg, barra ? b : 0);
+  if(!passos.length) return '<div class="tr-como tr-aq"><p>Com '+kgAnilha(kg)+' kg não precisa de séries mais leves: faça a primeira série com calma.</p></div>';
+  return '<div class="tr-como tr-aq" role="group" aria-label="Aquecimento"><p>Séries leves antes dos '+kgAnilha(kg)+' kg'+(barra ? ' ('+lados(kg)+')' : '')+'. Vale para o primeiro exercício de cada grupo muscular; nos seguintes, uma basta.</p><ol>'+
+    passos.map((s,k)=>{ const ok = k < feitas; return '<li><span class="tr-aq-t"><b>'+kgAnilha(s.kg)+' kg × '+s.reps.replace("-", " a ")+'</b>'+(barra ? '<small>'+lados(s.kg)+'</small>' : '')+'</span>'+
+      (ok ? '<span class="tr-aq-ok">'+trIc("ok", 16, 3)+'Feita</span>' : '<button type="button" class="btn small" data-traqfiz="'+s.kg+'" data-traqr="'+parseInt(s.reps, 10)+'"'+(k > feitas ? ' aria-disabled="true"' : '')+' aria-label="Registrar aquecimento de '+kgAnilha(s.kg)+' quilos">Fiz</button>')+'</li>'; }).join("")+'</ol>'+
+    (barra ? '<div class="tr-aq-b"><span class="tr-eye">Peso da barra</span><div class="tr-sg" style="--cols:3" role="group" aria-label="Peso da barra">'+BARRAS_KG.map(x=> '<button type="button" data-trbarra="'+x+'" aria-pressed="'+(x === b)+'"><span>'+x+' kg</span></button>').join("")+'</div></div>' : '')+'</div>';
+}
 /* corpo do exercício aberto na Lista */
 function trCorpoListaHtml(i, ex, c, iso, e, rows, ant){
   const f = faixaDeReps(ex.reps), seg = f.unid === "s", lado = ladoDe(ex.nome), rec = trRecorde(ex.nome, iso);
@@ -11310,7 +11332,8 @@ function trCorpoListaHtml(i, ex, c, iso, e, rows, ant){
   const linhas = rows.map(r=> trLinhaHtml(i, ex, r, {atual, lado, seg, rec, prevTxt: r.k === atual && !(e.status === "pulado" || e.status === "parcial") ? trAnteriorTxt(ant, ex, rows.slice(0, r.k).filter(x=> x.t !== "a").length) : ""})).join("");
   const a = trAcoesHtml(i, ex, e, rows, false);
   let h = '<div class="tr-btns"><a class="btn tr-bt" href="'+youtubeSearchUrl(ex.nome)+'" target="_blank" rel="noopener noreferrer" title="Buscar vídeo de execução no YouTube">'+trIc("play", 15)+'Vídeo</a>'+
-    '<button type="button" class="btn tr-bt'+(trComo[i] ? ' on' : '')+'" data-trcomo="'+i+'" aria-pressed="'+!!trComo[i]+'">'+trIc("info", 15)+'Como executar</button></div>'+como;
+    '<button type="button" class="btn tr-bt'+(trComo[i] ? ' on' : '')+'" data-trcomo="'+i+'" aria-pressed="'+!!trComo[i]+'">'+trIc("info", 15)+'Como executar</button>'+
+    (trAquecePode(ex, e, rows) ? '<button type="button" class="btn tr-bt'+(trAq[i] ? ' on' : '')+'" data-traq="'+i+'" aria-pressed="'+!!trAq[i]+'">'+trIc("raio", 15)+'Aquecimento</button>' : '')+'</div>'+como+(trAq[i] ? trAqueceHtml(i, ex, e, rows) : '');
   if(sug) h += '<div class="tr-sug">'+trIc("raio", 16)+'<span>Sugestão: '+fmtKg(sug.sugerido)+' kg × '+escapeHtml(String(ex.reps))+'. '+escapeHtml(sug.texto.charAt(0).toUpperCase()+sug.texto.slice(1))+'.</span><button type="button" class="btn" data-trsug="'+sug.sugerido+'">Usar</button></div>';
   h += '<div class="tr-tab" role="group" aria-label="Séries">'+cab+linhas+'</div>'+
     '<div class="tr-leg"><span>Toque no nº da série para marcar: A aquecimento · ▼ drop · F falha</span>'+a.maisMenos+'</div>'+
@@ -11349,6 +11372,7 @@ function trFocoHtml(day, iso, c, fi){
       '<span class="tr-dots" aria-hidden="true">'+rows.map(x=> '<i class="'+(x.feito ? 'on' : x.k === atual ? 'now' : '')+'"></i>').join("")+'</span></div>'+
       '<div class="tr-fgrid"><div><span class="tr-eye c">Carga (kg)</span>'+trStepHtml(atual, "kg", fmtKg(r.kg), {atual:true, xl:true, seg})+'</div><div><span class="tr-eye c">'+(seg ? 'Seg' : 'Reps')+'</span>'+trStepHtml(atual, "r", r.r, {atual:true, xl:true, seg})+'</div></div>'+
       '<div class="tr-sg tipo" style="--cols:4" role="group" aria-label="Tipo da série">'+TR_TIPOS.map(q=> '<button type="button" class="t-'+(q.c || "n")+'" data-sltipo="'+q.c+'" data-trtiposet="'+q.c+'" aria-pressed="'+((r.t || "") === q.c)+'"><span>'+(q.curto || q.n)+'</span></button>').join("")+'</div>'+
+      (r.t === "a" ? trAqueceHtml(fi, ex, e, rows) : '')+
       (ant && trAnteriorTxt(ant, ex, rows.slice(0, atual).filter(x=> x.t !== "a").length) ? '<button type="button" class="link tr-prev foco" data-trprev="'+atual+'" aria-label="Usar o valor da última vez">Anterior: '+escapeHtml(trAnteriorTxt(ant, ex, rows.slice(0, atual).filter(x=> x.t !== "a").length))+' · <b>usar</b></button>' : '')+
       (lado ? '<div class="tr-lados foco">'+trLadoBotoes(atual, r.l)+'</div>'
             : '<button type="button" class="tr-feita" data-slok data-trok="'+atual+'" aria-label="Registrar série '+(atual+1)+'">'+trIc("ok", 20, 3)+'<span>Série feita</span></button>')+
@@ -11483,6 +11507,21 @@ function trBind(root, iso, key, rerender){
       if(e.status === "pulado" || e.status === "parcial") act("retomar", null, pula); else if(e.n === 0) act("pular", null, pula); else act("encerrar", null, pula);
     });
     const como = box.querySelector("[data-trcomo]"); if(como) como.addEventListener("click", ()=>{ trComo[i] = !trComo[i]; refaz('[data-trcomo="'+i+'"]'); });
+    const aq = box.querySelector("[data-traq]"); if(aq) aq.addEventListener("click", ()=>{ trAq[i] = !trAq[i]; refaz('[data-traq="'+i+'"]'); });
+    box.querySelectorAll("[data-trbarra]").forEach(b=> b.addEventListener("click", ()=>{ try{ localStorage.setItem(BARRA_CHAVE, b.dataset.trbarra); }catch(e){} hapticPulse(6); refaz('[data-trbarra="'+b.dataset.trbarra+'"]'); }));
+    box.querySelectorAll("[data-traqfiz]").forEach(b=> b.addEventListener("click", ()=>{
+      if(b.getAttribute("aria-disabled") === "true"){ showToast("Comece pela mais leve."); return; }
+      const { e, rows } = ctx(), ini = e.todas.length, fim = rows.length;
+      for(let j = ini; j < fim; j++) if(!trDraft[i+":"+j] || trDraft[i+":"+j].kg == null) trDraft[i+":"+j] = Object.assign({}, trDraft[i+":"+j], {kg:rows[j].kg, r:rows[j].r});   // a carga de trabalho não pode virar a do aquecimento
+      if(trDraft[i+":"+ini] && trDraft[i+":"+ini].t === "a") delete trDraft[i+":"+ini].t;
+      for(let j = fim; j > ini; j--) trDraft[i+":"+j] = trDraft[i+":"+(j-1)];   // a série entra antes das que faltam: os rascunhos descem uma linha
+      delete trDraft[i+":"+ini];
+      const prox = aquecimentoPassos((rows.find(x=> !x.feito && x.t !== "a") || rows[ini]).kg, usaBarraLivre(ex.nome) ? barraKg() : 0).length > e.todas.filter(ehAquecimento).length + 1;
+      if(foco && prox) trDraft[i+":"+(ini+1)] = Object.assign({}, trDraft[i+":"+(ini+1)], {t:"a"});   // no Foco o painel segue aberto até a última
+      if(!prox) delete trAq[i];
+      focoPendente = {pfx:"qc", i, sel: prox ? '[data-traqfiz]:not([aria-disabled])' : '[data-slok]', ate: Date.now()+1500, foco};
+      act("registrar", {r:Number(b.dataset.traqr), kg:Number(b.dataset.traqfiz), t:"a", l:""}, b);
+    }));
     box.querySelectorAll("[data-trrpe]").forEach(b=> b.addEventListener("click", ()=>{
       const v = Number(b.dataset.trrpe), cur = state.checkins[iso] && state.checkins[iso].rpe && state.checkins[iso].rpe[i];
       const novo = Number(cur) === v ? null : v;

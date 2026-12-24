@@ -97,6 +97,7 @@ roda visoes-juntas node visoes-juntas.js http://localhost:8791
 roda computador-colunas node computador-colunas.js http://localhost:8791
 roda codigo-vivo node codigo-vivo.js http://localhost:8791
 roda peso-media-7 node peso-media-7.js http://localhost:8791
+roda aquecimento-exercicio node aquecimento-exercicio.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791

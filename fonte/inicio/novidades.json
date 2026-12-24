@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-197",
+    "data": "2026-12-23",
+    "titulo": "Aquecimento dentro do exercicio",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Treino: o botão Aquecimento mostra as séries leves de cada exercício, calculadas a partir da sua carga de hoje"
+      },
+      {
+        "t": "novo",
+        "x": "Nos exercícios de barra aparecem as anilhas de cada lado, com barra de 20, 15 ou 10 kg"
+      },
+      {
+        "t": "melhoria",
+        "x": "Toque em Fiz para registrar: o aquecimento fica no caderno e não conta como série de trabalho"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-196",
     "data": "2026-12-23",
     "titulo": "Media de 7 dias do peso",
