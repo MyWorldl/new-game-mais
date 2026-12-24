@@ -30,12 +30,20 @@ export function emPausa(settings, iso) {
   return Array.isArray(l) && l.some((p) => p && typeof p.de === "string" && typeof p.ate === "string" && iso >= p.de && iso <= p.ate);
 }
 
-/** sub: {hora, tz, ultimo_envio}; rotinaDia: doc rotina/<dia> (ou null); checkin: doc checkins/<hoje> (ou null) */
-export function decidir(sub, agora, rotinaDia, checkin) {
+/** Medição da semana (config/settings.lembreteMedicao = {dia: "dom"}): true quando hoje é o dia escolhido e ainda não há medição. Em pausa, não avisa. */
+export function diaDeMedir(settings, iso, diaSemana, medicao) {
+  const m = settings && settings.lembreteMedicao;
+  return !!(m && CHAVES.indexOf(m.dia) >= 0 && m.dia === diaSemana && !medicao && !emPausa(settings, iso));
+}
+
+/** medir: true acrescenta a medição da semana ao aviso (um aviso só por dia). sub: {hora, tz, ultimo_envio}; rotinaDia: doc rotina/<dia> (ou null); checkin: doc checkins/<hoje> (ou null) */
+export function decidir(sub, agora, rotinaDia, checkin, medir) {
   const l = parteLocal(sub.tz, agora);
   if (l.hora !== sub.hora) return { enviar: false, motivo: "fora-da-hora", local: l };
   if (sub.ultimo_envio === l.iso) return { enviar: false, motivo: "ja-enviado", local: l };
   const treina = !!(rotinaDia && rotinaDia.ativo !== false && Array.isArray(rotinaDia.exercicios) && rotinaDia.exercicios.length > 0);
+  const soMedir = { enviar: true, motivo: "medicao", local: l, payload: { titulo: "NG+ · dia de medir", corpo: "É o seu dia de registrar as medidas. Peso e cintura levam um minuto.", url: "./?atalho=medicao" } };
+  if (medir && (!treina || (checkin && checkin.concluido))) return soMedir;
   if (!treina) return { enviar: false, motivo: "dia-de-descanso", local: l, marcar: true };
   if (checkin && checkin.concluido) return { enviar: false, motivo: "ja-treinou", local: l, marcar: true };
   const nome = rotinaDia.nome && String(rotinaDia.nome).slice(0, 40);
@@ -44,9 +52,9 @@ export function decidir(sub, agora, rotinaDia, checkin) {
     enviar: true, motivo: "ok", local: l,
     payload: {
       titulo: "NG+ · hora do treino",
-      corpo: meio
+      corpo: (meio
         ? "Seu treino de hoje está pela metade. Falta pouco para fechar o dia!"
-        : "Hoje é " + NOME_DIA[l.dia] + (nome ? " — " + nome : "") + ". Que tal registrar o treino no NG+?",
+        : "Hoje é " + NOME_DIA[l.dia] + (nome ? " — " + nome : "") + ". Que tal registrar o treino no NG+?") + (medir ? " Hoje também é dia de medir." : ""),
       url: "./",
     },
   };
