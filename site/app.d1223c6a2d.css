@@ -6169,3 +6169,6 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
   .hg-row:not(.vazio) .hg-c{ aspect-ratio:auto; block-size:36px; }
   .ach-grid{ grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); } .ach-grid .badge-item{ max-inline-size:80px; }
 }
+
+.ev-media{ display:block; margin-block-start:6px; font-size:var(--fs-sm); color:var(--ink-soft); }
+#evolucao-callout .ev-media b{ font:inherit; font-weight:600; letter-spacing:0; color:var(--ink); }

@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-196",
+    "data": "2026-12-23",
+    "titulo": "Media de 7 dias do peso",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Corpo, Evolução: o gráfico do peso ganhou a média de 7 dias, que tira o sobe e desce de água, sal e intestino"
+      },
+      {
+        "t": "novo",
+        "x": "O texto mostra o ritmo por semana, só quando há medições suficientes para calcular"
+      },
+      {
+        "t": "melhoria",
+        "x": "O peso do dia continua no gráfico, em linha pontilhada, com legenda"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-195",
     "data": "2026-12-23",
     "titulo": "Codigo mais limpo",
