@@ -16,6 +16,7 @@
     "5e846fc6c5": "live.innerHTML = icone+'<span id=\"today-primary-label\">'+label+'</span>';",
     "0f0d53ea92": "box.innerHTML = '<span class=\"big\" aria-hidden=\"true\">'+Math.min(st.feitos, st.meta || st.",
     "43463f72bd": "bar.innerHTML = '<span class=\"db-ring\" role=\"img\" aria-label=\"Descanso: faltam '+mm+':'+ss",
+    "ba46dfa679": "body.innerHTML = '<h2>Quanto tempo você tem?</h2><p class=\"sub\">O treino completo leva cer",
     "48476461d9": "wrapCol.innerHTML = '<span class=\"heatc-pct\">'+pct+'%</span><div class=\"heatc-area\"><div c",
     "53dd668983": "tabsWrap.innerHTML = DAYS.map(k=> '<button type=\"button\" class=\"re-tab\" data-dia=\"'+k+'\" a",
     "0f5adb545d": "sel.innerHTML = ACTIVITY_LEVELS.filter(l=>l.v!==\"sedentario\").map(l=>'<option value=\"'+l.v",

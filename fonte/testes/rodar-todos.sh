@@ -103,6 +103,7 @@ roda refeicao-comida node refeicao-comida.js http://localhost:8791
 roda comi-fora node comi-fora.js http://localhost:8791
 roda proximo-recorde node proximo-recorde.js http://localhost:8791
 roda fechamento-semana node fechamento-semana.js http://localhost:8791
+roda treino-30-minutos node treino-30-minutos.js http://localhost:8791
 roda movimento-toque node movimento-toque.js http://localhost:8791
 roda modal-tema node modal-tema.js http://localhost:8791
 roda mapa-corporal node mapa-corporal.js http://localhost:8791
