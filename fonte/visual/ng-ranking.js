@@ -279,6 +279,31 @@ function rkEscadaHtml(l, meu){
   }).join("");
   return '<details class="rk-escada"'+(rkEscadaAberta ? ' open' : '')+'><summary>Escada de patentes</summary><ol class="rk-es-lista">'+linhas+'</ol></details>';
 }
+/* ng-modular-205 (L): desafio do grupo no mês. Usa só o que o quadro já mostra (treinos concluídos no mês de cada participante): a meta é 12 treinos por pessoa ativa no mês, somados.
+   Ninguém aparece como quem "deve": o cartão mostra a soma do grupo e a sua parte. Meta batida com 4 treinos seus ou mais fica guardada em settings.desafiosGrupo (lista de meses). */
+const DG_POR_PESSOA = 12, DG_MINIMO = 4;
+function rkDesafio(linhas, eu){
+  const mes = todayISO().slice(0, 7), l = rkLinhasP(linhas, "mes").filter(r=> r.mes_ref === mes);
+  const soma = l.reduce((a, r)=> a + r.treinosP, 0), meu = l.find(r=> r.user_id === eu), meta = l.length * DG_POR_PESSOA;
+  const ult = new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+  return {mes, n:l.length, soma, meta, meus: meu ? meu.treinosP : 0, dias: ult - Number(todayISO().slice(8, 10)), ok: l.length >= 2 && soma >= meta};
+}
+function rkDesafioHtml(d){
+  if(d.n < 2) return "";
+  const nome = new Date(d.mes+"-15T12:00:00").toLocaleDateString("pt-BR", {month:"long"}), falta = Math.max(0, d.meta - d.soma), feitos = ((state.settings || {}).desafiosGrupo || []).length;
+  const f = (n, um, mais)=> num(n, 0)+" "+(n === 1 ? um : mais);
+  return '<section class="dg" aria-labelledby="dg-t"><h3 id="dg-t">Desafio do grupo em '+nome+'</h3>'+
+    '<p class="dg-n"><b>'+num(d.soma, 0)+'</b> de '+num(d.meta, 0)+' treinos somados</p><span class="dg-bar" role="img" aria-label="'+num(Math.min(100, d.soma/d.meta*100), 0)+'% da meta do grupo"><i style="--p:'+Math.min(1, d.soma/d.meta).toFixed(3)+'"></i></span>'+
+    '<p class="hint">'+(d.ok ? 'Meta do grupo batida! ' : 'Faltam '+f(falta, "treino", "treinos")+' e '+f(d.dias, "dia", "dias")+'. ')+'Você somou '+f(d.meus, "treino", "treinos")+'. A meta é '+DG_POR_PESSOA+' por pessoa que treinou neste mês ('+num(d.n, 0)+' participantes).</p>'+
+    (feitos ? '<p class="dg-f">'+f(feitos, "desafio em grupo completo", "desafios em grupo completos")+'</p>' : '')+'</section>';
+}
+function rkGuardaDesafio(d){
+  if(!d.ok || d.meus < DG_MINIMO) return;
+  const l = (state.settings && Array.isArray(state.settings.desafiosGrupo)) ? state.settings.desafiosGrupo : [];
+  if(l.includes(d.mes)) return;
+  state.settings = Object.assign({}, state.settings, {desafiosGrupo: l.concat(d.mes).slice(-60)}); saveDoc("config/settings", state.settings);
+  showToast("Meta do grupo batida! Desafio de "+new Date(d.mes+"-15T12:00:00").toLocaleDateString("pt-BR", {month:"long"})+" completo.");
+}
 function renderRankingTreino(semBusca){
   const box = document.getElementById("rk-t-corpo"); if(!box) return;
   renderRankingSeries();
@@ -304,8 +329,9 @@ function renderRankingTreino(semBusca){
   const l = rkOrdena(rkCache.linhas, rkMetrica), eu = rkEu;
   if(sub) sub.textContent = l.length + (l.length === 1 ? " pessoa" : " pessoas");
   const meu = l.find(r=> r.user_id === eu), max = rkMax(l, rkMetrica);
+  const dg = rkDesafio(rkCache.linhas, eu); try{ rkGuardaDesafio(dg); }catch(e){ ngReporta(e, "desafio-grupo"); }
   box.innerHTML =
-    rkResumoHtml(l, meu, meu ? rkVariacao(meu.pos) : null)+rkFixaHtml(l, meu, rkMetrica)+
+    rkResumoHtml(l, meu, meu ? rkVariacao(meu.pos) : null)+rkDesafioHtml(dg)+rkFixaHtml(l, meu, rkMetrica)+
     '<div class="seg seg-slide rk-seg rk-per" id="rk-per" role="group" aria-label="Período">'+
       RK_PERIODOS.map(m=> '<button type="button" data-rkp="'+m.k+'" aria-pressed="'+(m.k === rkPeriodo)+'" class="'+(m.k === rkPeriodo ? "active" : "")+'">'+m.rot+'</button>').join("")+
     '</div>'+
