@@ -195,6 +195,7 @@
 3 fechamento-semana
 4 treino-30-minutos
 3 dia-de-medir
+4 desafio-grupo
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso

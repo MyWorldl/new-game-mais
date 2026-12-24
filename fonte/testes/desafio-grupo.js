@@ -1,0 +1,15 @@
+// ng-modular-205 (L): desafio do grupo no Ranking soma os treinos do mês de quem está no quadro. Nuvem simulada. Uso: node desafio-grupo.js http://localhost:8791
+const { chromium } = require('playwright'); const { abre } = require('./telas-dados-seed.js');
+let ok = 0, bad = 0; const t = (n, c, x = '') => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? '  ' + String(x).slice(0, 300) : '')); };
+(async () => {
+  const b = await chromium.launch(); const { c, p } = await abre(b, 360, 'dark', true);
+  const mostra = async trs => { await p.evaluate(trs => { const h = new Date(), mes = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0'); const linhas = trs.map(([id, tr, velho]) => ({ user_id: id, apelido: id, xp: 100, nivel: 1, sequencia: 1, treinos: tr, treinos_semana: 0, treinos_mes: tr, xp_semana: 0, xp_mes: 10, semana_ref: '2020-01-06', mes_ref: velho ? '2020-01' : mes, atualizado_em: h.toISOString() }));
+      window.ngNuvem = { estado: () => ({ k: 'saved' }), client: { auth: { getSession: async () => ({ data: { session: { user: { id: 'u-eu' } } } }) }, rpc: async () => ({ data: 'ok', error: null }), from: () => ({ select: () => ({ limit: async () => ({ data: linhas, error: null }) }) }) } }; }, trs);
+    await p.evaluate(() => { document.getElementById('tab-treino').click(); }); await p.waitForTimeout(300); await p.evaluate(() => { document.getElementById('subtab-treino-ranking').click(); return ngRanking.atualizar(true); }); await p.waitForTimeout(600);
+    return p.evaluate(async () => { const db = await window.claude.use('db'), s = await db.doc('config/settings').get(); const d = (s && (typeof s.data === 'function' ? s.data() : s.data)) || {}; const e = document.querySelector('.dg'); return { t: e ? e.innerText.replace(/\s+/g, ' ') : '', d: d.desafiosGrupo || [], sw: document.documentElement.scrollWidth <= innerWidth }; }); };
+  let r = await mostra([['u-eu', 6], ['Ana', 9], ['Beto', 1], ['Velho', 20, true]]);
+  t('soma só quem está no mês corrente: 16 de 36', /16 de 36 treinos somados/.test(r.t), r.t); t('mostra a sua parte e o que falta', /Faltam 20 treinos/.test(r.t) && /Você somou 6 treinos/.test(r.t)); t('não aponta ninguém', !/Beto|Ana/.test(r.t)); t('sem rolagem lateral', r.sw); t('meta não batida: nada guardado', r.d.length === 0);
+  r = await mostra([['u-eu', 3], ['Ana', 30]]); t('meta batida com menos de 4 treinos meus não guarda o desafio', /Meta do grupo batida/.test(r.t) && r.d.length === 0, r.t);
+  r = await mostra([['u-eu', 8], ['Ana', 16]]); t('meta batida com a minha parte: desafio guardado', /Meta do grupo batida/.test(r.t) && r.d.length === 1, JSON.stringify(r.d)); r = await mostra([['u-eu', 9], ['Ana', 16]]); t('guarda uma vez só por mês e mostra a contagem', r.d.length === 1 && /1 desafio em grupo completo/.test(r.t), r.t);
+  r = await mostra([['u-eu', 9]]); t('sozinho no quadro: sem desafio', !r.t); t('sem erros', p.errs.length === 0, p.errs.join('|')); await b.close(); console.log(ok + ' ok, ' + bad + ' falhas'); process.exit(bad ? 1 : 0);
+})();

@@ -4094,3 +4094,13 @@ button.curto-b, .curto-l button.link-btn{ min-block-size:44px; block-size:auto; 
 .med-lembra label{ font-size:var(--fs-sm); font-weight:600; color:var(--ink); }
 .med-lembra select{ min-block-size:44px; }
 .med-lembra .hint{ margin:0; }
+
+/* ===== ng-modular-205 · Desafio do grupo (Treino › Ranking) ===== */
+.dg{ margin-block:var(--sp-3); padding:14px; border-radius:18px; border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line)); background:color-mix(in srgb,var(--accent) 6%,var(--surface)); }
+.dg h3{ margin:0 0 6px; font-size:var(--fs-base); color:var(--ink); }
+.dg-n{ margin:0 0 8px; font-size:var(--fs-sm); color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+.dg-n b{ font:700 1.75rem/1 'Barlow Condensed',sans-serif; color:var(--ink); }
+.dg-bar{ display:block; block-size:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+.dg-bar i{ display:block; block-size:100%; border-radius:inherit; background:var(--accent); transform-origin:left; transform:scaleX(var(--p,0)); }
+.dg .hint{ margin:8px 0 0; }
+.dg-f{ margin:6px 0 0; font-size:var(--fs-sm); font-weight:600; color:var(--good); }

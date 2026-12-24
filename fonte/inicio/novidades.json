@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-205",
+    "data": "2026-12-23",
+    "titulo": "Desafio do grupo",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Treino, Ranking: todo mês o grupo tem um desafio, com os treinos de todos somados em uma barra só"
+      },
+      {
+        "t": "melhoria",
+        "x": "A meta é de 12 treinos por pessoa que treinou no mês, e o cartão mostra a sua parte e o que falta"
+      },
+      {
+        "t": "novo",
+        "x": "Quando o grupo bate a meta e você somou 4 treinos ou mais, o desafio fica guardado para você"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-204",
     "data": "2026-12-23",
     "titulo": "Dia de medir",
