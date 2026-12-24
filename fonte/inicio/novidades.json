@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-200",
+    "data": "2026-12-23",
+    "titulo": "Comi fora sem compensar",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Dieta, Cardápio: o botão Comi fora registra a refeição e pergunta só se foi mais leve, parecida ou maior"
+      },
+      {
+        "t": "novo",
+        "x": "O resumo do dia mostra o valor como estimativa e o resto do cardápio não muda: não precisa compensar"
+      },
+      {
+        "t": "melhoria",
+        "x": "Para menores de 18 anos não há pergunta de tamanho nem conta extra"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-199",
     "data": "2026-12-23",
     "titulo": "Refeicao marcada como comida",
