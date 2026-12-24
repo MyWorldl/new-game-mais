@@ -187,6 +187,7 @@
 3 computador-colunas
 4 codigo-vivo
 3 peso-media-7
+4 aquecimento-exercicio
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso

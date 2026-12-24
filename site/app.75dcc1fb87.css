@@ -6172,3 +6172,14 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 
 .ev-media{ display:block; margin-block-start:6px; font-size:var(--fs-sm); color:var(--ink-soft); }
 #evolucao-callout .ev-media b{ font:inherit; font-weight:600; letter-spacing:0; color:var(--ink); }
+
+.tr-aq ol{ list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.tr-aq li{ display:flex; align-items:center; gap:12px; min-block-size:48px; }
+.tr-aq li + li{ border-block-start:1px solid var(--line); padding-block-start:4px; }
+.tr-aq-t{ flex:1; min-inline-size:0; }
+.tr-aq-t b{ display:block; color:var(--ink); font-size:var(--fs-base); font-variant-numeric:tabular-nums; }
+.tr-aq-t small{ display:block; font-size:var(--fs-xs); color:var(--ink-soft); }
+.tr-aq .btn{ min-block-size:44px; min-inline-size:64px; justify-content:center; }
+.tr-aq .btn[aria-disabled="true"]{ opacity:.55; }
+.tr-aq-ok{ display:inline-flex; align-items:center; gap:6px; color:var(--good); font-size:var(--fs-sm); font-weight:600; }
+.tr-aq-b{ display:grid; gap:6px; }

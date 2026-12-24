@@ -1,8 +1,8 @@
 /* Service worker do NG+ (New Game+) — só deixa o app abrir sem internet.
    Os DADOS ficam no IndexedDB (bff-runtime.js), não aqui. Para publicar uma versão nova, mude VERSAO. */
-const VERSAO = "ng-modular-196";
+const VERSAO = "ng-modular-197";
 const ARQUIVOS = ["./", "./bff-runtime.js", "./ng-nuvem.js", "./ng-cedo.js", "./vendor-supabase.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./instalar.html", "./instalar.css", "./instalar.js", "./instalar-qr.svg", "./inicio.html", "./novidades.html", "./politica.html", "./inicio.css", "./inicio.js", "./fonts/barlow-condensed-latin-500-normal.woff2", "./fonts/barlow-condensed-latin-600-normal.woff2", "./fonts/barlow-condensed-latin-700-normal.woff2", "./fonts/work-sans-latin-wght-normal.woff2", "./fonts/ibm-plex-mono-latin-500-normal.woff2", "./fonts/ibm-plex-mono-latin-600-normal.woff2", "./fonts/big-shoulders-display-latin-800-normal.woff2"];
-const ARQUIVOS_APP = ["./app.d1223c6a2d.css", "./app.67c4c84900.js", "./dados.0f24b2dccb.js", "./cardapio.4ab968513d.js", "./mapa.196c403765.js", "./ng-nuvem.css"]; /*build:app*/   // regravada por fonte/externaliza.py (nomes com hash do app.css e app.js)
+const ARQUIVOS_APP = ["./app.75dcc1fb87.css", "./app.7a8f2f2ebe.js", "./dados.0f24b2dccb.js", "./cardapio.4ab968513d.js", "./mapa.196c403765.js", "./ng-nuvem.css"]; /*build:app*/   // regravada por fonte/externaliza.py (nomes com hash do app.css e app.js)
 /* Estratégia (ng-modular-165): cada VERSAO guarda uma cópia COMPLETA do app na instalação; depois disso tudo abre do aparelho, sem esperar a rede.
    O app novo aparece quando o service worker novo termina de instalar: o aviso "Nova versão disponível" (bff-runtime.js) oferece recarregar.
    Arquivos com hash no nome (app.*, dados.*, cardapio.*, mapa.*) e fontes nunca mudam de conteúdo: a instalação reaproveita a cópia que já existe em versões anteriores. */
