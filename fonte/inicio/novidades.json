@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-195",
+    "data": "2026-12-23",
+    "titulo": "Codigo mais limpo",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "O app baixa menos: mais de cem estilos e onze funções que ninguém usava mais saíram do código"
+      },
+      {
+        "t": "correcao",
+        "x": "Falhas que antes sumiam em silêncio agora aparecem no Diagnóstico, em Configurações"
+      },
+      {
+        "t": "melhoria",
+        "x": "Nada muda na aparência: as telas foram comparadas antes e depois, item por item"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-194",
     "data": "2026-12-23",
     "titulo": "Computador em duas colunas",
