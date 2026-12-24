@@ -10489,6 +10489,28 @@ function irParaExercicio(k, pfx){
   try{ li.scrollIntoView({block:"start", behavior: reduz ? "auto" : "smooth"}); }catch(e){ li.scrollIntoView(); }
   const hb = li.querySelector(".qc-head"); if(hb){ try{ hb.focus({preventScroll:true}); }catch(e){} focoPendente = {abs:true, sel:'.qc[data-qi="'+k+'"] .qc-head', ate: Date.now()+1500}; }   // um redesenho logo depois não pode tirar o foco
 }
+/* ng-modular-206 (A): bi-set. rotina[dia].exercicios[i].bi = true emenda o exercício com o próximo: faz uma série de cada, sem descanso no meio, e descansa depois do par. Só pares (nunca três em cadeia). */
+function biPar(exs, i){
+  const abre = k=> k >= 0 && k < exs.length - 1 && !!(exs[k] && exs[k].bi) && !abre(k - 1);
+  return abre(i) ? {a:i, b:i+1, primeiro:true} : abre(i - 1) ? {a:i-1, b:i, primeiro:false} : null;
+}
+function biSegue(iso, exs, idx, tick){   // depois de marcar uma série de um bi-set: vai para o par; devolve true quando cuidou do descanso
+  const p = biPar(exs, idx); if(!p) return false;
+  const par = p.primeiro ? p.b : p.a, exP = exDoDia(exs[par], iso, par), c = state.checkins[iso];
+  if(estadoEx(c, par, exP).resolvido) return false;
+  if(p.primeiro) showToast("Agora "+exP.nome+", sem descanso.");
+  else if(restAutoOn()){ const secs = restPref(); startRestTimer(par, secs, tick); showToast("Par completo: descanso de "+secs+" s."); }
+  if(vistaTreino() === "foco"){ focoIdx = par; renderWeekTrailDetail(); } else irParaExercicio(par, "qc");
+  return true;
+}
+/* drop-set: depois da última série prevista, uma série extra com cerca de 20 % a menos de carga. Fora para menor de 18. */
+function dropKg(nome, kg){ const st = cargaStepFor(nome); return Math.max(st, Math.round(kg*0.8/st)*st); }
+function dropBotaoHtml(ex, e, rows){
+  const u = rows.filter(x=> x.feito && x.t !== "a").pop();
+  if(e.status !== "ok" || !u || !(u.kg > 0) || rows.filter(x=> x.feito && x.t === "d").length >= 2 || menorDeIdade((state.perfil || {}).idade)) return "";
+  const kg = dropKg(ex.nome, u.kg); if(kg >= u.kg) return "";
+  return '<button type="button" class="btn small tr-drop" data-trdrop="'+kg+'" aria-label="Registrar drop-set com '+fmtKg(kg)+' quilos">▼ Drop-set com '+fmtKg(kg)+' kg</button>';
+}
 function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
   const dayObj = state.rotina[key];
   if(!dayObj || !dayObj.exercicios || !dayObj.exercicios[idx]) return;
@@ -10524,7 +10546,8 @@ function acaoSerie(tipo, iso, key, idx, arg, anchorEl, rerender, tick){
     const celebrated = celebrateProgress(before, anchorEl, {xp:ganho, burst:true});
     if(!celebrated) toastCheckinDesfazer("Treino de hoje concluído"+(ganho ? " (+"+ganho+" XP)" : "")+". Bom trabalho!", iso, prevSnap);
   } else if(tipo === "registrar"){
-    if(est.status === "ok"){
+    if(!rerender && !(arg && (arg.t === "a" || arg.t === "d")) && biSegue(iso, dayObj.exercicios, idx, tick)){ /* bi-set: já foi para o par */ }
+    else if(est.status === "ok"){
       cancelRestTimer(idx); showToast("Exercício completo: "+est.n+" série"+(est.n===1?"":"s")+" registrada"+(est.n===1?"":"s")+".");
       const prox = (!rerender && vistaTreino() !== "foco") ? proximoExPendente(iso, idx) : -1;   // Lista: o próximo exercício entra na tela sozinho
       if(prox >= 0) irParaExercicio(prox, "qc");
@@ -11456,7 +11479,7 @@ function trCorpoListaHtml(i, ex, c, iso, e, rows, ant){
   if(sug) h += '<div class="tr-sug">'+trIc("raio", 16)+'<span>Sugestão: '+fmtKg(sug.sugerido)+' kg × '+escapeHtml(String(ex.reps))+'. '+escapeHtml(sug.texto.charAt(0).toUpperCase()+sug.texto.slice(1))+'.</span><button type="button" class="btn" data-trsug="'+sug.sugerido+'">Usar</button></div>';
   h += '<div class="tr-tab" role="group" aria-label="Séries">'+cab+linhas+'</div>'+
     '<div class="tr-leg"><span>Toque no nº da série para marcar: A aquecimento · ▼ drop · F falha</span>'+a.maisMenos+'</div>'+
-    '<div class="tr-cfg">'+trRpeHtml(i, c, "Esforço RPE")+trDescansoHtml()+'</div>'+a.fim;
+    '<div class="tr-cfg">'+trRpeHtml(i, c, "Esforço RPE")+trDescansoHtml()+'</div>'+dropBotaoHtml(ex, e, rows)+a.fim;
   if(e.status === "parcial" || e.status === "pulado") h += trMotivosHtml(i, c, e);
   return h;
 }
@@ -11483,10 +11506,11 @@ function trFocoHtml(day, iso, c, fi){
     corpo = '<div class="tr-focard ok"><span class="tr-fres"><span class="tr-fch">'+trIc("ok", 20, 3.2)+'</span><span class="tr-fres-t"><span class="tr-fnome">'+escapeHtml(ex.nome)+'</span><span class="tr-fsub">Exercício concluído · '+e.n+' de '+e.prev+' séries</span></span></span>'+
       '<button type="button" class="tr-rqb" data-trrq="'+fi+'" aria-expanded="'+aberto+'" aria-controls="rq-body"><span class="tx">'+(aberto ? 'Como foi o esforço neste exercício?' : v ? 'Esforço registrado' : 'Registrar esforço · opcional')+'</span>'+(!aberto && v ? '<span class="rv">RPE '+v+'</span>' : '')+'<span class="cv">'+trIc("seta", 18, 2.2)+'</span></button>'+
       '<div id="rq-body" class="tr-rq'+(aberto ? '' : ' closed')+'"><div class="in">'+trRpeHtml(fi, c, "Esforço RPE · opcional")+'</div></div>'+
+      dropBotaoHtml(ex, e, rows)+
       (prox >= 0 ? '<button type="button" class="btn tr-fbtn acc" data-fcgo="'+prox+'">Próximo exercício</button>' : '<p class="tr-fsub">'+(day && state.checkins[iso] && state.checkins[iso].concluido ? 'Treino fechado. O resumo está logo abaixo.' : 'Séries todas no caderno. Falta só fechar o treino.')+'</p>')+'</div>';
   } else {
     const r = rows[atual], pas = trAcoesHtml(fi, ex, e, rows, true);
-    corpo = '<div class="tr-focard"><div class="tr-fhead"><span class="tr-eye acc">Exercício '+(fi+1)+' de '+n+' · série '+(atual+1)+' de '+rows.length+'</span>'+
+    corpo = '<div class="tr-focard"><div class="tr-fhead"><span class="tr-eye acc">'+(biPar(exs, fi) ? 'Bi-set · ' : '')+'Exercício '+(fi+1)+' de '+n+' · série '+(atual+1)+' de '+rows.length+'</span>'+
       '<h3 class="tr-fnome">'+escapeHtml(ex.nome)+'</h3><span class="tr-meta">'+escapeHtml(trMetaTxt(ex, ant))+'</span>'+
       '<span class="tr-dots" aria-hidden="true">'+rows.map(x=> '<i class="'+(x.feito ? 'on' : x.k === atual ? 'now' : '')+'"></i>').join("")+'</span></div>'+
       '<div class="tr-fgrid"><div><span class="tr-eye c">Carga (kg)</span>'+trStepHtml(atual, "kg", fmtKg(r.kg), {atual:true, xl:true, seg})+'</div><div><span class="tr-eye c">'+(seg ? 'Seg' : 'Reps')+'</span>'+trStepHtml(atual, "r", r.r, {atual:true, xl:true, seg})+'</div></div>'+
@@ -11506,7 +11530,7 @@ function trItemListaHtml(i, ex, c, iso, aberto){
   return '<li class="qc tr-ex'+(ok ? ' done' : '')+(e.status === "parcial" ? ' part' : '')+(pul ? ' skip' : '')+(aberto ? ' acc' : '')+'" data-qi="'+i+'" data-qper="1" data-noswipe>'+
     '<button type="button" class="qc-head tr-cab" data-qacc="'+i+'" aria-expanded="'+aberto+'" aria-controls="qc-corpo-'+i+'">'+
       '<span class="tr-n'+(ok ? ' ok' : '')+'" aria-hidden="true">'+(ok ? trIc("ok", 16, 3.2) : '<b>'+(i+1)+'</b>')+'</span>'+
-      '<span class="tr-id"><span class="tr-nome" title="'+escapeHtml(ex.nome)+'"><span class="qc-name">'+escapeHtml(ex.nome)+'</span>'+(ladoDe(ex.nome) ? '<em class="tr-tag">Unilateral</em>' : '')+(pul ? '<em class="tr-tag warn">Pulado</em>' : e.status === "parcial" ? '<em class="tr-tag warn">Encerrado</em>' : '')+'</span><span class="tr-meta">'+escapeHtml(trMetaTxt(ex, ant))+'</span></span>'+
+      '<span class="tr-id"><span class="tr-nome" title="'+escapeHtml(ex.nome)+'"><span class="qc-name">'+escapeHtml(ex.nome)+'</span>'+(ladoDe(ex.nome) ? '<em class="tr-tag">Unilateral</em>' : '')+(biPar((state.rotina[treinoKey(iso)] || {}).exercicios || [], i) ? '<em class="tr-tag">Bi-set</em>' : '')+(pul ? '<em class="tr-tag warn">Pulado</em>' : e.status === "parcial" ? '<em class="tr-tag warn">Encerrado</em>' : '')+'</span><span class="tr-meta">'+escapeHtml(trMetaTxt(ex, ant))+'</span></span>'+
       '<span class="tr-cnt"><b'+(ok ? ' class="ok"' : '')+'>'+e.n+'/'+e.prev+'</b><span class="tr-reg">Registrar'+trIc("seta", 14)+'</span></span></button>'+
     (aberto ? '<div class="qc-corpo tr-corpo" id="qc-corpo-'+i+'"><div class="sl tr-sl" data-sl="'+i+'" data-pfx="qc">'+avisoSerieHtml()+trCorpoListaHtml(i, ex, c, iso, e, rows, ant)+'</div></div>' : '')+
   '</li>';
@@ -11626,6 +11650,11 @@ function trBind(root, iso, key, rerender){
       if(e.status === "pulado" || e.status === "parcial") act("retomar", null, pula); else if(e.n === 0) act("pular", null, pula); else act("encerrar", null, pula);
     });
     const como = box.querySelector("[data-trcomo]"); if(como) como.addEventListener("click", ()=>{ trComo[i] = !trComo[i]; refaz('[data-trcomo="'+i+'"]'); });
+    const dp = box.querySelector("[data-trdrop]"); if(dp) dp.addEventListener("click", ()=>{
+      const u = ctx().rows.filter(x=> x.feito && x.t !== "a").pop(); if(!u) return;
+      focoPendente = {pfx:"qc", i, sel:"[data-trdrop]", ate: Date.now()+1500, foco};
+      act("registrar", {r:u.r, kg:Number(dp.dataset.trdrop), t:"d", l:u.l || ""}, dp);
+    });
     const aq = box.querySelector("[data-traq]"); if(aq) aq.addEventListener("click", ()=>{ trAq[i] = !trAq[i]; refaz('[data-traq="'+i+'"]'); });
     box.querySelectorAll("[data-trbarra]").forEach(b=> b.addEventListener("click", ()=>{ try{ localStorage.setItem(BARRA_CHAVE, b.dataset.trbarra); }catch(e){} hapticPulse(6); refaz('[data-trbarra="'+b.dataset.trbarra+'"]'); }));
     box.querySelectorAll("[data-traqfiz]").forEach(b=> b.addEventListener("click", ()=>{
@@ -12402,6 +12431,10 @@ function openRotinaEditor(){
       entry.appendChild(row);
       entry.appendChild(musc);
       entry.appendChild(dica);
+      const bi = document.createElement("label"); bi.className = "ex-sec ex-bi";
+      const biIn = document.createElement("input"); biIn.type = "checkbox"; biIn.className = "ex-bi-i"; biIn.checked = !!ex.bi;
+      const biTx = document.createElement("span"); biTx.textContent = "Bi-set: emendar com o próximo exercício, sem descanso no meio"; bi.append(biIn, biTx);
+      entry.appendChild(bi);
       row.querySelector(".ex-remove").addEventListener("click", ()=>{ entry.remove(); atualizaResumo(); });
       row.querySelector(".ex-series").addEventListener("input", atualizaResumo);
       rowsWrap.appendChild(entry);
@@ -12595,6 +12628,7 @@ function openRotinaEditor(){
         const musculos = [...entry.querySelectorAll(".muscle-chip.on")].map(c=>c.dataset.muscle);
         const nota = entry.querySelector(".ex-nota").value.trim();
         return {
+          ...(entry.querySelector(".ex-bi-i").checked ? {bi:true} : {}),
           nome: row.querySelector(".ex-nome").value.trim(),
           series: Number(row.querySelector(".ex-series").value) || 1,
           reps: row.querySelector(".ex-reps").value.trim(),
