@@ -4,6 +4,7 @@
     "fe8645e87c": "el.innerHTML = focoBoxHtml() + catsHtml + balHtml +",
     "76b355ab91": "b.innerHTML = ic(L.ic)+'<span class=\"sync-txt\">'+L.txt+'</span>';",
     "ea44949123": "el.innerHTML = '<button type=\"button\" class=\"hp-resumo\" id=\"hp-resumo\" aria-expanded=\"'+ab",
+    "cbaac289de": "body.innerHTML = '<h2>Pausar os treinos</h2><p class=\"sub\">Sua última pausa terminou há po",
     "859127c269": "box.innerHTML = '<details class=\"hab-det\"><summary>Ver dia a dia</summary><ul class=\"hab-l",
     "108063fb8b": "msg.innerHTML = '<span class=\"risk-note\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"curr",
     "45c479ceab": "document.getElementById(\"ritmo-grid\").innerHTML = c1 + c2 + c3;",

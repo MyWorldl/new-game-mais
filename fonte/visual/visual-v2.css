@@ -3905,7 +3905,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .ha-mes{ stroke:var(--s-blue,#5a9bec); stroke-linecap:round; transition:stroke-dashoffset var(--dur-slow,520ms) var(--ease-out,ease); }
 .ha-centro{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05; pointer-events:none; }
 .ha-centro b{ font:700 1.25rem 'IBM Plex Mono',monospace; color:var(--ink); }
-.ha-centro small{ font:600 .75rem 'Work Sans',system-ui,sans-serif; letter-spacing:0; color:var(--ink-soft); }
+.ha-centro small{ font:600 .75rem 'Work Sans',system-ui,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink-soft); }
 .ha-leg{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; min-inline-size:0; font-size:var(--fs-sm); color:var(--ink-soft); }
 .ha-leg li{ display:flex; align-items:center; gap:8px; }
 .ha-leg b{ color:var(--ink); }
@@ -4036,3 +4036,9 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .tr-aq .btn[aria-disabled="true"]{ opacity:.55; }
 .tr-aq-ok{ display:inline-flex; align-items:center; gap:6px; color:var(--good); font-size:var(--fs-sm); font-weight:600; }
 .tr-aq-b{ display:grid; gap:6px; }
+
+/* ===== ng-modular-198 · Pausa para viagem ou doença ===== */
+.pausa-seg{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-block:12px 8px; }
+.wk-pausa{ min-block-size:44px; margin-block-start:4px; }
+.week-trail-node.pausa .week-trail-circle{ border-style:dotted; }
+.cal-d.st-pausa{ border-style:dotted; color:var(--ink-soft); }

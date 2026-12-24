@@ -7,7 +7,7 @@
 // Qualquer outra chamada recebe 401 ANTES de ler inscrições ou enviar push.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
-import { decidir, chaveTreino } from "./logica.ts";
+import { decidir, chaveTreino, emPausa } from "./logica.ts";
 
 // CORS restrito ao site do app (e localhost para desenvolvimento). Extras: segredo CORS_ORIGENS (lista separada por vírgula).
 const PERMITIDAS = ["https://new-game-mais.sombrasplays.workers.dev", ...(Deno.env.get("CORS_ORIGENS") || "").split(",").map((s) => s.trim()).filter(Boolean)];
@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
           .in("path", ["config/settings", "checkins/" + pre.local.iso, ...["seg", "ter", "qua", "qui", "sex", "sab", "dom"].map((k) => "rotina/" + k)]);
         const m = {}; (docs.data || []).forEach((d) => { m[d.path] = d.data; });
         const chave = chaveTreino(m["config/settings"], pre.local.iso, pre.local.dia);
-        const dec = decidir(s, agora, m["rotina/" + chave] || null, m["checkins/" + pre.local.iso] || null);
+        const dec = decidir(s, agora, emPausa(m["config/settings"], pre.local.iso) ? null : m["rotina/" + chave] || null, m["checkins/" + pre.local.iso] || null);
         if (!dec.enviar) {
           if (dec.marcar) await admin.from("push_subs").update({ ultimo_envio: dec.local.iso }).eq("user_id", s.user_id).eq("endpoint", s.endpoint);
           res.pulados++; continue;

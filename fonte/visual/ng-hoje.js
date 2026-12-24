@@ -89,7 +89,7 @@ const HOJE_HUMOR_TXT = [
 function renderHojeHumor(){
   const box = document.getElementById("hoje-humor"); if(!box) return;
   const iso = todayISO(), key = treinoKey(iso);
-  const ativo = !!state.perfil && treinoAtivoKey(key) && !(state.checkins[iso] && state.checkins[iso].concluido);
+  const ativo = !!state.perfil && treinaNoDia(iso) && !(state.checkins[iso] && state.checkins[iso].concluido);
   box.hidden = !ativo;
   if(!ativo) return;
   const v = recupDia(iso).energia;
