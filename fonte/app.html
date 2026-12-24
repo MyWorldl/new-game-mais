@@ -212,9 +212,7 @@ button{font-family:inherit;}
 
 .grid{display:grid; gap:var(--sp-3); grid-template-columns:minmax(0,1fr);}
 .grid > *{min-inline-size:0;}
-.grid-4{grid-template-columns:repeat(4,minmax(0,1fr));}
 .grid-2{grid-template-columns:repeat(2,minmax(0,1fr));}
-@media (max-width:720px){ .grid-4{grid-template-columns:repeat(2,minmax(0,1fr));} }
 @media (max-width:460px){ .grid-2{grid-template-columns:minmax(0,1fr);} }
 
 .card{
@@ -235,16 +233,6 @@ button{font-family:inherit;}
 .stat .value small{font-family:'Work Sans'; font-weight:600; font-size:var(--fs-base); color:var(--muted); margin-left:3px;}
 
 /* stat tiles v2 — ícone + tendência + linha de destaque à esquerda */
-.stat-v2{display:flex; flex-direction:column; gap:10px; border-left-width:3px; border-left-style:solid;}
-.stat-v2-top{display:flex; align-items:center; gap:10px;}
-.stat-v2-ic{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex:none;}
-.stat-v2-ic svg{width:16px; height:16px;}
-.stat-v2 .value{font-family:'Barlow Condensed'; font-weight:700; font-size:var(--fs-num-md); line-height:1;}
-.stat-v2 .value small{font-family:'Work Sans'; font-weight:600; font-size:var(--fs-sm); color:var(--muted); margin-left:3px;}
-.stat-v2-trend{display:flex; align-items:center; gap:5px; font-size:var(--fs-xs); color:var(--ink-soft); border-top:1px solid var(--line); padding-top:var(--sp-2);}
-.stat-v2-trend svg{width:12px; height:12px; flex:none;}
-.stat-v2-trend.down{color:var(--good);}
-.stat-v2-trend.up{color:var(--crit);}
 
 /* Treino de hoje — selo de ícone + trilha de exercícios */
 .today-card{display:flex; align-items:center; gap:var(--sp-4); flex-wrap:wrap;}
@@ -288,7 +276,6 @@ button{font-family:inherit;}
 /* utilitários (v74): substituem style="" estáticos; !important para vencer regras de componente como o inline vencia */
 .u-bg-blue{background:var(--s-blue) !important;}
 .u-bg-crit{background:var(--crit) !important;}
-.u-bg-good{background:var(--good) !important;}
 .u-bg-teal{background:var(--teal) !important;}
 .u-bg-warn{background:var(--warn) !important;}
 .u-col14{display:flex; flex-direction:column; gap:14px !important;}
@@ -298,7 +285,6 @@ button{font-family:inherit;}
 .u-fs24{font-size:var(--fs-num-sm) !important;}
 .u-gap10{gap:10px !important;}
 .u-gap12{gap:var(--sp-3) !important;}
-.u-lower{text-transform:lowercase !important;}
 .u-m10-0-12{margin:10px 0 var(--sp-3) !important;}
 .u-mb10{margin-bottom:10px !important;}
 .u-mb12{margin-bottom:var(--sp-3) !important;}
@@ -306,10 +292,8 @@ button{font-family:inherit;}
 .u-mb20{margin-bottom:var(--sp-5) !important;}
 .u-mb8{margin-bottom:var(--sp-2) !important;}
 .u-mt12{margin-top:var(--sp-3) !important;}
-.u-mt14{margin-top:14px !important;}
 .u-mt2{margin-top:2px !important;}
 .u-mt4{margin-top:var(--sp-1) !important;}
-.u-mt6{margin-top:6px !important;}
 .u-mt8{margin-top:var(--sp-2) !important;}
 .u-my10{margin-block:10px !important;}
 .u-my8{margin-block:var(--sp-2) !important;}
@@ -478,13 +462,6 @@ button{font-family:inherit;}
 .nivel-mini-go{flex:none; color:var(--muted);}
 .nivel-mini-go svg{width:16px; height:16px; display:block;}
 
-.perfil-icon-row{display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line);}
-.perfil-icon-row:nth-last-child(-n+2){border-bottom:none;}
-.perfil-ic{width:32px; height:32px; border-radius:9px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; flex:none; color:var(--accent-fg,var(--accent));}
-.perfil-ic svg{width:17px; height:17px;}
-.perfil-txt span{display:block; font-size:var(--fs-2xs); color:var(--muted); text-transform:uppercase; letter-spacing:.05em;}
-.perfil-txt b{font-size:var(--fs-14); font-weight:700;}
-
 /* perfil — cabeçalho + painel denso (avatar/nome + linhas chave-valor) */
 .perfil-head{display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap;}
 .perfil-who{display:flex; align-items:center; gap:var(--sp-3);}
@@ -568,17 +545,6 @@ button{font-family:inherit;}
 .reg-rodape .hint{flex:1 1 140px; min-inline-size:0;}
 
 /* anéis de progresso (semana/mês) */
-.rings-row{display:flex; align-items:center; gap:22px;}
-.rings-wrap{position:relative; width:180px; height:180px; flex:none;}
-.rings-wrap svg{width:100%; height:100%; transform:rotate(-90deg);}
-.ring-track{fill:none; stroke:var(--line-strong); stroke-width:14;}
-.ring-fill{fill:none; stroke-width:14; stroke-linecap:round; transition:stroke-dashoffset .3s ease;}
-.rings-label{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;}
-.rings-label b{font-family:'Barlow Condensed'; font-size:var(--fs-num-xl); font-weight:700; line-height:1;}
-.rings-label span{font-size:var(--fs-sm); color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-top:7px;}
-.rings-legend{display:flex; flex-direction:column; gap:var(--sp-3); font-size:var(--fs-sm); color:var(--ink-soft);}
-.rings-legend .li{display:flex; align-items:center; gap:7px;}
-.rings-legend .sw{width:9px; height:9px; border-radius:3px; flex:none;}
 .week-status{font-size:var(--fs-xs); color:var(--ink-soft); margin-top:auto; padding-top:var(--sp-1);}
 
 /* buttons — efeito "pressável" (borda inferior grossa que afunda ao clicar).
@@ -645,10 +611,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--focus); outline-
 .indic-item::after{content:""; position:absolute; left:0; right:0; bottom:0; height:2px; border-radius:var(--r-pill); background:var(--line-strong);}
 
 /* dieta — macronutrientes (barra fina por macro) */
-.macro-bar-row{display:grid; grid-template-columns:96px 1fr auto; align-items:center; gap:10px; margin-bottom:10px; font-size:var(--fs-sm); text-transform:lowercase;}
-.macro-bar-track{height:16px; border-radius:4px; background:var(--surface-2); overflow:hidden;}
-.macro-bar-fill{height:100%; border-radius:4px;}
-.macro-bar-val{font-size:var(--fs-sm); color:var(--ink-soft); text-align:right; white-space:nowrap; text-transform:none;}
 
 /* dieta — meta de peso (anel de progresso) */
 .metaring-wrap{display:flex; align-items:center; gap:var(--sp-5); flex-wrap:wrap;}
@@ -661,9 +623,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--focus); outline-
 .metaring-eta{font-size:var(--fs-2xs); color:var(--muted); margin-top:var(--sp-2);}
 
 .week-trail-detail{border:1px solid var(--line); border-radius:var(--r-md); padding:14px; background:var(--surface-2); margin-top:14px;}
-.wtd-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:var(--sp-1); flex-wrap:wrap;}
-.wtd-title{font-family:'Barlow Condensed'; font-weight:700; font-size:var(--fs-md); line-height:1.2;}
-.wtd-sub{font-size:var(--fs-xs); color:var(--muted); margin-top:2px;}
 .wtd-actions{margin-top:6px;}
 .week-trail-detail .quest-list{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:var(--sp-3); align-items:start;}
 @media (max-width:640px){ .week-trail-detail .quest-list{grid-template-columns:minmax(0,1fr);} }
@@ -781,7 +740,6 @@ details.cc > summary:focus-visible{outline:2px solid var(--focus); outline-offse
 @media (hover:hover){ details.cc > summary:hover h2{color:var(--accent-fg,var(--accent));} }
 .cc-chev{width:18px; height:18px; flex:none; color:var(--muted); transition:transform var(--dur-2, .2s) var(--ease, ease);}
 details.cc[open] > summary .cc-chev{transform:rotate(180deg);}
-.cc-tools{display:flex; justify-content:flex-end; margin:-4px 0 10px;}
 .peso-resumo{margin-top:var(--sp-5); padding-top:var(--sp-4); border-top:1px solid var(--line);}
 #cc-peso > .peso-resumo{margin-top:0; padding-top:0; border-top:0;}
 .peso-resumo-head{display:flex; align-items:center; flex-wrap:wrap; gap:var(--sp-1) var(--sp-3); margin-bottom:var(--sp-3);}
@@ -816,7 +774,6 @@ svg.chart .cx-capture{touch-action:pan-y; cursor:crosshair;}
 .chart-tooltip .ct-label{color:var(--ink-soft);}
 .chart-tooltip .ct-val{font-weight:700; font-family:'IBM Plex Mono',monospace; margin-left:auto; padding-left:10px;}
 
-
 /* composição corporal — anel de %gordura + legenda */
 .bodyring-wrap{display:flex; align-items:center; gap:var(--sp-5); flex-wrap:wrap;}
 .bodyring-svg{position:relative; width:132px; height:132px; flex:none;}
@@ -841,16 +798,11 @@ svg.chart .cx-capture{touch-action:pan-y; cursor:crosshair;}
 .field-ic-wrap:focus-within::after{background:var(--accent);}
 
 /* evolução — abas de métrica + número de destaque */
-.metric-tabs{display:flex; gap:6px; margin-bottom:var(--sp-3); flex-wrap:wrap;}
 .metric-tab{border:1px solid var(--line-strong); background:var(--surface-2); color:var(--ink-soft); padding:6px var(--sp-3); border-radius:var(--r-pill); font-size:var(--fs-xs); font-weight:600; cursor:pointer; font-family:inherit;}
 @media (hover:hover){ .metric-tab:hover{border-color:var(--accent);} }
 .metric-tab.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
 .metric-callout{display:flex; align-items:baseline; gap:var(--sp-2); margin-bottom:6px; flex-wrap:wrap;}
 .metric-callout b{font-family:'Barlow Condensed'; font-size:var(--fs-num-lg); font-weight:700; line-height:1;}
-.metric-callout .trend-txt{font-size:var(--fs-xs); font-weight:600;}
-.metric-callout .trend-txt.down{color:var(--good);}
-.metric-callout .trend-txt.up{color:var(--crit);}
-.metric-callout .trend-txt.flat{color:var(--muted);}
 
 /* histórico de medições — variação em relação à medição anterior */
 .hist-delta{font-size:var(--fs-2xs); font-weight:700; margin-left:6px; display:inline-block;}
@@ -861,14 +813,6 @@ svg.chart .cx-capture{touch-action:pan-y; cursor:crosshair;}
 .quest-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2); flex:1;}
 .quest-track{position:relative; height:8px; border-radius:var(--r-pill); background:var(--surface-2); overflow:hidden; flex:1;}
 .quest-fill{height:100%; border-radius:var(--r-pill); background:var(--accent); transition:width .2s;}
-.quest-add{
-  flex:none; width:26px; height:26px; border-radius:var(--r-sm); border:1px solid var(--line-strong); background:var(--surface);
-  color:var(--ink); font-size:var(--fs-base); font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1;
-  transition:transform .32s cubic-bezier(.34,1.56,.64,1), background .15s;
-}
-@media (hover:hover){ .quest-add:hover{background:var(--surface-2);} }
-.quest-add:active{transform:scale(.8); transition:transform .05s ease-out;}
-.quest-add:disabled{opacity:.4; cursor:default;}
 
 /* carga (kg) por exercício — campo no quest do dia + resumo de progressão */
 .quest-carga-row{display:flex; align-items:center; gap:7px; margin-top:2px;}
@@ -877,7 +821,6 @@ svg.chart .cx-capture{touch-action:pan-y; cursor:crosshair;}
 .quest-carga-hint{font-size:var(--fs-2xs); color:var(--muted); white-space:nowrap;}
 .quest-nota{font-size:var(--fs-2xs); color:var(--muted); font-style:italic; margin-top:1px;}
 .quest-rest-row{display:flex; align-items:center; gap:6px; margin-top:3px;}
-.quest-rest-select{padding:var(--sp-1) 6px; font-size:var(--fs-xs); border-radius:6px; flex:none; width:64px;}
 .quest-rest-btn{font-size:var(--fs-xs); padding:5px 10px;}
 .quest-rest-row.running{background:var(--surface-2); border-radius:var(--r-sm); padding:5px var(--sp-2);}
 .quest-rest-display{font-family:'IBM Plex Mono',monospace; font-size:var(--fs-sm); color:var(--accent-fg,var(--accent)); font-weight:700; flex:1;}
@@ -888,57 +831,17 @@ svg.chart .cx-capture{touch-action:pan-y; cursor:crosshair;}
    resumo em pílulas (carga, RPE, descanso rodando). Os campos de registro
    ficam num painel recolhível — o estado aberto/fechado vive em
    questExpanded, então sobrevive aos re-renders do timer e dos cliques. */
-.qc-dayhead{display:flex; align-items:center; gap:var(--sp-3); flex-wrap:wrap;}
-.qc-daycount{font-size:var(--fs-xs); color:var(--muted);}
-.qc-daycount b{color:var(--ink); font-family:'IBM Plex Mono',monospace;}
 .qc{min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-md); padding:var(--sp-3) var(--sp-3) var(--sp-2); display:flex; flex-direction:column; gap:10px; transition:border-color .2s ease;}
 .qc.done{border-color:color-mix(in srgb, var(--good) 40%, var(--line));}
 .qc.open{border-color:color-mix(in srgb, var(--accent) 45%, var(--line));}
 .qc-head{display:flex; align-items:center; gap:10px;}
-.qc-badge{width:28px; height:28px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono',monospace; font-size:var(--fs-xs); font-weight:700; background:var(--surface-2); color:var(--ink-soft); border:1px solid var(--line-strong);}
-.qc-badge svg{width:14px; height:14px; stroke-width:3;}
-.qc.done .qc-badge{background:var(--good); border-color:var(--good); color:var(--surface);}
-.qc-title{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px;}
 .qc-name{font-size:var(--fs-14); font-weight:700; color:var(--ink); line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere;}
-.qc-sub{font-size:var(--fs-2xs); color:var(--muted);}
-.qc-count{font-family:'IBM Plex Mono',monospace; font-size:var(--fs-xs); color:var(--muted); flex:none;}
-.qc-count b{font-size:var(--fs-base); color:var(--ink);}
-.qc.done .qc-count b{color:var(--good);}
-.qc-progress{display:flex; align-items:center; gap:10px;}
-.qc-progress .quest-track{height:6px;}
-.qc-stepper{display:flex; border:1px solid var(--line-strong); border-radius:9px; overflow:hidden; flex:none;}
-.qc-stepper .quest-add{border:none; border-radius:0; width:32px; height:28px; background:var(--surface-2); font-size:var(--fs-16);}
-@media (hover:hover){ .qc-stepper .quest-add:hover{background:var(--line);} }
-.qc-stepper .quest-add + .quest-add{border-left:1px solid var(--line-strong);}
-.qc-foot{display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;}
-.qc-pills{display:flex; gap:6px; flex-wrap:wrap; min-width:0;}
-.qc-pill{font-size:var(--fs-2xs); padding:3px 9px; border-radius:var(--r-pill); background:var(--surface-2); color:var(--ink-soft); display:inline-flex; align-items:center; gap:var(--sp-1); white-space:nowrap;}
-.qc-pill b{color:var(--ink); font-family:'IBM Plex Mono',monospace; font-weight:700;}
-.qc-pill.muted{color:var(--muted);}
-.qc-pill.timer{background:var(--accent-soft); color:var(--accent-fg,var(--accent)); font-family:'IBM Plex Mono',monospace; font-weight:700;}
-.qc-pill svg{width:12px; height:12px;}
-.qc-actions{display:flex; align-items:center; gap:2px; margin-left:auto;}
 .qc-btn{display:inline-flex; align-items:center; gap:var(--sp-1); font-size:var(--fs-xs); font-weight:700; color:var(--ink-soft); background:transparent; border:none; padding:5px 7px; border-radius:7px; cursor:pointer; text-decoration:none; font-family:inherit; white-space:nowrap;}
 @media (hover:hover){ .qc-btn:hover{background:var(--surface-2); color:var(--ink);} }
 .qc-btn svg{width:13px; height:13px; flex:none;}
 .qc-btn.video{color:var(--accent-fg,var(--accent));}
-.qc-btn .qc-chev{display:inline-flex; transition:transform .2s ease;}
-.qc.open .qc-btn .qc-chev{transform:rotate(180deg);}
-.qc-panel{border-top:1px dashed var(--line); padding:10px 0 var(--sp-1); display:flex; flex-direction:column; gap:11px;}
-.qc-field{display:grid; grid-template-columns:minmax(58px,max-content) minmax(0,1fr); align-items:center; gap:var(--sp-1) 10px;}
-.qc-field > *{min-width:0;}
-.qc-label{font-size:var(--fs-3xs); color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-weight:700; white-space:nowrap;}
-.qc-hint{grid-column:2; font-size:var(--fs-2xs); color:var(--muted);}
-.qc-input{display:inline-flex; flex-direction:row; gap:0; align-items:center; border:1px solid var(--line-strong); border-radius:var(--r-sm); background:var(--surface-2); width:fit-content; overflow:hidden;}
-.qc-input:focus-within{outline:2px solid var(--focus); outline-offset:1px;}
-.qc-input input.quest-carga-input{border:none; background:transparent; width:72px; padding:6px var(--sp-1) 6px 9px; font-family:'IBM Plex Mono',monospace; font-size:var(--fs-14); border-radius:0;}
-.qc-input input.quest-carga-input:focus{outline:none;}
-.qc-input span{font-size:var(--fs-2xs); color:var(--muted); padding-right:9px;}
-.qc-panel .quest-rpe-seg button{padding:5px 11px; font-size:var(--fs-xs);}
-.qc-panel .quest-rest-row{margin-top:0;}
-.qc-note, .qc-sug{display:flex; gap:7px; align-items:flex-start; font-size:var(--fs-xs); line-height:1.45; color:var(--ink-soft);}
-.qc-sug{color:var(--accent-fg,var(--accent));}
-.qc-note svg, .qc-sug svg{width:13px; height:13px; flex:none; margin-top:2px; color:var(--accent-fg,var(--accent));}
+.qc-note{display:flex; gap:7px; align-items:flex-start; font-size:var(--fs-xs); line-height:1.45; color:var(--ink-soft);}
+.qc-note svg{width:13px; height:13px; flex:none; margin-top:2px; color:var(--accent-fg,var(--accent));}
 .qc-alt{display:flex; flex-wrap:wrap; gap:5px; align-items:center;}
 .qc-alt-label{display:inline-flex; align-items:center; gap:var(--sp-1); font-size:var(--fs-3xs); color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-weight:700; margin-right:2px;}
 .qc-alt-label svg{width:11px; height:11px;}
@@ -959,8 +862,6 @@ svg.chart .cx-capture{touch-action:pan-y; cursor:crosshair;}
 .qc-guide.lw{margin-top:var(--sp-2); font-size:var(--fs-sm);}
 .lw-alt{margin-top:10px;}
 @media (hover:none) and (pointer:coarse){
-  .qc-stepper .quest-add{width:42px; height:36px;}
-  .qc-input input.quest-carga-input{font-size:var(--fs-16);}
   .qc-btn{padding:var(--sp-2) 9px;}
 }
 
@@ -1102,21 +1003,14 @@ dialog.foto-zoom::backdrop{background:rgba(0,0,0,.85);}
 .carga-cat:last-child{margin-bottom:0;}
 .carga-cat-h{font-size:var(--fs-xs); font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
 /* v80: dias da lista de cargas são recolhíveis */
-.carga-tools{display:flex; justify-content:flex-end; margin-bottom:6px;}
 .carga-cat{border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface-2); overflow:hidden; margin-bottom:var(--sp-2);}
 .carga-cat:last-child{margin-bottom:0;}
 .carga-cat-btn{display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:10px var(--sp-3); border:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer;}
 @media (hover:hover){ .carga-cat-btn:hover{background:color-mix(in srgb, var(--accent) 8%, transparent);} }
 .carga-cat-btn:focus-visible{outline:2px solid var(--focus); outline-offset:-2px;}
-.carga-cat-txt{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
 .carga-cat-btn .carga-cat-h{margin:0; font-size:var(--fs-sm); color:var(--ink-soft); overflow-wrap:anywhere;}
 .carga-cat-sub{font-size:var(--fs-xs); color:var(--muted); font-variant-numeric:tabular-nums;}
-.carga-cat-chev{display:inline-flex; flex:none; color:var(--muted); transition:transform .2s ease;}
-.carga-cat-chev svg{width:18px; height:18px;}
-.carga-cat.open .carga-cat-chev{transform:rotate(180deg); color:var(--accent-fg,var(--accent));}
 .carga-cat.open .carga-cat-btn{border-bottom:1px solid var(--line);}
-.carga-cat-rows{padding:2px var(--sp-1) var(--sp-1);}
-@media (prefers-reduced-motion:reduce){.carga-cat-chev{transition:none;}}
 .carga-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:var(--fs-sm);}
 .carga-row:last-child{border-bottom:none;}
 .carga-row .carga-name{font-weight:600; flex:1; min-width:0;}
@@ -1362,14 +1256,13 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
       mínimo recomendado (~44px no iOS, ~48dp no Android) — sem mudar
       o tamanho no desktop, onde o cursor já é preciso.
    ============================================================ */
-.btn, .tab-btn, .skin-swatch, .quest-add, .week-trail-node, .nivel-shield, .metric-tab, .dieta-tabs button{
+.btn, .tab-btn, .skin-swatch, .week-trail-node, .nivel-shield, .metric-tab, .dieta-tabs button{
   -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
 }
 @media (hover:none) and (pointer:coarse){
   .btn{min-height:var(--touch-min);}
   .btn.small{min-height:40px;}
   .tab-btn{min-height:var(--touch-min);}
-  .quest-add{width:34px; height:34px;}
   .skin-swatch{width:36px; height:36px;}
   .quest-carga-input{width:72px;}
 }
@@ -1389,13 +1282,11 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
   label:has(> input[type=checkbox]){min-height:var(--touch-min);}
   .btn.small{min-height:var(--touch-min);}
   .seg button{min-height:var(--touch-min);}
-  .quest-rpe-seg button, .qc-panel .quest-rpe-seg button{min-height:40px; min-width:40px; padding:6px var(--sp-2);}
+  .quest-rpe-seg button{min-height:40px; min-width:40px; padding:6px var(--sp-2);}
   .dieta-tabs button{min-height:48px;}
   .metric-tab{min-height:40px; padding:var(--sp-2) 14px;}
   .qc-btn{min-height:var(--touch-min);}
   .qc-swap{min-height:40px; padding:var(--sp-2) 13px;}
-  .quest-add, .qc-stepper .quest-add{width:44px; height:44px;}
-  .quest-rest-select{width:80px;}
   .ex-video-link{min-height:var(--touch-min); padding-inline:2px;}
   .skin-swatch{width:44px; height:44px;}
   .icon-btn{min-width:44px; min-height:var(--touch-min); align-items:center; justify-content:center;}
@@ -1405,8 +1296,7 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
   .brand h1{font-size:var(--fs-num-xs);}
 }
 @media (max-width:520px){ .brand .sub{display:none;} }
-@media (max-width:400px){ .qc-field{grid-template-columns:minmax(0,1fr);} .qc-hint{grid-column:1;} }
-@media (max-width:380px){ .qc-field{grid-template-columns:minmax(0,1fr);} .qc-panel .quest-rpe-seg{width:100%;} .qc-panel .quest-rpe-seg button{flex:1 1 0; min-width:0;} .quest-rpe-row .quest-rpe-seg{flex:1 1 100%; width:100%;} .quest-rpe-row .quest-rpe-seg button{flex:1 1 0; min-width:0;} .quest-rpe-seg{max-width:100%;} .qc-panel .quest-rpe-row{flex-wrap:wrap;} .qc-panel .quest-rpe-seg button{min-width:36px; padding:6px 6px;} }
+@media (max-width:380px){ .quest-rpe-row .quest-rpe-seg{flex:1 1 100%; width:100%;} .quest-rpe-row .quest-rpe-seg button{flex:1 1 0; min-width:0;} .quest-rpe-seg{max-width:100%;} }
 
 /* paisagem em celular (altura ≤500px): modais mais compactos pra caber
    sem rolar e botões principais sempre alcançáveis */
@@ -1526,8 +1416,6 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
 .cdp-q{display:flex; flex-direction:column; align-items:flex-end; flex:none; text-align:right;}
 .cdp-q b{font-family:'IBM Plex Mono', monospace; font-weight:600; font-variant-numeric:tabular-nums;}
 .cdp-q small{font-size:var(--fs-2xs); color:var(--muted);}
-.cdp-actions{display:flex; margin:var(--sp-3) 0 var(--sp-1);}
-.cdp-actions .btn{display:inline-flex; align-items:center; gap:6px;}
 .cdp-warn{color:var(--warn);}
 .cdp-note{font-size:var(--fs-xs); color:var(--ink-soft); line-height:1.45; margin-top:var(--sp-2);}
 
@@ -1577,21 +1465,6 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
 }
 @media (hover:hover){ .bottomnav .tab-btn:not([aria-selected="true"]):hover, .bottomnav .more-btn:hover{border-color:transparent; color:var(--ink);} }
 .bottomnav :focus-visible{outline:2px solid var(--focus); outline-offset:-2px;}
-.more-sheet{
-  position:absolute; right:max(8px, env(safe-area-inset-right,0px)); bottom:calc(100% + 8px); min-width:200px;
-  display:flex; flex-direction:column; gap:2px; padding:6px;
-  background:var(--surface); border:1px solid var(--accent); border-radius:var(--r-md);
-  box-shadow:0 8px 28px rgba(0,0,0,.45), 0 0 16px 0 color-mix(in srgb, var(--accent) 30%, transparent);
-}
-.more-item{
-  display:flex; align-items:center; gap:10px; min-height:48px; padding:var(--sp-2) var(--sp-3); border:none; border-radius:var(--r-sm);
-  background:transparent; color:var(--ink); font-size:var(--fs-sm); font-weight:600; text-transform:uppercase; letter-spacing:.05em;
-  font-family:'IBM Plex Mono',ui-monospace,monospace; cursor:pointer; text-align:left;
-}
-.more-item svg{width:20px; height:20px; flex:none;}
-.more-item[aria-current="page"]{background:var(--accent-soft); color:var(--accent-fg,var(--accent));}
-@media (hover:hover){ .more-item:hover{background:var(--surface-2, var(--accent-soft));} }
-.more-item:focus-visible{outline:2px solid var(--focus); outline-offset:-2px;}
 @media (max-width:767px){
   .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));}
 }
@@ -1607,7 +1480,7 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
   .bottomnav .tabs{display:flex; flex-direction:column; gap:var(--sp-1);}
   .bottomnav .tab-extra{display:flex;}
   :root .bottomnav .tab-btn{flex-direction:row; justify-content:center; gap:0; min-height:var(--touch-min); padding:10px 0; font-size:0; letter-spacing:0;}   /* trilho: o rótulo fica só no acessível (nome do botão) e no title */
-  .bottomnav .more-btn, .bottomnav .more-sheet{display:none!important;}
+  .bottomnav .more-btn{display:none!important;}
 }
 @media (min-width:1024px){
   .app{grid-template-columns:208px minmax(0,1fr); column-gap:28px;}
@@ -1709,7 +1582,6 @@ label{font-size:var(--fs-xs); letter-spacing:.01em; gap:6px;}
 .app > main{container-type:inline-size; container-name:conteudo;}
 @container conteudo (max-width:620px){
   .two-col{grid-template-columns:minmax(0,1fr) !important;}
-  .grid-4{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 
 /* ---------- superfícies: cards e containers ---------- */
@@ -1772,9 +1644,7 @@ label{font-size:var(--fs-xs); letter-spacing:.01em; gap:6px;}
   }
   @media (hover:hover){ .bottomnav .tab-btn:hover svg{transform:translateX(2px);} }
 }
-.more-sheet{border-radius:var(--r-lg); padding:var(--sp-2); transition:opacity var(--dur-2) var(--ease), transform var(--dur-3) var(--ease-spring);}
 @starting-style{ .more-sheet{opacity:0; transform:translateY(8px) scale(.97);} }
-.more-item{border-radius:var(--r-sm); transition:background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);}
 .subtabs-wrap{border-radius:var(--r-md); padding:var(--sp-1); background:var(--surface); box-shadow:var(--sh-1); border-color:color-mix(in oklab, var(--accent) 12%, var(--line));}
 .subtabs-wrap .tab-btn{border-radius:var(--r-sm); transition:background-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);}
 @media (hover:hover){ .subtabs-wrap .tab-btn:not([aria-selected="true"]):hover{background:var(--surface-2); color:var(--ink);} }
@@ -1964,8 +1834,6 @@ html[data-vt="back"]::view-transition-new(root){animation:vt-in-l .24s var(--eas
 .cq-btn:focus-visible{outline:2px solid var(--focus); outline-offset:2px;}
 .cq-rep{font-family:inherit; border-color:color-mix(in srgb, var(--accent) 55%, var(--line-strong)); color:var(--accent-fg,var(--accent));}
 .live-workout .cq-btn{min-height:var(--touch-min); font-size:var(--fs-14);}
-.qc-field > .cq{grid-column:2; margin-top:2px;}
-@media (max-width:400px){ .qc-field > .cq{grid-column:1;} }
 
 /* I2 — dicas "?" com Popover API + CSS Anchor Positioning */
 .info-tip{
@@ -2019,7 +1887,6 @@ html[data-vt="back"]::view-transition-new(root){animation:vt-in-l .24s var(--eas
 .streak-stat .info-tip{position:absolute; top:-6px; right:-6px; margin:0;}
 #tabela-medicoes thead th{white-space:nowrap;}
 #tabela-medicoes th .info-tip{margin-left:-4px; vertical-align:middle;}
-
 
 /* ============================================================
    v86 — INTERATIVIDADE (parte 2)
@@ -2086,22 +1953,11 @@ dialog.keyshelp{max-block-size:min(560px, calc(100dvh - 32px));}
 @media (prefers-reduced-motion: reduce){ #read-progress{display:none !important;} dialog.cmdk{transition:none;} }
 
 /* v87 (I3) — série a série com descanso automático */
-.quest-serie{
-  appearance:none; flex:none; cursor:pointer; min-height:36px; padding:0 var(--sp-3); border-radius:9px; white-space:nowrap;
-  border:1px solid color-mix(in srgb, var(--accent) 55%, var(--line-strong)); background:color-mix(in srgb, var(--accent) 14%, var(--surface-2)); color:var(--accent-fg,var(--accent));
-  font:800 0.7812rem 'Work Sans',sans-serif; letter-spacing:.02em;
-}
-@media (hover:hover){ .quest-serie:hover{background:color-mix(in srgb, var(--accent) 24%, var(--surface-2));} }
-.quest-serie:active{transform:scale(.96);}
-.quest-serie:disabled{opacity:.4; cursor:default;}
-.quest-serie:focus-visible{outline:2px solid var(--focus); outline-offset:2px;}
-@media (max-width:400px){ .qc-progress{flex-wrap:wrap; row-gap:var(--sp-2);} .qc-progress .quest-track{flex:1 1 100%;} .qc-progress .quest-serie{margin-left:auto;} }
 .lw-bigbtns .lw-serie{flex:2 1 0;}
 .rest-auto{display:flex; align-items:center; gap:6px; margin-top:6px; font-size:var(--fs-xs); color:var(--muted); cursor:pointer; min-height:28px;}
 @media (hover:none) and (pointer:coarse){ .rest-auto{min-height:var(--touch-min);} }   /* alvo de toque ≥ 44 px (antes vinha da regra genérica de label; em camada, a regra da feature venceria) */
 .rest-auto input{inline-size:18px; block-size:18px; accent-color:var(--accent); flex:none;}
 /* v88: o aviso "Descanso automático" ocupa a linha toda do .qc-field (antes ele alargava a 1ª coluna e espremia o cronômetro em telas de 401–600 px) */
-.qc-field > .rest-auto{grid-column:1 / -1; margin-top:0;}
 .quest-rest-row{flex-wrap:wrap;}
 
 /* NG+ Treino Fase 1 — lançamento série a série */
@@ -2174,10 +2030,6 @@ dialog.keyshelp{max-block-size:min(560px, calc(100dvh - 32px));}
 .an-tab th,.an-tab td{padding:4px 8px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap;}
 .an-tab th{color:var(--ink-soft); font-weight:600;}
 .an-h3{margin:16px 0 8px; font-size:var(--fs-md,1rem);}
-.an-volwrap{display:flex; flex-direction:column; gap:10px;}
-.an-vol-top{display:flex; justify-content:space-between; gap:8px; font-size:var(--fs-sm); margin-bottom:4px;}
-.an-vol-sub{font-size:var(--fs-xs,.75rem); color:var(--ink-soft); margin-top:4px;}
-.an-nota{color:var(--ink);}
 .qc-analise{margin-top:12px; padding:12px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface);}
 .qc-analise-t{font-weight:700; margin-bottom:8px;}
 .qc-analise ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; font-size:var(--fs-sm); line-height:1.45;}
@@ -2200,10 +2052,7 @@ dialog.keyshelp{max-block-size:min(560px, calc(100dvh - 32px));}
 .sl-mlab{color:var(--muted);}
 .sl-mot{appearance:none; cursor:pointer; min-height:var(--target-min,32px); padding:2px 10px; border-radius:var(--r-pill,999px); border:1px solid var(--line-strong); background:transparent; color:var(--ink); font:600 var(--fs-xs) 'Work Sans',sans-serif;}
 .sl-mot.on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, var(--surface-2));}
-.qc.part .qc-badge, .qc.skip .qc-badge{background:var(--surface-2); color:var(--ink); border:1px solid var(--line-strong);}
-.qc-st{font-weight:700; color:var(--ink-soft);}
 @media (hover:none) and (pointer:coarse){ .sl-chip, .sl-mot{min-height:var(--touch-min,44px);} }
-
 
 /* ============================================================
    v91 — USABILIDADE (U3 alvos ≥ 24 px · U4 busca · U5 sincronização · U6 validação)
@@ -2277,7 +2126,6 @@ input[aria-invalid="true"]{border-color:var(--crit);}
 .med-aviso ul{margin:0; padding-inline-start:18px;}
 .med-aviso-act{display:flex; flex-wrap:wrap; gap:var(--sp-2);}
 
-
 /* ============================================================
    v92 — C7 skeleton enquanto o banco carrega · L5 (menu em trilho) está nas regras de navegação
    ============================================================ */
@@ -2294,7 +2142,6 @@ html[data-loading="1"] :is(.card, .nivel-mini, .hero, .narrator-card, .callout):
   border-radius:var(--r-sm); animation:skel-pulse 1.4s ease-in-out infinite;
 }
 @keyframes skel-pulse{50%{opacity:.4;}}
-
 
 /* v93 C6 — estados vazios */
 .empty-state{grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--sp-2); padding:var(--sp-5) var(--sp-3);}
@@ -2409,11 +2256,6 @@ html:has(.qc-sheet:popover-open){overflow:hidden;}   /* sem rolar a página por 
 .wg-step button{min-width:36px; min-height:36px; border-radius:10px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); font-size:1.1rem; font-weight:700; cursor:pointer;}
 .wg-step button:disabled{opacity:.4; cursor:not-allowed;}
 @media (pointer:coarse){ .wg-step button{min-width:var(--touch-min, 44px); min-height:var(--touch-min, 44px);} }
-.wg-pips{display:flex; gap:6px; flex-wrap:wrap;}
-.wg-pip{width:26px; height:10px; border-radius:6px; background:var(--surface-2); border:1px solid var(--line-strong);}
-.wg-pip.on{background:var(--good); border-color:var(--good);}
-.wg-pip.bonus{border-style:dashed;}
-.wg-pip.bonus.on{background:var(--accent); border-color:var(--accent); border-style:solid;}
 .wg-seq{font-size:var(--fs-xs); color:var(--ink-soft);}
 .dot.leve{background:color-mix(in srgb, var(--good) 38%, var(--surface)); border-color:var(--good); color:var(--ink);}
 .recup-rows{display:grid; gap:10px;}
@@ -2436,8 +2278,6 @@ html:has(.qc-sheet:popover-open){overflow:hidden;}   /* sem rolar a página por 
 .sr-item small{color:var(--muted); font-size:var(--fs-xs);}
 .sr-name{font-weight:600;}
 .sr-extra{margin:6px 0 10px;}
-.qc-field > .rest-sug{grid-column:2; margin-top:0;}
-@media (max-width:400px){ .qc-field > .rest-sug{grid-column:1;} }
 .rest-sug{margin-top:var(--sp-1); font-size:var(--fs-2xs); color:var(--muted); line-height:1.4;}
 .rest-sug b{color:var(--ink-soft); font-weight:600;}
 .qc-guide-body .qc-trein{border-top:1px dashed var(--line); padding-top:6px;}
@@ -2540,7 +2380,7 @@ input[type="date"], input[type="month"], input[type="time"]{min-width:0; max-wid
 #habitos-card .field-row.hab-num, #reg-habitos .field-row.hab-num{grid-template-columns:repeat(2,minmax(0,1fr));}
 #habitos-card .field-row.hab-um, #reg-habitos .field-row.hab-um{grid-template-columns:minmax(0,1fr);}
 button, a, summary, [role="button"], label, select{touch-action:manipulation;}
-.hint, .foot-note, .chal-desc, .hab-intro, .recup-msg, .recup-plan span, .foco-box, .cm-body{overflow-wrap:anywhere;}
+.hint, .foot-note, .hab-intro, .recup-msg, .recup-plan span, .foco-box, .cm-body{overflow-wrap:anywhere;}
 
 /* ============================================================
    v97 — como medir (Corpo e cadastro)
@@ -2582,7 +2422,6 @@ button, a, summary, [role="button"], label, select{touch-action:manipulation;}
 .foco-box .foco-top > div{min-width:0; flex:1 1 220px; display:flex; flex-direction:column; gap:3px;}
 .foco-item{display:flex; flex-direction:column; gap:2px; padding-top:var(--sp-2); border-top:1px solid var(--line);}
 .foco-item b{font-size:var(--fs-xs);}
-.foco-nota{color:var(--muted); font-size:var(--fs-2xs);}
 .foco-tag{display:inline-block; font-size:var(--fs-3xs); text-transform:uppercase; letter-spacing:.05em; font-weight:700; color:var(--accent-fg,var(--accent)); background:var(--accent-soft); border-radius:var(--r-pill); padding:1px 6px; margin-left:var(--sp-1); vertical-align:middle;}
 .volA-row.foco .volA-track{overflow:visible;}
 .volA-goal{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--accent-fg,var(--accent)); border-radius:1px;}
@@ -2681,12 +2520,7 @@ button, a, summary, [role="button"], label, select{touch-action:manipulation;}
 .narrator-card{padding:var(--sp-2) var(--sp-3); margin-bottom:0; gap:var(--sp-2);}
 .narrator-avatar{width:30px; height:30px; font-size:var(--fs-base);}
 details.cc:not([open]) > summary{margin-bottom:0;}
-details.cc-group{margin:0;}
 #view-painel details.cc:not([open]):not(.cc-group){padding-block:2px;}
-details.cc-group > summary.card{margin-bottom:0; padding:var(--sp-3) var(--sp-4); min-height:48px;}
-details.cc-group[open] > summary.card{margin-bottom:var(--sp-3);}
-details.cc-group > summary h2{font-size:var(--fs-md);}
-details.cc-group > section.cc-fixo-card, details.cc-group > details.cc, details.cc-group > .hero, details.cc-group > .callout{margin-bottom:var(--sp-3);}
 /* v98 Fase 5 — hierarquia, tokens e contraste de componentes (fora de camada: as regras de v84+ acima também estão fora, e o que não tem camada vence o que tem) */
   /* números sempre alinhados (títulos já têm text-wrap:balance na base) */
   :where(h1, h2, h3, .value, .num, b){font-variant-numeric:tabular-nums;}
@@ -2705,7 +2539,7 @@ details.cc-group > section.cc-fixo-card, details.cc-group > details.cc, details.
 @media (hover:none) and (pointer:coarse){
   /* a camada ds (v83) redefinia min-height de 36px e vencia a regra de 44px da v70: aqui a regra de toque volta a valer */
   .btn, .btn.small, .metric-tab, .cdp-chip, button.biblio-ex-chip, .qc-swap, .muscle-chip{min-height:var(--touch-min);}
-  .quest-rpe-seg button, .qc-panel .quest-rpe-seg button{min-height:var(--touch-min); min-width:var(--touch-min);}
+  .quest-rpe-seg button{min-height:var(--touch-min); min-width:var(--touch-min);}
   /* ícones pequenos mantêm o desenho, mas a área de toque chega a 44 px (a margem negativa preserva o espaço no layout) */
   .info-tip{inline-size:44px; block-size:44px; min-inline-size:44px; margin-block:-12px; margin-inline:-5px -5px;}
   .streak-stat .info-tip{top:-12px; right:-12px; margin:0;}
@@ -2737,17 +2571,14 @@ details.cc-group > section.cc-fixo-card, details.cc-group > details.cc, details.
 .cc-semana-card{display:flex; flex-direction:column; gap:var(--sp-3);}
 .cc-semana-card > .cc-fixo-head{margin-bottom:0; min-height:32px; flex-wrap:nowrap; gap:var(--sp-2);}
 .cc-semana-card > .hero{grid-template-columns:minmax(0,1fr); gap:var(--sp-3);}
-.cc-semana-card .rings-row{flex-wrap:wrap; row-gap:var(--sp-3);}
-.cc-semana-card .rings-legend{flex:1 1 150px; min-width:0;}
-.cc-semana-card .rings-legend .li span:last-child{min-width:0; overflow-wrap:anywhere;}
 @media (max-width:420px){
   .cc-semana-card{padding:var(--sp-3);}   /* o cartão de dentro já tem seu próprio respiro: no celular estreito, economiza largura */
   .cc-semana-card > .hero .card{padding-inline:var(--sp-3);}
 }
 .cc-fixo > .cc-fixo-head h2{font-size:var(--fs-md); margin-right:auto; flex:0 0 auto;}
-.cc-fixo > .cc-fixo-head .hint, #cc-missoes > .card-head .hint, .cc-fixo-card > .card-head .hint{min-width:0; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-#cc-missoes > .card-head, .cc-fixo-card > .card-head{flex-wrap:nowrap; gap:var(--sp-2);}
-#cc-missoes > .card-head h2, .cc-fixo-card > .card-head h2{margin-right:auto; flex:0 0 auto;}
+.cc-fixo > .cc-fixo-head .hint, #cc-missoes > .card-head .hint{min-width:0; flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#cc-missoes > .card-head{flex-wrap:nowrap; gap:var(--sp-2);}
+#cc-missoes > .card-head h2{margin-right:auto; flex:0 0 auto;}
 /* formato da semana: cada opção tem no mínimo 230px; quando o espaço é curto, as opções empilham (antes ficavam 3 colunas de ~110px, com o texto quebrado) */
 .formato-opts{grid-template-columns:repeat(auto-fit, minmax(min(100%, 230px), 1fr));}
 /* campos com número em destaque (Hábitos e Nova medição): uma caixa só, com a fonte do app. Antes a caixa padrão se somava ao sublinhado e aos números condensados. */
@@ -2772,7 +2603,6 @@ details.cc-group > section.cc-fixo-card, details.cc-group > details.cc, details.
   /* Dieta: só Indicadores | Macros ficam lado a lado; Ajuste pelo resultado e Meta de peso (F9) ocupam a largura toda */
   #view-dieta{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--sp-4);}
   #view-dieta > *{grid-column:1 / -1; min-width:0;}
-  #view-dieta > .dieta-meio{grid-column:auto;}
   /* Hábitos: formulário à esquerda, resumo dos 7 dias à direita */
   /* o formulário de hábitos agora mora em "Registrar"; este cartão guarda só o resumo */
   #habitos-card > #hab-resumo > :first-child{margin-top:0;}
@@ -4223,7 +4053,6 @@ function repsDoLado(nome, reps){
   const r = String(reps == null ? "" : reps).replace(/ por (perna|lado|braço)$/, "");
   return ladoDe(nome) ? repsComLado(nome, r) : r;
 }
-function fatorLados(nome){ return UNILATERAL[nome] ? 2 : 1; }
 /* "10-12" vira "10-12 por perna" nos exercícios unilaterais (e "30-45s" vira "30-45s por lado"); o que já tem "por" fica como está */
 function repsComLado(nome, reps){
   const l = ladoDe(nome), r = String(reps == null ? "" : reps).trim();
@@ -5461,34 +5290,11 @@ const OMS_IMC = {
   F:{10:[12.5,13.7,19.4,23.1],11:[12.9,14.1,20.3,24.3],12:[13.4,14.7,21.3,25.6],13:[13.8,15.2,22.3,26.8],14:[14.2,15.7,23.1,27.8],15:[14.5,16.0,23.8,28.6],16:[14.7,16.3,24.3,29.1],17:[14.7,16.4,24.6,29.4],18:[14.7,16.5,24.9,29.6]},
   M:{10:[12.9,13.9,18.8,21.9],11:[13.2,14.2,19.5,23.0],12:[13.6,14.7,20.4,24.2],13:[14.0,15.2,21.3,25.3],14:[14.5,15.7,22.2,26.5],15:[14.9,16.3,23.1,27.4],16:[15.3,16.7,23.9,28.3],17:[15.6,17.1,24.6,29.0],18:[15.8,17.4,25.2,29.5]},
 };
-function classIMC(imc, p){
-  const idade = p ? Math.floor(Number(p.idade)) : 0;
-  if(idade >= 10 && idade < 19){
-    const i18 = Math.min(18, idade);
-    const t = sexoValido(p.sexo) ? OMS_IMC[p.sexo][i18] : OMS_IMC.F[i18].map((v,k)=> Math.round((v + OMS_IMC.M[i18][k]) * 5) / 10);   // v98: sem sexo informado, média das duas curvas
-    if(imc < t[0]) return {label:"Magreza acentuada (curva da OMS)", tone:"crit"};
-    if(imc < t[1]) return {label:"Magreza (curva da OMS)", tone:"warn"};
-    if(imc <= t[2]) return {label:"Peso adequado para a idade", tone:"good"};
-    if(imc <= t[3]) return {label:"Sobrepeso (curva da OMS)", tone:"warn"};
-    return {label:"Obesidade (curva da OMS)", tone:"crit"};
-  }
-  if(imc < 18.5) return {label:"Abaixo do peso", tone:"warn"};
-  if(imc < 25) return {label:"Peso saudável", tone:"good"};
-  if(imc < 30) return {label:"Sobrepeso", tone:"warn"};
-  if(imc < 35) return {label:"Obesidade grau I", tone:"crit"};
-  if(imc < 40) return {label:"Obesidade grau II", tone:"crit"};
-  return {label:"Obesidade grau III", tone:"crit"};
-}
 function calcRCQ(cinturaCm, quadrilCm){
   /* v98: cintura e quadril são opcionais — sem os dois não há RCQ (null, nunca NaN) */
   const c = Number(cinturaCm), q = Number(quadrilCm);
   if(!(c > 0) || !(q > 0)) return null;
   return c / q;
-}
-function classRCQ(rcq, sexo){
-  const corte = sexo === "F" ? 0.85 : sexo === "M" ? 0.90 : 0.875;   // v98: sem sexo informado, média dos dois cortes
-  if(rcq <= corte) return {label:"Dentro da faixa recomendada", tone:"good", corte};
-  return {label:"Acima do limite recomendado", tone:"warn", corte};
 }
 // Método US Navy (métrico, cm) — Hodgdon & Beckett / Naval Health Research Center
 function calcBFNavy(sexo, cinturaCm, quadrilCm, pescocoCm, alturaCm){
@@ -5615,7 +5421,7 @@ async function initStore(){
       if(fx){ state.perfil = fx; try{ if(state.db) Promise.resolve(state.db.doc("config/perfil").set(fx)).catch(e=>ngReporta(e,"perfil:gravar")); }catch(e){ ngReporta(e,"perfil:gravar"); } } }
     ajustarRotinaExemplo();
     perfilRecebido = true;
-    try{ if(window.ngMedicao) window.ngMedicao(state.perfil && state.perfil.idade); }catch(e){}   // medição agregada só para maiores de 18 (ng-nuvem.js)
+    try{ if(window.ngMedicao) window.ngMedicao(state.perfil && state.perfil.idade); }catch(e){ ngReporta(e, "medicao"); }   // medição agregada só para maiores de 18 (ng-nuvem.js)
     render(); marca("perfil");
     if(!carregando) setTimeout(verificaOnboarding, 350);   // resposta tardia (depois dos 6 s do esqueleto)
   }, ()=> falha("perfil")));
@@ -5685,7 +5491,7 @@ function persistPending(){
 function queueWrite(path, op, data){
   pendingWrites[path] = {op, data: data || null};
   persistPending();
-  try{ atualizaAvisoSerie(); }catch(e){}   // PR-4b: a série registrada agora já mostra "ainda não foi salva", sem esperar a próxima tentativa
+  try{ atualizaAvisoSerie(); }catch(e){ ngReporta(e, "aviso-serie"); }   // PR-4b: a série registrada agora já mostra "ainda não foi salva", sem esperar a próxima tentativa
   scheduleFlush(false);
 }
 function scheduleFlush(immediate){
@@ -5760,7 +5566,7 @@ function updateSyncPill(){
   b.setAttribute("aria-label", L.full);
   b.title = L.full;
   bannerDaGravacao(k, n);
-  try{ atualizaAvisoSerie(); }catch(e){}
+  try{ atualizaAvisoSerie(); }catch(e){ ngReporta(e, "aviso-serie"); }
   const live = document.getElementById("sync-live");
   if(live && updateSyncPill._k !== undefined && updateSyncPill._k !== "loading" && updateSyncPill._k !== k) live.textContent = L.full;
   updateSyncPill._k = k;
@@ -5893,7 +5699,7 @@ function showTab(name){
   }
   const mainName = abaPrincipal(name);
   document.documentElement.dataset.aba = mainName;
-  try{ wakeSync(); }catch(e){}   // PR-20: a tela só fica ligada no Plano enquanto a aba Treino está aberta   // o CSS esconde a faixa de treino do topo dentro da aba Treino
+  try{ wakeSync(); }catch(e){ ngReporta(e, "tela-ligada"); }   // PR-20: a tela só fica ligada no Plano enquanto a aba Treino está aberta   // o CSS esconde a faixa de treino do topo dentro da aba Treino
   if(GRUPOS_SECOES[mainName]) subAtual[mainName] = name;
   document.querySelectorAll(".view").forEach(v=>{
     const id = v.id.replace("view-","");
@@ -6094,7 +5900,7 @@ const MSG = {
 function showToast(msg, opts){
   const t = document.getElementById("toast");
   clearTimeout(showToast._t);
-  if(showToast._expire){ const f = showToast._expire; showToast._expire = null; try{ f(); }catch(e){} }
+  if(showToast._expire){ const f = showToast._expire; showToast._expire = null; try{ f(); }catch(e){ ngReporta(e, "aviso-expira"); } }
   const act = opts && opts.action;
   // PR D: avisos do estado de salvamento aparecem logo abaixo da pílula "Salvo", não no rodapé
   let pil = opts && opts.perto === "pilula" ? document.getElementById("sync-pill") : null;
@@ -6123,7 +5929,7 @@ function showToast(msg, opts){
   t.classList.add("show");
   showToast._t = setTimeout(()=>{
     t.classList.remove("show");
-    if(showToast._expire){ const f = showToast._expire; showToast._expire = null; try{ f(); }catch(e){} }
+    if(showToast._expire){ const f = showToast._expire; showToast._expire = null; try{ f(); }catch(e){ ngReporta(e, "aviso-expira"); } }
     if(act) setTimeout(()=>{ if(!t.classList.contains("show")){ t.replaceChildren(); t.classList.remove("has-action"); } }, 320);
   }, (opts && opts.ms) || (act ? 6500 : 2600));
 }
@@ -6319,7 +6125,7 @@ function tipBtn(k){
   function executa(i){
     const c = filtrados[i]; if(!c) return;
     dlg.close();
-    setTimeout(()=>{ try{ c.run(); }catch(e){} }, 30);   // depois de fechar: o modal nativo deixa o resto inert
+    setTimeout(()=>{ try{ c.run(); }catch(e){ ngReporta(e, "busca"); } }, 30);   // depois de fechar: o modal nativo deixa o resto inert
   }
   function abre(){
     if(dlg.open) return;
@@ -6384,7 +6190,6 @@ function ultimaMedicaoCom(fn){
   for(let i = arr.length - 1; i >= 0; i--) if(fn(arr[i])) return arr[i];
   return null;
 }
-function ultimaComRCQ(){ return ultimaMedicaoCom(m=> calcRCQ(m.cinturaCm, m.quadrilCm) != null); }
 function ultimaComBF(p){ return ultimaMedicaoCom(m=> calcBFNavy(p && p.sexo, m.cinturaCm, m.quadrilCm, m.pescocoCm, p && p.alturaCm) != null); }
 function faltaMedidasCorpo(){ const m = latestMedicao(); return !m || !(m.cinturaCm > 0 && m.quadrilCm > 0 && m.pescocoCm > 0); }
 /* atalho: leva para a aba Corpo e coloca o foco no primeiro campo de medida que falta */
@@ -6639,7 +6444,6 @@ function computeStreakEngine(){
 }
 
 function computeStreak(){ return computeStreakEngine().streak; }
-function computeBestStreak(){ return computeStreakEngine().best; }
 
 function countTotalTreinos(){
   return Object.values(state.checkins||{}).filter(c=>c && c.concluido && !c.leve).length;   // v95: dia leve não entra em "treinos"
@@ -7440,26 +7244,6 @@ function syncThemeColor(){
    de treinos feitos nos últimos 30 dias), força (maior carga já
    registrada) e evolução (variação de cintura desde a 1ª medição).
    ============================================================ */
-function getBestCargaGlobal(){
-  let best = null;
-  Object.keys(state.checkins||{}).forEach(iso=>{
-    const c = state.checkins[iso];
-    if(c && c.cargas){
-      Object.keys(c.cargas).forEach(nome=>{
-        const peso = Number(c.cargas[nome]);
-        if(!isNaN(peso) && peso>0 && (!best || peso > best.peso)) best = {nome, peso};
-      });
-    }
-  });
-  return best;
-}
-function getCinturaEvolucao(){
-  const isos = Object.keys(state.medicoes||{}).sort();
-  if(isos.length < 2) return null;
-  const first = state.medicoes[isos[0]], last = state.medicoes[isos[isos.length-1]];
-  if(first.cinturaCm==null || last.cinturaCm==null) return null;
-  return last.cinturaCm - first.cinturaCm;
-}
 function renderAttrs(){
   const el = document.getElementById("attrs-grid");
   if(!el) return;
@@ -8682,13 +8466,6 @@ function renderWeekDots(){
     statusEl.hidden = !statusEl.textContent;
   }
   renderMetaSemana();
-}
-function statTile(eyebrow, value, unit, chip){
-  return '<div class="card stat">'+
-    '<div class="eyebrow">'+eyebrow+'</div>'+
-    '<div class="value">'+value+(unit?'<small>'+unit+'</small>':'')+'</div>'+
-    (chip ? '<span class="chip '+chip.tone+'">'+chip.label+'</span>' : '')+
-    '</div>';
 }
 
 /* --- stat tiles v2 (Painel: Peso atual / IMC / RCQ / % Gordura) --- */
@@ -10932,13 +10709,6 @@ function resumoSessaoAoVivo(){
   return {atual, nome, serie: Math.min(n + 1, prev || 1), de: prev, pct: total ? Math.round(feitas / total * 100) : 0, completo: atual < 0, descanso, exercicios: exs.length, feitas, total, registradas};
 }
 /* PR-4a (TRE-02): linha ao vivo no cartão do treino de hoje (Lista): "X de Y séries" e, com o treino em andamento, o tempo decorrido */
-function liveCardHtml(){
-  const r = resumoSessaoAoVivo();
-  if(!r || !r.total) return "";
-  const s = sessaoTreino();
-  return '<p class="qc-live" id="qc-live"><span class="qc-live-s" id="ql-series">'+textoSeriesLive(r)+'</span>'+
-    (s ? '<span class="qc-live-t" id="ql-tempo" title="Tempo desde que o treino começou">'+textoTempoSessao(s.t0)+'</span>' : '')+'</p>';
-}
 function textoSeriesLive(r){ return r.registradas+' de '+r.total+' série'+(r.total === 1 ? '' : 's'); }
 function atualizaLiveCard(){
   const box = document.getElementById("qc-live"); if(!box) return;
@@ -10964,7 +10734,7 @@ function atualizaFaixaSessao(){
   el.hidden = !s || modalAberto;
   root.classList.toggle("tem-faixa-treino", !!s && !modalAberto);
   root.classList.toggle("treino-ao-vivo", !!s);   // o logo do topo pulsa enquanto há treino em andamento
-  try{ wakeSync(); }catch(e){}   // início/fim da sessão liga/solta a tela (PR-20)
+  try{ wakeSync(); }catch(e){ ngReporta(e, "tela-ligada"); }   // início/fim da sessão liga/solta a tela (PR-20)
   if(!s || el.hidden) return;
   const r = resumoSessaoAoVivo();
   const poe = (id, tx)=>{ const o = document.getElementById(id); if(o && o.textContent !== tx) o.textContent = tx; };
@@ -12613,10 +12383,6 @@ const PERFIL_ICONS = {
   atividade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',
   meta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".5" fill="currentColor"/></svg>',
 };
-// legado, sem uso — mantido por segurança (linhas em grid com ícone grande)
-function perfilIconRow(icon, label, value, unit){
-  return '<div class="perfil-icon-row"><div class="perfil-ic">'+icon+'</div><div class="perfil-txt"><span>'+label+'</span><b>'+value+(unit?" "+unit:"")+'</b></div></div>';
-}
 function perfilRow(icon, label, value, accent, largo){
   return '<div class="perfil-row'+(largo?' largo':'')+'"><span class="k">'+icon+label+'</span><span class="v'+(accent?' accent':'')+'">'+value+'</span></div>';
 }
@@ -14733,7 +14499,7 @@ async function apagarFotoDeVez(id, foto){
     try{
       const assets = await window.claude.use("assets");
       if(assets) await assets.delete(foto.assetId);
-    }catch(e){}
+    }catch(e){ ngReporta(e, "foto-apagar"); }
     await deleteDocRemote("fotos/"+id);
   }
 }
@@ -15547,25 +15313,6 @@ function render(){
   });
   atualizaFaixaSessao();   // exercício, série e progresso da faixa do topo acompanham cada registro
 }
-function renderAll(){ preservandoRolagem(()=>{ Object.keys(SECTION_RENDERERS).forEach(renderSection); applyAccentSkin(); applyGameMode(); renderNivel(); }); }   // impressão/exportação e testes
-
-/* v83: luz que acompanha o ponteiro nos cards (só mouse/trackpad) */
-(function cardSpotlight(){
-  if(!window.matchMedia || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-  let raf = 0, last = null;
-  document.addEventListener("pointermove", (e)=>{
-    last = e;
-    if(raf) return;
-    raf = requestAnimationFrame(()=>{
-      raf = 0;
-      const card = last.target && last.target.closest ? last.target.closest(".card") : null;
-      if(!card) return;
-      const r = card.getBoundingClientRect();
-      card.style.setProperty("--mx", (last.clientX - r.left)+"px");
-      card.style.setProperty("--my", (last.clientY - r.top)+"px");
-    });
-  }, {passive:true});
-})();
 
 renderFontes();
 initStore();   // v92: o assistente de primeiro uso abre em fimCarregamento(), depois que o banco respondeu

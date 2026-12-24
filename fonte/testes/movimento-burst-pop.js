@@ -48,8 +48,8 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   const po = await p.evaluate(() => { __ngTest.renderAchievements(); const A = __ngTest.ACHIEVEMENTS, k = A.findIndex(a => !a.check()), orig = A[k].check; A[k].check = () => true; __ngTest.renderAchievements(); const novo = document.querySelectorAll('.badge-item.pop').length; const an = getComputedStyle(document.querySelector('.badge-item.pop .badge-ic')).animationName; __ngTest.renderAchievements(); const dep = document.querySelectorAll('.badge-item.pop').length; A[k].check = orig; return { novo, an, dep }; });
   t('pop: só o selo recém-aberto pula (animação pop); ao redesenhar, nada se repete', po.novo === 1 && po.an === 'pop' && po.dep === 0, JSON.stringify(po));
   // MOV-04 pulso
-  const pu = await p.evaluate(() => { const e = document.createElement('button'); e.className = 'micro-pulse'; document.body.appendChild(e); const a = getComputedStyle(e).animationName; const f = document.createElement('i'); f.className = 'pulso-anel'; f.style.setProperty('--pulso-vezes', '2'); document.body.appendChild(f); return { a, b: getComputedStyle(f).animationName, it: getComputedStyle(f).animationIterationCount }; });
-  t('pulso: .micro-pulse e .pulso-anel usam o mesmo componente (pulso-anel), com repetições por variável', pu.a === 'pulso-anel' && pu.b === 'pulso-anel' && pu.it === '2', JSON.stringify(pu));
+  const pu = await p.evaluate(() => { const e = document.createElement('button'); e.className = 'micro-pulse'; e.style.setProperty('--pulso-vezes', '2'); document.body.appendChild(e); return { a: getComputedStyle(e).animationName, it: getComputedStyle(e).animationIterationCount }; });
+  t('pulso: .micro-pulse usa o componente pulso-anel, com repetições por variável', pu.a === 'pulso-anel' && pu.it === '2', JSON.stringify(pu));
   // MOV-24 gráfico
   const g1 = await grafico(p, undefined, 79);
   t('gráfico grande: a linha se desenha (pathLength 1) e a área aparece depois', g1.d === '1' && g1.an === 'grafico-desenha' && g1.pl === '1' && g1.area === 'grafico-area', JSON.stringify(g1));
