@@ -83,8 +83,9 @@ cardapio.render(2000, macros);
 t('com meta: esqueleto montado', el.montagens === m0 + 1 && /data-cdp-sel="jeito"/.test(el.innerHTML) && /data-r="refeicoes"/.test(el.innerHTML));
 t('esqueleto tem os 7 dias', (el.innerHTML.match(/data-cdp="dia"/g) || []).length === 7);
 t('regiões preenchidas', /7 dias que fecham sua meta/.test(R('sub').innerHTML) && /cdp-meal/.test(R('refeicoes').innerHTML) && /cdp-tchip/.test(R('total').innerHTML));
-t('campos e botões: onívoro, marmita, dia 1', S('jeito').value === 'omni' && S('rotina').value === 'marmita' && B('dia', '0').cls.has('on'));
-t('aria-pressed dos dias acompanha a classe "on"', B('dia', '0').attrs['aria-pressed'] === 'true' && B('dia', '1').attrs['aria-pressed'] === 'false');
+const HOJE = String((new Date().getDay() + 6) % 7), OUTRO = HOJE === '2' ? '4' : '2';   // ng-modular-199: abre no dia de hoje
+t('campos e botões: onívoro, marmita, dia de hoje', S('jeito').value === 'omni' && S('rotina').value === 'marmita' && B('dia', HOJE).cls.has('on'));
+t('aria-pressed dos dias acompanha a classe "on"', B('dia', HOJE).attrs['aria-pressed'] === 'true' && B('dia', OUTRO).attrs['aria-pressed'] === 'false');
 
 // 5. atualização por nó: render igual não reescreve nada
 const m1 = el.montagens;
@@ -97,10 +98,10 @@ t('render repetido: nenhum botão nem campo alterado', B('dia', '0').toggles + B
 
 // 6. clique em "dia": não grava, só troca refeições/total e o botão ligado
 const subSets = R('sub').sets, refSets = R('refeicoes').sets, antesSalva = chamadas.salva.length;
-clique({ target: { closest: () => ({ dataset: { cdp: 'dia', v: '2' } }) } });
+clique({ target: { closest: () => ({ dataset: { cdp: 'dia', v: OUTRO } }) } });
 t('clique em dia: não grava', chamadas.salva.length === antesSalva);
 t('clique em dia: refeições trocadas, subtítulo intacto', R('refeicoes').sets === refSets + 1 && R('sub').sets === subSets);
-t('clique em dia: botão ligado muda sem remontar', B('dia', '2').cls.has('on') && !B('dia', '0').cls.has('on') && el.montagens === m1);
+t('clique em dia: botão ligado muda sem remontar', B('dia', OUTRO).cls.has('on') && !B('dia', HOJE).cls.has('on') && el.montagens === m1);
 t('clique em dia não prende altura no card (a rede de segurança saiu no passo 3b)', !el.style.minHeight);
 
 // 7. mudar o campo "jeito de comer": salva o settings inteiro, redesenha e toca som

@@ -949,6 +949,9 @@ function montaVisao(e, h) {
   const media = semana.reduce((a, d) => ({ k: a.k + d.tot.kcal / 7, P: a.P + d.tot.P / 7 }), { k: 0, P: 0 });
   const diasBaixos = semana.filter((d) => d.tot.P / d.target.P < 0.9).length;
   const dicas = { fora: "No por quilo, comece pelas saladas e legumes, escolha uma proteína grelhada e complete com arroz e feijão.", marmita: "Este almoço e jantar se repetem nos dias do mesmo lote (cozinhe no domingo e na quinta)." };
+  const comi = e.comi || null, CHECK_C = svg24('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
+  const feitasHoje = comi ? cur.meals.filter((ml) => comi[ml.slot]) : [], kcalHoje = feitasHoje.reduce((a, ml) => a + ml.m.kcal, 0), protHoje = feitasHoje.reduce((a, ml) => a + ml.m.P, 0);
+  const comidas = !comi ? "" : '<div class="cdp-hoje" role="status"><p><b>' + feitasHoje.length + " de " + cur.meals.length + " refeições hoje</b><span>" + num2(kcalHoje, 0) + " de " + num2(cur.tot.kcal, 0) + " kcal · " + num2(protHoje, 0) + " de " + num2(cur.tot.P, 0) + ' g de proteína</span></p><span class="cdp-hoje-bar" aria-hidden="true"><i style="--p:' + (cur.tot.kcal ? Math.min(1, kcalHoje / cur.tot.kcal) : 0).toFixed(3) + '"></i></span></div>';
   const refeicoes = cur.meals.map((ml) => {
     const rows = ml.items.map((it) => {
       const f = FOODS[it.id], q = cdpQtd2(it.id, it.g);
@@ -960,7 +963,7 @@ function montaVisao(e, h) {
     const macrosHtml = '<div class="cdp-mm" role="group" aria-label="Macros da refeição">' + mm("p", ["P", "Proteína"], ml.m.P) + mm("c", ["C", "Carboidrato"], ml.m.C) + mm("g", ["G", "Gordura"], ml.m.F) + "</div>";
     const hr = horarioDe(ml.slot, motor);
     const hrHtml = hr ? '<span class="cdp-hr" title="Horário sugerido"><span class="sr-only">Horário sugerido: </span><time>' + hr + "</time></span>" : "";
-    return '<section class="cdp-meal" data-slot="' + ml.slot + '"><header class="cdp-mh"><div class="cdp-mhl"><h3><span class="cdp-em" aria-hidden="true">' + CDP_ICO(CDP_EM_SLOT[ml.slot] || "utensils") + "</span><span>" + escapeHtml(ml.name) + "</span></h3>" + hrHtml + '</div><div class="cdp-mk"><span class="cdp-mt">' + num2(ml.m.kcal, 0) + ' kcal</span><small class="cdp-share-txt">' + pct + '% do dia</small></div></header><div class="cdp-share"><div class="cdp-share-bar" role="img" aria-label="' + pct + '% das calorias do dia"><i style="width:' + pct + '%"></i></div></div>' + rows + dica + macrosHtml + "</section>";
+    return '<section class="cdp-meal" data-slot="' + ml.slot + '"><header class="cdp-mh"><div class="cdp-mhl"><h3><span class="cdp-em" aria-hidden="true">' + CDP_ICO(CDP_EM_SLOT[ml.slot] || "utensils") + "</span><span>" + escapeHtml(ml.name) + "</span></h3>" + hrHtml + '</div><div class="cdp-mk"><span class="cdp-mt">' + num2(ml.m.kcal, 0) + ' kcal</span><small class="cdp-share-txt">' + pct + '% do dia</small></div></header><div class="cdp-share"><div class="cdp-share-bar" role="img" aria-label="' + pct + '% das calorias do dia"><i style="width:' + pct + '%"></i></div></div>' + rows + dica + macrosHtml + (comi ? '<div class="cdp-comi-l"><button type="button" class="btn small cdp-comi' + (comi[ml.slot] ? " on" : "") + '" data-cdp="comi" data-v="' + ml.slot + '" aria-pressed="' + !!comi[ml.slot] + '" aria-label="' + escapeHtml(ml.name) + (comi[ml.slot] ? ": comida. Toque para desmarcar" : ": marcar como comida") + '">' + CHECK_C + "<span>" + (comi[ml.slot] ? "Comida" : "Já comi") + "</span></button></div>" : "") + "</section>";
   }).join("");
   const compra = shopping(semana);
   const feitos = new Set(e.comprados || []);
@@ -1006,6 +1009,7 @@ function montaVisao(e, h) {
     comprasn: compra.length + (compra.length === 1 ? " item" : " itens"),
     avisos: avisos.map((a) => '<div class="cdp-note cdp-warn">' + escapeHtml(a) + "</div>").join(""),
     refeicoes,
+    comidas,
     compras: '<div class="cdp-note">Tudo o que aparece nos 7 dias do seu cardápio, somado: ' + compra.length + " alimento" + (compra.length > 1 ? "s" : "") + ".</div>" + resumoCompra + '<button type="button" class="cdp-gall" data-cdp="grupos" aria-expanded="true">' + ICO_CHEV + "<span>Recolher todos</span></button>" + compraHtml + (temRotulo ? '<div class="cdp-note">* valor típico de rótulo — confira o seu.</div>' : "") + '<div class="cdp-note">Quantidades de alimento já preparado, somando os 7 dias.' + (cfg.meus ? " Só aparecem alimentos de Meus alimentos." : " Para ver só o que você come, marque em Meus alimentos.") + "</div>",
     rodape: '<div class="cdp-note">Média da semana: ' + num2(media.k, 0) + " kcal e " + num2(media.P, 0) + ' g de proteína por dia. Dias de treino levam ~6% mais calorias e os de descanso ~15% menos, então a média fecha a meta. A proteína fica em 0,25 g/kg (20–40 g) por refeição, como sugere a ISSN.</div><div class="cdp-note">Horários sugeridos como ponto de partida: 3 a 4 horas entre as refeições e o jantar com folga antes de dormir. Ajuste ao seu dia de trabalho e de treino.</div>' + (notaJeito ? '<div class="cdp-note">' + escapeHtml(notaJeito) + "</div>" : "") + (menor ? '<div class="cdp-note">Para menores de 18 anos o cardápio nunca usa déficit calórico e o ganho de massa é moderado.</div>' : "") + '<div class="cdp-note">Exemplo calculado a partir da sua meta, com porções de alimento já preparado e medidas caseiras aproximadas (≈). Não substitui orientação de nutricionista, sobretudo com condições de saúde.</div>',
     ligados: Object.assign(
@@ -1159,7 +1163,9 @@ function criaCardapio(ctx) {
     if (typeof ctx[k] !== "function") throw new Error("cardapio: ctx." + k + " ausente (função esperada)");
   }
   const h = { num: ctx.num, escapeHtml: ctx.escapeHtml, menorDeIdade: ctx.menorDeIdade };
-  let cdpDia = 0;
+  const diaHoje = () => ((/* @__PURE__ */ new Date()).getDay() + 6) % 7;
+  let cdpDia = diaHoje();
+  const comidaHoje = () => cdpDia === diaHoje() && typeof ctx.comidaHoje === "function" ? ctx.comidaHoje() || {} : null;
   let cdpUltimo = null;
   let montado = false;
   const ultimo = {};
@@ -1171,7 +1177,7 @@ function criaCardapio(ctx) {
   const seletor = (rot, itens, titulo) => '<div class="cdp-pills cdp-pills-' + rot + '" role="group" aria-label="' + titulo + '">' + itens.map((i) => '<button type="button" class="cdp-pill" data-cdp="' + rot + '" data-v="' + i[0] + '" aria-pressed="false"' + (i[3] ? ' aria-label="' + i[3] + '"' : "") + ">" + (i[2] ? '<span class="cdp-em" aria-hidden="true">' + CDP_ICO(i[2]) + "</span>" : "") + '<span class="cdp-pt">' + i[1] + "</span></button>").join("") + '</div><select class="cdp-sel" hidden aria-hidden="true" tabindex="-1" data-cdp-sel="' + rot + '">' + itens.map((i) => '<option value="' + i[0] + '">' + i[1] + "</option>").join("") + "</select>";
   function monta(el) {
     const dias = DAYS.map((nome2, i) => '<button type="button" class="cdp-day" data-cdp="dia" data-v="' + i + '" aria-pressed="false" aria-label="' + nome2 + (TRAIN[i] ? ", dia de treino" : ", dia de descanso") + '" data-treino="' + (TRAIN[i] ? "1" : "0") + '"><b>' + nome2 + "</b><small>" + (TRAIN[i] ? "treino" : "folga") + "</small></button>").join("");
-    el.innerHTML = '<section class="card cdp-top" aria-labelledby="cdp-top-h"><div class="cdp-top-head"><h2 id="cdp-top-h">Cardápio da semana</h2><p class="cdp-sub" data-r="sub"></p></div><div class="cdp-controls"><details class="cdp-cfg" data-esqueleto="1"><summary><span class="cdp-lbl">Ajustar cardápio</span><span class="cdp-cfg-val" data-r="cfgresumo"></span><span class="cdp-cfg-chev" aria-hidden="true">' + ICO_CHEV + '</span></summary><div class="cdp-cfg-body"><div class="cdp-field"><span class="cdp-lbl">Jeito de comer</span>' + seletor("jeito", CDP_JEITOS, "Jeito de comer") + '</div><div class="cdp-field"><span class="cdp-lbl">Rotina</span>' + seletor("rotina", CDP_ROTINAS, "Rotina") + '<span class="cdp-note" data-r="rotdesc"></span></div><div class="cdp-field"><span class="cdp-lbl">Refeições por dia</span>' + seletor("nref", CDP_NREF.map((n) => [String(n), String(n), "", n + " refeições"]), "Refeições por dia") + '<span class="cdp-note" data-r="nrefinfo"></span></div><details class="cdp-field cdp-field-restr cdp-multi"><summary><span class="cdp-lbl">Restrições</span><span class="cdp-multi-val" data-r="restrinfo"></span><span class="cdp-cfg-chev" aria-hidden="true">' + ICO_CHEV + '</span></summary><div class="cdp-chk-list" role="group" aria-label="Restrições">' + CDP_RESTR.map((i) => '<label class="cdp-chk"><input type="checkbox" data-cdp-chk="restr" data-v="' + i[0] + '"><span>' + i[1] + "</span></label>").join("") + '</div></details><div class="cdp-edit cdp-edit-sec"><button type="button" class="btn small cdp-edit-btn" data-cdp="meus" aria-controls="cdp-alim" aria-expanded="false">' + ICO_MEUS + '<span>Meus alimentos</span></button><button type="button" class="btn small cdp-edit-btn" data-cdp="montar" aria-haspopup="dialog">' + ICO_REFAZ + '<span>Refazer formulário</span></button></div></div></details><button type="button" class="btn cdp-edit-btn cdp-edit-main" data-cdp="editar" aria-controls="cdp-alim" aria-expanded="false">' + ICO_TROCA + '<span>Trocar ou escolher alimentos</span></button><p class="cdp-hint"><span data-r="trocasinfo"></span> · <span data-r="meusinfo"></span></p></div></section><section class="card cdp-alim" id="cdp-alim" aria-labelledby="cdp-alim-h" data-r-alim hidden></section><div class="cdp-daybar"><div class="cdp-days" role="group" aria-label="Dia da semana">' + dias + '</div></div><section class="card cdp-daycard" aria-label="Cardápio do dia"><div class="cdp-total" aria-label="Total do dia" data-r="total"></div><div data-r="avisos"></div><div class="cdp-meals" data-r="refeicoes"></div><p class="cdp-taco">Valores por 100 g da Tabela TACO (NEPA/UNICAMP); itens com asterisco usam valor típico de rótulo. É um exemplo, não prescrição individual.</p></section><details class="cdp-shop"><summary><span class="cdp-shop-t">Lista de compras da semana</span><span class="cdp-shop-n" data-r="comprasn"></span><span class="cdp-shop-chev">' + ICO_CHEV + '</span></summary><div class="cdp-shop-tools" role="group" aria-label="Exportar a lista"><button type="button" class="btn small" data-cdp="pdf" aria-label="Exportar a lista em PDF">' + ICO_PDF + '<span>PDF</span></button><button type="button" class="btn small" data-cdp="compartilhar" hidden>' + ICO_SHARE + '<span>Compartilhar</span></button><button type="button" class="btn small" data-cdp="copiar">' + ICO_COPIA + '<span>Copiar</span></button><button type="button" class="btn small" data-cdp="limpar-compras" aria-label="Limpar marcações da lista">Limpar</button></div><div data-r="compras"></div></details><div data-r="rodape"></div>';
+    el.innerHTML = '<section class="card cdp-top" aria-labelledby="cdp-top-h"><div class="cdp-top-head"><h2 id="cdp-top-h">Cardápio da semana</h2><p class="cdp-sub" data-r="sub"></p></div><div class="cdp-controls"><details class="cdp-cfg" data-esqueleto="1"><summary><span class="cdp-lbl">Ajustar cardápio</span><span class="cdp-cfg-val" data-r="cfgresumo"></span><span class="cdp-cfg-chev" aria-hidden="true">' + ICO_CHEV + '</span></summary><div class="cdp-cfg-body"><div class="cdp-field"><span class="cdp-lbl">Jeito de comer</span>' + seletor("jeito", CDP_JEITOS, "Jeito de comer") + '</div><div class="cdp-field"><span class="cdp-lbl">Rotina</span>' + seletor("rotina", CDP_ROTINAS, "Rotina") + '<span class="cdp-note" data-r="rotdesc"></span></div><div class="cdp-field"><span class="cdp-lbl">Refeições por dia</span>' + seletor("nref", CDP_NREF.map((n) => [String(n), String(n), "", n + " refeições"]), "Refeições por dia") + '<span class="cdp-note" data-r="nrefinfo"></span></div><details class="cdp-field cdp-field-restr cdp-multi"><summary><span class="cdp-lbl">Restrições</span><span class="cdp-multi-val" data-r="restrinfo"></span><span class="cdp-cfg-chev" aria-hidden="true">' + ICO_CHEV + '</span></summary><div class="cdp-chk-list" role="group" aria-label="Restrições">' + CDP_RESTR.map((i) => '<label class="cdp-chk"><input type="checkbox" data-cdp-chk="restr" data-v="' + i[0] + '"><span>' + i[1] + "</span></label>").join("") + '</div></details><div class="cdp-edit cdp-edit-sec"><button type="button" class="btn small cdp-edit-btn" data-cdp="meus" aria-controls="cdp-alim" aria-expanded="false">' + ICO_MEUS + '<span>Meus alimentos</span></button><button type="button" class="btn small cdp-edit-btn" data-cdp="montar" aria-haspopup="dialog">' + ICO_REFAZ + '<span>Refazer formulário</span></button></div></div></details><button type="button" class="btn cdp-edit-btn cdp-edit-main" data-cdp="editar" aria-controls="cdp-alim" aria-expanded="false">' + ICO_TROCA + '<span>Trocar ou escolher alimentos</span></button><p class="cdp-hint"><span data-r="trocasinfo"></span> · <span data-r="meusinfo"></span></p></div></section><section class="card cdp-alim" id="cdp-alim" aria-labelledby="cdp-alim-h" data-r-alim hidden></section><div class="cdp-daybar"><div class="cdp-days" role="group" aria-label="Dia da semana">' + dias + '</div></div><section class="card cdp-daycard" aria-label="Cardápio do dia"><div class="cdp-total" aria-label="Total do dia" data-r="total"></div><div data-r="avisos"></div><div data-r="comidas"></div><div class="cdp-meals" data-r="refeicoes"></div><p class="cdp-taco">Valores por 100 g da Tabela TACO (NEPA/UNICAMP); itens com asterisco usam valor típico de rótulo. É um exemplo, não prescrição individual.</p></section><details class="cdp-shop"><summary><span class="cdp-shop-t">Lista de compras da semana</span><span class="cdp-shop-n" data-r="comprasn"></span><span class="cdp-shop-chev">' + ICO_CHEV + '</span></summary><div class="cdp-shop-tools" role="group" aria-label="Exportar a lista"><button type="button" class="btn small" data-cdp="pdf" aria-label="Exportar a lista em PDF">' + ICO_PDF + '<span>PDF</span></button><button type="button" class="btn small" data-cdp="compartilhar" hidden>' + ICO_SHARE + '<span>Compartilhar</span></button><button type="button" class="btn small" data-cdp="copiar">' + ICO_COPIA + '<span>Copiar</span></button><button type="button" class="btn small" data-cdp="limpar-compras" aria-label="Limpar marcações da lista">Limpar</button></div><div data-r="compras"></div></details><div data-r="rodape"></div>';
     const cartao = el.closest && el.closest("#cardapio-card");
     if (cartao) cartao.classList.add("cdp-pronto");
     for (const k in ultimo) delete ultimo[k];
@@ -1358,7 +1364,7 @@ function criaCardapio(ctx) {
       pn.ultimo = "";
       monta(el);
     }
-    const v = montaVisao({ kcalAlvo, macros: macros2, cfg, perfil: ctx.estado().perfil, objetivo: ctx.objetivo(), dia: cdpDia, comprados: [...comprados] }, h);
+    const v = montaVisao({ kcalAlvo, macros: macros2, cfg, perfil: ctx.estado().perfil, objetivo: ctx.objetivo(), dia: cdpDia, comprados: [...comprados], comi: comidaHoje() }, h);
     troca(el, "sub", v.sub);
     troca(el, "rotdesc", v.rotdesc);
     troca(el, "nrefinfo", v.nrefinfo);
@@ -1366,6 +1372,7 @@ function criaCardapio(ctx) {
     troca(el, "meusinfo", v.meusinfo);
     troca(el, "total", v.total);
     troca(el, "avisos", v.avisos);
+    troca(el, "comidas", v.comidas);
     troca(el, "refeicoes", v.refeicoes);
     troca(el, "comprasn", v.comprasn);
     troca(el, "compras", v.compras);
@@ -1773,6 +1780,15 @@ function criaCardapio(ctx) {
           if (r) r.classList.remove("feito");
         });
         atualizaProgresso(el);
+        return;
+      }
+      if (b.dataset.cdp === "comi") {
+        const slot = b.dataset.v, on = !comidaHoje() || !comidaHoje()[slot];
+        ctx.salvaComida(slot, on ? "ok" : null);
+        ctx.tocaSom("tick");
+        if (cdpUltimo) renderCardapio(cdpUltimo.k, cdpUltimo.m);
+        const n = el.querySelector('[data-cdp="comi"][data-v="' + slot + '"]');
+        if (n) n.focus({ preventScroll: true });
         return;
       }
       const act = b.dataset.cdp, cfg = normalizaCfg(ctx.estado().settings);

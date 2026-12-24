@@ -13368,6 +13368,9 @@ function renderCardapio(kcalAlvo, macros){
       salvaSettings: (next)=>{ state.settings = next; saveDoc("config/settings", state.settings); },
       redesenhaDieta: ()=> preservandoRolagem(()=> renderDieta()),   // trocar rotina/jeito/restrição redesenha a Dieta; no Safari (sem ancoragem de rolagem) a página pulava para o topo
       tocaSom: (nome)=> playSound(nome),
+      comidaHoje: ()=> (state.checkins[todayISO()] || {}).comi || null,   // ng-modular-199 (G): refeições de hoje já comidas, {slot: "ok"}
+      salvaComida: (slot, v)=>{ const iso = todayISO(), cur = state.checkins[iso] || {}, comi = Object.assign({}, cur.comi); if(v) comi[slot] = v; else delete comi[slot];
+        const data = Object.assign({}, cur, {data:iso, dia:cur.dia || treinoKey(iso), comi}); if(!Object.keys(comi).length) delete data.comi; state.checkins[iso] = data; saveDoc("checkins/"+iso, data); hapticPulse(8); },
       abreModal: (el)=> openModal(el), fechaModal: ()=> closeModal(),   // para os pop-ups "Trocar alimentos" e "Meus alimentos"
       toast: (m)=> showToast(m),
       num, escapeHtml, menorDeIdade

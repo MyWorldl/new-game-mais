@@ -41,12 +41,12 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
   t('lista de compras abriu', await p.locator('.cdp-shop').evaluate(d => d.open));
 
   // 1) clique em "dia": mesmo botão, foco no botão, refeições mudam, lista segue aberta, controles e dias sem nós novos
-  await p.click('.cdp-day[data-v="2"]'); await p.waitForTimeout(250);
-  t('dia: o botão clicado é o mesmo nó (não foi recriado)', await mesmoNo('.cdp-day[data-v="2"]', 'dia:2'));
-  t('dia: o foco ficou no botão clicado', await p.evaluate(() => document.activeElement && document.activeElement.matches('.cdp-day[data-v="2"]')));
+  await p.click('.cdp-day[data-v="4"]'); await p.waitForTimeout(250);
+  t('dia: o botão clicado é o mesmo nó (não foi recriado)', await mesmoNo('.cdp-day[data-v="4"]', 'dia:4'));
+  t('dia: o foco ficou no botão clicado', await p.evaluate(() => document.activeElement && document.activeElement.matches('.cdp-day[data-v="4"]')));
   t('dia: refeições trocaram', await p.evaluate(() => document.querySelector('[data-r="refeicoes"]').innerHTML) !== await p.evaluate(() => window.__bodyHtmlAntes));
   t('dia: lista de compras segue aberta', await p.locator('.cdp-shop').evaluate(d => d.open));
-  t('dia: só o dia 3 está ligado', await p.locator('.cdp-day.on').count() === 1 && await p.locator('.cdp-day.on').getAttribute('data-v') === '2' && await p.locator('.cdp-day[data-v="2"]').getAttribute('aria-pressed') === 'true' && await p.locator('.cdp-day[data-v="0"]').getAttribute('aria-pressed') === 'false');
+  t('dia: só o dia 3 está ligado', await p.locator('.cdp-day.on').count() === 1 && await p.locator('.cdp-day.on').getAttribute('data-v') === '4' && await p.locator('.cdp-day[data-v="4"]').getAttribute('aria-pressed') === 'true' && await p.locator('.cdp-day[data-v="0"]').getAttribute('aria-pressed') === 'false');
 
   // 2) clique em jeito/rotina/restrição (passa pelo app: grava e redesenha a Dieta)
   for (const [rot, v] of [['jeito', 'vegan'], ['rotina', 'fora'], ['restr', 'lactose'], ['jeito', 'omni']]) {
