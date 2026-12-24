@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-194",
+    "data": "2026-12-23",
+    "titulo": "Computador em duas colunas",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "No computador, Constância e Resumo, Análise e Recordes, Dados e Patente, Marcos e Conquistas ficam lado a lado"
+      },
+      {
+        "t": "melhoria",
+        "x": "Seletores, selos de conquista e quadradinhos de hábito não esticam mais de ponta a ponta"
+      },
+      {
+        "t": "melhoria",
+        "x": "Mapa corporal e barras por músculo aproveitam a largura da tela"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-193",
     "data": "2026-12-23",
     "titulo": "Visoes repetidas juntas",
