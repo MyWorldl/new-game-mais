@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-201",
+    "data": "2026-12-23",
+    "titulo": "Proximo recorde",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Treino, Progresso, Cargas: cada exercício mostra o próximo recorde, com carga e repetições"
+      },
+      {
+        "t": "novo",
+        "x": "No topo da faixa de repetições a carga sobe um degrau; antes disso, basta uma repetição a mais"
+      },
+      {
+        "t": "melhoria",
+        "x": "O quadro de Recordes também mostra o próximo alvo de cada exercício"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-200",
     "data": "2026-12-23",
     "titulo": "Comi fora sem compensar",

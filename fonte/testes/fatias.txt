@@ -191,6 +191,7 @@
 3 pausa-viagem
 4 refeicao-comida
 3 comi-fora
+4 proximo-recorde
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso
