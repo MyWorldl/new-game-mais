@@ -53,6 +53,11 @@ const CDP_EMOJI_GRUPO = {prot:"drumstick", carb:"wheat", leg:"bean", fruit:"appl
 const cdpEmojiGrupo = (role)=> '<span class="cdp-ge" aria-hidden="true">'+(CDP_EMOJI_GRUPO[role] ? CDP_ICO(CDP_EMOJI_GRUPO[role]) : "")+'</span>';
 const CDP_SEM_META = '<div class="empty-note">Complete seu perfil e registre seu peso para ver o cardápio da sua meta.</div>';
 
+/* ng-modular-200 (H): "comi fora". O tamanho é só uma estimativa sobre a refeição do cardápio; o resto do dia não muda (sem compensar pulando refeição).
+   Menor de 18 não escolhe tamanho nem vê conta: só marca que comeu fora. */
+export const CDP_FORA = [["leve", "Mais leve", 0.7], ["igual", "Parecida", 1], ["maior", "Maior", 1.4]];
+const foraDe = (v)=>{ const m = /^fora:(\w+)$/.exec(String(v || "")); return m ? (CDP_FORA.find(x=> x[0] === m[1]) || CDP_FORA[1]) : null; };
+
 /* Escolhas da pessoa -> configuração válida (aceita o formato antigo, com "vegetariano" em restricoes). */
 export function normalizaCfg(settings){
   const c = (settings && settings.cardapio) || {};
@@ -121,9 +126,10 @@ export function montaVisao(e, h){
   const dicas = {fora:"No por quilo, comece pelas saladas e legumes, escolha uma proteína grelhada e complete com arroz e feijão.", marmita:"Este almoço e jantar se repetem nos dias do mesmo lote (cozinhe no domingo e na quinta)."};
   /* ng-modular-199 (G): o que já foi comido hoje. e.comi = {slot: "ok"} ou null (outro dia da semana) */
   const comi = e.comi || null, CHECK_C = svg24('<path d="m5 12.5 4.5 4.5L19 7.5"/>');
-  const feitasHoje = comi ? cur.meals.filter(ml=> comi[ml.slot]) : [], kcalHoje = feitasHoje.reduce((a,ml)=> a + ml.m.kcal, 0), protHoje = feitasHoje.reduce((a,ml)=> a + ml.m.P, 0);
-  const comidas = !comi ? "" : '<div class="cdp-hoje" role="status"><p><b>'+feitasHoje.length+' de '+cur.meals.length+' refeições hoje</b><span>'+num(kcalHoje,0)+' de '+num(cur.tot.kcal,0)+' kcal · '+num(protHoje,0)+' de '+num(cur.tot.P,0)+' g de proteína</span></p>'+
-    '<span class="cdp-hoje-bar" aria-hidden="true"><i style="--p:'+(cur.tot.kcal ? Math.min(1, kcalHoje/cur.tot.kcal) : 0).toFixed(3)+'"></i></span></div>';
+  const feitasHoje = comi ? cur.meals.filter(ml=> comi[ml.slot]) : [], peso = (ml)=>{ const f = foraDe(comi[ml.slot]); return f ? f[2] : 1; }, temFora = feitasHoje.some(ml=> foraDe(comi[ml.slot])), aprox = temFora ? "≈ " : "",
+        kcalHoje = feitasHoje.reduce((a,ml)=> a + ml.m.kcal*peso(ml), 0), protHoje = feitasHoje.reduce((a,ml)=> a + ml.m.P*peso(ml), 0);
+  const comidas = !comi ? "" : '<div class="cdp-hoje" role="status"><p><b>'+feitasHoje.length+' de '+cur.meals.length+' refeições hoje</b><span>'+aprox+num(kcalHoje,0)+' de '+num(cur.tot.kcal,0)+' kcal · '+aprox+num(protHoje,0)+' de '+num(cur.tot.P,0)+' g de proteína</span></p>'+
+    '<span class="cdp-hoje-bar" aria-hidden="true"><i style="--p:'+(cur.tot.kcal ? Math.min(1, kcalHoje/cur.tot.kcal) : 0).toFixed(3)+'"></i></span>'+(temFora ? '<p class="cdp-hoje-n">'+(menorDeIdade(p.idade) ? 'Comeu fora hoje: siga as próximas refeições normalmente.' : 'O que você comeu fora entra como estimativa. Siga as próximas refeições como estão: não precisa compensar.')+'</p>' : '')+'</div>';
   const refeicoes = cur.meals.map(ml=>{
     const rows = ml.items.map(it=>{
       const f = CDPE.FOODS[it.id], q = cdpQtd2(it.id, it.g);
@@ -138,7 +144,8 @@ export function montaVisao(e, h){
     return '<section class="cdp-meal" data-slot="'+ml.slot+'"><header class="cdp-mh"><div class="cdp-mhl"><h3><span class="cdp-em" aria-hidden="true">'+CDP_ICO(CDP_EM_SLOT[ml.slot] || "utensils")+'</span><span>'+escapeHtml(ml.name)+'</span></h3>'+hrHtml+'</div>'+
       '<div class="cdp-mk"><span class="cdp-mt">'+num(ml.m.kcal,0)+' kcal</span><small class="cdp-share-txt">'+pct+'% do dia</small></div></header>'+
       '<div class="cdp-share"><div class="cdp-share-bar" role="img" aria-label="'+pct+'% das calorias do dia"><i style="width:'+pct+'%"></i></div></div>'+rows+dica+macrosHtml+
-      (comi ? '<div class="cdp-comi-l"><button type="button" class="btn small cdp-comi'+(comi[ml.slot] ? ' on' : '')+'" data-cdp="comi" data-v="'+ml.slot+'" aria-pressed="'+!!comi[ml.slot]+'" aria-label="'+escapeHtml(ml.name)+(comi[ml.slot] ? ': comida. Toque para desmarcar' : ': marcar como comida')+'">'+CHECK_C+'<span>'+(comi[ml.slot] ? 'Comida' : 'Já comi')+'</span></button></div>' : '')+'</section>';
+      (comi ? '<div class="cdp-comi-l"><button type="button" class="btn small cdp-comi'+(comi[ml.slot] ? ' on' : '')+'" data-cdp="comi" data-v="'+ml.slot+'" aria-pressed="'+!!comi[ml.slot]+'" aria-label="'+escapeHtml(ml.name)+(comi[ml.slot] ? ': comida. Toque para desmarcar' : ': marcar como comida')+'">'+CHECK_C+'<span>'+(foraDe(comi[ml.slot]) ? 'Comi fora'+(menorDeIdade(p.idade) ? '' : ' · '+foraDe(comi[ml.slot])[1].toLowerCase()) : comi[ml.slot] ? 'Comida' : 'Já comi')+'</span></button>'+
+        (comi[ml.slot] ? '' : '<button type="button" class="btn small ghost cdp-fora" data-cdp="fora" data-v="'+ml.slot+'" data-nome="'+escapeHtml(ml.name)+'" aria-haspopup="dialog" aria-label="'+escapeHtml(ml.name)+': comi fora">Comi fora</button>')+'</div>' : '')+'</section>';
   }).join("");
 
   const compra = CDPE.shopping(semana);
@@ -810,6 +817,21 @@ export function criaCardapio(ctx){
     desenha();
   }
 
+  /* "Comi fora": uma pergunta só (o tamanho da refeição) */
+  function abreFora(slot, nome){
+    const marca = (v)=>{
+      ctx.salvaComida(slot, "fora:"+v); ctx.tocaSom("tick"); ctx.fechaModal();
+      if(cdpUltimo) renderCardapio(cdpUltimo.k, cdpUltimo.m);
+      const raiz = document.getElementById("cardapio-body"), n = raiz && raiz.querySelector('[data-cdp="comi"][data-v="'+slot+'"]'); if(n) setTimeout(()=> n.focus({preventScroll:true}), 60);
+    };
+    if(h.menorDeIdade((ctx.estado().perfil || {}).idade) || typeof ctx.abreModal !== "function"){ marca("igual"); return; }
+    const box = document.createElement("div");
+    box.innerHTML = '<h2>Comi fora</h2><p class="sub">Em comparação com a refeição do cardápio ('+h.escapeHtml(nome || "refeição")+'), a de hoje foi:</p>'+
+      '<div class="cdp-fora-op">'+CDP_FORA.map(x=> '<button type="button" class="btn" data-fora="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>'+
+      '<p class="hint">É só uma estimativa. O resto do dia continua igual: não precisa pular refeição nem comer menos depois.</p>';
+    box.addEventListener("click", (ev)=>{ const f = ev.target.closest("[data-fora]"); if(f) marca(f.dataset.fora); });
+    ctx.abreModal(box);
+  }
   function setupCardapio(){
     const el = document.getElementById("cardapio-body");
     if(!el) return;
@@ -848,6 +870,7 @@ export function criaCardapio(ctx){
       if(b.dataset.cdp === "copiar"){ copiaLista(); return; }
       if(b.dataset.cdp === "grupos"){ const gs = [...el.querySelectorAll(".cdp-grp")], abrir = gs.some(g=> !g.open); gs.forEach(g=>{ g.open = abrir; }); rotuloGrupos(el); return; }
       if(b.dataset.cdp === "limpar-compras"){ comprados.clear(); salvaComprados(); el.querySelectorAll("[data-cdp-buy]").forEach(c=>{ c.checked = false; const r = c.closest(".cdp-buy"); if(r) r.classList.remove("feito"); }); atualizaProgresso(el); return; }
+      if(b.dataset.cdp === "fora"){ abreFora(b.dataset.v, b.dataset.nome); return; }
       if(b.dataset.cdp === "comi"){
         const slot = b.dataset.v, on = !comidaHoje() || !comidaHoje()[slot];
         ctx.salvaComida(slot, on ? "ok" : null); ctx.tocaSom("tick");

@@ -4054,3 +4054,9 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .cdp-comi svg{ inline-size:18px; block-size:18px; }
 .cdp-comi.on{ border-color:var(--good); color:var(--good); }
 @media (prefers-reduced-motion:reduce){ .cdp-hoje-bar i{ transition:none; } }
+
+/* ===== ng-modular-200 · Comi fora ===== */
+.cdp-fora{ min-block-size:44px; flex:1 1 7rem; justify-content:center; }
+.cdp-fora-op{ display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:8px; margin-block:12px; }
+.cdp-fora-op .btn{ min-block-size:52px; justify-content:center; }
+.cdp-hoje .cdp-hoje-n{ display:block; font-size:var(--fs-xs); }
