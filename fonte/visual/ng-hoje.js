@@ -19,7 +19,7 @@ function hojeAneisMeta(){
     box = document.createElement("section"); box.id = "hoje-aneis"; box.className = "card hoje-aneis";
     box.setAttribute("aria-label", "Metas de treino: semana e mês");
     box.innerHTML = '<div class="ha-svgw"><svg viewBox="0 0 96 96" aria-hidden="true"><circle class="ha-trilha" cx="48" cy="48" r="40"/><circle class="ha-sem" id="ha-sem" cx="48" cy="48" r="40" transform="rotate(-90 48 48)"/><circle class="ha-trilha" cx="48" cy="48" r="28"/><circle class="ha-mes" id="ha-mes" cx="48" cy="48" r="28" transform="rotate(-90 48 48)"/><circle class="ha-ritmo" id="ha-ritmo" cx="48" cy="20" r="3"/></svg>'+
-      '<div class="ha-centro"><b id="ha-num">0/0</b><small>TREINOS</small></div></div>'+
+      '<div class="ha-centro"><b id="ha-num">0/0</b><small>treinos</small></div></div>'+
       '<ul class="ha-leg"><li><i class="ha-dot sem" aria-hidden="true"></i><span id="ha-t-sem"></span></li><li><i class="ha-dot mes" aria-hidden="true"></i><span id="ha-t-mes"></span></li></ul>';
     hero.after(box);
   }

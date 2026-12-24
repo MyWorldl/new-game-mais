@@ -4065,3 +4065,15 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .carga-prox{ margin:0 0 var(--sp-3); padding:10px 14px; border-radius:14px; border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line)); background:color-mix(in srgb,var(--accent) 7%,var(--surface)); font-size:var(--fs-sm); color:var(--ink-soft); }
 .carga-prox b{ display:block; color:var(--ink); font-size:var(--fs-base); font-variant-numeric:tabular-nums; }
 .record-prox{ font-size:var(--fs-xs); color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+
+/* ===== ng-modular-202 · Fechamento da semana (Hoje, domingo e segunda) ===== */
+.fecho-semana .card-head{ align-items:center; }
+.fecho-x{ inline-size:44px; block-size:44px; margin:-8px -8px -8px auto; display:grid; place-items:center; background:none; border:0; color:var(--ink-soft); border-radius:12px; cursor:pointer; }
+.fecho-x svg{ inline-size:18px; block-size:18px; }
+.fecho-l{ list-style:none; margin:12px 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.fecho-l li{ padding:10px 12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--line); min-inline-size:0; }
+.fecho-l b{ display:block; font:700 1.5rem/1.1 'Barlow Condensed',sans-serif; color:var(--ink); font-variant-numeric:tabular-nums; }
+.fecho-l span{ font-size:var(--fs-xs); color:var(--ink-soft); }
+.fecho-f{ margin:0 0 12px; font-size:var(--fs-sm); color:var(--ink-soft); }
+.fecho-semana .btn{ min-block-size:44px; }
+@media (min-width:768px){ .fecho-l{ grid-template-columns:repeat(4,minmax(0,1fr)); } }

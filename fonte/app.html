@@ -2752,6 +2752,7 @@ html.kb-open .sessao-faixa{ display:none; }
       </div>
     </div>
 
+    <section class="card fecho-semana" id="hoje-fecho" aria-labelledby="fecho-t" hidden></section>
     <section class="humor-row" id="hoje-humor" aria-label="Como você está hoje" hidden>
       <span class="humor-q" id="humor-q">Como você está hoje?</span>
       <div class="seg seg-slide seg-fill humor-seg" id="humor-seg" role="group" aria-labelledby="humor-q">
@@ -8195,6 +8196,50 @@ function renderChallenges(){
 
 /* resumo da semana passada — reforça o padrão de constância (não só o dia de hoje),
    reaproveitando activeDaysInRange/hasPRInRange já usados nos desafios mensais */
+/* ng-modular-202 (F): fechamento da semana na Hoje. No domingo mostra a semana que termina; na segunda, a que acabou. Fecha no X e só volta na semana seguinte. */
+function volumeSemana(seg){   // kg movidos (carga × repetições) nas séries de trabalho da semana
+  let kg = 0;
+  for(let i = 0; i < 7; i++){
+    const iso = addDaysISO(seg, i), c = state.checkins[iso]; if(!c) continue;
+    const dia = state.rotina[c.dia || treinoKey(iso)];
+    ((dia && dia.exercicios) || []).forEach((e,k)=>{ const x = exDoDia(e, iso, k); if(faixaDeReps(x.reps).unid !== "s") setsDe(c, k, x).forEach(q=>{ kg += (cargaDaSerie(c, x.nome, q) || 0)*(Number(q.r) || 0); }); });
+  }
+  return Math.round(kg);
+}
+function dadosFechoSemana(){
+  const hoje = todayISO(), dow = dayKeyFromISO(hoje); if(!state.perfil || (dow !== "dom" && dow !== "seg")) return null;
+  const seg = dow === "dom" ? mondayOfISO(hoje) : addDaysISO(mondayOfISO(hoje), -7), fim = addDaysISO(seg, 6);
+  if(fim < getTrackingStartISO()) return null;
+  const sm = statsSemana(seg), pausada = pausasCfg().some(p=> p.ate >= seg && p.de <= fim);
+  if(!sm.cap && !pausada) return null;
+  const j = computeResumoJanela(seg, fim > hoje ? hoje : fim), vol = volumeSemana(seg), volAnt = volumeSemana(addDaysISO(seg, -7));
+  let hab = 0; for(let i = 0; i < 7; i++){ const c = state.checkins[addDaysISO(seg, i)]; if(c && c.hab && Object.keys(c.hab).length) hab++; }
+  return {seg, fim, sm, pausada, prs:(j.prs || []).length, vol, volAnt, hab};
+}
+function fechoFrase(d){
+  if(d.pausada) return "Semana com pausa: descansar também faz parte. A sequência ficou guardada.";
+  if(!d.sm.feitos) return "Esta semana não teve treino. A próxima começa do zero, e um treino curto já conta.";
+  if(d.sm.ok) return d.sm.bonus ? "Meta batida, com "+d.sm.bonus+" treino"+(d.sm.bonus === 1 ? "" : "s")+" a mais. Para a próxima, repita o plano." : "Meta batida. Para a próxima, repita o plano.";
+  const f = d.sm.meta - d.sm.feitos; return (f === 1 ? "Faltou " : "Faltaram ")+f+" treino"+(f === 1 ? "" : "s")+" para a meta. Se a semana costuma apertar, use a sessão rápida ou reduza a meta.";
+}
+const FECHO_CHAVE = "ng_fecho_visto";
+function renderFechoSemana(){
+  const el = document.getElementById("hoje-fecho"); if(!el) return;
+  const d = dadosFechoSemana(); let visto = null; try{ visto = localStorage.getItem(FECHO_CHAVE); }catch(e){}
+  el.hidden = !d || visto === d.seg; if(el.hidden){ el.textContent = ""; return; }
+  const dif = d.volAnt > 0 && d.vol > 0 ? Math.round((d.vol/d.volAnt - 1)*100) : null;
+  const it = (b, t)=> '<li><b>'+b+'</b><span>'+t+'</span></li>';
+  el.innerHTML = '<div class="card-head"><h2 id="fecho-t">'+(d.fim >= todayISO() ? 'Fechamento da semana' : 'Como foi a semana passada')+'</h2><button type="button" class="icon-btn fecho-x" data-fecho-x aria-label="Fechar o resumo da semana">'+DIA_SVG_X+'</button></div>'+
+    '<p class="hint">'+diaMesCurto(d.seg)+' a '+diaMesCurto(d.fim)+'</p><ul class="fecho-l">'+
+    it(d.sm.feitos+(d.sm.meta ? '/'+d.sm.meta : ''), 'treinos da meta')+it(d.vol >= 1000 ? num(d.vol/1000, 1)+' t' : num(d.vol, 0)+' kg', 'levantados'+(dif == null ? '' : ' ('+(dif > 0 ? '+' : '')+num(dif, 0)+'% na semana)'))+
+    it(num(d.prs, 0), d.prs === 1 ? 'recorde de carga' : 'recordes de carga')+it(d.hab+'/7', 'dias com hábitos')+'</ul><p class="fecho-f">'+escapeHtml(fechoFrase(d))+'</p>'+
+    (d.sm.feitos ? '<button type="button" class="btn" data-fecho-comp>Compartilhar</button>' : '');
+}
+document.addEventListener("click", (e)=>{
+  if(!e.target.closest) return;
+  if(e.target.closest("[data-fecho-x]")){ const d = dadosFechoSemana(); if(d) try{ localStorage.setItem(FECHO_CHAVE, d.seg); }catch(_){} renderFechoSemana(); const b = document.getElementById("btn-treino-ao-vivo"); if(b && !b.disabled) b.focus({preventScroll:true}); return; }
+  if(e.target.closest("[data-fecho-comp]")){ const d = dadosFechoSemana(); if(d) downloadCelebrationCard({icon:"flame", title:d.sm.feitos+" treino"+(d.sm.feitos === 1 ? "" : "s")+" na semana", sub:(d.vol ? num(d.vol, 0)+" kg levantados" : "Semana registrada")+(d.prs ? " · "+d.prs+" recorde"+(d.prs === 1 ? "" : "s") : "")}); }
+});
 function renderLastWeekRecap(){
   const el = document.getElementById("last-week-recap");
   const textEl = document.getElementById("last-week-recap-text");
@@ -9026,6 +9071,7 @@ function renderSemanaResumo(){
 function hojeFonteTitulo(nome){ const n = String(nome || "").length; return n > 34 ? "1.25rem" : n > 22 ? "1.5rem" : "2rem"; }
 function renderTodayCard(){
   try{ renderPerdidoCard(); }catch(e){ ngReporta(e,"cartao-perdido"); }
+  try{ renderFechoSemana(); }catch(e){ ngReporta(e, "fecho-semana"); }
   const iso = todayISO();
   const key = treinoKey(iso);
   const day = state.rotina[key];

@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-202",
+    "data": "2026-12-23",
+    "titulo": "Fechamento da semana",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Hoje: no domingo aparece o fechamento da semana, com treinos, carga levantada, recordes e dias com hábitos"
+      },
+      {
+        "t": "novo",
+        "x": "A carga levantada é comparada com a semana anterior e vem com uma sugestão para a próxima"
+      },
+      {
+        "t": "melhoria",
+        "x": "Dá para compartilhar ou fechar no X; na segunda ele mostra a semana que passou"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-201",
     "data": "2026-12-23",
     "titulo": "Proximo recorde",
