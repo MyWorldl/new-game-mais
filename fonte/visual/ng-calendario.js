@@ -19,14 +19,15 @@ function calEstado(iso, ctx){
   const key = dayKeyFromISO(iso);
   const ativo = treinoAtivoKey(key);
   const c = state.checkins[iso];
+  if(!(c && c.concluido) && ativo && emPausa(iso)) return "pausa";
   if(c && c.concluido) return c.leve ? "leve" : "feito";
   if(iso > ctx.today) return ativo ? "futuro" : "descanso";
   if(ctx.gelo.indexOf(iso) >= 0) return "gelo";
   if(iso === ctx.today) return ativo ? "hoje" : "descanso";
   return ativo ? "pulou" : "descanso";
 }
-const CAL_GLIFO = {feito:"✓", leve:"½", gelo:"❄", pulou:"–", hoje:"○", descanso:"", futuro:"", antes:""};
-const CAL_TXT = {feito:"treino concluído", leve:"dia leve (mantém a sequência)", gelo:"congelamento protegeu a sequência", pulou:"treino não registrado", hoje:"hoje, treino ainda em aberto", descanso:"dia de descanso", futuro:"treino agendado", antes:"antes do seu cadastro"};
+const CAL_GLIFO = {feito:"✓", leve:"½", gelo:"❄", pausa:"II", pulou:"–", hoje:"○", descanso:"", futuro:"", antes:""};
+const CAL_TXT = {feito:"treino concluído", leve:"dia leve (mantém a sequência)", gelo:"congelamento protegeu a sequência", pausa:"em pausa (não conta como falta)", pulou:"treino não registrado", hoje:"hoje, treino ainda em aberto", descanso:"dia de descanso", futuro:"treino agendado", antes:"antes do seu cadastro"};
 function calDescricao(iso, est){
   const key = dayKeyFromISO(iso);
   const d = state.rotina[key];
@@ -65,7 +66,7 @@ function renderCalendario(){
     const iso = calMesIso.slice(0,8)+pad2(dia);
     const est = calEstado(iso, ctx);
     if(iso >= start && iso <= today){
-      const ativo = treinoAtivoKey(dayKeyFromISO(iso));
+      const ativo = treinoAtivoKey(dayKeyFromISO(iso)) && !emPausa(iso);
       const c = state.checkins[iso];
       if(ativo || (c && c.concluido)){ agend++; if(c && c.concluido) feitos++; }
     }
@@ -84,7 +85,7 @@ function renderCalendario(){
     '<div class="cal-resumo">'+(pct == null ? 'Sem treinos agendados neste mês até hoje.' : '<b>'+feitos+' de '+agend+'</b> treinos concluídos neste mês ('+pct+'%).')+'</div>'+
     '<div class="cal-det" id="cal-det" role="status" aria-live="polite">'+(calDiaSel && calDiaSel.slice(0,7) === calMesIso.slice(0,7) ? escapeHtml(calDescricao(calDiaSel, calEstado(calDiaSel, ctx))) : 'Toque num dia para ver o que aconteceu nele.')+'</div>'+
     '<ul class="cal-leg">'+
-      ['feito','leve','gelo','pulou','hoje','descanso'].map(k=>'<li><span class="cal-key st-'+k+'" aria-hidden="true">'+CAL_GLIFO[k]+'</span>'+({feito:"Concluído",leve:"Dia leve",gelo:"Congelamento",pulou:"Sem registro",hoje:"Hoje (em aberto)",descanso:"Descanso"})[k]+'</li>').join("")+
+      ['feito','leve','gelo','pulou','hoje','descanso'].concat(pausasCfg().length ? ['pausa'] : []).map(k=>'<li><span class="cal-key st-'+k+'" aria-hidden="true">'+CAL_GLIFO[k]+'</span>'+({feito:"Concluído",leve:"Dia leve",gelo:"Congelamento",pulou:"Sem registro",hoje:"Hoje (em aberto)",descanso:"Descanso",pausa:"Em pausa"})[k]+'</li>').join("")+
     '</ul>';
 }
 function renderHeatmap(){

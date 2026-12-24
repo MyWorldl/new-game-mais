@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-198",
+    "data": "2026-12-23",
+    "titulo": "Pausa para viagem ou doenca",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Hoje, Esta semana: agora dá para pausar os treinos por 3, 7, 14 ou 30 dias, em caso de viagem ou doença"
+      },
+      {
+        "t": "novo",
+        "x": "A sequência e a meta ficam guardadas e nada aparece como treino perdido"
+      },
+      {
+        "t": "melhoria",
+        "x": "Você volta quando quiser com Voltar da pausa; treinar durante a pausa conta normalmente"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-197",
     "data": "2026-12-23",
     "titulo": "Aquecimento dentro do exercicio",

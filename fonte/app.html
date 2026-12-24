@@ -2743,7 +2743,8 @@ html.kb-open .sessao-faixa{ display:none; }
           <span id="today-primary-label">Começar treino</span>
         </button>
         <div class="today-links">
-          <button class="link-btn" id="btn-quick-checkin" type="button">Já treinei: marcar como feito</button>
+          <button type="button" class="link-btn" id="btn-hoje-pausa" data-pausa="Pausar os treinos" hidden></button>
+        <button class="link-btn" id="btn-quick-checkin" type="button">Já treinei: marcar como feito</button>
           <button class="link-btn" id="btn-hoje-extra" type="button" hidden>Registrar meu peso</button>
           <button class="link-btn" id="btn-desfazer-dia" type="button" aria-label="Desfazer: desmarcar o treino de hoje" hidden>Desfazer</button>
           <button class="link-btn" id="btn-ver-rotina" type="button" data-goto="treino">Ver rotina</button>
@@ -2837,6 +2838,7 @@ html.kb-open .sessao-faixa{ display:none; }
           <div class="wg-seq" id="wg-seq"></div>
         </div>
         <div class="week-status" id="week-status">—</div>
+        <button type="button" class="link-btn wk-pausa" data-pausa="Viagem ou doença? Pausar os treinos" hidden></button>
       </div>
     </div>
 
@@ -6230,6 +6232,12 @@ function reagendaCfg(){
   return {dias:(r && r.dias) || {}, recuperados:(r && r.recuperados) || []};
 }
 function treinoAtivoKey(k){ const d = state.rotina && state.rotina[k]; return !!(d && d.ativo && (d.exercicios||[]).length); }
+/* ng-modular-198 (E): pausa para viagem ou doença. settings.pausas = [{de, ate}] (datas inclusivas, sempre a partir do dia em que foi ligada).
+   Dia em pausa sem treino funciona como descanso: não gasta proteção, não zera a sequência e não entra na meta. Treinar durante a pausa conta normalmente. */
+const PAUSA_OPCOES = [3, 7, 14, 30], PAUSA_INTERVALO = 7;
+function pausasCfg(){ const l = state.settings && state.settings.pausas; return Array.isArray(l) ? l.filter(p=> p && /^\d{4}-\d\d-\d\d$/.test(p.de) && /^\d{4}-\d\d-\d\d$/.test(p.ate) && p.ate >= p.de) : []; }
+function emPausa(iso){ return pausasCfg().find(p=> iso >= p.de && iso <= p.ate) || null; }
+function treinaNoDia(iso){ return treinoAtivoKey(treinoKey(iso)) && (!!(state.checkins[iso] && state.checkins[iso].concluido) || !emPausa(iso)); }
 function rotuloTreino(k){ return treinoAtivoKey(k) ? (state.rotina[k].nome || DAY_FULL[k]) : "Descanso"; }
 function treinosPerdidos(){
   if(!state.rotina || state.rotinaIsExample || !state.perfil) return [];
@@ -6238,7 +6246,7 @@ function treinosPerdidos(){
   for(let d = mondayOfISO(hoje); d < hoje; d = addDaysISO(d, 1)){
     if(d < ini) continue;
     const k = treinoKey(d);
-    if(!treinoAtivoKey(k)) continue;
+    if(!treinaNoDia(d)) continue;
     if(state.checkins[d]?.concluido || rec.has(d)) continue;
     out.push({iso:d, key:k, nome:state.rotina[k].nome || DAY_FULL[k]});
   }
@@ -6403,8 +6411,7 @@ const FREEZE_EARN_DAYS = 7;
 function varrerSequencia(aoDia){
   const start = getTrackingStartISO();
   const today = todayISO();
-  const todayKey = treinoKey(today);
-  const todayAtivo = treinoAtivoKey(todayKey);
+  const todayAtivo = treinaNoDia(today);
   const todayDone = state.checkins[today]?.concluido;
   // se hoje é dia de treino e ainda não concluído, a contagem "oficial" pára em ontem —
   // hoje ainda está em aberto, não é tratado como perdido.
@@ -6413,11 +6420,10 @@ function varrerSequencia(aoDia){
   let iso = start;
   let cur = 0, freezeBalance = 0, daysElapsed = 0;
   while(iso <= end){
-    daysElapsed++;
+    if(!emPausa(iso)) daysElapsed++;   // dia parado não rende proteção nova
     if(daysElapsed % FREEZE_EARN_DAYS === 0 && freezeBalance < FREEZE_MAX) freezeBalance++;
-    const key = treinoKey(iso);
     let evento = null;
-    if(treinoAtivoKey(key)){
+    if(treinaNoDia(iso)){
       if(state.checkins[iso]?.concluido){ cur++; evento = "feito"; }
       else if(freezeBalance > 0){ freezeBalance--; evento = "congelado"; }   // sequência protegida: não soma nem zera neste dia
       else { cur = 0; evento = "zerou"; }
@@ -6480,7 +6486,7 @@ function statsSemana(mondayIso){
   for(let i=0; i<7; i++){
     const iso = addDaysISO(mondayIso, i);
     if(iso < start) continue;
-    if(!treinoAtivoKey(treinoKey(iso))) continue;
+    if(!treinaNoDia(iso)) continue;
     cap++;
     if(iso <= today && state.checkins[iso]?.concluido){ feitos++; if(state.checkins[iso].leve) leves++; }
   }
@@ -6494,9 +6500,11 @@ function statsMes(iso){
   const ym = iso.slice(0, 7), y = Number(iso.slice(0, 4)), m = Number(iso.slice(5, 7)), dia = Number(iso.slice(8, 10));
   const diasMes = new Date(y, m, 0).getDate(), start = getTrackingStartISO();
   const ini = start && start.slice(0, 7) === ym ? Number(start.slice(8, 10)) : 1;
-  const meta = (function(){ const s = statsSemana(mondayOfISO(iso)); return s.meta || s.cap || 0; })();
+  const seg = mondayOfISO(iso), temPausa = pausasCfg().some(p=> p.ate >= seg && p.de <= addDaysISO(seg, 6));
+  const meta = temPausa ? metaSemanalMin() : (function(){ const s = statsSemana(seg); return s.meta || s.cap || 0; })();   // semana com pausa tem meta menor: o mês usa a meta cheia e desconta só os dias parados
   let feitos = 0; Object.keys(state.checkins || {}).forEach(k => { const c = state.checkins[k]; if(k.slice(0, 7) === ym && c && c.concluido) feitos++; });
-  const dias = Math.max(1, diasMes - ini + 1), passados = Math.max(1, Math.min(dias, dia - ini + 1));
+  let parados = 0, paradosAte = 0; if(pausasCfg().length) for(let d = ini; d <= diasMes; d++){ const x = ym+"-"+String(d).padStart(2, "0"); if(emPausa(x)){ parados++; if(d <= dia) paradosAte++; } }
+  const dias = Math.max(1, diasMes - ini + 1 - parados), passados = Math.max(1, Math.min(dias, dia - ini + 1 - paradosAte));
   const alvo = meta ? Math.max(1, Math.round(meta * dias / 7)) : 0;
   const ritmo = meta ? Math.min(alvo, Math.round(meta * passados / 7)) : 0;
   return {feitos, alvo, ritmo, meta, dias, passados};
@@ -6516,7 +6524,41 @@ function semanasSeguidas(){
   if(atual.cap > 0 && atual.ok){ cur = run + 1; if(cur > best) best = cur; }
   return {atual: cur, melhor: best, semana: atual};
 }
+/* ---- pausa: ligar, voltar e o aviso de quando dá para pausar de novo ---- */
+function abrirPausa(){
+  const hoje = todayISO(), ult = pausasCfg().map(p=> p.ate).sort().pop();
+  if(emPausa(hoje)){ voltarDaPausa(); return; }
+  const libera = ult ? addDaysISO(ult, PAUSA_INTERVALO + 1) : null, body = document.createElement("div");
+  if(libera && hoje < libera){
+    body.innerHTML = '<h2>Pausar os treinos</h2><p class="sub">Sua última pausa terminou há pouco. Dá para pausar de novo a partir de '+fmtDateBR(libera)+'.</p><p class="empty-note">Até lá, um dia leve (caminhada ou mobilidade) mantém a sequência.</p><div class="modal-actions"><button class="btn primary" type="button" data-pausa-fecha>Entendi</button></div>';
+    body.querySelector("[data-pausa-fecha]").addEventListener("click", closeModal); openModal(body); return;
+  }
+  let dias = 7;
+  body.innerHTML = '<h2>Pausar os treinos</h2><div class="sub">Para viagem, doença ou uma semana que não cabe. A sequência e a meta ficam guardadas até você voltar.</div>'+
+    '<div class="seg pausa-seg" role="group" aria-label="Duração da pausa">'+PAUSA_OPCOES.map(n=> '<button type="button" data-pausa-dias="'+n+'">'+n+' dias</button>').join("")+'</div>'+
+    '<p class="hint" id="pausa-ate" role="status"></p><p class="hint">Se estiver doente, volte só quando se sentir bem. Em caso de dúvida, fale com um profissional de saúde.</p>'+
+    '<div class="modal-actions"><button class="btn ghost" type="button" data-pausa-fecha>Agora não</button><button class="btn primary" type="button" data-pausa-ok>Pausar</button></div>';
+  const pinta = ()=>{ body.querySelectorAll("[data-pausa-dias]").forEach(b=>{ const on = Number(b.dataset.pausaDias) === dias; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); }); body.querySelector("#pausa-ate").textContent = "De hoje até "+fmtDateBR(addDaysISO(hoje, dias - 1))+". Você pode voltar antes, quando quiser."; };
+  body.addEventListener("click", (e)=>{
+    const d = e.target.closest("[data-pausa-dias]"); if(d){ dias = Number(d.dataset.pausaDias); pinta(); return; }
+    if(e.target.closest("[data-pausa-fecha]")){ closeModal(); return; }
+    if(e.target.closest("[data-pausa-ok]")){ closeModal(); gravaPausas(pausasCfg().concat({de:hoje, ate:addDaysISO(hoje, dias - 1)})); showToast("Pausa ligada até "+fmtDateBR(addDaysISO(hoje, dias - 1))+"."); }
+  });
+  pinta(); openModal(body);
+}
+function gravaPausas(l){ state.settings = Object.assign({}, state.settings, {pausas:l}); saveDoc("config/settings", state.settings); render(); }
+function voltarDaPausa(){   // termina ontem; se começou hoje, some
+  const hoje = todayISO(), ontem = addDaysISO(hoje, -1);
+  gravaPausas(pausasCfg().map(p=> (hoje >= p.de && hoje <= p.ate) ? {de:p.de, ate:ontem} : p).filter(p=> p.ate >= p.de));
+  showToast("Bem-vindo de volta! A semana segue do ponto em que parou.");
+}
+document.addEventListener("click", (e)=>{ if(e.target.closest && e.target.closest("[data-pausa]")) abrirPausa(); });
+function renderPausaBotoes(){
+  const on = !!emPausa(todayISO());
+  document.querySelectorAll("[data-pausa]").forEach(b=>{ b.textContent = on ? "Voltar da pausa" : b.dataset.pausa; b.hidden = !state.perfil || (b.id === "btn-hoje-pausa" && !on); });
+}
 function renderMetaSemana(){
+  renderPausaBotoes();
   const box = document.getElementById("week-goal");
   if(!box) return;
   const sm = statsSemana(mondayOfISO(todayISO()));
@@ -6581,7 +6623,7 @@ function recupResumo(r){
 }
 function recupDeveAbrir(){
   const iso = todayISO(), day = state.rotina[treinoKey(iso)];
-  if(!treinoAtivoKey(treinoKey(iso))) return false;           // só em dia de treino (ligado e com exercícios)
+  if(!treinaNoDia(iso)) return false;           // só em dia de treino (ligado e com exercícios)
   if(state.checkins[iso] && state.checkins[iso].concluido) return false;
   if(recupContagem(recupDia(iso))) return false;              // já respondeu hoje
   try{ if((localStorage.getItem(K_RECUP_PULO) || "") >= iso) return false; }catch(e){}
@@ -7269,7 +7311,7 @@ function renderNarrator(){
   const today = todayISO();
   const todayKey = treinoKey(today);
   const todayDay = state.rotina ? state.rotina[todayKey] : null;
-  const todayAtivo = treinoAtivoKey(todayKey);
+  const todayAtivo = treinaNoDia(today);
   const todayDone = !!state.checkins[today]?.concluido;
   const engine = computeStreakEngine();
   const info = computeNivelInfo();
@@ -7477,15 +7519,16 @@ function semanasPerfeitas(){
   const start = getTrackingStartISO(), hoje = todayISO(), ultima = mondayOfISO(hoje);
   let n = 0, selo = 0;
   for(let seg = mondayOfISO(start); seg <= ultima; seg = addDaysISO(seg, 7)){
-    let total = 0, feitos = 0, emDia = false, falhou = false;
+    let total = 0, feitos = 0, emDia = false, falhou = false, pausada = false;
     for(let i=0;i<7;i++){
       const iso = addDaysISO(seg, i);
       if(iso < start || !treinoAtivoKey(treinoKey(iso))) continue;
+      if(!treinaNoDia(iso)){ falhou = true; pausada = true; continue; }   // semana com dia em pausa não quebra nada, mas também não vira "perfeita"
       total++;
       if(state.checkins[iso]?.concluido){ feitos++; if(!falhou) emDia = true; } else falhou = true;
     }
     if(emDia && seg <= SELO_LEGADO_ATE) selo = Math.max(selo, n + 1);
-    if(total > 0 && feitos === total) n++;
+    if(total > 0 && feitos === total && !pausada) n++;
   }
   return {n, selo: Math.max(n, selo)};
 }
@@ -7991,8 +8034,7 @@ function activeDaysInRange(startIso, endIso){
   const list = [];
   let iso = startIso;
   while(iso <= realEnd){
-    const key = treinoKey(iso);
-    if(treinoAtivoKey(key)) list.push(iso);
+    if(treinaNoDia(iso)) list.push(iso);
     iso = addDaysISO(iso, 1);
   }
   return list;
@@ -8197,8 +8239,7 @@ function renderStreak(){
   const usedYesterday = engine.freezeUsedDates.includes(addDaysISO(todayISO(), -1));
 
   // streak em risco: hoje é dia de treino ativo, ainda não concluído, e já está tarde
-  const todayKeyRisk = treinoKey(todayISO());
-  const todayAtivoRisk = treinoAtivoKey(todayKeyRisk);
+  const todayAtivoRisk = treinaNoDia(todayISO());
   const todayDoneRisk = !!state.checkins[todayISO()]?.concluido;
   const atRisk = streak > 0 && todayAtivoRisk && !todayDoneRisk && new Date().getHours() >= 20;
   const streakCardEl = document.getElementById("streak-card");
@@ -8211,6 +8252,8 @@ function renderStreak(){
 
   if(atRisk){
     msg.innerHTML = '<span class="risk-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>Ainda dá tempo de manter sua sequência de '+streak+' treino'+(streak===1?"":"s")+'. Sem energia? Um dia leve também conta.</span>';
+  } else if(emPausa(todayISO())){
+    msg.textContent = streak > 0 ? "Em pausa: sua sequência de "+streak+" treino"+(streak === 1 ? "" : "s")+" está guardada até você voltar." : "Em pausa: volte quando estiver pronto.";
   } else if(usedYesterday){
     msg.textContent = "Sua sequência foi protegida por um congelamento ontem — bora treinar hoje para manter o ritmo.";
   } else if(streak === 0){
@@ -8256,7 +8299,7 @@ function renderProximoTreino(){
   let achou = null;
   for(let i = 0; i < 14 && !achou; i++){
     const iso = addDaysISO(hoje, i), dia = state.rotina[treinoKey(iso)];
-    if(!dia || !treinoAtivoKey(treinoKey(iso))) continue;
+    if(!dia || !treinaNoDia(iso)) continue;
     if(i === 0 && state.checkins[iso] && state.checkins[iso].concluido) continue;
     achou = {iso, dia, i};
   }
@@ -8420,9 +8463,8 @@ function renderWeekDots(){
   const inicio = getTrackingStartISO();   // dias antes do cadastro não entram na conta (a meta da semana já fazia isso: assim "de N" e a meta combinam)
   let done=0, total=0;
   days.forEach(iso=>{
-    const key = treinoKey(iso);
     const antes = iso < inicio;
-    const ativo = treinoAtivoKey(key) && !antes;
+    const ativo = treinaNoDia(iso) && !antes;
     const isDone = !!state.checkins[iso]?.concluido;
     const isToday = iso === todayISO();
     const isFrozen = freezeUsedSet.has(iso);
@@ -9001,6 +9043,12 @@ function renderTodayCard(){
   if(title){ title.textContent = day.nome; title.style.fontSize = hojeFonteTitulo(day.nome); }
   const nEx = day.exercicios.length, nSer = day.exercicios.reduce((a, ex)=> a + (Number(ex.series) || 0), 0);
   hint.textContent = DAY_FULL[dayKeyFromISO(iso)]+" · "+nEx+" exercício"+(nEx === 1 ? "" : "s")+(nSer ? ", "+nSer+" série"+(nSer === 1 ? "" : "s") : "")+(key !== dayKeyFromISO(iso) ? " · treino de "+DAY_FULL[key]+" (remanejado)" : "")+(checkin && checkin.leve ? " · dia leve: sequência mantida" : (checkin && checkin.rapido ? " · sessão rápida" : ""));
+  const pausa = !done && emPausa(iso);
+  if(pausa){
+    const ult = pausa.ate === iso;
+    if(title){ title.textContent = ult ? "Último dia de pausa" : "Em pausa até "+diaMesCurto(pausa.ate); title.style.fontSize = "2rem"; }
+    hint.textContent = "Sua sequência e a meta da semana estão guardadas. Se der vontade de treinar, "+day.nome+" está pronto e conta normalmente.";
+  }
   const rd = resumoDia(checkin, day);
   let nDone = rd.resolvidos, algum = rd.algumRegistro;
   if(done) nDone = day.exercicios.length;
@@ -9022,7 +9070,8 @@ function renderDiaConcluido(done, day, checkin){
   let streak = 0; try{ streak = computeStreakEngine().streak; }catch(e){ ngReporta(e,"streak"); }
   if(hint) hint.textContent = n+" exercício"+(n === 1 ? "" : "s")+" no dia"+(streak > 0 ? " · sequência de "+streak+" treino"+(streak === 1 ? "" : "s") : "")+(checkin && checkin.leve ? " · dia leve: sequência mantida" : (checkin && checkin.rapido ? " · sessão rápida" : ""));
   const amanhaIso = addDaysISO(todayISO(), 1), kA = treinoKey(amanhaIso), diaA = state.rotina[kA];
-  if(diaA && treinoAtivoKey(kA)){ const nA = (diaA.exercicios||[]).length; am.textContent = "Amanhã · "+(diaA.nome || "Treino")+" · "+nA+" exercício"+(nA === 1 ? "" : "s"); }
+  if(emPausa(amanhaIso)) am.textContent = "Amanhã · Em pausa";
+  else if(diaA && treinoAtivoKey(kA)){ const nA = (diaA.exercicios||[]).length; am.textContent = "Amanhã · "+(diaA.nome || "Treino")+" · "+nA+" exercício"+(nA === 1 ? "" : "s"); }
   else am.textContent = "Amanhã · Descanso planejado";
   am.hidden = false; des.hidden = false;
   if(ver) ver.textContent = "Ver treino feito";
@@ -11023,6 +11072,7 @@ function trailDayStatus(key, todayKey, iso, freezeUsedSet){
   if(!day.ativo || !(day.exercicios||[]).length) status = "rest";
   else if(isPast && !done && dateForKey < getTrackingStartISO()) status = "antes";   // ng-modular-189: dia anterior ao cadastro não é treino perdido
   else if(done) status = "done";
+  else if(emPausa(dateForKey)) status = "pausa";
   else if(frozen) status = "frozen";
   else if(isPast) status = "lost";
   else if(isToday) status = "today";
@@ -11043,7 +11093,7 @@ function renderWeekTrail(){
     const info = trailDayStatus(key, todayKey, iso, freezeUsedSet);
     const sel = key === selectedTrailDay;
     const cod = info.status === "rest" ? "–" : String.fromCharCode(65 + letra++);
-    const rotuloSt = {done:"concluído", frozen:"congelado", lost:"perdido", today:"hoje", rest:"descanso", antes:"antes do cadastro", future:"ainda por vir"}[info.status] || info.status;
+    const rotuloSt = {done:"concluído", frozen:"congelado", lost:"perdido", today:"hoje", rest:"descanso", pausa:"em pausa", antes:"antes do cadastro", future:"ainda por vir"}[info.status] || info.status;
     return '<button type="button" class="week-trail-node '+info.status+((info.status==="rest" && info.isPast) ? " past" : "")+(sel?' selected':'')+'" data-day="'+key+'" aria-pressed="'+(sel?'true':'false')+'" aria-label="'+escapeHtml(DAY_FULL[key]+" — "+rotuloSt)+'">'+
       '<span class="week-trail-lbl">'+DAY_LABEL[key]+'</span>'+
       '<span class="week-trail-circle" aria-hidden="true">'+cod+'</span>'+
@@ -12024,8 +12074,7 @@ function renderHeatmap(){
     if(effStart <= effEnd){
       let iso = effStart;
       while(iso <= effEnd){
-        const key = treinoKey(iso);
-        if(treinoAtivoKey(key)){
+        if(treinaNoDia(iso)){
           total++;
           if(state.checkins[iso]?.concluido) done++;
         }

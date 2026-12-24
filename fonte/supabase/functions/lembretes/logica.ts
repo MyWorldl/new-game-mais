@@ -24,6 +24,12 @@ export function chaveTreino(settings, iso, diaSemana) {
   return (typeof k === "string" && CHAVES.indexOf(k) >= 0) ? k : diaSemana;
 }
 
+/** Pausa do app (config/settings.pausas = [{de, ate}], datas inclusivas): em pausa não há aviso de treino. Espelha emPausa() do app. */
+export function emPausa(settings, iso) {
+  const l = settings && settings.pausas;
+  return Array.isArray(l) && l.some((p) => p && typeof p.de === "string" && typeof p.ate === "string" && iso >= p.de && iso <= p.ate);
+}
+
 /** sub: {hora, tz, ultimo_envio}; rotinaDia: doc rotina/<dia> (ou null); checkin: doc checkins/<hoje> (ou null) */
 export function decidir(sub, agora, rotinaDia, checkin) {
   const l = parteLocal(sub.tz, agora);
