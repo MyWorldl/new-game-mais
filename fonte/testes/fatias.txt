@@ -192,6 +192,7 @@
 4 refeicao-comida
 3 comi-fora
 4 proximo-recorde
+3 fechamento-semana
 4 movimento-toque
 4 nav-acoes
 4 pedir-acesso
