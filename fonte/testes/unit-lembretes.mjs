@@ -1,4 +1,4 @@
-import { decidir, parteLocal, chaveTreino, emPausa } from "../supabase/functions/lembretes/logica.ts";
+import { decidir, parteLocal, chaveTreino, emPausa, diaDeMedir } from "../supabase/functions/lembretes/logica.ts";
 let ok=0,bad=0; const t=(n,c,x='')=>{(c?ok++:bad++);console.log((c?'PASS ':'FAIL ')+n+(x?'  '+x:''))};
 // 2026-11-06 21:30 UTC = 18:30 em São Paulo (sexta)
 const agora=new Date("2026-11-06T21:30:00Z");
@@ -29,4 +29,12 @@ const pz={pausas:[{de:"2026-11-05",ate:"2026-11-07"}]};
 t("pausa: primeiro, meio e último dia contam; antes e depois não", ["2026-11-05","2026-11-06","2026-11-07"].every(x=>emPausa(pz,x)) && !emPausa(pz,"2026-11-04") && !emPausa(pz,"2026-11-08"));
 t("pausa: sem settings ou formato estranho não pausa", !emPausa(null,"2026-11-06") && !emPausa({pausas:"x"},"2026-11-06") && !emPausa({pausas:[null,{de:1}]},"2026-11-06"));
 d=decidir(sub,agora,emPausa(pz,"2026-11-06")?null:rot,null); t("em pausa → não envia e marca", !d.enviar&&d.marcar);
+// medição da semana (ng-modular-204)
+const md={lembreteMedicao:{dia:"sex"}};
+t("medição: só no dia escolhido e se ainda não mediu", diaDeMedir(md,"2026-11-06","sex",null) && !diaDeMedir(md,"2026-11-05","qui",null) && !diaDeMedir(md,"2026-11-06","sex",{pesoKg:80}) && !diaDeMedir(null,"2026-11-06","sex",null) && !diaDeMedir({lembreteMedicao:{dia:"x"}},"2026-11-06","sex",null));
+t("medição: em pausa não avisa", !diaDeMedir({...md,...pz},"2026-11-06","sex",null));
+d=decidir(sub,agora,rot,null,true); t("treino + medição → um aviso só, com os dois", d.enviar&&/Pernas/.test(d.payload.corpo)&&/dia de medir/.test(d.payload.corpo), d.payload.corpo);
+d=decidir(sub,agora,null,null,true); t("descanso + medição → aviso de medir, abre em Corpo", d.enviar&&/medir/.test(d.payload.titulo)&&d.payload.url==="./?atalho=medicao");
+d=decidir(sub,agora,rot,{concluido:true},true); t("já treinou + medição → aviso de medir", d.enviar&&d.motivo==="medicao");
+d=decidir({...sub,ultimo_envio:"2026-11-06"},agora,rot,null,true); t("medição não gera segundo aviso no dia", !d.enviar);
 console.log(`\n${ok} ok / ${bad} falhas`); process.exit(bad?1:0);

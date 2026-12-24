@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-204",
+    "data": "2026-12-23",
+    "titulo": "Dia de medir",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Corpo, Registrar: escolha um dia da semana para lembrar de medir, e a Hoje avisa nesse dia"
+      },
+      {
+        "t": "novo",
+        "x": "O botão do aviso abre direto o campo de peso, em Corpo"
+      },
+      {
+        "t": "melhoria",
+        "x": "Depois de registrar a medição, o aviso some; em pausa ele não aparece"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-203",
     "data": "2026-12-23",
     "titulo": "Tenho pouco tempo hoje",

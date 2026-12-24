@@ -6229,3 +6229,8 @@ button.curto-b, .curto-l button.link-btn{ min-block-size:44px; block-size:auto; 
 .curto-ul li{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-block-end:1px solid var(--line); font-size:var(--fs-sm); color:var(--ink-soft); }
 .curto-ul li.on{ color:var(--ink); }
 .curto-ul small{ flex:none; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+
+.med-lembra{ display:grid; gap:6px; margin-block-start:var(--sp-4); padding-block-start:var(--sp-3); border-block-start:1px solid var(--line); }
+.med-lembra label{ font-size:var(--fs-sm); font-weight:600; color:var(--ink); }
+.med-lembra select{ min-block-size:44px; }
+.med-lembra .hint{ margin:0; }
