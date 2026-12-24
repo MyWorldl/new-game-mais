@@ -2959,6 +2959,7 @@ html.kb-open .sessao-faixa{ display:none; }
           <select id="carga-chart-select" class="carga-chart-select" data-ngselect aria-label="Exercício do gráfico de cargas"></select>
           <div class="carga-chart-stats" id="carga-chart-stats"></div>
         </div>
+        <p class="carga-prox" id="carga-prox" hidden></p>
         <div class="seg seg-slide period-seg" id="carga-period" role="group" aria-label="Período do gráfico de cargas">
           <button type="button" data-p="90" aria-pressed="false">3 meses</button>
           <button type="button" data-p="180" aria-pressed="false">6 meses</button>
@@ -11271,6 +11272,24 @@ function trRecorde(nome, iso){
   });
   return m;
 }
+/* ng-modular-201 (D): o próximo recorde é o menor passo acima do melhor registro: uma repetição a mais com a mesma carga; no topo da faixa, a carga sobe um degrau e as repetições voltam ao começo da faixa. */
+function proximoRecorde(nome){
+  const m = trRecorde(nome, addDaysISO(todayISO(), 1)); if(!m || !(m.r > 0)) return null;
+  let reps = ""; DAYS.forEach(k=> ((state.rotina[k] || {}).exercicios || []).forEach(e=>{ if(e && e.nome === nome && !reps) reps = e.reps; }));
+  const f = faixaDeReps(reps || "8-12"), seg = f.unid === "s", menor = menorDeIdade((state.perfil || {}).idade);
+  if(seg) return {melhor:m, kg:m.kg, r:m.r + 5, seg:true, passo:0};
+  const teto = Math.max(f.max || 12, menor ? 15 : 0);   // menor de 18: primeiro mais repetições, nunca carga máxima
+  return (m.kg > 0 && m.r >= teto) ? {melhor:m, kg:m.kg + cargaStepFor(nome), r:f.min || 8, passo:cargaStepFor(nome)} : {melhor:m, kg:m.kg, r:m.r + 1, passo:0};
+}
+function cargaVezes(kg, r, seg){ return (kg > 0 ? fmtKg(kg)+" kg × " : "")+r+(seg ? " s" : (kg > 0 ? "" : " repetições")); }
+function renderProximoRecorde(nome){
+  const el = document.getElementById("carga-prox"); if(!el) return;
+  const p = nome ? proximoRecorde(nome) : null; el.hidden = !p; el.textContent = ""; if(!p) return;
+  const t = document.createElement("b"); t.textContent = "Próximo recorde: "+cargaVezes(p.kg, p.r, p.seg);
+  const d = document.createElement("span");
+  d.textContent = "Seu melhor é "+cargaVezes(p.melhor.kg, p.melhor.r, p.seg)+". "+(p.passo ? "Você chegou ao topo da faixa: suba "+fmtKg(p.passo)+" kg e recomece em "+p.r+" repetições." : p.seg ? "Segure 5 segundos a mais." : "Basta uma repetição a mais, com boa execução.");
+  el.append(t, d);
+}
 /* as linhas do exercício: as séries já marcadas e, depois, as que faltam (previstas + extras) com o valor que a pessoa digitou ou o da linha de cima */
 function trLinhas(i, ex, c, e, ant){
   const lado = ladoDe(ex.nome), rows = [];
@@ -11890,6 +11909,7 @@ function renderCargaChart(){
   const statsEl = document.getElementById("carga-chart-stats");
   if(!svg || !emptyEl || !statsEl) return;
   const hist = cargaChartExercise ? getCargaHistory(cargaChartExercise) : [];
+  try{ renderProximoRecorde(cargaChartExercise); }catch(e){ ngReporta(e, "proximo-recorde"); }
 
   function showEmpty(msg){
     svg.style.display = "none";
@@ -15066,7 +15086,7 @@ function renderRecordesPessoais(){
       const musculosLabel = (r.musculos||[]).map(m=> MUSCLE_LANDMARKS[m]?MUSCLE_LANDMARKS[m].label:m).join(", ");
       return '<div class="record-row">'+
         '<span class="record-ic">'+ICON_TROPHY+'</span>'+
-        '<div class="record-txt"><strong>'+escapeHtml(r.nome)+'</strong>'+(musculosLabel?'<span class="chip neutral">'+escapeHtml(musculosLabel)+'</span>':'')+'</div>'+
+        '<div class="record-txt"><strong>'+escapeHtml(r.nome)+'</strong>'+(musculosLabel?'<span class="chip neutral">'+escapeHtml(musculosLabel)+'</span>':'')+(pr=> pr ? '<small class="record-prox">Próximo: '+cargaVezes(pr.kg, pr.r, pr.seg)+'</small>' : '')(proximoRecorde(r.nome))+'</div>'+
         '<div class="record-meta"><span class="record-peso">'+fmtKg(r.peso)+' kg</span><span class="record-date">'+fmtDateBR(r.iso)+'</span></div>'+
       '</div>';
     }).join("");

@@ -6204,3 +6204,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .cdp-fora-op{ display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:8px; margin-block:12px; }
 .cdp-fora-op .btn{ min-block-size:52px; justify-content:center; }
 .cdp-hoje .cdp-hoje-n{ display:block; font-size:var(--fs-xs); }
+
+.carga-prox{ margin:0 0 var(--sp-3); padding:10px 14px; border-radius:14px; border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line)); background:color-mix(in srgb,var(--accent) 7%,var(--surface)); font-size:var(--fs-sm); color:var(--ink-soft); }
+.carga-prox b{ display:block; color:var(--ink); font-size:var(--fs-base); font-variant-numeric:tabular-nums; }
+.record-prox{ font-size:var(--fs-xs); color:var(--ink-soft); font-variant-numeric:tabular-nums; }
