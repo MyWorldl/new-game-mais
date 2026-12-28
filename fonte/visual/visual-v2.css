@@ -2406,9 +2406,10 @@ html.ngkb-on .toast{ bottom:calc(var(--ngkb-h, 0px) + var(--sp-4)); }
   .rk-item.rk-comb > :is(.rk-pos,.rk-med){ align-self:center; }
   .rk-item.rk-comb > .rk-val{ justify-self:start; font-weight:600; color:var(--ink-soft); white-space:normal; }
 }
-/* Ranking: Participantes / Sua posição / Sua patente — três colunas só quando cabem; senão 2 + 1, com a última em largura cheia */
-.rk-resumo{ grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr)); }
+/* Ranking: Participantes / Sua posição / Sua patente — 2 + 1 no celular (a última em largura cheia) e três colunas a partir de 700 px. ng-modular-212: antes o "Participantes" quebrava no meio */
+.rk-resumo{ grid-template-columns:repeat(2,minmax(0,1fr)); }
 .rk-resumo > .rk-res-c:last-child:nth-child(odd){ grid-column:1 / -1; }
+@media (min-width:700px){ .rk-resumo{ grid-template-columns:repeat(3,minmax(0,1fr)); } .rk-resumo > .rk-res-c:last-child:nth-child(odd){ grid-column:auto; } }
 .rk-res-c{ overflow-wrap:break-word; }
 .rk-res-r, .rk-res-c small{ overflow-wrap:break-word; hyphens:none; }
 /* Cardápio: "Refazer formulário" quebra só entre palavras */
@@ -2516,7 +2517,7 @@ button.qc-head:focus-visible{ outline:2px solid var(--focus,var(--accent)); outl
 .qc:not(.acc):not(.done){ opacity:.92; }
 .qc.acc{ border-color:color-mix(in srgb, var(--accent) 40%, var(--line)); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent); }
 .qc-corpo{ display:flex; flex-direction:column; gap:12px; padding:0 12px 12px; }
-.qc-corpo > .sl{ padding:0; background:none; border-radius:0; }
+.qc-corpo > .sl{ padding:0; background:none; border:0; border-radius:0; }   /* ng-modular-212: sem a segunda moldura, que encostava no conteúdo */
 
 /* descanso: durações como botões e barra fixa com −15 s, +15 s e Pular */
 .rest-pres{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:3px; border-radius:var(--r-md,14px); background:var(--surface-2); border:1px solid var(--line); }

@@ -12,18 +12,19 @@ const rot = { seg: R('Treino A'), ter: R('Treino B'), qua: R('Treino C'), qui: R
 const feito = (d, dia) => ({ data: d, dia, concluido: true });
 (async () => {
   const b = await chromium.launch();
-  const mk = async ({ checkins, w = 360, px = 16 }) => {
+  const mk = async ({ checkins, medicoes = {}, w = 360, px = 16 }) => {
     const c = await b.newContext({ viewport: { width: w, height: 900 } });
     await c.clock.setFixedTime(new Date(HOJE + 'T10:00:00'));
     await c.addInitScript(() => { try { localStorage.setItem('ng_dev_semnuvem', '1'); localStorage.setItem('ng_recup_pulo', '9999-12-31'); localStorage.setItem('bff_rest_auto', '0'); localStorage.setItem('ng_test_hooks', '1'); } catch (e) { } });
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push('PE ' + e.message));
     await p.goto(URL_); await p.waitForTimeout(1200);
-    await p.evaluate(async ([rotina, checkins]) => {
+    await p.evaluate(async ([rotina, checkins, medicoes]) => {
       const db = await window.claude.use('db');
       await db.doc('config/perfil').set({ nomeCompleto: 'Teste', nomeUsuario: 't', sexo: 'M', idade: 30, alturaCm: 178, ativo: true, nivelAtividade: 'ativo', objetivo: 'manutencao', experiencia: 'intermediario', local: 'academia', criadoEm: '2026-10-01' });
       for (const [k, d] of Object.entries(rotina)) await db.doc('rotina/' + k).set(d);
       for (const [d, ck] of Object.entries(checkins)) await db.doc('checkins/' + d).set(ck);
-    }, [rot, checkins]);
+      for (const [d, m] of Object.entries(medicoes)) await db.doc('medicoes/' + d).set(m);
+    }, [rot, checkins, medicoes]);
     await p.reload(); await p.waitForTimeout(1600);
     await p.evaluate(px => { document.querySelectorAll('.modal-backdrop').forEach(x => x.remove()); const sh = new CSSStyleSheet(); sh.replaceSync('html{font-size:' + px + 'px}'); document.adoptedStyleSheets = [sh]; }, px);
     return { c, p };
@@ -91,12 +92,12 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   await c.close();
 
   // ---------- B) tudo em dia: terça também feita ----------
-  ({ c, p } = await mk({ checkins: Object.assign({}, semana, { [TER]: feito(TER, 'ter') }) }));
+  ({ c, p } = await mk({ checkins: Object.assign({}, semana, { [TER]: feito(TER, 'ter') }), medicoes: { [SEG]: { pesoKg: 80 } } }));   // ng-modular-212: só está tudo em dia com o peso da semana registrado
   const dB = await dots(p);
   t('terça feita: nenhum dia "ficou para depois"', dB.every(d => !/lost/.test(d.cls)) && /done/.test(dB[1].cls), JSON.stringify(dB.map(d => d.cls)));
   const td = await p.evaluate(() => { const e = document.getElementById('hoje-tudo-em-dia'), r = e.getBoundingClientRect(); return { vis: !e.hidden && r.height > 0, txt: e.innerText.trim(), perdido: !document.getElementById('hoje-perdido').hidden }; });
   t('sem avisos: aparece o cartão "Tudo em dia por aqui / A semana segue na ordem." (igual ao protótipo) e o cartão de avisos some', td.vis && td.txt.replace(/\s+/g, ' ') === 'Tudo em dia por aqui A semana segue na ordem.' && !td.perdido, JSON.stringify(td));
-  t('"Seu ritmo": 5 treinos no mês e frase "Faltam 1 treino para igualar a semana passada."', await p.evaluate(() => /^5\s+treinos neste mês/.test(document.querySelectorAll('.ritmo-c')[0].innerText) && /Faltam 1 treino para igualar a semana passada\./.test(document.getElementById('ritmo-frase').innerText)));
+  t('"Seu ritmo": 5 treinos no mês e frase "Falta 1 treino para igualar a semana passada."', await p.evaluate(() => /^5\s+treinos neste mês/.test(document.querySelectorAll('.ritmo-c')[0].innerText) && /Falta 1 treino para igualar a semana passada\./.test(document.getElementById('ritmo-frase').innerText)));
   t('sem erros de página (B)', p.errs.length === 0, p.errs.join(' | '));
   await c.close();
 
