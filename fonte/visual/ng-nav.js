@@ -1,11 +1,11 @@
 /* NG+ — topo e menu lateral (referência Kinora): título da seção + saudação, avatar, card de sequência no menu e
    botão de recolher o menu. Só leitura dos dados que o app já calcula; a única preferência guardada é a do menu
    (recolhido/expandido), no navegador (localStorage, com try/catch). */
-const NAV_TITULOS = {painel:"Hoje", treino:"Treino", dieta:"Dieta", corpo:"Corpo", recomendacoes:"Dicas", perfil:"Perfil", config:"Configurações"};
+const NAV_TITULOS = {painel:"Hoje", treino:"Treino", dieta:"Dieta", corpo:"Corpo", recomendacoes:"Dicas", perfil:"Perfil", config:"Configurações", sobre:"Sobre"};
 /* Linha pequena acima do título (protótipo v40): em cada seção, o que ela é para você; na Hoje, a saudação. */
-const NAV_OLHO = {treino:"Sua rotina", dieta:"Sua alimentação", corpo:"Sua evolução", recomendacoes:"Sua evolução", perfil:"Sua conta", config:"Sua conta"};
+const NAV_OLHO = {treino:"Sua rotina", dieta:"Sua alimentação", corpo:"Sua evolução", recomendacoes:"Sua evolução", perfil:"Sua conta", config:"Sua conta", sobre:"Sua conta"};
 /* Versão curta da linha pequena, usada só quando a longa não cabe nem no tamanho mínimo (celular de 360 px ou texto ampliado). */
-const NAV_OLHO_CURTO = {treino:"Rotina", dieta:"Alimentação", corpo:"Evolução", recomendacoes:"Evolução", perfil:"Conta", config:"Conta"};
+const NAV_OLHO_CURTO = {treino:"Rotina", dieta:"Alimentação", corpo:"Evolução", recomendacoes:"Evolução", perfil:"Conta", config:"Conta", sobre:"Conta"};
 function navTitulo(id){
   const el = document.getElementById("top-sec");
   if(el) el.textContent = NAV_TITULOS[id] || "NG+";

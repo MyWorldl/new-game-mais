@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-212",
+    "data": "2026-12-28",
+    "titulo": "Telas mais coerentes",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Corpo: a cor da variação de peso segue a sua meta; quem quer ganhar peso não vê mais o ganho em cor de alerta"
+      },
+      {
+        "t": "correcao",
+        "x": "Hoje: Tudo em dia por aqui só aparece quando o peso da semana já foi registrado"
+      },
+      {
+        "t": "correcao",
+        "x": "Treino: saiu a segunda moldura do exercício aberto, e Participantes não quebra mais no meio no Ranking"
+      },
+      {
+        "t": "correcao",
+        "x": "Perfil, Sobre: o topo mostra o nome da página"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-211",
     "data": "2026-12-28",
     "titulo": "Temporada 1 do zero",

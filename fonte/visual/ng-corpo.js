@@ -92,8 +92,7 @@ function renderEvolucaoTiles(){
   const box = document.getElementById("evolucao-tabs"); if(!box) return;
   const cutoff = evolucaoPeriodo === "all" ? null : addDaysISO(todayISO(), -31*Number(evolucaoPeriodo));
   const meds = sortedMedicoes().filter(m=> !cutoff || m.iso >= cutoff);
-  const meta = state.perfil ? Number(state.perfil.pesoMetaKg) : NaN;
-  const ultimoPeso = meds.length ? meds[meds.length-1].pesoKg : NaN;
+  const pesos = meds.map(m=> Number(m.pesoKg)).filter(x=> x > 0);
   box.querySelectorAll(".metric-tab").forEach(btn=>{
     const k = btn.dataset.metric, on = evolucaoMetric === k;
     btn.classList.toggle("active", on); btn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -108,8 +107,9 @@ function renderEvolucaoTiles(){
     const first = pts[0], last = pts[pts.length-1], dv = last.v - first.v;
     const flat = pts.length < 2 || Math.abs(dv) < (cfg.digits === 2 ? 0.005 : 0.05);
     const fnum = x=> num(x, cfg.digits);
-    // peso: bom é ir em direção à meta (se houver); as demais medidas: bom é diminuir
-    const bom = k === "peso" ? (isFinite(meta) && isFinite(ultimoPeso) ? ((dv > 0) === (meta >= last.v)) : null) : dv < 0;
+    // peso e IMC: bom é ir em direção à meta de peso (sem meta, neutro); as demais medidas: bom é diminuir
+    const tp = k === "peso" || k === "imc" ? tomPeso(pesos[pesos.length-1] - pesos[0], pesos[pesos.length-1]) : null;
+    const bom = tp ? (tp === "flat" ? null : tp === "good") : dv < 0;
     v.innerHTML = fnum(last.v)+(cfg.unit ? "<small>"+cfg.unit+"</small>" : "");
     dl.textContent = pts.length < 2 ? "só 1 medida" : flat ? "igual desde "+diaMesCurto(first.iso) : (dv > 0 ? "▲ " : "▼ ")+fnum(Math.abs(dv))+(cfg.unit ? " "+cfg.unit : "")+" desde "+diaMesCurto(first.iso);   /* ng-modular-163: base escrita (1ª medição do período) */
     dl.className = "dl "+((pts.length < 2 || flat || bom == null) ? "flat" : bom ? "good" : "warn");

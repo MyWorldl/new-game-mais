@@ -6370,7 +6370,7 @@ function renderPerdidoCard(){
     linhas.push({t:"Hoje é o seu dia de medir", h:'<div class="hp-row"><span class="hp-ic" aria-hidden="true">'+ICON_HOJE_PESO+'</span><div class="hp-body"><b>Hoje é o seu dia de medir</b><span>Peso e cintura levam um minuto.</span></div><div class="hp-act"><button type="button" class="btn small primary" data-empty-go="medir">Registrar medidas</button></div></div>'});
   }
   const td = document.getElementById("hoje-tudo-em-dia");
-  if(td) td.hidden = !!linhas.length || !state.perfil;   // PR-2: sem avisos, uma linha curta no lugar do cartão
+  if(td) td.hidden = !!linhas.length || !state.perfil || !pesoRecente();   // ng-modular-212: com o peso da semana por registrar, não está tudo em dia. PR-2: sem avisos, uma linha curta no lugar do cartão
   if(!linhas.length){ el.hidden = true; el.innerHTML = ""; return; }
   // Avisos em uma linha: "N avisos" + prévia do primeiro; tocar abre os detalhes e os botões (recolhido sai da ordem do Tab). A escolha fica guardada no aparelho.
   const aberto = avisosAbertos(), n = linhas.length;
@@ -8407,7 +8407,7 @@ function renderHojeRitmo(){
   let frase = "";
   if(ant.cap > 0 && cur.cap > 0){
     const d = cur.feitos - ant.feitos;
-    frase = d > 0 ? "Você já fez "+d+(d === 1 ? " treino a mais" : " treinos a mais")+" que na semana passada." : d === 0 ? "Você igualou a semana passada." : "Faltam "+(-d)+(d === -1 ? " treino" : " treinos")+" para igualar a semana passada.";
+    frase = d > 0 ? "Você já fez "+d+(d === 1 ? " treino a mais" : " treinos a mais")+" que na semana passada." : d === 0 ? "Você igualou a semana passada." : (d === -1 ? "Falta 1 treino" : "Faltam "+(-d)+" treinos")+" para igualar a semana passada.";
   }
   const fr = document.getElementById("ritmo-frase"); fr.textContent = frase; fr.hidden = !frase;
   el.hidden = false;
@@ -13129,6 +13129,13 @@ let medLinhasVisiveis = [];   // v88 C1: o que está na tela agora (base do CSV)
 let medVtNames = false;   // v85: true só durante a transição de ordenação (nomes de view-transition nas linhas)
 const MED_SORT_LABEL = {data:"Data", peso:"Peso", cintura:"Cintura", quadril:"Quadril", imc:"IMC", rcq:"RCQ", bf:"% Gordura"};
 /* resumo do período (acima da tabela): valor mais recente e variação desde a 1ª medição do período */
+/* ng-modular-212: a cor da variação de peso segue a meta da pessoa. Chegar perto da meta é bom, para cima ou para baixo; sem meta, fica neutra. */
+function tomPeso(diff, atual){
+  const meta = state.perfil ? Number(state.perfil.pesoMetaKg) : 0;
+  if(!(meta > 0) || !isFinite(diff) || !isFinite(atual)) return "flat";
+  return Math.abs(meta - atual) <= Math.abs(meta - (atual - diff)) ? "good" : "warn";
+}
+const TOM_SETA = {good:"down", warn:"up", flat:"flat"};   // classes de cor já usadas na tabela e no resumo
 function renderMedResumo(linhas){
   const box = document.getElementById("med-resumo");
   if(!box) return;
@@ -13140,7 +13147,7 @@ function renderMedResumo(linhas){
     if(varias && v0 != null && isFinite(v0)){
       const x = v - v0;
       if(Math.abs(x) < Math.pow(10, -dec)/2) d = '<small class="mr-d flat">igual desde '+diaMesCurto(a.iso)+'</small>';
-      else d = '<small class="mr-d '+(x < 0 ? "down" : "up")+'">'+(x < 0 ? "▼ " : "▲ ")+num(Math.abs(x), dec)+(un ? " "+un : "")+' desde '+diaMesCurto(a.iso)+'</small>';
+      else d = '<small class="mr-d '+(rot === "Peso" ? TOM_SETA[tomPeso(x, v)] : x < 0 ? "down" : "up")+'">'+(x < 0 ? "▼ " : "▲ ")+num(Math.abs(x), dec)+(un ? " "+un : "")+' desde '+diaMesCurto(a.iso)+'</small>';
     } else d = '<small class="mr-d flat">'+(varias ? "sem base para comparar" : "sua 1ª medição")+'</small>';
     return '<div class="mr-i"><span class="mr-l">'+rot+'</span><b>'+num(v, dec)+(un ? ' '+un : '')+'</b>'+d+'</div>';
   };
@@ -13260,7 +13267,7 @@ function renderTabelaMedicoes(){
   tbody.innerHTML = linhas.map(l=>{
     let delta = "";
     if(l.diff != null && Math.abs(l.diff) >= 0.05){
-      const cls = l.diff<0 ? "down" : "up";
+      const cls = TOM_SETA[tomPeso(l.diff, l.peso)];
       delta = '<span class="hist-delta '+cls+'">'+(l.diff<0?"▼":"▲")+num(Math.abs(l.diff),1)+'</span>';
     }
     const mini = (x, dec, neutro) => (x == null || Math.abs(x) < 0.05) ? '' : '<span class="hist-delta '+(neutro ? 'flat' : (x<0 ? 'down' : 'up'))+'">'+(x<0?'▼':'▲')+num(Math.abs(x),dec)+'</span>';
@@ -13273,7 +13280,7 @@ function renderTabelaMedicoes(){
   }).join("");
   const lista = document.getElementById("med-lista");
   if(lista) lista.innerHTML = naTela.map(l=>{
-    const dl = (l.diff != null && Math.abs(l.diff) >= 0.05) ? '<span class="dl '+(l.diff<0?'good':'warn')+'">'+(l.diff<0?'▼':'▲')+' '+num(Math.abs(l.diff),1)+' kg</span>' : '';
+    const dl = (l.diff != null && Math.abs(l.diff) >= 0.05) ? '<span class="dl '+tomPeso(l.diff, l.peso)+'">'+(l.diff<0?'▼':'▲')+' '+num(Math.abs(l.diff),1)+' kg</span>' : '';
     const flag = (l.diff != null && Math.abs(l.diff) >= 3 && l.gap != null && l.gap <= 14) ? '<span class="hist-flag" tabindex="0" role="img" aria-label="Variação grande desde a medição anterior; confira se digitou certo" title="Variação grande desde a medição anterior. Confira se digitou certo.">!</span>' : '';
     const nota = l.m && l.m.nota ? '<span class="hist-nota" tabindex="0" role="img" aria-label="Observação: '+escapeHtml(l.m.nota)+'" title="'+escapeHtml(l.m.nota)+'">✎</span>' : '';
     const kv = (k, v) => '<span class="kv"><small>'+k+'</small>'+v+'</span>';
