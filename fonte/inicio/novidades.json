@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-211",
+    "data": "2026-12-28",
+    "titulo": "Temporada 1 do zero",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Perfil: a Temporada 1 começa em 28 de dezembro para quem já tinha conta; antes, ela já nascia pela metade e sem chance de selo"
+      },
+      {
+        "t": "melhoria",
+        "x": "Quem se cadastrar depois começa a primeira temporada na própria semana do cadastro"
+      },
+      {
+        "t": "melhoria",
+        "x": "XP, patente, conquistas e histórico de treinos não mudam com o recomeço"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-210",
     "data": "2026-12-28",
     "titulo": "Conselhos que combinam",

@@ -134,11 +134,13 @@ function renderAchievements(){
   };
 }
 
-/* ng-modular-207 (K): temporadas de 12 semanas, contadas desde a semana do cadastro. Tudo sai dos check-ins: nada é gravado e nada é zerado (XP, patente e conquistas continuam).
+/* ng-modular-207 (K): temporadas de 12 semanas (início: ver TEMP_INICIO). Tudo sai dos check-ins: nada é gravado e nada é zerado (XP, patente e conquistas continuam).
    Conta a semana com a meta batida; semana sem nenhum dia de treino previsto (pausa inteira) não entra na conta. Selo: ouro com 5 de cada 6 semanas, prata com 2 de cada 3, bronze com metade. */
+/* ng-modular-211: ninguém começa atrasado. As temporadas valem a partir da semana em que chegaram ao app (28/12/2026); quem se cadastra depois começa na semana do cadastro. */
+const TEMP_INICIO = "2026-12-28";
 const TEMP_SEMANAS = 12, TEMP_SELOS = [{k:"ouro", r:5/6}, {k:"prata", r:2/3}, {k:"bronze", r:1/2}];
 function temporadas(){
-  const hoje = mondayOfISO(todayISO()), ini = mondayOfISO(getTrackingStartISO()), out = [];
+  const hoje = mondayOfISO(todayISO()), cad = mondayOfISO(getTrackingStartISO()), ini = hoje >= TEMP_INICIO && cad < TEMP_INICIO ? TEMP_INICIO : cad, out = [];
   for(let s = ini, n = 1; s <= hoje && n < 200; s = addDaysISO(s, 7*TEMP_SEMANAS), n++){
     const sem = [];
     for(let i = 0; i < TEMP_SEMANAS; i++){
