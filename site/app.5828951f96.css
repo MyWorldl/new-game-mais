@@ -1154,7 +1154,7 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
 
 @media (hover:none) and (pointer:coarse){
   input, select, textarea{font-size:var(--fs-16) !important;}
-  .field-ic-wrap input:not([type=date]){font-size:var(--fs-num-md) !important;}
+  .field-ic-wrap input:not([type=date]):where(:not(#m-nota)){font-size:var(--fs-num-md) !important;}
   input:not([type=checkbox]):not([type=radio]), select{min-height:var(--touch-min);}
   input[type=checkbox], input[type=radio]{width:var(--target-min) !important; height:var(--target-min) !important; min-height:0 !important;}
   label:has(> input[type=checkbox]){min-height:var(--touch-min);}
@@ -6260,3 +6260,5 @@ button.curto-b, .curto-l button.link-btn{ min-block-size:44px; block-size:auto; 
 .temp-a li{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; border:1px solid var(--tc,var(--line)); font-size:var(--fs-sm); color:var(--ink); }
 .temp-a svg{ inline-size:16px; block-size:16px; color:var(--tc); }
 .temp-a .s-ouro{ --tc:#e0a92e; } .temp-a .s-prata{ --tc:#9aa7b4; } .temp-a .s-bronze{ --tc:#c07a45; }
+
+.med-nota .field-ic-wrap input{ font:500 var(--fs-16)/1.4 'Work Sans',system-ui,sans-serif; min-block-size:var(--touch-min,44px); }

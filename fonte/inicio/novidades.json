@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-208",
+    "data": "2026-12-28",
+    "titulo": "Letra no tamanho certo",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "O app abre no tamanho normal mesmo quando a letra do celular está aumentada nas configurações do aparelho"
+      },
+      {
+        "t": "melhoria",
+        "x": "Com isso, em celulares com letra grande as telas ficam mais curtas: a Hoje encolheu cerca de 20% no aparelho testado"
+      },
+      {
+        "t": "correcao",
+        "x": "Corpo, Registrar: o campo Observação estava com letra gigante e agora tem tamanho de texto"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-207",
     "data": "2026-12-23",
     "titulo": "Temporadas de 12 semanas",

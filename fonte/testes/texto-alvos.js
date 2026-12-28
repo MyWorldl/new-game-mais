@@ -1,4 +1,4 @@
-// ng-93: texto que acompanha o tamanho de fonte do sistema (rem + text-scale), piso de 12 px, alvos de toque e atalhos do app.
+// ng-93 e ng-modular-208: texto em rem com base de 16 px, sem seguir a letra do sistema; piso de 12 px, alvos de toque e atalhos do app.
 // Uso: node texto-alvos.js http://localhost:8791
 const { chromium } = require('playwright');
 const { abre } = require('./telas-dados-seed.js');
@@ -11,8 +11,14 @@ const escala = (p, e) => p.evaluate(e => { const sh = new CSSStyleSheet(); sh.re
   const b = await chromium.launch();
   {
     const { c, p } = await abre(b, 360, 'dark', true); const L = '360: ';
-    t(L + 'meta text-scale="scale" no <head>', await p.evaluate(() => { const m = document.querySelector('meta[name="text-scale"]'); return !!m && m.content === 'scale' && m.parentElement === document.head; }));
-    t(L + 'html não fixa font-size em px (o rem segue o sistema)', await p.evaluate(() => { const f = getComputedStyle(document.documentElement).fontSize; return f === '16px' && !document.documentElement.style.fontSize; }));
+    // ng-modular-208 (decisão do Gabriel, 28/12): com a letra do celular aumentada, o app continua no tamanho normal. Quem liga o app à letra do sistema é o meta text-scale.
+    t(L + 'sem meta text-scale: a letra aumentada do celular não muda o app', await p.evaluate(() => !document.querySelector('meta[name="text-scale"]')));
+    t(L + 'text-size-adjust em 100 % (o Chrome não aumenta parágrafos por conta própria)', await p.evaluate(() => getComputedStyle(document.body).webkitTextSizeAdjust === '100%'));
+    t(L + 'dá para ampliar com dois dedos (viewport sem trava de zoom)', await p.evaluate(() => !/user-scalable\s*=\s*(no|0)|maximum-scale/.test(document.querySelector('meta[name=viewport]').content)));
+    await vai(p, ['tab-corpo']);
+    const nota = await p.evaluate(() => { const a = parseFloat(getComputedStyle(document.getElementById('m-nota')).fontSize), r = document.getElementById('m-nota').getBoundingClientRect(); return { a, h: Math.round(r.height) }; });
+    t(L + 'Observação da medição em tamanho de texto (16 px) e com 44 px de toque', nota.a === 16 && nota.h >= 44, JSON.stringify(nota));
+    t(L + 'html não fixa font-size em px (base de 16 px)', await p.evaluate(() => { const f = getComputedStyle(document.documentElement).fontSize; return f === '16px' && !document.documentElement.style.fontSize; }));
     // piso de 12 px em todas as telas
     for (const tela of telas) {
       await vai(p, tela);
