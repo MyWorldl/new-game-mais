@@ -4966,7 +4966,7 @@ function renderVolume(){
           (foco ? '<div class="volA-goal" style="left:calc('+pct(alvo).toFixed(1)+'% - 1px);" title="Meta do foco: '+alvo+' séries"></div>' : '')+
         '</div>'+
         '<div class="volA-ref">mínimo '+lm.mev+' · ideal '+lm.mav+' · teto '+lm.mrv+(lm.mev && antSem[m] > 0 && antSem[m] < lm.mev ? ' <b>Semana passada: '+antSem[m]+', abaixo do mínimo</b>' : '')+'</div>'+
-        (foco ? '<div class="volA-foco-note">Meta do foco: <b>'+alvo+'</b> séries por semana · '+(vol >= alvo ? 'meta atingida' : 'faltam <b>'+(alvo - vol)+'</b>')+'</div>' : '')+
+        (foco ? '<div class="volA-foco-note">Meta do foco: <b>'+alvo+'</b> séries por semana · '+(feito >= alvo ? 'meta feita' : vol >= alvo ? 'a rotina cobre a meta' : (alvo - vol === 1 ? 'falta <b>1</b>' : 'faltam <b>'+(alvo - vol)+'</b>')+' na rotina')+'</div>' : '')+
         '</div>';
     }).join("");
     const totalCat = muscles.reduce((t,m)=> t + (totals[m]||0), 0);
@@ -11353,15 +11353,20 @@ function proximoRecorde(nome){
   const f = faixaDeReps(reps || "8-12"), seg = f.unid === "s", menor = menorDeIdade((state.perfil || {}).idade);
   if(seg) return {melhor:m, kg:m.kg, r:m.r + 5, seg:true, passo:0};
   const teto = Math.max(f.max || 12, menor ? 15 : 0);   // menor de 18: primeiro mais repetições, nunca carga máxima
+  /* ng-modular-210: o alvo segue a mesma decisão da sugestão do Plano, para as duas telas não darem conselhos opostos */
+  const s = menor ? null : sugestaoProgressao(nome);
+  if(s && s.acao === "reduzir") return {melhor:m, kg:m.kg, r:m.r, passo:0, espera:s};
+  if(s && s.acao === "manter") return {melhor:m, kg:m.kg, r:m.r + 1, passo:0};
+  if(s && s.acao === "subir" && s.sugerido > m.kg) return {melhor:m, kg:s.sugerido, r:f.min || 8, passo:s.sugerido - m.kg, subir:true};
   return (m.kg > 0 && m.r >= teto) ? {melhor:m, kg:m.kg + cargaStepFor(nome), r:f.min || 8, passo:cargaStepFor(nome)} : {melhor:m, kg:m.kg, r:m.r + 1, passo:0};
 }
 function cargaVezes(kg, r, seg){ return (kg > 0 ? fmtKg(kg)+" kg × " : "")+r+(seg ? " s" : (kg > 0 ? "" : " repetições")); }
 function renderProximoRecorde(nome){
   const el = document.getElementById("carga-prox"); if(!el) return;
   const p = nome ? proximoRecorde(nome) : null; el.hidden = !p; el.textContent = ""; if(!p) return;
-  const t = document.createElement("b"); t.textContent = "Próximo recorde: "+cargaVezes(p.kg, p.r, p.seg);
+  const t = document.createElement("b"); t.textContent = p.espera ? "Agora: "+fmtKg(p.espera.sugerido)+" kg, com folga" : "Próximo recorde: "+cargaVezes(p.kg, p.r, p.seg);
   const d = document.createElement("span");
-  d.textContent = "Seu melhor é "+cargaVezes(p.melhor.kg, p.melhor.r, p.seg)+". "+(p.passo ? "Você chegou ao topo da faixa: suba "+fmtKg(p.passo)+" kg e recomece em "+p.r+" repetições." : p.seg ? "Segure 5 segundos a mais." : "Basta uma repetição a mais, com boa execução.");
+  d.textContent = p.espera ? "Seu melhor é "+cargaVezes(p.melhor.kg, p.melhor.r, p.seg)+". O recorde espera: "+p.espera.texto+". É a mesma sugestão do Plano." : "Seu melhor é "+cargaVezes(p.melhor.kg, p.melhor.r, p.seg)+". "+(p.passo ? "Hora de subir "+fmtKg(p.passo)+" kg e recomeçar em "+p.r+" repetições." : p.seg ? "Segure 5 segundos a mais." : "Basta uma repetição a mais, com boa execução.");
   el.append(t, d);
 }
 /* as linhas do exercício: as séries já marcadas e, depois, as que faltam (previstas + extras) com o valor que a pessoa digitou ou o da linha de cima */
@@ -15243,7 +15248,7 @@ function renderRecordesPessoais(){
       const musculosLabel = (r.musculos||[]).map(m=> MUSCLE_LANDMARKS[m]?MUSCLE_LANDMARKS[m].label:m).join(", ");
       return '<div class="record-row">'+
         '<span class="record-ic">'+ICON_TROPHY+'</span>'+
-        '<div class="record-txt"><strong>'+escapeHtml(r.nome)+'</strong>'+(musculosLabel?'<span class="chip neutral">'+escapeHtml(musculosLabel)+'</span>':'')+(pr=> pr ? '<small class="record-prox">Próximo: '+cargaVezes(pr.kg, pr.r, pr.seg)+'</small>' : '')(proximoRecorde(r.nome))+'</div>'+
+        '<div class="record-txt"><strong>'+escapeHtml(r.nome)+'</strong>'+(musculosLabel?'<span class="chip neutral">'+escapeHtml(musculosLabel)+'</span>':'')+(pr=> pr && !pr.espera ? '<small class="record-prox">Próximo: '+cargaVezes(pr.kg, pr.r, pr.seg)+'</small>' : '')(proximoRecorde(r.nome))+'</div>'+
         '<div class="record-meta"><span class="record-peso">'+fmtKg(r.peso)+' kg</span><span class="record-date">'+fmtDateBR(r.iso)+'</span></div>'+
       '</div>';
     }).join("");
@@ -15445,14 +15450,13 @@ function renderGlossario(){
    calcula (sem IA externa, sem nada novo pra começar): volume fora
    da faixa MEV/MRV, deload pendente, semana perfeita.
    ============================================================ */
+/* ng-modular-210: conta semanas de treino cheio em seguida, e não semanas de calendário. Quem treinou metade da meta ou menos na semana já descansou: a contagem recomeça depois dela. */
 function weeksSinceDeload(){
-  const today = todayISO();
-  const todayMonday = mondayOfISO(today);
-  const baseline = (state.settings && state.settings.ultimoDeload) ? state.settings.ultimoDeload : mondayOfISO(getTrackingStartISO());
+  const leve = (state.settings && state.settings.ultimoDeload) || "", base = mondayOfISO(getTrackingStartISO());
   let weeks = 0;
-  let monday = baseline;
-  while(monday < todayMonday){
-    monday = addDaysISO(monday, 7);
+  for(let seg = addDaysISO(mondayOfISO(todayISO()), -7); seg >= base && seg > leve && weeks < 200; seg = addDaysISO(seg, -7)){
+    const w = statsSemana(seg);
+    if(!w.cap || (w.feitos - w.leves)*2 <= w.meta) break;
     weeks++;
   }
   return weeks;
@@ -15473,7 +15477,7 @@ function computeRecomendacoes(){
 
   const weeksNoDeload = weeksSinceDeload();
   if(weeksNoDeload >= 5){
-    recs.push({icon:ICON_BATTERY, tone:"info", tag:"Recuperação", title:"Hora de considerar um deload", desc:"Já são "+weeksNoDeload+" semanas sem um deload. Uma semana com ~40-50% menos séries (ou RPE mais baixo nas mesmas séries) ajuda a dissipar fadiga acumulada antes que ela vire overtraining. Ajuste manualmente em \"Editar rotina\" essa semana.", deloadBtn:true});
+    recs.push({icon:ICON_BATTERY, tone:"info", tag:"Recuperação", title:"Hora de considerar um deload", desc:"Já são "+weeksNoDeload+" semanas seguidas de treino cheio, sem uma semana leve. Uma semana com ~40-50% menos séries (ou RPE mais baixo nas mesmas séries) ajuda a dissipar a fadiga acumulada antes que ela vire excesso de treino. Ajuste manualmente em \"Editar rotina\" essa semana.", deloadBtn:true});
   }
 
   const engine = computeStreakEngine();
