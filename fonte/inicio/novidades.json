@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-210",
+    "data": "2026-12-28",
+    "titulo": "Conselhos que combinam",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Treino: o Próximo recorde agora segue a mesma sugestão do Plano; se o Plano pede para reduzir a carga, o Progresso não manda subir"
+      },
+      {
+        "t": "correcao",
+        "x": "Corpo, Dicas: a semana leve só é sugerida depois de 5 semanas seguidas de treino cheio; semana com poucos treinos já conta como descanso"
+      },
+      {
+        "t": "melhoria",
+        "x": "Treino, Músculos: a meta do foco diz se é a rotina que cobre a meta ou se as séries já foram feitas"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-209",
     "data": "2026-12-28",
     "titulo": "Cardápio no ritmo da sua rotina",
