@@ -114,7 +114,16 @@ function nRefeicoes(cfg) {
 function mealsOf(cfg) { return cfg.rout === 'marmita' ? ROUT.marmita.meals : MEALS_N[nRefeicoes(cfg)]; }
 function horarioDe(slot, cfg) { var t = HORARIOS[nRefeicoes(cfg)]; return (t && t[slot]) || null; }
 var DAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-var TRAIN = [1, 1, 0, 1, 1, 1, 0]; // 5 dias de treino, 2 de descanso
+var TRAIN = [1, 1, 0, 1, 1, 1, 0]; // só para quem ainda não tem rotina: 5 dias de treino, 2 de descanso
+/* ng-modular-209: os dias de treino vêm da rotina da pessoa (cfg.treino = 7 marcas, de segunda a domingo). */
+function diasTreino(cfg) { var t = cfg && cfg.treino; return (Array.isArray(t) && t.length === 7 && t.some(Boolean)) ? t.map(function (x) { return x ? 1 : 0; }) : TRAIN; }
+/* Quanto da meta vai para cada tipo de dia. A soma dos 7 dias dá sempre 7 metas; com 5 treinos são os 1,06 e 0,85 de antes. O dia de descanso nunca fica abaixo de 85%. */
+function fatoresDia(tr) {
+  var n = tr.reduce(function (a, x) { return a + (x ? 1 : 0); }, 0);
+  if (n === 7) return { treino: 1, descanso: 1 };
+  var desc = Math.max(0.85, 7 / (1.06 / 0.85 * n + 7 - n));
+  return { treino: (7 - desc * (7 - n)) / n, descanso: desc };
+}
 
 
 var PREF = {
@@ -251,10 +260,11 @@ function targets(cfg) {
   var C = (kcal - 4 * P - 9 * F) / 4;
   return { kcal: kcal, P: P, C: Math.max(C, 0), F: F };
 }
-function dayTargets(t, d) {
-  var kcal = t.kcal * (TRAIN[d] ? 1.06 : 0.85);
+function dayTargets(t, d, cfg) {
+  var tr = diasTreino(cfg), fx = fatoresDia(tr);
+  var kcal = t.kcal * (tr[d] ? fx.treino : fx.descanso);
   var C = Math.max(0, (kcal - 4 * t.P - 9 * t.F) / 4);
-  return { kcal: kcal, P: t.P, F: t.F, C: C, train: !!TRAIN[d] };
+  return { kcal: kcal, P: t.P, F: t.F, C: C, train: !!tr[d] };
 }
 function macros(items) {
   var s = { kcal: 0, P: 0, C: 0, F: 0 };
@@ -265,7 +275,7 @@ function macros(items) {
   return s;
 }
 function pick(list, i) { return list.length ? list[((i % list.length) + list.length) % list.length] : null; }
-function capOf(it) { return it.role === 'prot' ? (PCAP[it.id] || 250) : it.role === 'carb' ? (CCAP[it.id] || 300) : it.role === 'fat' ? (it.id === 'azeite' ? 39 : 60) : it.role === 'fruit' ? 300 : 9999; }
+function capOf(it) { return it.role === 'prot' ? (PCAP[it.id] || 250) : it.role === 'carb' ? (CCAP[it.id] || 300) : it.role === 'fat' ? (it.id === 'azeite' ? 39 : 60) : it.role === 'fruit' ? 300 : it.role === 'leg' ? 200 : 9999; }
 
 function buildMeal(slotKey, d, cfg, dt, mealIdx) {
   var S = SLOT[slotKey];
@@ -482,17 +492,17 @@ function dayTotals(meals) {
   return s;
 }
 function buildDay(d, cfg) {
-  var t = targets(cfg), dt = dayTargets(t, d);
+  var t = targets(cfg), dt = dayTargets(t, d, cfg);
   var meals = mealsOf(cfg).map(function (k, i) { return buildMeal(k, d, cfg, dt, i); });
   aplicaTrocas(meals, d, cfg);
   meals.forEach(function (ml) { ml.m = macros(ml.items); });
   // fecha as calorias do dia escalando carboidrato/fruta (e gordura quando preciso), respeitando tetos
-  for (var pass = 0; pass < 4; pass++) {
+  for (var pass = 0; pass < 6; pass++) {
     var tot = dayTotals(meals);
     var diff = dt.kcal - tot.kcal;
-    if (Math.abs(diff) / dt.kcal < 0.03) break;
+    if (Math.abs(diff) / dt.kcal < 0.015) break;
     var set = [];
-    meals.forEach(function (ml) { ml.items.forEach(function (it) { if (it.role === 'carb' || it.role === 'fruit' || (it.role === 'fat' && (pass >= 1 || cfg.style === 'lowc'))) set.push(it); }); });
+    meals.forEach(function (ml) { ml.items.forEach(function (it) { if (it.role === 'carb' || it.role === 'fruit' || (it.role === 'fat' && (pass >= 1 || cfg.style === 'lowc')) || (it.role === 'leg' && pass >= 2 && diff > 0)) set.push(it); }); });
     var base = set.reduce(function (a, it) { return a + FOODS[it.id].v[0] * it.g / 100; }, 0);
     if (base < 1) break;
     var f = Math.min(2.2, Math.max(0.25, 1 + diff / base));
@@ -519,4 +529,4 @@ function fmtQty(it) {
   }
   return it.g + (f.liq ? ' ml' : ' g');
 }
-export { normalizaMeus, retiraAlimento, normalizaFavs, alimentosDisponiveis, FOODS, OBJ, STYLE, ROUT, SLOT, DAYS, TRAIN, MEALS_N, HORARIOS, nRefeicoes, mealsOf, horarioDe, validaRestricoes, targets, dayTargets, buildDay, shopping, fmtQty, allowed, alternativasIds, podeTrocar, normalizaTrocas, desfazCadeia, registraTroca, removeTroca };
+export { normalizaMeus, retiraAlimento, normalizaFavs, alimentosDisponiveis, FOODS, OBJ, STYLE, ROUT, SLOT, DAYS, TRAIN, diasTreino, fatoresDia, MEALS_N, HORARIOS, nRefeicoes, mealsOf, horarioDe, validaRestricoes, targets, dayTargets, buildDay, shopping, fmtQty, allowed, alternativasIds, podeTrocar, normalizaTrocas, desfazCadeia, registraTroca, removeTroca };

@@ -13541,6 +13541,7 @@ function renderCardapio(kcalAlvo, macros){
     CARDAPIO = mod.criaCardapio({   // fronteira do módulo: a tela do cardápio só enxerga o app por aqui
       estado: ()=> state,
       objetivo: ()=> objetivoAtual,
+      treinoSemana: ()=> { const t = DAYS.map(k=> { const d = state.rotina[k]; return !!(d && d.ativo && (d.exercicios || []).length); }); return t.some(Boolean) ? t : null; },   // ng-modular-209: seg a dom, conforme a rotina
       salvaSettings: (next)=>{ state.settings = next; saveDoc("config/settings", state.settings); },
       redesenhaDieta: ()=> preservandoRolagem(()=> renderDieta()),   // trocar rotina/jeito/restrição redesenha a Dieta; no Safari (sem ancoragem de rolagem) a página pulava para o topo
       tocaSom: (nome)=> playSound(nome),
