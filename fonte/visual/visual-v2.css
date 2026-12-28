@@ -2005,7 +2005,7 @@ details.sec-card > .sec-body:last-child{ margin-block-end:0; padding-block-end:v
 .bottomnav:has(.nav-fab[aria-expanded="true"]){ z-index:40; }
 
 /* ng-93 — alvos de toque de 44 px sem mexer no desenho: a área clicável sobra um pouco para os lados;
-   os botões de texto ganham a altura mínima. O texto acompanha o tamanho de fonte do sistema (rem + text-scale). */
+   os botões de texto ganham a altura mínima. Desde a ng-modular-208 o texto NÃO segue a letra do sistema (sem text-scale): o app abre sempre no tamanho normal. */
 .link-btn{ display:inline-flex; align-items:center; min-block-size:var(--touch-min,44px); }
 .carga-day{ position:relative; }
 .carga-day::after{ content:""; position:absolute; inset-block:0; inset-inline:-4px; }
@@ -4123,3 +4123,6 @@ button.curto-b, .curto-l button.link-btn{ min-block-size:44px; block-size:auto; 
 .temp-a li{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; border:1px solid var(--tc,var(--line)); font-size:var(--fs-sm); color:var(--ink); }
 .temp-a svg{ inline-size:16px; block-size:16px; color:var(--tc); }
 .temp-a .s-ouro{ --tc:#e0a92e; } .temp-a .s-prata{ --tc:#9aa7b4; } .temp-a .s-bronze{ --tc:#c07a45; }
+
+/* ng-modular-208: a Observação da medição é texto, não número; herdava os 28 px dos campos de peso e medida */
+.med-nota .field-ic-wrap input{ font:500 var(--fs-16)/1.4 'Work Sans',system-ui,sans-serif; min-block-size:var(--touch-min,44px); }

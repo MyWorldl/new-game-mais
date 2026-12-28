@@ -1276,7 +1276,7 @@ td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
    ============================================================ */
 @media (hover:none) and (pointer:coarse){
   input, select, textarea{font-size:var(--fs-16) !important;}
-  .field-ic-wrap input:not([type=date]){font-size:var(--fs-num-md) !important;}
+  .field-ic-wrap input:not([type=date]):where(:not(#m-nota)){font-size:var(--fs-num-md) !important;}
   input:not([type=checkbox]):not([type=radio]), select{min-height:var(--touch-min);}
   input[type=checkbox], input[type=radio]{width:var(--target-min) !important; height:var(--target-min) !important; min-height:0 !important;}
   label:has(> input[type=checkbox]){min-height:var(--touch-min);}
