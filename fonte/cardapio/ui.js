@@ -78,7 +78,7 @@ export function normalizaCfg(settings){
 function motorDe(e){
   const {kcalAlvo, macros, cfg} = e, p = e.perfil || {};
   return {kg:macros.proteina.g/macros.proteina.gkg, age:Number(p.idade)||30, kcalMeta:kcalAlvo, protG:macros.proteina.g,
-          style:cfg.jeito, rout:cfg.rotina, nref:cfg.nref, trocas:cfg.trocas || [], meus:cfg.meus || null, favs:cfg.favs || [],
+          style:cfg.jeito, rout:cfg.rotina, nref:cfg.nref, trocas:cfg.trocas || [], meus:cfg.meus || null, favs:cfg.favs || [], treino:e.treino || null,
           ...Object.fromEntries(CDP_RESTR.map(i=> [CDP_RESTR_MOTOR[i[0]], !!(cfg.restricoes && cfg.restricoes[i[0]])]))};
 }
 const nomeLimpo = (f)=> f.n.replace(/\*$/,"");
@@ -177,7 +177,12 @@ export function montaVisao(e, h){
   const nTrocas = (cfg.trocas || []).length;
   const ignoradas = (cfg.trocas || []).filter(t=> !CDPE.podeTrocar(t.de, t.para, t.s, motor)).length;
   const menor = menorDeIdade(p.idade);
-  const subt = '7 dias que fecham sua meta de '+num(kcalAlvo,0)+' kcal e '+num(macros.proteina.g,0)+' g de proteína por dia';
+  /* ng-modular-209: a tela só diz que fecha a meta quando fecha (até 2% de diferença na média dos 7 dias) */
+  const difK = media.k - kcalAlvo, fecha = Math.abs(difK) <= kcalAlvo*0.02, trS = CDPE.diasTreino(motor), fx = CDPE.fatoresDia(trS), nTr = trS.reduce((a,x)=> a+x, 0);
+  const subt = '7 dias '+(fecha ? 'que fecham' : 'perto de')+' sua meta de '+num(kcalAlvo,0)+' kcal e '+num(macros.proteina.g,0)+' g de proteína por dia';
+  const notaMedia = 'Média da semana: '+num(media.k,0)+' kcal e '+num(media.P,0)+' g de proteína por dia. '+
+    (nTr === 7 ? 'Com treino todos os dias, a meta é a mesma do começo ao fim da semana. ' : 'Sua rotina tem '+nTr+(nTr === 1 ? ' treino' : ' treinos')+' na semana: dias de treino miram '+num((fx.treino-1)*100,0)+'% a mais que a meta e os de descanso, '+num((1-fx.descanso)*100,0)+'% a menos. ')+
+    (fecha ? 'Na média, a semana fecha a sua meta.' : 'A média fica '+num(Math.abs(difK),0)+' kcal '+(difK < 0 ? 'abaixo' : 'acima')+' da meta por dia, porque as porções têm um limite realista e as suas trocas contam.');
 
   return {
     sub: escapeHtml(subt)+'.',
@@ -194,7 +199,7 @@ export function montaVisao(e, h){
     comidas: comidas,
     compras: '<div class="cdp-note">Tudo o que aparece nos 7 dias do seu cardápio, somado: '+compra.length+' alimento'+(compra.length > 1 ? 's' : '')+'.</div>'+resumoCompra+'<button type="button" class="cdp-gall" data-cdp="grupos" aria-expanded="true">'+ICO_CHEV+'<span>Recolher todos</span></button>'+compraHtml+(temRotulo ? '<div class="cdp-note">* valor típico de rótulo — confira o seu.</div>' : "")+'<div class="cdp-note">Quantidades de alimento já preparado, somando os 7 dias.'+(cfg.meus ? ' Só aparecem alimentos de Meus alimentos.' : ' Para ver só o que você come, marque em Meus alimentos.')+'</div>',
     rodape:
-      '<div class="cdp-note">Média da semana: '+num(media.k,0)+' kcal e '+num(media.P,0)+' g de proteína por dia. Dias de treino levam ~6% mais calorias e os de descanso ~15% menos, então a média fecha a meta. A proteína fica em 0,25 g/kg (20–40 g) por refeição, como sugere a ISSN.</div>'+
+      '<div class="cdp-note" data-media>'+notaMedia+' A proteína fica em 0,25 g/kg (20–40 g) por refeição, como sugere a ISSN.</div>'+
       '<div class="cdp-note">Horários sugeridos como ponto de partida: 3 a 4 horas entre as refeições e o jantar com folga antes de dormir. Ajuste ao seu dia de trabalho e de treino.</div>'+
       (notaJeito ? '<div class="cdp-note">'+escapeHtml(notaJeito)+'</div>' : "")+
       (menor ? '<div class="cdp-note">Para menores de 18 anos o cardápio nunca usa déficit calórico e o ganho de massa é moderado.</div>' : "")+
@@ -400,15 +405,16 @@ export function criaCardapio(ctx){
   function cdpSalvar(cfg){
     ctx.salvaSettings(Object.assign({}, ctx.estado().settings, {cardapio:{configurado:true, jeito:cfg.jeito, rotina:cfg.rotina, nref:cfg.nref || null, restricoes:Object.assign({}, cfg.restricoes), trocas:cfg.trocas || [], meus:cfg.meus || null, favoritos:cfg.favs || []}}));
   }
+  const treinoSemana = ()=> typeof ctx.treinoSemana === "function" ? ctx.treinoSemana() : null;   // ng-modular-209: os dias marcados como treino na rotina
   const regiao = (el, nome)=> el.querySelector('[data-r="'+nome+'"]');
   const botao = (el, rot, v)=> el.querySelector('[data-cdp="'+rot+'"][data-v="'+v+'"]');
   /* Polimento 2: os botões (pílulas) são o controle visível; o <select> fica oculto só como espelho do valor (data-cdp-sel). */
   const seletor = (rot, itens, titulo)=> '<div class="cdp-pills cdp-pills-'+rot+'" role="group" aria-label="'+titulo+'">'+itens.map(i=> '<button type="button" class="cdp-pill" data-cdp="'+rot+'" data-v="'+i[0]+'" aria-pressed="false"'+(i[3] ? ' aria-label="'+i[3]+'"' : '')+'>'+(i[2] ? '<span class="cdp-em" aria-hidden="true">'+CDP_ICO(i[2])+'</span>' : '')+'<span class="cdp-pt">'+i[1]+'</span></button>').join("")+'</div>'+
     '<select class="cdp-sel" hidden aria-hidden="true" tabindex="-1" data-cdp-sel="'+rot+'">'+itens.map(i=> '<option value="'+i[0]+'">'+i[1]+'</option>').join("")+'</select>';
 
-  /* Esqueleto: montado uma única vez enquanto houver meta. Dias e rótulos são fixos (CDPE.DAYS/TRAIN). */
+  /* Esqueleto: montado uma única vez enquanto houver meta. Os nomes dos dias são fixos; treino ou folga acompanha a rotina (renderCardapio atualiza). */
   function monta(el){
-    const dias = CDPE.DAYS.map((nome,i)=> '<button type="button" class="cdp-day" data-cdp="dia" data-v="'+i+'" aria-pressed="false" aria-label="'+nome+(CDPE.TRAIN[i]?', dia de treino':', dia de descanso')+'" data-treino="'+(CDPE.TRAIN[i]?'1':'0')+'"><b>'+nome+'</b><small>'+(CDPE.TRAIN[i]?'treino':'folga')+'</small></button>').join("");
+    const dias = CDPE.DAYS.map((nome,i)=> '<button type="button" class="cdp-day" data-cdp="dia" data-v="'+i+'" aria-pressed="false" aria-label="'+nome+'" data-treino=""><b>'+nome+'</b><small></small></button>').join("");
     /* PR-34 (Dieta › Cardápio, parte 1): o esqueleto segue o protótipo — cartão "Cardápio da semana" (Ajustar cardápio + Trocar ou escolher alimentos),
        barra de dias, cartão do dia (total + refeições) e Lista de compras. As regiões data-r e os data-cdp continuam os mesmos. */
     el.innerHTML =
@@ -552,7 +558,7 @@ export function criaCardapio(ctx){
       return;
     }
     if(!montado){ pn.aberto = false; pn.ultimo = ""; monta(el); }
-    const v = montaVisao({kcalAlvo, macros, cfg, perfil: ctx.estado().perfil, objetivo: ctx.objetivo(), dia: cdpDia, comprados: [...comprados], comi: comidaHoje()}, h);
+    const v = montaVisao({kcalAlvo, macros, cfg, perfil: ctx.estado().perfil, treino: treinoSemana(), objetivo: ctx.objetivo(), dia: cdpDia, comprados: [...comprados], comi: comidaHoje()}, h);
     troca(el, "sub", v.sub);
     troca(el, "rotdesc", v.rotdesc);
     troca(el, "nrefinfo", v.nrefinfo);
@@ -581,12 +587,14 @@ export function criaCardapio(ctx){
     troca(el, "restrinfo", escapeTxt(restrResumo(cfg)));
     for(let d = 0; d < 7; d++) liga(el, "dia", String(d), v.ligados.dia === String(d));
     /* DCA-11: o dia de hoje fica marcado (traço sob o dia e "hoje" no nome falado) */
-    const hojeIdx = (new Date().getDay() + 6) % 7;
+    const hojeIdx = (new Date().getDay() + 6) % 7, trS = CDPE.diasTreino({treino:treinoSemana()});
     for(let d = 0; d < 7; d++){
       const b = botao(el, "dia", String(d)); if(!b) continue;
       const eh = d === hojeIdx;
       const hv = eh ? "1" : "0"; if(b.getAttribute("data-hoje") !== hv) b.setAttribute("data-hoje", hv);
-      const rot = CDPE.DAYS[d]+(CDPE.TRAIN[d] ? ", dia de treino" : ", dia de descanso")+(eh ? ", hoje" : "");
+      const tr = !!trS[d], tv = tr ? "1" : "0";
+      if(b.getAttribute("data-treino") !== tv){ b.setAttribute("data-treino", tv); const sm = b.querySelector && b.querySelector("small"); if(sm) sm.textContent = tr ? "treino" : "folga"; }
+      const rot = CDPE.DAYS[d]+(tr ? ", dia de treino" : ", dia de descanso")+(eh ? ", hoje" : "");
       if(b.getAttribute("aria-label") !== rot) b.setAttribute("aria-label", rot);
     }
   }
@@ -598,7 +606,7 @@ export function criaCardapio(ctx){
   const pn = {aberto:false, aba:"trocar", sel:{slot:null, itemId:null, escopo:"dia"}, ultimo:""};
   const sel = pn.sel;
   const secAlim = ()=> document.getElementById("cdp-alim");
-  const contextoPn = ()=> ({kcalAlvo:cdpUltimo.k, macros:cdpUltimo.m, cfg:normalizaCfg(ctx.estado().settings), perfil:ctx.estado().perfil, objetivo:ctx.objetivo(), dia:cdpDia});
+  const contextoPn = ()=> ({kcalAlvo:cdpUltimo.k, macros:cdpUltimo.m, cfg:normalizaCfg(ctx.estado().settings), perfil:ctx.estado().perfil, treino:treinoSemana(), objetivo:ctx.objetivo(), dia:cdpDia});
   const nome = (id)=> nomeLimpo(CDPE.FOODS[id]);
   const seletorFoco = (b)=>{ for(const at of ["data-pop","data-meus","data-painel"]){ if(b.hasAttribute(at)){ const v = b.getAttribute("data-v"); return '['+at+'="'+b.getAttribute(at)+'"]'+(v != null ? '[data-v="'+v+'"]' : ''); } } return null; };
   function atualizaBotoesPainel(){

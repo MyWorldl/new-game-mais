@@ -158,6 +158,7 @@
 4 analise-categorias
 4 base-guias
 4 cardapio-modulo
+1 cardapio-rotina
 4 cardapio-trocas-motor
 4 cargas-seletor
 4 dieta-v3

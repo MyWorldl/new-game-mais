@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-209",
+    "data": "2026-12-28",
+    "titulo": "Cardápio no ritmo da sua rotina",
+    "itens": [
+      {
+        "t": "correcao",
+        "x": "Dieta, Cardápio: os dias de treino e de folga agora são os da sua rotina; antes, quarta e domingo eram sempre folga"
+      },
+      {
+        "t": "melhoria",
+        "x": "As calorias de cada dia são divididas pelo número de treinos da semana, e as porções chegam mais perto da meta"
+      },
+      {
+        "t": "correcao",
+        "x": "A tela só diz que a semana fecha a meta quando fecha; se não, mostra quantas calorias faltam ou sobram por dia"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-208",
     "data": "2026-12-28",
     "titulo": "Letra no tamanho certo",

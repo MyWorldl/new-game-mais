@@ -38,7 +38,8 @@ const iso = d => { const x = new Date(d); return x.getFullYear() + '-' + String(
   t('lista de compras existe', /Lista de compras da semana/.test(txt));
   // trocar de dia não refaz a aba e mantém foco
   await p.click('.cdp-day[data-v="2"]'); await p.waitForTimeout(200);
-  t('dia 3 (descanso) selecionado', await p.locator('.cdp-day.on').getAttribute('data-v') === '2' && /folga/.test(await p.locator('.cdp-day.on').innerText()));
+  // ng-modular-209: treino ou folga vem da rotina (aqui só confere a troca de dia; os rótulos são testados em cardapio-rotina)
+  t('dia 3 selecionado, com o tipo do dia', await p.locator('.cdp-day.on').getAttribute('data-v') === '2' && /treino|folga/.test(await p.locator('.cdp-day.on').innerText()));
   // trocar rotina
   await escolhe(p, 'rotina', 'corrido');
   t('rotina corrido = 4 refeições', await p.locator('.cdp-meal').count() === 4);
