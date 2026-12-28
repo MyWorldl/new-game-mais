@@ -160,6 +160,7 @@
 4 cardapio-modulo
 1 cardapio-rotina
 1 conselhos
+1 temporada-inicio
 4 cardapio-trocas-motor
 4 cargas-seletor
 4 dieta-v3
