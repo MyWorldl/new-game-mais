@@ -46,6 +46,7 @@ const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   // 3) versão nova: só o que mudou é baixado
   await p.goto(U); await p.waitForTimeout(800);
   const versaoAntes = await p.evaluate(async () => (await caches.keys()).sort());
+  await p.mouse.click(3, 3);   // ng-modular-213: sem nenhum toque a versão nova entraria sozinha; aqui o assunto é o cache
   publica(9002); log = [];
   await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
   await p.waitForSelector('#ng-atualiza', { timeout: 15000 }).catch(() => {});

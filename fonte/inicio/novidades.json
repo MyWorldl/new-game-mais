@@ -1,5 +1,24 @@
 [
   {
+    "v": "ng-modular-213",
+    "data": "2026-12-31",
+    "titulo": "O app se atualiza sozinho",
+    "itens": [
+      {
+        "t": "novo",
+        "x": "Ao abrir o NG+, a versão nova entra sozinha, sem precisar tocar em Atualizar"
+      },
+      {
+        "t": "melhoria",
+        "x": "Se você ficou mais de 10 minutos fora do app, ele também se atualiza na volta"
+      },
+      {
+        "t": "melhoria",
+        "x": "Com treino em andamento ou campo preenchido, nada recarrega: aparece só o aviso, e você decide quando atualizar"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-212",
     "data": "2026-12-28",
     "titulo": "Telas mais coerentes",
