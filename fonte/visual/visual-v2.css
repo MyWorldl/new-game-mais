@@ -4130,4 +4130,4 @@ button.curto-b, .curto-l button.link-btn{ min-block-size:44px; block-size:auto; 
 .med-nota .field-ic-wrap input{ font:500 var(--fs-16)/1.4 'Work Sans',system-ui,sans-serif; min-block-size:var(--touch-min,44px); }
 
 /* ng-modular-214: subtítulo do cartão recolhido alinhado à esquerda, embaixo do título (caía torto à direita) */
-@media (max-width:480px){ #ng-card > summary{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; row-gap:2px; align-items:center; } #ng-card > summary > .hint{ grid-column:1; grid-row:2; margin:0; text-align:left; justify-self:start; } #ng-card > summary > .cc-chev{ grid-column:2; grid-row:1 / span 2; } }
+@media (max-width:480px){ #view-perfil #ng-card > summary.card-head .hint{ flex-basis:100%; margin-inline-start:0; text-align:start; } }
