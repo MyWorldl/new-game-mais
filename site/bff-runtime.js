@@ -411,12 +411,38 @@
   }
   window.ngAvisaNovaVersao = avisaNovaVersao;
 
+  /* ng-modular-213: a versão nova entra sozinha quando não atrapalha ninguém. Dois momentos: logo na abertura (primeiro minuto, antes do primeiro toque)
+     ou na volta ao app depois de 10 min fora. Nunca com treino em andamento, campo mexido e não salvo, janela aberta pela pessoa ou foco num campo.
+     Fora disso, continua o aviso com "Atualizar". */
+  var mexeu = false, campoMexido = false, saiuEm = 0, versaoEsperando = false, ABERTURA_MS = 60000, FORA_MS = 600000;
+  ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function(ev){ window.addEventListener(ev, function(){ mexeu = true; }, {capture: true, passive: true}); });
+  window.addEventListener("input", function(){ mexeu = true; campoMexido = true; }, true);
+  function treinoAberto(){ try { return !!localStorage.getItem("bff_treino_sessao"); } catch(e){ return true; } }
+  function recarregouAgora(){ try { return Date.now() - Number(sessionStorage.getItem("ng_auto_att") || 0) < 120000; } catch(e){ return true; } }   // trava contra recarregar em círculo
+  function podeAtualizarSozinho(foraMs){
+    if (document.visibilityState !== "visible" || treinoAberto() || recarregouAgora()) return false;
+    if (foraMs == null) return !mexeu && performance.now() < ABERTURA_MS;
+    var a = document.activeElement;
+    if (foraMs < FORA_MS || campoMexido || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
+    return !(mexeu && document.querySelector(".modal-backdrop:not([hidden])"));
+  }
+  function atualizaSozinho(){ try { sessionStorage.setItem("ng_auto_att", String(Date.now())); } catch(e){ return false; } location.reload(); return true; }
+  function chegouVersaoNova(){
+    versaoEsperando = true;
+    if (podeAtualizarSozinho() && atualizaSozinho()) return;
+    avisaNovaVersao();
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "hidden"){ saiuEm = Date.now(); return; }
+    if (versaoEsperando && saiuEm && podeAtualizarSozinho(Date.now() - saiuEm)) atualizaSozinho();
+  });
+
   // abre sem internet depois da 1ª visita (só em https ou localhost)
   try {
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       var tinhaControle = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener("controllerchange", function(){
-        if (tinhaControle) avisaNovaVersao();        // 1ª instalação não conta: só troca de versão
+        if (tinhaControle) chegouVersaoNova();       // 1ª instalação não conta: só troca de versão
         tinhaControle = true;
       });
       window.addEventListener("load", function(){

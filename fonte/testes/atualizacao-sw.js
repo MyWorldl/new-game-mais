@@ -24,6 +24,7 @@ const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await p.reload(); await p.waitForTimeout(1500);
   t('página controlada pelo service worker', await p.evaluate(() => !!navigator.serviceWorker.controller));
   // publica "versão nova": muda VERSAO no sw.js servido e pede atualização
+  await p.mouse.click(3, 3);   // ng-modular-213: sem nenhum toque a versão nova entraria sozinha; aqui o assunto é o aviso
   const swf = path.join(tmp, 'sw.js'); fs.writeFileSync(swf, fs.readFileSync(swf, 'utf8').replace(/VERSAO\s*=\s*"[^"]+"/, 'VERSAO = "teste-nova-versao"'));
   await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
   await p.waitForSelector('#ng-atualiza', { timeout: 10000 }).catch(() => {});
