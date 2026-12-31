@@ -2856,7 +2856,7 @@ html.kb-open .sessao-faixa{ display:none; }
       <div class="card-head"><h2 id="reg-t">Registros de hoje</h2><span class="hint">Opcional: não vale XP nem mexe na sequência</span></div>
       <div class="reg-campos">
         <label class="reg-linha" for="rh-sono"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Sono</span><span class="reg-val"><input id="rh-sono" type="number" inputmode="decimal" step="0.5" min="0" max="16" placeholder="Registrar" aria-label="Sono, em horas" enterkeyhint="next"><small>h</small></span></label>
-        <label class="reg-linha" for="rh-passos"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Passos</span><span class="reg-val"><input id="rh-passos" type="number" inputmode="numeric" step="100" min="0" max="100000" placeholder="Registrar" aria-label="Passos, no dia" enterkeyhint="next"></span></label>
+        <label class="reg-linha" for="rh-passos"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Passos</span><span class="reg-val"><input id="rh-passos" type="text" inputmode="numeric" step="100" min="0" max="100000" maxlength="7" autocomplete="off" placeholder="Registrar" aria-label="Passos, no dia" enterkeyhint="next"></span></label>
         <label class="reg-linha" for="rh-cardio"><span class="reg-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="reg-rot">Cárdio</span><span class="reg-val"><input id="rh-cardio" type="number" inputmode="numeric" step="5" min="0" max="600" placeholder="Registrar" aria-label="Cárdio, em minutos" enterkeyhint="done"><small>min</small></span></label>
       </div>
       <div class="reg-rodape"><span class="hint" id="rh-msg" role="status"></span><button type="button" class="btn small primary" id="rh-salvar">Salvar</button></div>
@@ -2992,7 +2992,7 @@ html.kb-open .sessao-faixa{ display:none; }
       <div id="volume-mapa"></div>
       <div id="volume-body"></div>
       <div id="volume-adjust" hidden></div>
-      <div class="foot-note u-mt4">Faixas gerais de referência (MEV–MRV) — ajuste conforme sua experiência e recuperação.</div>
+      <div class="foot-note u-mt4">Faixas gerais de referência (do mínimo ao teto) — ajuste conforme sua experiência e recuperação.</div>
     </div>
 
     <section class="card" id="cc-peso" data-sub="progresso" data-prog="constancia" aria-labelledby="resumo-titulo">
@@ -3154,7 +3154,7 @@ html.kb-open .sessao-faixa{ display:none; }
           <div class="field-ic-group"><label for="h-sono"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>Sono (h)</label><div class="field-ic-wrap">
             <input type="number" step="0.5" min="0" max="16" id="h-sono" placeholder="7,5" inputmode="decimal"></div></div>
           <div class="field-ic-group"><label for="h-passos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-steps"/></svg>Passos</label><div class="field-ic-wrap">
-            <input type="number" step="1" min="0" max="100000" id="h-passos" placeholder="8000" inputmode="numeric"></div></div>
+            <input type="number" step="1" min="0" max="100000" id="h-passos" placeholder="8.000" inputmode="numeric"></div></div>
         </div>
         <div class="field-row hab-um">
           <div class="field-ic-group"><label for="h-cardio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>Cárdio (min)</label><div class="field-ic-wrap">
@@ -4990,7 +4990,7 @@ function renderVolume(){
       '<div class="li"><span class="sw u-bg-teal"></span><span>Dentro da faixa ideal <small>entre MEV e MRV</small></span>'+tipBtn("mav")+'</div>'+
       '<div class="li"><span class="sw u-bg-warn"></span><span>Abaixo do MEV <small>pouco volume para estimular ganho</small></span>'+tipBtn("mev")+'</div>'+
       '<div class="li"><span class="sw u-bg-crit"></span><span>Acima do MRV <small>risco de excesso de treino</small></span>'+tipBtn("mrv")+'</div>'+
-      '<div class="li"><span class="sw sw-zona"></span><span>Faixa recomendada <small>MEV–MRV, o trilho mais claro</small></span></div>'+
+      '<div class="li"><span class="sw sw-zona"></span><span>Faixa recomendada <small>do mínimo ao teto, o trilho mais claro</small></span></div>'+
     '</div></details>';
   renderVolumeAdjust();
   montarMapaVolume(totals, feitoSem, focoSet);
@@ -7107,12 +7107,14 @@ function renderNivel(){
     renderNivelBonus(info);
     const src = document.getElementById("nivel-src");
     if(src){
+      const fora = countTotalTreinos() - info.treinos;
       src.innerHTML =
         '<h3 class="nivel-src-t">De onde vem o XP</h3>'+
         '<span>Treinos concluídos <b>'+info.treinos+(info.xpTreinos === info.treinos*NIVEL_XP_POR_TREINO ? ' × '+NIVEL_XP_POR_TREINO+' = ' : ' · ')+num(info.xpTreinos)+' XP</b>'+(info.xpTreinos < info.treinos*NIVEL_XP_POR_TREINO ? ' <small>(exercícios encerrados antes ou pulados valem menos)</small>' : '')+'</span>'+
         (info.xpBonusSeq ? '<span>Bônus de sequência <b>+'+num(info.xpBonusSeq)+' XP</b> <small>(1,5x a partir de 7 treinos em sequência, 2x a partir de 14; vale para treinos depois de 30/11/2026)</small></span>' : '')+
         '<span>Marcos de sequência <b>'+info.marcos+' × '+NIVEL_XP_POR_MARCO+' = '+num(info.xpMarcos)+' XP</b></span>'+
-        (info.leves ? '<span>Dias leves <b>'+info.leves+' × '+NIVEL_XP_POR_LEVE+' = '+num(info.xpLeves)+' XP</b></span>' : '');
+        (info.leves ? '<span>Dias leves <b>'+info.leves+' × '+NIVEL_XP_POR_LEVE+' = '+num(info.xpLeves)+' XP</b></span>' : '')+
+        (fora > 0 ? '<span>Em dia de folga <b>'+fora+(fora === 1 ? ' treino' : ' treinos')+'</b> <small>(conta no total de treinos e nas conquistas, mas não soma XP)</small></span>' : '');   // ng-modular-214: explica a diferença para o total da Hoje
     }
   }
   renderNgCard(info);
@@ -8434,12 +8436,18 @@ function renderHojeRegistros(){
   if(card && card._regSync && card.dataset.manual !== "1" && card.classList.contains("reg-fechado") && (h.sono != null || h.passos != null || h.cardio != null)) card._regSync(true);
   [["rh-sono", h.sono], ["rh-passos", h.passos], ["rh-cardio", h.cardio]].forEach(([id, v])=>{
     const e = document.getElementById(id);
-    if(e && document.activeElement !== e && e.dataset.sujo !== "1") e.value = v == null ? "" : String(v);
+    if(e && document.activeElement !== e && e.dataset.sujo !== "1") e.value = v == null ? "" : id === "rh-passos" ? num(v, 0) : String(v);   // ng-modular-214: 6.000, como no resto do app
   });
 }
+/* ng-modular-214: passos com ponto de milhar quando parado e número puro enquanto a pessoa edita (o teclado do app também lê o valor puro) */
+(function passosComPonto(){
+  const e = document.getElementById("rh-passos"); if(!e) return;
+  const puro = ()=>{ const v = e.value.replace(/[.\s]/g, ""); if(v !== e.value){ e.value = v; if(document.activeElement === e) e.select(); } }, bonito = ()=>{ const v = e.value.replace(/[.\s]/g, ""); if(/^\d+$/.test(v)) e.value = num(Number(v), 0); };
+  e.addEventListener("pointerdown", puro); e.addEventListener("focus", puro); e.addEventListener("change", bonito); e.addEventListener("blur", bonito);
+})();
 function salvarRegistrosHoje(){
   const iso = todayISO(), msg = (t)=>{ const m = document.getElementById("rh-msg"); if(m) m.textContent = t || ""; };
-  const rd = (id)=>{ const e = document.getElementById(id); const t = e ? e.value.trim().replace(",", ".") : ""; return t === "" ? null : Number(t); };
+  const rd = (id)=>{ const e = document.getElementById(id); const t = e ? (id === "rh-passos" ? e.value.replace(/[.\s]/g, "") : e.value.trim().replace(",", ".")) : ""; return t === "" ? null : Number(t); };
   const sono = rd("rh-sono"), passos = rd("rh-passos"), cardio = rd("rh-cardio");
   if(sono != null && !(sono >= 0 && sono <= 16)){ msg("Sono: informe entre 0 e 16 horas."); return; }
   if(passos != null && !(passos >= 0 && passos <= 100000)){ msg("Passos: informe entre 0 e 100.000."); return; }
@@ -11201,7 +11209,7 @@ function treinoHojeCabecalhoHtml(day, iso, resDia, done){
       '<div class="th-rel" id="th-tempo">'+rel+'</div>'+
     '</div>'+
     '<div class="th-prog" id="qc-live">'+
-      '<div class="th-cont"><span><b id="ql-res">'+resDia.resolvidos+'</b> de '+resDia.total+' exercício'+(resDia.total === 1 ? '' : 's')+' resolvido'+(resDia.resolvidos === 1 ? '' : 's')+'</span>'+
+      '<div class="th-cont"><span><b id="ql-res">'+resDia.resolvidos+'</b> de '+resDia.total+' exercício'+(resDia.total === 1 ? '' : 's')+' feito'+(resDia.resolvidos === 1 ? '' : 's')+(resDia.pulado ? ' ou pulado'+(resDia.resolvidos === 1 ? '' : 's') : '')+'</span>'+
         (!done && r && r.total ? '<span class="th-ser" id="ql-series">'+textoSeriesLive(r)+'</span>' : '')+'</div>'+
       '<div class="th-bar" role="progressbar" aria-label="Progresso do treino de hoje" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i id="th-barra" style="inline-size:'+pct+'%"></i></div>'+
     '</div>';
@@ -12146,7 +12154,7 @@ function renderCargas(){
       if(hist.length>=2){
         const prev = hist[hist.length-2].peso;
         if(last>prev) trendHtml = '<span class="carga-trend up" title="Em relação à sessão anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>+'+fmtKg(last-prev)+' kg</span>';
-        else if(last<prev) trendHtml = '<span class="carga-trend down" title="Em relação à sessão anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>'+fmtKg(last-prev)+' kg</span>';
+        else if(last<prev) trendHtml = '<span class="carga-trend down" title="Em relação à sessão anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>−'+fmtKg(prev-last)+' kg</span>';
       }
       const pctPr = pr > 0 ? Math.min(100, Math.round(last/pr*100)) : 100;
       const barHtml = (hist.length >= 2 && !ehPr)

@@ -69,6 +69,7 @@ roda cardapio-rotina node cardapio-rotina.js http://localhost:8791
 roda temporada-inicio node temporada-inicio.js http://localhost:8791
 roda visual-28dez node visual-28dez.js http://localhost:8791
 roda atualiza-sozinho node atualiza-sozinho.js
+roda melhorias-31dez node melhorias-31dez.js http://localhost:8791
 roda conselhos node conselhos.js http://localhost:8791
 roda cardapio-modulo node cardapio-modulo.mjs
 roda cardapio-trocas-motor node cardapio-trocas.mjs

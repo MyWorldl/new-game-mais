@@ -79,7 +79,7 @@ const feito = (d, dia) => ({ data: d, dia, concluido: true });
   t('salvar só os passos mantém sono e cárdio já registrados', h && h.passos === 9500 && h.sono === 7.5 && h.cardio === 30, JSON.stringify(h));
   // os campos voltam preenchidos depois de recarregar
   await p.reload(); await p.waitForTimeout(1600);
-  t('depois de recarregar, os campos mostram o que foi salvo', await p.evaluate(() => document.getElementById('rh-sono').value === '7.5' && document.getElementById('rh-passos').value === '9500' && document.getElementById('rh-cardio').value === '30'));
+  t('depois de recarregar, os campos mostram o que foi salvo', await p.evaluate(() => document.getElementById('rh-sono').value === '7.5' && document.getElementById('rh-passos').value === '9.500' && document.getElementById('rh-cardio').value === '30'));
   // Desfazer volta ao estado anterior (passos 8000)
   await p.fill('#rh-passos', '1234'); await p.click('#rh-salvar'); await p.waitForTimeout(500);
   await p.click('#toast .toast-act'); await p.waitForTimeout(700);

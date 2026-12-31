@@ -57,7 +57,7 @@ const sobrou = p => p.evaluate(() => document.documentElement.scrollWidth > docu
 
     // ---------- 4) cartão do treino ----------
     const cartao = await p.evaluate(() => { const e = document.getElementById('treino-hoje-card'); return { olho: (e.querySelector('.th-eye') || {}).textContent, nome: (e.querySelector('.th-nome') || {}).textContent, cont: (e.querySelector('.th-cont') || {}).textContent, barra: !!e.querySelector('.th-bar [role], .th-bar[role="progressbar"]'), seg: !!e.querySelector('.fc-seg'), tela: !!e.querySelector('#th-tela') }; });
-    t(L + 'cartão: "Treino de hoje · dia", nome, "N de M exercícios resolvidos", barra e Lista|Foco', /^Treino de hoje · /.test(cartao.olho || '') && /Peito e ombros/i.test(cartao.nome || '') && /0 de 3 exercícios resolvidos/.test(cartao.cont || '') && cartao.barra && cartao.seg, JSON.stringify(cartao));
+    t(L + 'cartão: "Treino de hoje · dia", nome, "N de M exercícios feitos", barra e Lista|Foco', /^Treino de hoje · /.test(cartao.olho || '') && /Peito e ombros/i.test(cartao.nome || '') && /0 de 3 exercícios feitos/.test(cartao.cont || '') && cartao.barra && cartao.seg, JSON.stringify(cartao));
     t(L + 'cartão: série "0 de 6/9 séries" e linha de tela ligada (quando o aparelho suporta)', /0 de 9 séries/.test(await p.locator('#ql-series').textContent()));
     t(L + 'cartão: sem cronômetro antes da 1ª série', (await p.locator('#ql-tempo').count()) === 0);
 
