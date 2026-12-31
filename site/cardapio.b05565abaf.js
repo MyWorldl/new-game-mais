@@ -351,6 +351,7 @@ function buildMeal(slotKey, d, cfg, dt, mealIdx) {
     var cap = PCAP[id] || 250;
     var g = qty(id, Math.min(cap, need / pv[1] * 100));
     if (g > cap + 1) g = Math.floor(cap / (FOODS[id].unit ? FOODS[id].unit[0] : 5)) * (FOODS[id].unit ? FOODS[id].unit[0] : 5);
+    if (!FOODS[id].unit && need > 0 && g < 40) g = 40;
     items.push({ id, g, role: "prot" });
     used.push(id);
   }

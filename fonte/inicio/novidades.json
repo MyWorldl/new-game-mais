@@ -1,5 +1,28 @@
 [
   {
+    "v": "ng-modular-214",
+    "data": "2026-12-31",
+    "titulo": "Pequenos acertos",
+    "itens": [
+      {
+        "t": "melhoria",
+        "x": "Cardápio: carne, frango e peixe agora têm porção mínima de 40 g; nada de 20 g de frango junto com 3 ovos"
+      },
+      {
+        "t": "melhoria",
+        "x": "Perfil: a conta do XP mostra os treinos feitos em dia de folga, que explicam a diferença para o total da Hoje"
+      },
+      {
+        "t": "correcao",
+        "x": "Hoje: passos aparecem como 6.000 em vez de 6000"
+      },
+      {
+        "t": "correcao",
+        "x": "Treino e Perfil: números de Cargas em duas linhas iguais, subtítulo alinhado e textos mais simples"
+      }
+    ]
+  },
+  {
     "v": "ng-modular-213",
     "data": "2026-12-31",
     "titulo": "O app se atualiza sozinho",
